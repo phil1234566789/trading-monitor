@@ -4,7 +4,7 @@
 // --dump <Datei> (mit --dry: Zeilen als JSON, für bitgenaue Regressionsvergleiche nach Umbauten), --allow-missing-model (schreibt trotz fehlender Mustertrades),
 // --allow-changed-trades (überschreibt gespeicherte Trades trotz geänderter Ergebnisse; sonst neuen Lauf anlegen),
 // --days YYYY-MM-DD,… (nur diese Berliner Tage rastern, Probelauf; Mustertrade-Prüfung dann nur für Pins dieser Tage),
-// --r2-off (nur mit --dry: v3 ohne 2-h-Grenze, R2 nur gemessen; Diagnose, welchen LS die Mustertrades sonst bekämen).
+// --r2-off (nur mit --dry: v3 ohne 3-h-Grenze, R2 nur gemessen; Diagnose, welchen LS die Mustertrades sonst bekämen).
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -51,13 +51,13 @@ RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v2' : `dob-lq-sweep-${SYMBOL.toLowerCas
   sort: 12, version: 'dob-lq-sweep-v2', poiOptions: { ...lqV0.poiOptions, selection: 'causal' } };
 // LQ-Sweep v3: kausale Kopplung (src/dobLqSweepCoupling.js, Philips R1–R5) statt Geometrie; erst als Probelauf auf ausgewählten Tagen.
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3-probe`] = { ...lqV0, label: 'v3 · LS-DOB-Kopplung kausal (Probe)',
-  description: 'DOB gehört zum jüngsten LS vor OB1 mit gehaltenem Extrem bis zum Entry (R1), OB2 ≤ 2 h nach der Sweep-Kerze (R2), selber Tag (R5); kein DOB-OB über dem Umkehr-OB (R4); Abstand in M5-ATR gemessen (R3)',
+  description: 'DOB gehört zum jüngsten LS vor OB1 mit gehaltenem Extrem bis zum Entry (R1), OB1 ≤ 3 h nach der Sweep-Kerze (R2), selber Tag (R5); kein DOB-OB über dem Umkehr-OB (R4); Abstand in M5-ATR gemessen (R3)',
   sort: 13, version: 'dob-lq-sweep-v3', poiOptions: { selection: 'causal', coupling: 'causal' } };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
   if (!DRY) throw new Error('--r2-off nur mit --dry');
-  RUNS[RUN_ID].poiOptions = { ...RUNS[RUN_ID].poiOptions, maxOb2Seconds: Infinity };
+  RUNS[RUN_ID].poiOptions = { ...RUNS[RUN_ID].poiOptions, maxOb1Seconds: Infinity };
 }
 if (!RUNS[RUN_ID]) throw new Error(`Unbekannter Lauf ${RUN_ID}, bekannt: ${Object.keys(RUNS).join(', ')}`);
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');

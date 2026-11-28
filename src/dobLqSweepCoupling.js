@@ -5,7 +5,9 @@ import {berlinDateStrFor} from './berlinTime.js';
 // jüngste Kandidat des LQ-Algos vor OB1 (liquiditySweepSelection.js candidates), der R1, R2 und R5 erfüllt. R4 ist danach hart, R3 nur
 // gemessen. Ersetzt die Kanten-Geometrie zu einer LS-Reaktion-Zeile (v0–v2): die hing DOBs an LS, die 29 h oder 120 $ entfernt lagen.
 // Short: dir 1; Long spiegelbildlich.
-export const LQ_COUPLING_MAX_OB2_SECONDS=2*3600;
+// R2 (Philip, Q41): OB1 spätestens 3 h nach der Sweep-Kerze; OB2, Retest und Entry dürfen länger dauern (die alte 2-h-Grenze auf die
+// OB2-Erkennung verlor 5 von 7 XAU-Mustertrades).
+export const LQ_COUPLING_MAX_OB1_SECONDS=3*3600;
 
 // Lage eines DOB-OB zum Umkehr-OB des LS (R4): tradeSide = Short darunter (erlaubt), against = komplett auf der LS-Seite (verboten).
 function sideOf(ob,ref,dir,tick){
@@ -15,12 +17,12 @@ function sideOf(ob,ref,dir,tick){
  return 'overlap';
 }
 
-function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb2Seconds}){
+function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds}){
  const ob1=pair.firstOrderBlock,ob2=pair.secondOrderBlock,touch=cand.touchTime,extreme=cand.reaction.extreme?.price;
  const ob2Known=ob2.recognizedAt??pair.recognizedAt;
  // R5 Berliner Kalendertag wie der DOB selbst (Retests am selben Tag, doubleOrderBlockRetestDay.js); XAU/Forex öffnen um Mitternacht Berlin.
  const r5={passed:berlinDateStrFor(touch)===berlinDateStrFor(ob2Known),touchDay:berlinDateStrFor(touch),dobDay:berlinDateStrFor(ob2Known)};
- const r2={passed:ob2Known-touch<=maxOb2Seconds,minutes:Math.round((ob2Known-touch)/60)};
+ const r2={passed:ob1.startTime-touch<=maxOb1Seconds,minutes:Math.round((ob1.startTime-touch)/60)};
  // R1: das LS-Extrem hält, sonst ist der Short vergessen (Philip). Kein DOB-OB darüber, keine Kerze darüber bis zum Entry.
  const edge=dir===1?Math.max(ob1.top,ob2.top):Math.min(ob1.bottom,ob2.bottom),brokenAt=cand.reaction.extremeBrokenAt;
  const r1={passed:Number.isFinite(extreme)&&(dir===1?edge<=extreme+1e-9:edge>=extreme-1e-9)&&!(brokenAt!=null&&brokenAt<holdEnd),
@@ -33,12 +35,12 @@ function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb2Seconds}){
  return {r1,r2,r3,r4,r5};
 }
 
-// input.liquiditySweepSelector (createLiquiditySweepSelector) → (pair, setup) → {poi, reason}. poiOptions.maxOb2Seconds nur für die
-// Diagnose (Infinity = R2 nur messen), Standard Philips 2 h. setup.entryTime ist das Ende von R1
+// input.liquiditySweepSelector (createLiquiditySweepSelector) → (pair, setup) → {poi, reason}. poiOptions.maxOb1Seconds nur für die
+// Diagnose (Infinity = R2 nur messen), Standard Philips 3 h. setup.entryTime ist das Ende von R1
 // („gehalten bis zum Entry“); ohne Entry (Retest-Kandidat) gilt der Stand bei Erkennung des Paars.
 export function causalLqSweepPoi(input){
  const select=input.liquiditySweepSelector,tick=instrumentConfig(input.instrument).tick,memo=new Map();
- const ctx={tick,atrBefore:t=>select.m5AtrBefore?.(t)??null,maxOb2Seconds:input.poiOptions?.maxOb2Seconds??LQ_COUPLING_MAX_OB2_SECONDS};
+ const ctx={tick,atrBefore:t=>select.m5AtrBefore?.(t)??null,maxOb1Seconds:input.poiOptions?.maxOb1Seconds??LQ_COUPLING_MAX_OB1_SECONDS};
  return (pair,setup)=>{
   const dir=pair.direction==='short'?1:-1,holdEnd=setup?.entryTime??pair.recognizedAt;
   const key=`${dir}:${pair.firstOrderBlock.startTime}:${pair.secondOrderBlock.startTime}:${holdEnd}`;

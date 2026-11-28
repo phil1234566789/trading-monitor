@@ -4,7 +4,7 @@ import {createLiquiditySweepSelector} from '../src/liquiditySweepSelection.js';
 import {lqSweepPoi} from '../src/dobLqSweepPoi.js';
 
 // Spec der kausalen LS-DOB-Kopplung v3 (Philip, Regeln R1–R5, Pseudochart-Tab „POI ↔ DOB Kopplung“): ein DOB gehört zum jüngsten LS vor
-// OB1, der R1 (kein DOB-OB über dem LS-Extrem, Extrem bis zum Entry gehalten), R2 (OB2 ≤ 2 h nach der Sweep-Kerze erkannt) und R5 (selber
+// OB1, der R1 (kein DOB-OB über dem LS-Extrem, Extrem bis zum Entry gehalten), R2 (OB1 ≤ 3 h nach der Sweep-Kerze, Q41) und R5 (selber
 // Handelstag) erfüllt; R4 hart: kein DOB-OB komplett über dem Umkehr-OB dieses LS. Kerzen aus dem Lauf-Cache (scripts/lsDobCouplingFixture.mjs).
 const fixture=JSON.parse(readFileSync(new URL('fixtures/ls-sweep-selection/ls-dob-coupling.json',import.meta.url),'utf8'));
 const candles=rows=>rows.map(([time,open,high,low,close])=>({time,open,high,low,close}));
@@ -25,8 +25,8 @@ describe('LS-DOB-Kopplung kausal (v3)',()=>{
   expect(reason).toBeNull();
   expect(poi).toMatchObject({kind:'ts11',lsSource:'causal',lsPrice:3887.65});
   expect(berlin(poi.lsTouchedTime)).toBe('16.11., 15:45');
-  // R2: OB2 16:20 ist um 16:30 erkannt, 45 min nach der Sweep-Kerze.
-  expect(poi.coupling).toMatchObject({r1:{passed:true,extreme:3888.89},r2:{passed:true,minutes:45},r5:{passed:true},r4:{passed:true,ob1:'same'}});
+  // R2: OB1 16:05 liegt 20 min nach der Sweep-Kerze 15:45.
+  expect(poi.coupling).toMatchObject({r1:{passed:true,extreme:3888.89},r2:{passed:true,minutes:20},r5:{passed:true},r4:{passed:true,ob1:'same'}});
   expect(poi.coupling.r3.atr).toBeGreaterThan(0);
  });
  it('XAU 19.11. (OB1 03:40, OB2 07:00): kein LS-Short, der POI ist der 1h-OB der Asia-Session',()=>{
