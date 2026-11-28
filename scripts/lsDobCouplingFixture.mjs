@@ -1,0 +1,28 @@
+// Baut test/fixtures/ls-sweep-selection/ls-dob-coupling.json für die Spec der LS-DOB-Kopplung v3 (Pin 843, Prüffälle XAU 19.11. und
+// GBP 20.11. aus dem Pseudochart-Tab „POI ↔ DOB Kopplung“). Kerzen aus dem Lauf-Cache (.debug/dob-setup), OB-Geometrie aus detectSetupObs.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {detectSetupObs} from '../src/tradeSetup.js';
+import {obMinimum} from '../src/instrumentConfig.js';
+import {markIgnoredCandles} from '../src/sessionOccurrences.js';
+import {berlinOffsetMinutes} from '../src/berlinTime.js';
+
+const root=new URL('..',import.meta.url),rd=f=>{const d=JSON.parse(readFileSync(new URL(f,root),'utf8'));return d.rows??d;};
+const CASES=[
+ {key:'pin843',instrument:'XAUUSD',dir:1,ob1:1794841500,ob2:1794842400,entryTime:1794849720},
+ {key:'xau1911',instrument:'XAUUSD',dir:1,ob1:1795056000,ob2:1795068000,entryTime:1795069440},
+ {key:'gbp2011',instrument:'GBPUSD',dir:1,ob1:1795161300,ob2:1795168200,entryTime:1795174440},
+];
+const row=c=>[c.time,c.open,c.high,c.low,c.close],sessions={},cases=[];
+for(const c of CASES){
+ const s=sessions[c.instrument]??=rd(`.debug/dob-setup/sessions-v2-${c.instrument}.json`);
+ const m5=rd(`.debug/dob-setup/ts11/candles-${c.instrument}-m5.json`),h1=rd(`.debug/dob-setup/candles-${c.instrument}-1h.json`);
+ const d1=rd(`.debug/dob-setup/ts11/candles-${c.instrument}-1D.json`);
+ const obs=detectSetupObs(markIgnoredCandles(m5,s.map(x=>({...x,instrument:c.instrument})),t=>berlinOffsetMinutes(t*1000)),obMinimum(c.instrument,'5m'));
+ const ob=t=>{const o=obs.find(o=>o.dir===-c.dir&&o.startTime===t);if(!o)throw new Error(`${c.key}: kein OB ${t}`);return {startTime:o.startTime,top:o.top,bottom:o.bottom};};
+ const end=c.entryTime+3600;
+ cases.push({...c,pair:{direction:c.dir===1?'short':'long',firstOrderBlock:ob(c.ob1),secondOrderBlock:{...ob(c.ob2),recognizedAt:c.ob2+600},recognizedAt:c.entryTime},
+  m5:m5.filter(x=>x.time>=c.ob1-20*86400&&x.time<end).map(row),h1:h1.filter(x=>x.time>=c.ob1-110*86400&&x.time<end).map(row),
+  d1:d1.filter(x=>x.time<end).map(row)});
+}
+writeFileSync(new URL('test/fixtures/ls-sweep-selection/ls-dob-coupling.json',root),JSON.stringify({sessions,cases}));
+for(const c of cases)console.log(c.key,JSON.stringify(c.pair));
