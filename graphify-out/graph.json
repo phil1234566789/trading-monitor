@@ -3783,7 +3783,7 @@
       "file_type": "code",
       "norm_label": "causallqsweeppoi()",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L39"
+      "source_location": "L41"
     },
     {
       "id": "src_doblqsweepcoupling_causallqsweeppoi_couple",
@@ -3795,7 +3795,7 @@
       "file_type": "code",
       "norm_label": "couple()",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L48"
+      "source_location": "L50"
     },
     {
       "id": "src_doblqsweepcoupling_rulesfor",
@@ -3807,7 +3807,7 @@
       "file_type": "code",
       "norm_label": "rulesfor()",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L18"
+      "source_location": "L20"
     },
     {
       "id": "src_doblqsweepcoupling_sideof",
@@ -3819,7 +3819,7 @@
       "file_type": "code",
       "norm_label": "sideof()",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L11"
+      "source_location": "L13"
     },
     {
       "id": "src_doblqsweeppoi_causalls",
@@ -55129,15 +55129,15 @@
       "source_location": "L1"
     },
     {
-      "id": "src_doblqsweepcoupling_lq_coupling_max_ob2_seconds",
-      "label": "LQ_COUPLING_MAX_OB2_SECONDS",
+      "id": "src_doblqsweepcoupling_lq_coupling_max_ob1_seconds",
+      "label": "LQ_COUPLING_MAX_OB1_SECONDS",
       "_origin": "ast",
       "community": 10,
       "community_name": "dobLqSweepPoi.js",
       "file_type": "code",
-      "norm_label": "lq_coupling_max_ob2_seconds",
+      "norm_label": "lq_coupling_max_ob1_seconds",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L8"
+      "source_location": "L10"
     },
     {
       "id": "src_doblqsweeppoi",
@@ -131242,7 +131242,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L40",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -131254,7 +131254,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L50",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -131266,7 +131266,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1.0
     },
     {
@@ -131278,7 +131278,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L31",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -175570,7 +175570,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L48",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -319476,13 +319476,24 @@
     },
     {
       "source": "src_doblqsweepcoupling",
+      "target": "src_doblqsweepcoupling_lq_coupling_max_ob1_seconds",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/dobLqSweepCoupling.js",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_doblqsweepcoupling",
       "target": "src_doblqsweepcoupling_sideof",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L11",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -319493,7 +319504,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L18",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -319504,18 +319515,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L39",
-      "weight": 1.0
-    },
-    {
-      "source": "src_doblqsweepcoupling",
-      "target": "src_doblqsweepcoupling_lq_coupling_max_ob2_seconds",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/dobLqSweepCoupling.js",
-      "source_location": "L8",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -381622,5 +381622,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "9b993634ba03bf637a1e3c1e022d1e89be5b6552"
+  "built_at_commit": "d1b81fe539b2ff1a477d3ba13d85a6594d7f4bd7"
 }

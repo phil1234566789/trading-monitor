@@ -1,7 +1,7 @@
 # Graph Report - wizardly-cannon-a0bbe2  (2026-11-29)
 
 ## Corpus Check
-- 1995 files · ~1,831,051 words
+- 1995 files · ~1,831,079 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9b993634`
+- Built from commit: `d1b81fe5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -332,10 +332,10 @@
 ## Surprising Connections (you probably didn't know these)
 - `Persisted Forex Candle Archive (forex_candles Pilot)` --semantically_similar_to--> `Archive-First Auto-Reload Pattern (Tried, Then Reverted)`  [INFERRED] [semantically similar]
   PLAN-notifications.md → PLAN-chart-objekte-forex.md
-- `Confirmation/Confluence/Anti-Confluence Categories` --semantically_similar_to--> `Bestätigungen (Sweeps & OBs) Feature`  [INFERRED] [semantically similar]
-  .claude/skills/dealing-range-anlegen/SKILL.md → PLAN-trade-confluences.md
 - `Trading-Monitor Project Overview (CLAUDE.md)` --conceptually_related_to--> `BTC Scope Removal from Chart-Objects Plan`  [INFERRED]
   CLAUDE.md → PLAN-chart-objekte-forex.md
+- `Confirmation/Confluence/Anti-Confluence Categories` --semantically_similar_to--> `Bestätigungen (Sweeps & OBs) Feature`  [INFERRED] [semantically similar]
+  .claude/skills/dealing-range-anlegen/SKILL.md → PLAN-trade-confluences.md
 - `/task do Mode` --semantically_similar_to--> `milk-city Task Status Convention`  [INFERRED] [semantically similar]
   .claude/commands/task.md → CLAUDE.md
 - `milk-city Task Status Convention` --semantically_similar_to--> `Laniakea milk-city Task-Status Rule`  [INFERRED] [semantically similar]
@@ -389,7 +389,7 @@ Nodes (30): 1. `period * 3600` ist die einzige harte H1-Annahme, 2. Perioden-Wah
 
 ### Community 10 - "dobLqSweepPoi.js"
 Cohesion: 0.09
-Nodes (25): causalLqSweepPoi(), couple(), LQ_COUPLING_MAX_OB2_SECONDS, rulesFor(), sideOf(), causalLs(), DOB_LQ_MATCH_LEVELS, dobLqAdjacentMax() (+17 more)
+Nodes (25): causalLqSweepPoi(), couple(), LQ_COUPLING_MAX_OB1_SECONDS, rulesFor(), sideOf(), causalLs(), DOB_LQ_MATCH_LEVELS, dobLqAdjacentMax() (+17 more)
 
 ### Community 11 - "applyMarketStructurePivot"
 Cohesion: 0.05
