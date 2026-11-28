@@ -13,6 +13,7 @@ import {markIgnoredCandles} from './sessionOccurrences.js';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {obMinimum} from './instrumentConfig.js';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
+import {wilderAtrValues} from './atr.js';
 
 const bar=t=>Math.floor(t/300)*300;
 // Schlüssel der im dob-watcher gespeicherten Auswahl (dob_ls_selections): bei jeder fachlichen Änderung am LQ-Algo, der LS-Reaktion oder
@@ -59,7 +60,8 @@ export function createLiquiditySweepSelector({instrument,m5Candles=[],h1Candles=
   return validity.get(key);
  };
  // dir: 1 = Short (Sweep der Hochs). before: Start von OB1; Umkehr-OB und gehaltenes Extrem müssen davor liegen.
- return function select({dir,before}){
+ // candidates: alle zählenden Sweep-Kerzen, jüngste zuerst (Kopplung v3 prüft der Reihe nach ihre Regeln); select: die jüngste (v2).
+ function* candidates({dir,before}){
   for(const group of groups[dir]??[]){
    if(group.touch>=before)continue;
    const reaction=reactionOf(dir,group);
@@ -71,8 +73,14 @@ export function createLiquiditySweepSelector({instrument,m5Candles=[],h1Candles=
     .sort((a,b)=>(a.sourceKind==='orderBlock')-(b.sourceKind==='orderBlock')).map(l=>[l.price,l])).values()];
    if(!valid.length)continue;
    const primary=valid.reduce((a,b)=>b.pivotTime<a.pivotTime?b:a);
-   return {touchTime:group.touch,reaction,levels:valid,primary,lsCount:valid.length};
+   yield {touchTime:group.touch,reaction,levels:valid,primary,lsCount:valid.length};
   }
-  return null;
- };
+ }
+ const select=query=>candidates(query).next().value??null;
+ select.candidates=candidates;
+ // M5-ATR(14) nach Schluss der letzten Kerze vor t (Kopplung v3, R3: Abstand LS-Extrem → OB2 in ATR zum Sweep-Zeitpunkt).
+// Lazy: der dob-watcher (v2) fragt sie nie.
+ let atr=null;
+ select.m5AtrBefore=t=>{atr??=wilderAtrValues(clean,14);let lo=0,hi=clean.length;while(lo<hi){const m=(lo+hi)>>1;if(clean[m].time<t)lo=m+1;else hi=m;}return lo>0?atr[lo-1]:null;};
+ return select;
 }

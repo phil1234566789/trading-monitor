@@ -2,7 +2,9 @@
 // dobSetupWinrate.mjs: jeder M5-Schluss im Live-Fenster, letzte Sichtung je Setup-ID, Ausgang neu bis Datenende, Dedup Richtung/Entry/SL.
 // Flags: --instrument (Standard XAUUSD), --refresh (Kerzen neu holen), --from YYYY-MM-DD, --dry (nichts schreiben, nur Kennzahlen), --run <Lauf-ID aus RUNS>,
 // --dump <Datei> (mit --dry: Zeilen als JSON, für bitgenaue Regressionsvergleiche nach Umbauten), --allow-missing-model (schreibt trotz fehlender Mustertrades),
-// --allow-changed-trades (überschreibt gespeicherte Trades trotz geänderter Ergebnisse; sonst neuen Lauf anlegen).
+// --allow-changed-trades (überschreibt gespeicherte Trades trotz geänderter Ergebnisse; sonst neuen Lauf anlegen),
+// --days YYYY-MM-DD,… (nur diese Berliner Tage rastern, Probelauf; Mustertrade-Prüfung dann nur für Pins dieser Tage),
+// --r2-off (nur mit --dry: v3 ohne 2-h-Grenze, R2 nur gemessen; Diagnose, welchen LS die Mustertrades sonst bekämen).
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -47,7 +49,16 @@ RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v1' : `dob-lq-sweep-${SYMBOL.toLowerCas
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v2' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v2`] = { ...lqV0, label: 'v2 · LS kausal',
   description: `${lqV0.description}; LS = jüngster gültiger, gehaltener Sweep vor OB1 (alle LS der Sweep-Kerze, Zähler)`,
   sort: 12, version: 'dob-lq-sweep-v2', poiOptions: { ...lqV0.poiOptions, selection: 'causal' } };
+// LQ-Sweep v3: kausale Kopplung (src/dobLqSweepCoupling.js, Philips R1–R5) statt Geometrie; erst als Probelauf auf ausgewählten Tagen.
+RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3-probe`] = { ...lqV0, label: 'v3 · LS-DOB-Kopplung kausal (Probe)',
+  description: 'DOB gehört zum jüngsten LS vor OB1 mit gehaltenem Extrem bis zum Entry (R1), OB2 ≤ 2 h nach der Sweep-Kerze (R2), selber Tag (R5); kein DOB-OB über dem Umkehr-OB (R4); Abstand in M5-ATR gemessen (R3)',
+  sort: 13, version: 'dob-lq-sweep-v3', poiOptions: { selection: 'causal', coupling: 'causal' } };
 const RUN_ID = flag('--run') ?? runId('v0');
+const DAYS = flag('--days')?.split(',');
+if (process.argv.includes('--r2-off')) {
+  if (!DRY) throw new Error('--r2-off nur mit --dry');
+  RUNS[RUN_ID].poiOptions = { ...RUNS[RUN_ID].poiOptions, maxOb2Seconds: Infinity };
+}
 if (!RUNS[RUN_ID]) throw new Error(`Unbekannter Lauf ${RUN_ID}, bekannt: ${Object.keys(RUNS).join(', ')}`);
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 let envDir = root;
@@ -64,9 +75,9 @@ try {
       '/src/doubleOrderBlockOutcome.js', '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
       '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js'].map(load));
   const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js'].map(load));
-  const LQ = RUNS[RUN_ID].poiType === 'lq_sweep';
+  const LQ = RUNS[RUN_ID].poiType === 'lq_sweep', COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
   // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext.
-  const tradeSetupRows = LQ ? await (async () => { const { data, error } = await fetchAllRows((from, to) => supabase.from('trade_setups')
+  const tradeSetupRows = LQ && !COUPLED ? await (async () => { const { data, error } = await fetchAllRows((from, to) => supabase.from('trade_setups')
     .select('*,trade_setup_sweeps(price,pivot_time,touched_time,timeframe,is_primary),ob_zones(top,bottom)')
     .eq('instrument', SYMBOL).order('ob_start_time').order('id').range(from, to)); if (error) throw error; return data; })() : undefined;
 
@@ -93,7 +104,7 @@ try {
   const CAUSAL = RUNS[RUN_ID].poiOptions?.selection === 'causal';
   const liquiditySweepSelector = CAUSAL ? createLiquiditySweepSelector({ instrument: SYMBOL, m5Candles: lsReactionCandles.m5,
     h1Candles: lsReactionCandles.h1, d1Candles: lsReactionCandles.d1, sessionConfigs: sessions }) : undefined;
-  const tradeSetups = LQ ? (() => {
+  const tradeSetups = LQ && !COUPLED ? (() => {
     const verdicts = lsReactionRowVerdicts({ rows: tradeSetupRows, instrument: SYMBOL, m5Candles: lsReactionCandles.m5, h1Candles: lsReactionCandles.h1,
       d1Candles: lsReactionCandles.d1, evaluatedAt: dataEnd, sessionConfigs: sessions });
     const counts = Object.groupBy([...verdicts.values()], v => v.status);
@@ -109,7 +120,8 @@ try {
   // ATR aus demselben POI-Kontext wie der Watcher (dobH1AtrSeries).
   const swingStopGate = RUNS[RUN_ID].version !== 'dob-setup-v0' ? createDobSwingStopGate({ m5Candles: m5Marked, instrument: SYMBOL, atr: poiContext.atr }) : undefined;
   const runSetups = live => ({ setups: RUNS[RUN_ID].pick(checkDobTradeSetup({ ...live, poiType: RUNS[RUN_ID].poiType, poiContext, poiOptions: RUNS[RUN_ID].poiOptions, counterDobGate, swingStopGate, slAlgo: { ...SL_ALGO_V1, poiTypes: SL_ALGO_POI_TYPES }, tradeSetups, liquiditySweepSelector })) });
-  const trades = dobGridTrades(collectDobSetups(grid, { startSec, dataEnd, checkDobTradeSetup: runSetups, dobLiveWindowInput }).setups,
+  const trades = dobGridTrades(collectDobSetups(grid, { startSec, dataEnd, checkDobTradeSetup: runSetups, dobLiveWindowInput,
+    keep: DAYS && (at => DAYS.includes(berlinDateStrFor(at - 1))) }).setups,
     grid, dataEnd, evaluateDoubleOrderBlockOutcome);
   const carrying = new Map();
   for (const t of trades) carrying.set(dobTradeKey(t), (carrying.get(dobTradeKey(t)) ?? 0) + 1);
@@ -165,7 +177,7 @@ try {
     open: rows.filter(r => r.max_r < 2 && !r.sl_hit).length, outcomeWin: rows.filter(r => r.outcome === 'success').length, outcomeLoss: rows.filter(r => r.outcome === 'loss').length }));
   if (flag('--dump')) (await import('node:fs')).writeFileSync(flag('--dump'), JSON.stringify(rows));
   // Mustertrades: fällt einer aus dem Lauf, wird nichts geschrieben (Philip: „darf nicht rausfliegen“). --allow-missing-model nur bewusst.
-  const missingModels = missingDobModelTrades(await fetchDobTradePins(SYMBOL), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
+  const missingModels = missingDobModelTrades((await fetchDobTradePins(SYMBOL)).filter(p => !DAYS || DAYS.includes(berlinDateStrFor(p.dobTradeContext?.entry_time))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
   for (const pin of missingModels) console.error(`Mustertrade fehlt: ${pin.dobTradeContext.direction} ${berlinDateStrFor(pin.dobTradeContext.entry_time)} (Pin ${pin.id}${pin.dealingRangeId ? `, DR #${pin.dealingRangeId}` : ''})`);
   if (missingModels.length && !process.argv.includes('--allow-missing-model')) { console.error('Abbruch: Mustertrade(s) fehlen im Lauf.'); process.exitCode = 1; }
   // Geometrisch gekoppelt, aber ohne kausalen Sweep: zählen und melden, kein Rückfall auf den LS der LS-Reaktion-Zeile.

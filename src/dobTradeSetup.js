@@ -72,7 +72,8 @@ function partialOutcome(setup,{atR,be},tpR,{m1Candles,evaluatedAt}){
  return {atR,tpR,tp1:{price:tp1.exitPrice,at:tp1.recognizedAt},rest:{status:rest.status,price:rest.exitPrice,at:rest.recognizedAt}};
 }
 
-// POI-Erkennung je POI-Art (src/dobPoiType.js): input → pair → {poi, reason}; reason null = POI trägt.
+// POI-Erkennung je POI-Art (src/dobPoiType.js): input → (pair, setup) → {poi, reason}; reason null = POI trägt. setup nur für LQ-Sweep v3
+// (LS-Extrem gehalten bis zum Entry).
 // Alles danach (Sperren, Gegen-DOB, Entry, Ziel) ist für alle POI-Arten derselbe Ablauf.
 function htfObPoi(input){
  const context=input.poiContext??(input.htfCandles?dobPoiContext({htfCandles:input.htfCandles,m5Candles:input.m5Candles,instrument:input.instrument}):null);
@@ -100,7 +101,7 @@ export function checkDobTradeSetup(input){
  const setups=[],rejected=[];
  const guardrails=input.guardrails;
  for(const [pair,setup] of candidates){
-  const {poi,reason:poiReason}=poiOf(pair);
+  const {poi,reason:poiReason}=poiOf(pair,setup);
   if(poiReason){rejected.push({...setup,poi,reason:poiReason});continue;}
   // Gesperrter Monat (Konfig): gerechnet, aber verworfen, damit der Watcher ⛔ meldet statt zu schweigen (Q23).
   if(guardrails&&dobMonthBlocked(guardrails,setup.entryTime??setup.phaseSince)){rejected.push({...setup,poi,reason:'blockedMonth'});continue;}

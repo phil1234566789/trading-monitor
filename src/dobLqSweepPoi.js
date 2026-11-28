@@ -1,5 +1,6 @@
 import {instrumentConfig} from './instrumentConfig.js';
 import {lsReactionSourceTimes} from './lsReactionContext.js';
+import {causalLqSweepPoi} from './dobLqSweepCoupling.js';
 
 // POI-Art LQ-Sweep (Philip): der POI ist ein LS-Reaktion-Setup (trade_setups, gefiltert wie im Chart: lsReactionRowVerdicts). Zum DOB: OB1
 // oder OB2 hat mit dem LS-Reaktion-OB mindestens eine gleiche Kante (≤ 1 Tick); als LS-Reaktion-OB zählen die gespeicherte Box und das rohe
@@ -51,7 +52,9 @@ export function dobLqSweepMatch(pair,ts,tick,adjacentMax=1){
 // Kausal: Sweep und LS-Reaktion sind bei Erkennung des DOB-Paars schon bekannt; ein früher erkanntes Paar bekommt den POI auch später nicht
 // (live käme der Alarm zu spät, der Lauf darf ihn nicht als rechtzeitig zählen).
 // Mit liquiditySweepSelector (Lauf v2, Watcher) bleibt die Geometrie Torwächter, der LS kommt aber kausal aus dem LQ-Algo (causalLs).
+// poiOptions.coupling 'causal' (Lauf v3): keine Geometrie mehr, die Kopplung kommt kausal aus dem LQ-Algo (dobLqSweepCoupling.js).
 export function lqSweepPoi(input){
+ if(input.poiOptions?.coupling==='causal')return causalLqSweepPoi(input);
  const geometric=geometricLqSweepPoi(input);
  if(!input.liquiditySweepSelector)return geometric;
  const lsOf=causalLs(input.liquiditySweepSelector);
