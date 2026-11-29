@@ -14,11 +14,14 @@ import {berlinOffsetMinutes} from './berlinTime.js';
 import {obMinimum} from './instrumentConfig.js';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
 import {wilderAtrValues} from './atr.js';
+import {lsReactionRowVerdicts,lsReactionM5Start} from './lsReactionRows.js';
+import {tradeSetupToRow,tradeSetupFromRow} from './tradeSetupRow.js';
+import {lsReactionSourceTimes} from './lsReactionContext.js';
 
 const bar=t=>Math.floor(t/300)*300;
 // Schlüssel der im dob-watcher gespeicherten Auswahl (dob_ls_selections): bei jeder fachlichen Änderung am LQ-Algo, der LS-Reaktion oder
 // dem Strukturkontext hochzählen, sonst liest der Watcher alte Ergebnisse.
-export const LIQUIDITY_SWEEP_SELECTION_VERSION='lq-causal-held-v1';
+export const LIQUIDITY_SWEEP_SELECTION_VERSION='lq-causal-held-v2';
 
 // m5Candles roh (inkl. Sessions, die markIgnoredCandles ausblendet), H1/D1 für den D1-Anker des Strukturkontexts.
 // JSDoc, weil Deno die Defaults (= []) sonst als never[] liest.
@@ -73,7 +76,7 @@ export function createLiquiditySweepSelector({instrument,m5Candles=[],h1Candles=
     .sort((a,b)=>(a.sourceKind==='orderBlock')-(b.sourceKind==='orderBlock')).map(l=>[l.price,l])).values()];
    if(!valid.length)continue;
    const primary=valid.reduce((a,b)=>b.pivotTime<a.pivotTime?b:a);
-   yield {touchTime:group.touch,reaction,levels:valid,primary,lsCount:valid.length};
+   yield {dir,touchTime:group.touch,reaction,levels:valid,primary,lsCount:valid.length,pivotLevels:group.levels.filter(l=>(l.sourceKind??'liquidity')==='liquidity')};
   }
  }
  const select=query=>candidates(query).next().value??null;
@@ -82,5 +85,31 @@ export function createLiquiditySweepSelector({instrument,m5Candles=[],h1Candles=
 // Lazy: der dob-watcher (v2) fragt sie nie.
  let atr=null;
  select.m5AtrBefore=t=>{atr??=wilderAtrValues(clean,14);let lo=0,hi=clean.length;while(lo<hi){const m=(lo+hi)>>1;if(clean[m].time<t)lo=m+1;else hi=m;}return lo>0?atr[lo-1]:null;};
+ // LS-Reaktion-Urteil eines Kandidaten (Philip: „DOB-Setup = TS1.1 + DOB, TS1.1 hat LS-Reaktion im Bauch“): der Kandidat als TS1.1 aus
+ // Richtung, LS (M5-Pivots der Sweep-Kerze, ältester vorn) und Umkehr-OB, geurteilt wie eine gespeicherte Zeile (lsReactionRowVerdicts).
+ // Eine trade_setups-Zeile kennt nur Pivot-LS; OB-Kanten findet die LS-Reaktion selbst über ihre Projektion (natives TS1.1 am Umkehr-OB).
+ // Ohne Pivot an der Sweep-Kerze dient die OB-Kante nur als Einstieg in die Zeile, das Urteil kommt aus der Projektion.
+ // sourceKnownAt: ab dann ist das TS1.1 bekannt (Kopplung erst danach).
+ const verdicts=new Map();
+ select.lsReactionVerdict=cand=>{
+  const key=`${cand.dir}:${cand.touchTime}`;
+  if(verdicts.has(key))return verdicts.get(key);
+  const pivots=[...(cand.pivotLevels.length?cand.pivotLevels:cand.levels)].sort((a,b)=>a.pivotTime-b.pivotTime),ob=cand.reaction.reactionOb,extreme=cand.reaction.extreme?.price;
+  let verdict;
+  {
+   const lvl=l=>({price:l.price,dir:cand.dir,pivotTime:l.pivotTime,touched:true,touchedTime:cand.touchTime,endTime:cand.touchTime});
+   // Box bis zum Sweep-Extrem aufgeweitet wie die TS1.1-Erkennung (ob_top/ob_bottom gespeicherter Zeilen).
+   const top=cand.dir===1&&Number.isFinite(extreme)?Math.max(ob.top,extreme):ob.top,bottom=cand.dir===-1&&Number.isFinite(extreme)?Math.min(ob.bottom,extreme):ob.bottom;
+   const ls=lvl(pivots[0]),known=ob.startTime+600;
+   const row=tradeSetupToRow({dir:cand.dir,fractal:ls,ls,sweeps:pivots.map(l=>({level:lvl(l),timeframe:'5M'})),obTop:top,obBottom:bottom,obFvg:ob.fvg??null,obStartTime:ob.startTime},
+    {id:key,instrument,createdAt:known});
+   const from=lsReactionM5Start({rows:[row],h1Candles,d1Candles})??-Infinity,evaluatedAt=known+3600;
+   const v=lsReactionRowVerdicts({rows:[row],instrument,m5Candles:m5Candles.filter(c=>c.time>=from&&c.time<evaluatedAt),h1Candles,d1Candles,evaluatedAt,sessionConfigs})
+    .get(key)??{status:'unknown',reason:'verdictMissing'};
+   verdict={...v,sourceKnownAt:lsReactionSourceTimes(tradeSetupFromRow(row)).sourceKnownAt,ob:{top,bottom,startTime:ob.startTime}};
+  }
+  verdicts.set(key,verdict);
+  return verdict;
+ };
  return select;
 }

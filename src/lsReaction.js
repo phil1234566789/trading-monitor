@@ -12,7 +12,8 @@ import {lsReactionChainAt} from './lsReactionChain.js';
 
 // Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt (Altzeilen/Links/Toggles), Baustein heißt LS-Reaktion. Die Zeilen-Urteile
 // prüfen bewusst kein „gehalten“: sie sind vorerst die Geometrie-Kopplung des DOB wie v1; „gehalten“ gilt in der kausalen LS-Auswahl.
-export const LS_REACTION_VERSION='ts11-causal-inner-trend-ob-sources-p5-supersession-v7';
+// v8: R6 (LS nicht das Start-Extrem der aktuellen Range im Trend) und OB-Kanten ohne Ursprungsfraktal (liquiditySourceOwnership.js).
+export const LS_REACTION_VERSION='ts11-causal-inner-trend-ob-sources-p5-supersession-v8';
 
 function contextEntry(resolvers,input,symbol) {
  if(!resolvers.has(symbol))resolvers.set(symbol,{resolve:createM5StructureContextResolver({...input,instrument:symbol}),closeReactionCache:createCloseReactionCache()});
