@@ -1,6 +1,8 @@
 // Gegenbewegung vor einem DOB-Entry (Philips Anti-Confluence „impulsiv statt korrektiv“, nur Messung).
 // Definition: Extrem gegen die Trade-Richtung zwischen OB2-Start und Entry (Long: höchstes Hoch, Short: tiefstes Tief),
 // Strecke von dort bis zum Entry-Preis. So ist es genau der Rücklauf in den Retest, nicht der Weg zum OB davor.
+import { detectLiquidityLevels } from './liquidityDetection.js';
+
 // m5: sortierte M5-Kerzen; nur Kerzen, die vor dem Entry geschlossen sind, zählen.
 export function counterMoveMetrics({ m5, direction, ob2Start, entryTime, entryPrice, h1Atr }) {
   const long = direction === 'long';
@@ -26,4 +28,20 @@ export function counterMoveMetrics({ m5, direction, ob2Start, entryTime, entryPr
     pullbackShare: leg.length ? leg.filter(against).length / leg.length : 0,
     maxRun,
   };
+}
+
+// Philips Pivot-Sicht: Long gegen eine Bewegung ohne Zwischen-Pivot-Hoch = keine Struktur, impulsiv (Short gespiegelt).
+// Kausal: Fraktale nur aus Kerzen, die vor dem Entry geschlossen sind (Bestätigung braucht `period` Kerzen danach).
+// lastPivotAtr: Abstand Entry → letztes bestätigtes Gegen-Pivot (Long: Hoch) in H1-ATR; inner: bestätigte Gegen-Pivots nach dem Extrem.
+export function counterMovePivots({ m5, direction, entryTime, entryPrice, extremeTime, h1Atr }) {
+  const closed = m5.filter(c => c.time + 300 <= entryTime), out = {};
+  for (const period of [2, 5]) {
+    const { highs, lows } = detectLiquidityLevels(closed, period), side = direction === 'long' ? highs : lows, last = side.at(-1);
+    out[`p${period}`] = {
+      lastPivotAtr: last ? (direction === 'long' ? last.price - entryPrice : entryPrice - last.price) / h1Atr : null,
+      lastPivotTime: last?.pivotTime ?? null,
+      inner: side.filter(l => l.pivotTime > extremeTime).length,
+    };
+  }
+  return out;
 }

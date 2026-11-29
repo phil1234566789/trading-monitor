@@ -10,7 +10,7 @@ import { createServer } from 'vite';
 import { dobCandleCache } from './dobCandleCache.mjs';
 import { DOB_OB_SAMPLES } from './dobRuns.mjs';
 
-const RUNS = ['dob-lq-sweep-v3b-probe', 'dob-lq-sweep-gbpusd-v3b-probe', 'dob-lq-sweep-v2', 'dob-lq-sweep-gbpusd-v2', 'dob-lq-sweep-eurusd-v2',
+const RUNS = ['dob-lq-sweep-v3b-probe', 'dob-lq-sweep-gbpusd-v3b-probe', 'dob-lq-sweep-v3c-probe', 'dob-lq-sweep-gbpusd-v3c-probe', 'dob-lq-sweep-v2', 'dob-lq-sweep-gbpusd-v2', 'dob-lq-sweep-eurusd-v2',
   'dob-setup-v3', 'dob-setup-gbpusd-v3', 'dob-setup-eurusd-v3'];
 const PHILIP = { instrument: 'XAUUSD', setupPrefix: 'dob:XAUUSD:1:1792117500:1792157400' };
 const METRICS = { er: [0.5, 0.6, 0.7, 0.8], speed: [1, 1.5, 2, 3], pullbackShare: [0.15, 0.2, 0.25, 0.3], maxRun: [4, 5, 6, 8] };
@@ -23,7 +23,7 @@ while (!existsSync(path.join(envDir, '.env')) && path.dirname(envDir) !== envDir
 const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 try {
   const load = p => server.ssrLoadModule(p);
-  const [{ fetchInitialCandles }, { supabase }, { fetchAllRows }, bt, { closedHourAtrResolver }, { counterMoveMetrics }, { dobChartUrl }]
+  const [{ fetchInitialCandles }, { supabase }, { fetchAllRows }, bt, { closedHourAtrResolver }, { counterMoveMetrics, counterMovePivots }, { dobChartUrl }]
     = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dbReadPaging.js', '/src/berlinTime.js', '/src/atr.js',
       '/src/counterMove.js', '/src/dobAlarm.js'].map(load));
   const startSec = bt.berlinDayRangeUtcMs('2025-12-20').startUtcMs / 1000;
@@ -47,7 +47,10 @@ try {
     const [, sym, , , ob2] = r.setup_id.split(':'), d = data[sym];
     const lo = d.m5.findIndex(c => c.time >= +ob2 - 3600);
     const m5 = d.m5.slice(lo, lo + 2000);
-    const m = counterMoveMetrics({ m5, direction: r.direction, ob2Start: +ob2, entryTime: r.entry_time, entryPrice: r.entry_price, h1Atr: d.atr(r.entry_time) });
+    const h1Atr = d.atr(r.entry_time), base = { direction: r.direction, entryTime: r.entry_time, entryPrice: r.entry_price, h1Atr };
+    const m0 = counterMoveMetrics({ ...base, m5, ob2Start: +ob2 });
+    // Pivot-Fenster ab 2 Tagen vor OB2, damit das letzte bestätigte Gegen-Pivot auch vor OB2 liegen darf.
+    const m = m0 && { ...m0, ...counterMovePivots({ ...base, m5: d.m5.slice(Math.max(0, lo - 576), lo + 2000), extremeTime: m0.extremeTime }) };
     const rWin = Math.abs(r.target_price - r.entry_price) / Math.abs(r.entry_price - r.stop_price);
     return { ...r, rWin, m, half: bt.berlinDateStrFor(r.entry_time).slice(5, 7) <= '06' ? 'Jan–Jun' : 'Jul–Nov',
       when: `${bt.formatDatedTime(r.entry_time)}`, url: dobChartUrl(r.id, r.instrument, r.entry_time) };
@@ -87,7 +90,7 @@ try {
     models: models.map(({ pin, missing, when, run_id, direction, outcome, m, url }) => ({ pin, missing, when, run_id, direction, outcome, m, url })),
     runs: {} };
   const groups = { ...Object.fromEntries(RUNS.map(r => [r, all.filter(t => t.run_id === r)])),
-    'v3b XAU+GBP': all.filter(t => t.run_id.includes('v3b')), 'LQ-v2 alle': all.filter(t => t.run_id.startsWith('dob-lq') && t.run_id.endsWith('-v2')),
+    'v3b XAU+GBP': all.filter(t => t.run_id.includes('v3b')), 'v3c XAU+GBP': all.filter(t => t.run_id.includes('v3c')), 'LQ-v2 alle': all.filter(t => t.run_id.startsWith('dob-lq') && t.run_id.endsWith('-v2')),
     'HTF-OB-v3 alle': all.filter(t => t.run_id.startsWith('dob-setup')) };
   for (const [g, list] of Object.entries(groups)) {
     result.runs[g] = { base: stats(list), measured: list.filter(t => t.m).length, splits: {} };
