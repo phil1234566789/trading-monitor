@@ -1,23 +1,23 @@
-# Graph Report - wizardly-cannon-a0bbe2  (2026-11-29)
+# Graph Report - objective-stonebraker-57e9fe  (2026-11-29)
 
 ## Corpus Check
-- 1995 files · ~1,831,123 words
+- 1520 files · ~1,665,979 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 9061 nodes · 23643 edges · 347 communities (283 shown, 29 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 463 edges (avg confidence: 0.85)
+- 7134 nodes · 17444 edges · 300 communities (247 shown, 23 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 366 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2fa2d41d`
+- Built from commit: `bb21fceb`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Dashboard.vue
 - gbp_h1_uptrend_uptrend_break_of_structure_und_trendumkehr.ts
-- findAntiConfluences.js
+- usePriceChartRsi.js
 - TradeSetupCockpit.vue
 - PriceChart.vue
 - gbp_h1_uptrend_mit_LQ_sweep_LONG_SETUP.ts
@@ -26,71 +26,71 @@
 - setup1ParityGuard.test.js
 - PLAN: M5-Trend algorithmisieren
 - dobLqSweepPoi.js
-- applyMarketStructurePivot
+- src/marketStructureAnalysis.ts
 - DobStatistik.vue
 - DR-Reichweite — was taugen die erkannten Setups?
 - trades.js
 - ChartDebugger.vue
 - package.json
-- fxcmCandles.ts
+- lsReactionTradeSetups.ts
 - tradeSetupSourceSnapshot.js
 - forexCandles.ts
 - _shared/sessionOccurrences.js
 - positive
 - milkyMetaTraderStatistics.js
-- doubleOrderBlocks.js
+- src/orderBlockDetection.js
 - ctrader/client.ts
-- trading-monitor-mcp/index.ts
+- dataSnapshot.ts
 - tradeIntake.js
 - db.ts
 - lauf
 - plan
-- src/candleCloseWindow.ts
+- doubleOrderBlocks.js
 - cssColor
-- tradeSetupSimulationRepository.js
+- snapToBarTime
 - marketStructureAnalysisBeforePerformanceRound2.ts
-- rsiDivergenceStats.ts
-- runner.mjs
-- countertrendLifecycle.js
-- tradeSetupSnapshotStorage.js
+- reads.ts
+- mt5History.ts
+- candleCache.js
+- useDashboardMmt.js
 - DailyStopEngine
-- liquidity.js
+- usePriceChartLiquidity.js
 - tradeSetup.ts
-- useTradeSetup2History
-- tradeSetupChecklistSweeps.js
-- biasCheck.ts
+- mmtUiLifetimes.test.js
+- dailyStopContract.js
+- findAntiConfluenceCandidates.js
 - obReactionGraph.js
-- applySimulationCommission
+- useMmtExitEditor.js
 - marketStructureAnalysis Rules Overview
 - Laniakea Persona Command (/l)
 - poi-watcher/index.ts
 - fachdoku-router/SKILL.md
-- evidence.js
+- dobTradeKey
 - drMerkmale.py
 - MilkyMetaTraderEntrySearch.vue
-- src/instrumentConfig.js
+- rScale.js
 - useMmtUiData
 - PLAN: DR-Statistik in der UI anzeigen
-- formatDatedTime
+- newsEvents.js
 - useMmtBatchEntrySearch.js
 - TargetEngine
-- closedChecklistCandles
+- computeRangesPivots
 - DobEntryM1Section.vue
 - fmtPrice
 - MilkyMetaTraderStatistics.vue
 - useTradePositionForm.js
-- patternLocalSweepAgeFrozen.integration.mjs
+- MmtDailyStopStatus.vue
 - compilerOptions
 - mmtTargetDrafts.js
-- berlinTime.ts
+- biasCheck.ts
 - candlePatterns.js
 - AGENTS.md
 - DashboardMmt.vue
-- tradeSetup2Publish.mjs
-- countertrendScan.js
+- lsReactionRowVerdicts
+- marketPreview.ts
 - closed_rows
 - Journal GBPUSD — Sicherung vor dem Quellenwechsel
-- Statistik.vue
+- entryRisk.js
 - windows_account_launcher.py
 - tradeSetupCockpit.ts
 - doubleOrderBlockRendering.js
@@ -98,28 +98,28 @@
 - lade_setups
 - pinContext.js
 - fxcm-feed.md
-- setup2PerformanceReplay.mjs
+- src/sessionOccurrences.js
 - AI Capabilities and Limitations Notes
-- tradeSetupSimulationStatistics.js
+- SessionBandPrimitive
 - useDrawings.js
 - marketStructureRendering.ts
-- Trade Setups 2.0: historische Positionen und Statistik
+- tradingSchedules.js
 - twelvedata/client.ts
 - lsReactionContextLoader.js
-- countertrendChecklist.js
-- tradeSetup2Benchmark.mjs
-- Trade Setup 2.0 — Trade Setup Checklist
+- FibTickPrimitive
+- usePriceChartCockpit.js
+- findAntiConfluences.js
 - MCP-Server: Tiefere Referenz
-- Technische Machbarkeit — geprüft am 27.09.2026
+- liquidity2.js
 - filterTrend.py
 - messeFindTargets.py
-- Checkliste des ersten Setups
+- Vegapunk Slimming Results (-86%)
 - filterGegenkraft.py
-- SimulationFeatureChips.vue
-- tradeSetup2Derive.mjs
+- SimulationPinFlag.vue
+- chartColors.test.js
 - dobSwingStop.test.js
 - hole_alle
-- AlgoWatcher.vue
+- doubleOrderBlocks.test.js
 - m1FvgEntrySelection.js
 - Lana-Fehlerdiagnose
 - Agent Skills Pro Notes
@@ -131,7 +131,7 @@
 - DobSetupConfigPanel.vue
 - AI Failure as Property Collision
 - MCP Advanced Topics Notes
-- detectOrderBlocks
+- orderBlocks.ts
 - vite.config.js
 - lana-git-pull.cjs
 - journalTpSelection.js
@@ -139,206 +139,164 @@
 - fxcm-xauusd-h4-20260924/analyze.py
 - tdd_mit_claude.ts
 - trading-monitor index.html Entry
-- SimulationDrList.vue
+- Plan: Sehr Große Dateien Refactoren (PriceChart.vue)
 - Handbuch-Check
 - trendIndicator.gbpusd-downtrend.test.js
 - Claude Code Hooks Documentation Pointers
 - mcp-server/src/scripts/backfillObZones.ts
 - merkmale
-- berlinDateStrFor
+- dobEntrySuggestion.js
 - dobCandleCache.mjs
 - XAUUSD: begrenzter FXCM-H1-Kontotest, 24.09.2026
 - Dealing Range anlegen
 - .codex/hooks/lana-git-pull.cjs
 - source-command-l
-- useSimulationPins.js
+- ObReactionGraph.vue
 - PinPanel.vue
-- chartColors.js
+- StyleModal.vue
 - dataExport.ts
-- tradeSetup.js
-- tradeSetupChecklist.js
-- B / #2 — Liquidity Sweep
+- lsReactionDebugger.js
+- TradesTable.vue
+- priceChartSetup.js
 - supabaseRowCapGuard.test.js
 - lsReactionRootSketch.test.js
-- F / #6 — Uhrzeit
-- usePriceChartChecklist
+- poi-watcher Alert-Cron Notes
+- dobTradeSetupsFill.mjs
 - Plan: Forex-Chart-Objekte Datengrundlage
-- liveWatcherMonth.js
+- Pip-/Pixel-Schwellwerte Übersicht
 - Entschiedene Design-Fragen
 - validate.js
-- dobTradeSetupsFill.mjs
-- dobFixtures.js
-- tradeSetup2YearRun.mjs
-- Phase 2: gespeicherte DR-Begriffe (zur Freigabe)
+- dobWinrate.mjs
+- WeekdayToggles.vue
+- usePriceChartLsReactionLevels.js
+- debugMetadata.js
 - supabaseClient.js
 - vueComponentImportGuard.test.js
-- simulationRunComparison.js
-- setup2Repository.test.js
-- gbp_h1_uptrend.ts
+- messeFxcmKontext.ts
+- DobPairGraph.vue
+- dobAutoPin.test.js
 - src/doubleOrderBlockPin.js
 - test_saisonalitaet.py
-- goldWeekendGap.js
+- m1GapCovered
 - MilkyMetaTrader.vue
-- buildPatternLocalSweepAgeRuntime.mjs
+- dobLabDayLimit.mjs
 - dob-watcher/index.ts
 - trade_evidence Table (Dual-Level, Confirmation/Confluence)
-- dobTradeSetup.js
-- E / #5 — Anti Confluences
+- dobHtfObPoi.js
+- dobReferenceDiagnostics.mjs
 - trading-monitor-mcp/marketStructureAnalysis.ts
 - WakeListener
 - MmtTargetChartControls.vue
 - analyze.py
-- format.js
+- mmtTargetDrawing.test.js
 - fachdoku-router-reminder.cjs
 - forexCandles.js
-- tradeSetupChecklistTargets.js
-- TradeSetupChecklist.vue
+- src/pipConfig.js
 - tradeIdeas.js
 - DobWatcherPanel.vue
 - fxcm-xauusd-m5-20260924/analyze.py
 - Milky Meta Trader (MMT)
-- checked
+- mt5Credentials.ts
 - Engine
 - usePriceChartDobPositions.js
-- writeJson
+- Die Filter
 - checkMt5JournalMigration.ts
 - Fachdoku-Router Skill
-- usePreservedScroll
-- Entry Pattern 1
+- berlinTime.js
+- Gold: normaler Chart, Livefeed und Historie 2026
 - DynamicBrokerRiskTests
-- runtimeCopySyncGuard.test.js
-- C / #3 — Reaktion aus Liquidity Sweep
-- Parallelisierungsplan
-- replayAsOf.ts
-- findAntiConfluenceCandidates.js
+- Gold M5: Abruf erfolgreich, Feed-Gleichheit nicht bestätigt
+- dobBenchmark.mjs
+- lsOwnerPerfFixture.mjs
 - MetadataPanel.vue
 - api
-- setup2StageVersionCompare.mjs
-- prepareSimulationStatistics.mjs
 - orderBlockReaction.js
 - trading-monitor-mcp/mt5Execution.ts
-- prepareLivePinDb
-- tradeSetup2Review.js
 - priceChartConstants.js
-- livePinMigrationContract.test.js
-- TradeSetup2Loading.vue
-- load
+- lsDobCouplingFixture.mjs
 - DebuggerTimeBar.vue
 - tradingAccounts.js
-- useStatusBar
-- setup1BuildSets.mjs
+- alarmLog.js
 - imports
 - App.vue
-- setup2PerformancePrimitives.mjs
 - TradeExecutionCard.vue
-- poi-watcher Alert-Cron Notes
+- Dealing-Range-Loop Diagram
 - annotations.js
-- mmtBrokerPositions.test.js
-- Versionierte Setup 1 Eingabesätze
-- mt5-control/index.ts
-- formatBerlinTime
+- mmtTargetEditor.test.js
+- checked
+- dobAlarm.js
 - compare-signals.mjs
 - MilkyMetaTraderEquityChart.vue
-- setup2-terminology-inventory.md
-- berlinTime.js
+- m5StructureContext.js
 - tradeSetupFromRow
 - worker.py
 - FXCM-Kerzenfeed
-- priceChartObZones.js
+- usePriceChartMarketStructure.js
 - useHttpActivity.js
 - mt5RiskContract.js
 - dailyPivotMarkers.js
-- stopRiskContract.js
+- stopPlanContract.js
 - PinAddPopup.vue
-- setup2Notifications.js
-- tradeSetup2Configuration.js
-- entryPattern2FrozenObRegression.integration.mjs
+- mt5TargetPlans.ts
 - dobRuns.mjs
-- SimulationRunDerivation.vue
-- dobLabFeatures.js
+- collectNestedChain
 - useJournalEntryFinder
 - mt5Reader.ts
-- doubleOrderBlockNativeInputs.test.js
-- dobCounterDob.js
-- algoWatcher.js
 - importMmtCsv.py
 - MmtTradeExtremes.vue
 - HistoryMailbox
-- simulationReferenceIndex.integration.mjs
-- relativeM5SweepRanges.test.js
-- orderBlocks.js
-- reads.ts
+- newsMarkers.js
 - NewsModal.vue
-- alarmLog.js
+- router.js
 - ImportTest
 - Invoke-MmtReleaseDeployment
-- TradeJournalComments.vue
 - ../.debug/mmt-health-sql/node_modules/@electric-sql/pglite/dist/index.js
 - afterBrowserPaint
 - DrawingsModal.vue
 - useMmtStatistics.js
 - dobSetupGrid.mjs
 - Trading-Monitor Project Overview (CLAUDE.md)
-- TradeStats.vue
 - useMmtStatistics
 - tradeSetupSweepSources.rules.md
-- m1Entry.js
-- useSnapshotIndicators.js
-- milkyMetaTraderWeeks.js
+- closedChecklistCandles
+- mt5StatisticsReadModel.integration.mjs
 - mmtBatchEntrySearch.test.js
 - edgeFunctionsToDeploy.mjs
 - LsReactionSection.vue
-- useJournalExecutionDraft
-- marketStructureAnalysisInnerPivots.test.js
 - PinListFilter.vue
-- marketStructureAnalysisLqSweep.test.js
-- ignoredCandles.test.js
+- liquidityDetection.js
 - JsonTree.vue
-- calcPositionLineForecast
-- mt5Statistics.ts
+- targetPlanContract.js
 - dobPoiAtrSweep.mjs
 - /task do Mode
 - useM5CandleClock
-- src/sessionOccurrences.js
-- journalExecutionCards.component.test.js
-- range.type.ts
-- fetchTradeSetups
+- sessions.js
+- gbp_h1_uptrend.ts
 - tradeSetup.test.js
-- toggleIndicatorGroup
-- src/marketStructureAnalysis.ts
 - build_release_manifest.py
 - dobLabWeekday.mjs
 - dobLabLqSweepBase.mjs
 - Dealing-Range-Anlegen Skill
-- buildMarketStructureState
 - cTrader ACCESS_DENIED Lockout (No Auto-Recovery)
-- chartObjectRegistry.js
-- marketStructureAnalysisNestedNestedChoch.test.js
+- priceChartObZones.js
 - TradeEditModal.vue
 - fault_details
-- SimulationComparisonFilters.vue
-- tradeSetup2Visit.component.test.js
 - liquidityDetectionBeforePerformanceRound2.js
 - createChartStructureWorker
-- mt5HistoryContract.js
-- marketStructureAnalysis.test.js
-- prefill.mjs
-- prefill-obs.mjs
 - lsReactionReferenceDiagnostics.mjs
 - mmtBalanceCache.test.js
-- setup2OperationalDelivery.test.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `closedChecklistCandles()` - 112 edges
-2. `fmtPrice()` - 93 edges
-3. `pricePrecisionForInstrument()` - 92 edges
-4. `formatDatedTime()` - 91 edges
-5. `cssColor()` - 86 edges
-6. `berlinOffsetMinutes()` - 75 edges
-7. `detectOrderBlocks()` - 69 edges
-8. `formatBerlinTime()` - 64 edges
-9. `markIgnoredCandles()` - 56 edges
-10. `berlinDateStrFor()` - 55 edges
+1. `cssColor()` - 79 edges
+2. `fmtPrice()` - 77 edges
+3. `closedChecklistCandles()` - 68 edges
+4. `pricePrecisionForInstrument()` - 68 edges
+5. `detectOrderBlocks()` - 56 edges
+6. `checked()` - 52 edges
+7. `formatBerlinTime()` - 50 edges
+8. `berlinDateStrFor()` - 47 edges
+9. `formatDatedTime()` - 47 edges
+10. `berlinOffsetMinutes()` - 45 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Persisted Forex Candle Archive (forex_candles Pilot)` --semantically_similar_to--> `Archive-First Auto-Reload Pattern (Tried, Then Reverted)`  [INFERRED] [semantically similar]
@@ -353,30 +311,29 @@
   CLAUDE.md → .claude/commands/l.md
 
 ## Import Cycles
-- 5-file cycle: `src/countertrendSnapshotCompletion.js -> src/dealingRangePriceObservation.js -> src/tradeSetup2Review.js -> src/setup1ChecklistDetails.js -> src/setupSources.js -> src/countertrendSnapshotCompletion.js`
-- 5-file cycle: `src/countertrendSnapshotCompletion.js -> src/tradeSetup2ChecklistHistory.js -> src/tradeSetup2Review.js -> src/setup1ChecklistDetails.js -> src/setupSources.js -> src/countertrendSnapshotCompletion.js`
+- None detected.
 
-## Communities (347 total, 29 thin omitted)
+## Communities (300 total, 23 thin omitted)
 
 ### Community 0 - "Dashboard.vue"
 Cohesion: 0.01
-Nodes (239): chartObjectId(), chartObjectItemId(), watchM1FvgPreviewContext(), useSessionStorageRef(), doubleOrderBlockPinLabel(), m1FvgCardPrefill(), mmtChartVisibility(), liquidityLevelEntryNaturalKey() (+231 more)
+Nodes (235): watchM1FvgPreviewContext(), useSessionStorageRef(), doubleOrderBlockPinLabel(), toggleIndicatorGroup(), mmtChartVisibility(), liquidityLevelEntryNaturalKey(), m5LiquidityEntryNaturalKey(), obZoneEntryNaturalKey() (+227 more)
 
 ### Community 1 - "gbp_h1_uptrend_uptrend_break_of_structure_und_trendumkehr.ts"
 Cohesion: 0.02
 Nodes (101): candlesAroundBOS, candlesAroundBreak, p2Pivot1, p2Pivot10, p2Pivot11, p2Pivot12, p2Pivot13, p2Pivot14 (+93 more)
 
-### Community 2 - "findAntiConfluences.js"
-Cohesion: 0.08
-Nodes (41): nativeLineWidth(), usePriceChartRsi(), applyColorOptions(), applyLineWidthOptions(), create(), refreshDivergence(), refreshEma(), refreshRsi() (+33 more)
+### Community 2 - "usePriceChartRsi.js"
+Cohesion: 0.11
+Nodes (27): nativeLineWidth(), usePriceChartRsi(), applyColorOptions(), applyLineWidthOptions(), create(), refreshEma(), refreshRsi(), computeEma() (+19 more)
 
 ### Community 3 - "TradeSetupCockpit.vue"
 Cohesion: 0.08
-Nodes (24): emit, accentStyle, antiConfluences, canTransfer, confirmations, confluences, dateLabel, direction (+16 more)
+Nodes (26): emit, accentStyle, antiConfluences, canTransfer, confirmations, confluences, dateLabel, direction (+18 more)
 
 ### Community 4 - "PriceChart.vue"
 Cohesion: 0.02
-Nodes (160): applySelectionHalo(), isTimeCovered(), tradesVisibleForCandles(), countdown, latest, props, activeMetadataSnapshot, allCandles (+152 more)
+Nodes (153): applyChartObjectHighlights(), chartObjectPinKey(), applySelectionHalo(), isTimeCovered(), mergeRecent(), replayFetchToMs(), countdown, latest (+145 more)
 
 ### Community 5 - "gbp_h1_uptrend_mit_LQ_sweep_LONG_SETUP.ts"
 Cohesion: 0.03
@@ -387,88 +344,88 @@ Cohesion: 0.04
 Nodes (55): p2Pivot1, p2Pivot10, p2Pivot11, p2Pivot12, p2Pivot13, p2Pivot14, p2Pivot15, p2Pivot16 (+47 more)
 
 ### Community 7 - "MilkyMetaTraderBalances.vue"
-Cohesion: 0.07
-Nodes (45): activeAccount, activeSnapshot, brokerAge, executionLabel, executionReady, limitsTitle(), money(), props (+37 more)
+Cohesion: 0.11
+Nodes (33): activeAccount, activeSnapshot, brokerAge, executionLabel, executionReady, limitsTitle(), props, rows (+25 more)
 
 ### Community 8 - "setup1ParityGuard.test.js"
 Cohesion: 0.08
-Nodes (40): deviates, props, usePriceChartTradeSetups(), clearUnlessHeld(), computeTradeSetups(), fetchM5Candles(), fetchTrendAnalysisM5History(), invalidate() (+32 more)
+Nodes (38): deviates, props, usePriceChartTradeSetups(), clearUnlessHeld(), computeTradeSetups(), fetchM5Candles(), fetchTrendAnalysisM5History(), invalidate() (+30 more)
 
 ### Community 9 - "PLAN: M5-Trend algorithmisieren"
 Cohesion: 0.06
 Nodes (30): 1. `period * 3600` ist die einzige harte H1-Annahme, 2. Perioden-Wahl — die eigentliche Designfrage, 3. Fenster-Anker — geklaert, Analogie traegt, 4. Pivot-Kappung — kein Volumen-, sondern ein Nachvollziehbarkeitsproblem, 5. Wo der M5-Trend hin wirkt, Abweichung vom Trockenlauf oben — Phasen mit dem echten Code, Anker-Korrektur, Befund: der bestehende Algo läuft auf M5-Kerzen bereits (+22 more)
 
 ### Community 10 - "dobLqSweepPoi.js"
-Cohesion: 0.10
-Nodes (25): causalLqSweepPoi(), couple(), LQ_COUPLING_MAX_OB1_SECONDS, rulesFor(), sideOf(), causalLs(), DOB_LQ_MATCH_LEVELS, dobLqAdjacentMax() (+17 more)
+Cohesion: 0.06
+Nodes (45): causalLqSweepPoi(), couple(), LQ_COUPLING_MAX_OB1_SECONDS, rulesFor(), sideOf(), causalLs(), DOB_LQ_MATCH_LEVELS, dobLqAdjacentMax() (+37 more)
 
-### Community 11 - "applyMarketStructurePivot"
-Cohesion: 0.08
-Nodes (33): withCandleCloseWindow(), buildM1PivotState(), chainAt(), applyInnerMarketStructurePivot(), applyMarketStructurePivot(), initMarketStructureState(), RANGE_FIB_MIN_PP_DISTANCE_PIPS, chochConfirmedState() (+25 more)
+### Community 11 - "src/marketStructureAnalysis.ts"
+Cohesion: 0.04
+Nodes (83): CloseCandle, CloseQuery, closesPastLevel(), orderedCalls, withCandleCloseWindow(), countUpTo(), createM5StructurePrefixChainResolver(), chainAt() (+75 more)
 
 ### Community 12 - "DobStatistik.vue"
 Cohesion: 0.03
-Nodes (125): berlinWeekday(), configTp(), robustness, emit, props, dialog, emit, note (+117 more)
+Nodes (126): berlinWeekday(), configTp(), robustness, emit, props, dialog, emit, note (+118 more)
 
 ### Community 13 - "DR-Reichweite — was taugen die erkannten Setups?"
-Cohesion: 0.10
-Nodes (21): Aktueller FXCM-Stand: 2025 und 2026, Definitionen, Die Filter, DR-Reichweite — was taugen die erkannten Setups?, Enge der DR — warum beide Einheiten nötig sind, find_targets, FVG-Größe — der stärkste Einzelfilter, den wir bisher gemessen haben, Gegenkraft — teilweise gekippt (+13 more)
+Cohesion: 0.12
+Nodes (16): Aktueller FXCM-Stand: 2025 und 2026, Definitionen, DR-Reichweite — was taugen die erkannten Setups?, Enge der DR — warum beide Einheiten nötig sind, find_targets, FVG-Größe — der stärkste Einzelfilter, den wir bisher gemessen haben, Grenzen, Historische Befunde vor dem FXCM-Wechsel (+8 more)
 
 ### Community 14 - "trades.js"
-Cohesion: 0.11
-Nodes (28): chartObjectItem(), refresh(), useTscRange(), closeJournal(), load(), openJournal(), refresh(), loadPrivateJournalPages() (+20 more)
+Cohesion: 0.04
+Nodes (62): chartObjectId(), chartObjectItem(), chartObjectItemId(), chartObjectRoleTarget(), primitiveIds, registerChartObjectType(), types, body (+54 more)
 
 ### Community 15 - "ChartDebugger.vue"
 Cohesion: 0.06
-Nodes (54): CASE_GROUPS, CASE_WINDOW_SECONDS, caseInstrument(), caseSteps(), CHART_DEBUGGER_CASES, evaluateCase(), expectationOf(), expectedText() (+46 more)
+Nodes (40): CASE_GROUPS, caseInstrument(), chartDebuggerFvgZones(), chartDebuggerOpponentZones(), chartDebuggerReactionZones(), fvgZone(), dobChangeTimes(), DOUBLE_ORDER_BLOCK_DEFAULT_OPTIONS (+32 more)
 
 ### Community 16 - "package.json"
 Cohesion: 0.06
 Nodes (31): lightweight-charts, dependencies, lightweight-charts, @supabase/supabase-js, vue, vue-router, devDependencies, typescript (+23 more)
 
-### Community 17 - "fxcmCandles.ts"
-Cohesion: 0.09
-Nodes (18): CORS_HEADERS, ExistingPivotRow, INSTRUMENTS, headers, fetchForexBatch(), DB_READ_PAGE_SIZE, ArchivableCandle, readForexCandlesArchiveFrom() (+10 more)
+### Community 17 - "lsReactionTradeSetups.ts"
+Cohesion: 0.08
+Nodes (26): CORS_HEADERS, ExistingPivotRow, INSTRUMENTS, headers, fetchForexBatch(), ArchivableCandle, readForexCandlesArchiveFrom(), CLOSED_BAR_SECONDS (+18 more)
 
 ### Community 18 - "tradeSetupSourceSnapshot.js"
-Cohesion: 0.09
-Nodes (38): cases, db, edge, inserted, mutations, ob, pivot, setup (+30 more)
+Cohesion: 0.13
+Nodes (30): cases, db, edge, inserted, mutations, ob, pivot, setup (+22 more)
 
 ### Community 19 - "forexCandles.ts"
-Cohesion: 0.08
-Nodes (30): fetchAllRows(), getForexCandlesArchiveUpTo(), fetchLiveForexCandles(), fetchLiveForexCandlesOnce(), isRetryable(), ALL_BARS, backfillOne(), Bar (+22 more)
+Cohesion: 0.11
+Nodes (20): getForexCandlesArchiveUpTo(), fetchLiveForexCandles(), fetchLiveForexCandlesOnce(), isRetryable(), ALL_BARS, backfillOne(), Bar, BARS (+12 more)
 
 ### Community 20 - "_shared/sessionOccurrences.js"
-Cohesion: 0.06
-Nodes (44): berlinOffsetMinutes(), berlinOffsetFromSec(), forbiddenSessionAt(), SessionDangerConfig, berlinOffsetFromSec(), HighLowSession, IgnoreLiquiditySession, markHtfObCandles() (+36 more)
+Cohesion: 0.10
+Nodes (30): berlinOffsetMinutes(), berlinOffsetFromSec(), forbiddenSessionAt(), SessionDangerConfig, ALL_DAYS, attachRangeExtremes(), bonusLabelForPivot(), buildSessionContextLookup() (+22 more)
 
 ### Community 21 - "positive"
 Cohesion: 0.10
 Nodes (23): Broker, Offizielle MT5-Schnittstelle; keine Zugangsdaten in Aufträgen oder Logs., positive(), Brokerunabhängige Prüfung und dauerhaftes Versandjournal., volume_for_risk(), position_lifecycle(), Nur Brokerdaten abgleichen; niemals einen Handelsauftrag erneut senden., reconcile_fill() (+15 more)
 
 ### Community 22 - "milkyMetaTraderStatistics.js"
-Cohesion: 0.17
-Nodes (16): result, amount(), berlin, closedBrokerTrades(), commissionTypes, costTypes, dealCommission(), filterBrokerTrades() (+8 more)
+Cohesion: 0.18
+Nodes (15): result, amount(), berlin, closedBrokerTrades(), commissionTypes, costTypes, dealCommission(), positionCommission() (+7 more)
 
-### Community 23 - "doubleOrderBlocks.js"
-Cohesion: 0.07
-Nodes (37): caseHold(), evaluateDoubleOrderBlockPriceGap(), evaluateDoubleOrderBlockRetestDay(), detectDoubleOrderBlocks(), firstRetestHoldAnchor(), firstRetestHoldAnchorOf(), firstRetestHoldHistory(), NEAR_TOUCH_ROLES (+29 more)
+### Community 23 - "src/orderBlockDetection.js"
+Cohesion: 0.05
+Nodes (44): base, candles, data, iso(), rows, zones, base, candles (+36 more)
 
 ### Community 24 - "ctrader/client.ts"
 Cohesion: 0.11
 Nodes (26): CORS_HEADERS, authAccount(), authenticate(), cachedSymbolIds, Candle, concat(), connectWithTimeout(), CTraderConnection (+18 more)
 
-### Community 25 - "trading-monitor-mcp/index.ts"
-Cohesion: 0.08
-Nodes (37): toPips(), postChartAnnotations(), isExecutionId(), historyRefreshState(), buildServer(), MCP_TOKEN, json(), ACCOUNT_SELECTION_ERRORS (+29 more)
+### Community 25 - "dataSnapshot.ts"
+Cohesion: 0.07
+Nodes (53): isBoxInvalidated(), createDealingRange(), deleteDealingRange(), fetchActiveTscRangeId(), fetchDealingRangeCockpit(), findRecentTradeSetupIdsByKey(), getLatestDailyStructureStartTime(), getOpenOppositeDealingRanges() (+45 more)
 
 ### Community 26 - "tradeIntake.js"
-Cohesion: 0.07
-Nodes (43): evidenceKey(), useDoubleOrderBlockConfirmations(), save(), useSetupConfirmations(), save(), setupInvalidationTarget(), isOrderBlockEdgeSweep(), addConfirmationToTrade() (+35 more)
+Cohesion: 0.08
+Nodes (41): evidenceKey(), useDoubleOrderBlockConfirmations(), save(), useSetupConfirmations(), save(), save(), setupInvalidationTarget(), addConfirmationToTrade() (+33 more)
 
 ### Community 27 - "db.ts"
-Cohesion: 0.05
-Nodes (68): assertChartObject(), addPinDoubleOrderBlock(), addPinEntry(), addPinM5LiquidityEntry(), addPinM5ObEntry(), addPinRsiDivergenceEntry(), addTradeConfirmation(), AddTradeConfirmationArgs (+60 more)
+Cohesion: 0.04
+Nodes (85): assertChartObject(), DB_READ_PAGE_SIZE, fetchAllRows(), addPinDoubleOrderBlock(), addPinEntry(), addPinM5LiquidityEntry(), addPinM5ObEntry(), addPinRsiDivergenceEntry() (+77 more)
 
 ### Community 28 - "lauf"
 Cohesion: 0.16
@@ -478,89 +435,89 @@ Nodes (15): ev(), Erwartungswert in R ueber die ENTSCHIEDENEN DRs (Treffer oder 
 Cohesion: 0.22
 Nodes (4): plan(), position(), TargetBrokerTests, TargetEngineTests
 
-### Community 30 - "src/candleCloseWindow.ts"
-Cohesion: 0.20
-Nodes (3): CloseCandle, CloseQuery, orderedCalls
+### Community 30 - "doubleOrderBlocks.js"
+Cohesion: 0.11
+Nodes (34): CASE_WINDOW_SECONDS, caseHold(), caseSteps(), CHART_DEBUGGER_CASES, evaluateCase(), expectationOf(), expectedText(), FIXTURES (+26 more)
 
 ### Community 31 - "cssColor"
-Cohesion: 0.04
-Nodes (75): cssColor(), cssColorScaled(), hexToRgba(), chartEventBarTime(), chartEventCoordinate(), chartObjectCoordinate(), lineWidth(), snapToBarTime() (+67 more)
+Cohesion: 0.03
+Nodes (74): Two Runtimes, One Algorithm Set (Deliberate Duplication), cssColor(), cssColorScaled(), currentColorKey(), hexToRgba(), LEGACY_COLOR_KEYS, syncFromRemote(), drawIconLabel() (+66 more)
 
-### Community 32 - "tradeSetupSimulationRepository.js"
-Cohesion: 0.19
-Nodes (14): restoreChecklistObservationChecks(), metadata(), project(), paths, SIMULATION_REVIEW_METADATA_FIELDS, simulationReviewMetadata(), simulationReviewMetadataProjection(), createSimulationRepository() (+6 more)
+### Community 32 - "snapToBarTime"
+Cohesion: 0.07
+Nodes (17): chartEventBarTime(), chartEventCoordinate(), chartObjectCoordinate(), snapToBarTime(), DivergenceLinePaneView, DivergenceLinePrimitive, DivergenceLineRenderer, mergePinnedDivergences() (+9 more)
 
 ### Community 33 - "marketStructureAnalysisBeforePerformanceRound2.ts"
+Cohesion: 0.16
+Nodes (31): CloseCandle, closesPastLevel(), orderedCalls, withCandleCloseWindow(), advanceNestedTrend(), applyInnerMarketStructurePivot(), applyInnerMarketStructurePivotCore(), applyMarketStructurePivot() (+23 more)
+
+### Community 34 - "reads.ts"
+Cohesion: 0.06
+Nodes (57): getForexCandlesArchive(), getJournal(), getNewsEvents(), getTradingAccounts(), getTradingSchedule(), computeEma(), DayWindow, fetchM5WithWarmup() (+49 more)
+
+### Community 35 - "mt5History.ts"
 Cohesion: 0.14
-Nodes (34): CloseCandle, closesPastLevel(), orderedCalls, withCandleCloseWindow(), advanceNestedTrend(), applyInnerMarketStructurePivot(), applyInnerMarketStructurePivotCore(), applyMarketStructurePivot() (+26 more)
+Nodes (14): historyRefreshState(), readHistoryPage(), readHistorySync(), readHistoryJournalLinks(), historyRefreshAction(), readImportedTrades(), id, journalInput (+6 more)
 
-### Community 34 - "rsiDivergenceStats.ts"
-Cohesion: 0.09
-Nodes (38): buildDivergenceEntry(), collectDivergenceHistory(), computeRsi(), DEFAULT_DIVERGENCE_FRACTAL_PERIOD, DEFAULT_DIVERGENCE_HISTORY_COUNT, DEFAULT_DIVERGENCE_LOOKBACK_BARS, DEFAULT_RSI_PERIOD, detectRsiDivergence() (+30 more)
+### Community 36 - "candleCache.js"
+Cohesion: 0.17
+Nodes (13): cachedCandlesUpTo(), cacheKey(), fetchCandlesCached(), getCachedCandles(), hasLargeCandleGap(), mergeCandles(), openDb(), safeCompleteUpTo() (+5 more)
 
-### Community 35 - "runner.mjs"
-Cohesion: 0.05
-Nodes (60): diagnostics, requestDiagnostic(), requestJson(), transportCategories, archiveClient(), candles(), coverage(), get() (+52 more)
-
-### Community 36 - "countertrendLifecycle.js"
-Cohesion: 0.07
-Nodes (26): countertrendLifecycleEnd(), countertrendRangeCourse(), evaluateCountertrendLifecycle(), evaluateCountertrendLifecycleBeforeRetest(), evaluateCountertrendPriceLifecycle(), evaluateDoubleOrderBlockOutcome(), setup1RecognitionTime(), candleTouchesPrice() (+18 more)
-
-### Community 37 - "tradeSetupSnapshotStorage.js"
-Cohesion: 0.15
-Nodes (20): fileHash(), verify(), prepareSimulationPublication(), records(), size(), verify(), decodeSnapshotStructures(), decodeValues() (+12 more)
+### Community 37 - "useDashboardMmt.js"
+Cohesion: 0.14
+Nodes (13): useDashboardMmt(), selectAccount(), HTTP_BACKGROUND, createMilkyMetaTraderClient(), messages, readMilkyMetaTraderKey(), privateJournalApi(), isTargetPlanRejection() (+5 more)
 
 ### Community 38 - "DailyStopEngine"
 Cohesion: 0.12
 Nodes (10): market_close_request(), Ein gemeinsamer Close-Request für Teilziele und Tagesstopp, immer per…, DailyStopEngine, Cloud-Claim plus dauerhaftes lokales Journal: ein unbekannter Close wird…, GuardBroker, Notfallaufträge betreffen auch manuelle Positionen; kein Magic-Filter darf…, Cloud, command() (+2 more)
 
-### Community 39 - "liquidity.js"
-Cohesion: 0.04
-Nodes (83): Two Runtimes, One Algorithm Set (Deliberate Duplication), AgeTier, classifyAge(), MAJOR_MIN_SECONDS, MINOR_MAX_SECONDS, ageReferenceTime(), businessSecondsBetween(), computeNextReplayTime() (+75 more)
+### Community 39 - "usePriceChartLiquidity.js"
+Cohesion: 0.12
+Nodes (26): openAntiConfluencePicker(), usePriceChartLiquidity(), attachBonus(), dispose(), getCurrentLiquidityLevels(), refresh(), liquidityLevelNaturalKey(), filterRelevantLevels() (+18 more)
 
 ### Community 40 - "tradeSetup.ts"
 Cohesion: 0.07
-Nodes (39): TRADE_SETUP_DETECTOR_VERSION, LiquidityLevel, LiveSetup1, DEFAULT_TRADE_SETUP_PARAMS, DetectedTradeSetup, detectSetupObs, detectTradeSetup(), detectTradeSetups (+31 more)
+Nodes (41): LIQUIDITY_MAX_RELEVANT, TRADE_SETUP_DETECTOR_VERSION, LiquidityLevel, liquidityTouch, OrderBlockLiquidityLevel, SourceOb, LiveSetup1, DEFAULT_TRADE_SETUP_PARAMS (+33 more)
 
-### Community 41 - "useTradeSetup2History"
-Cohesion: 0.12
-Nodes (19): snapshotView, snapshotView, deduplicate(), useTradeSetup2History(), click(), refresh(), select(), selectRoute() (+11 more)
+### Community 41 - "mmtUiLifetimes.test.js"
+Cohesion: 0.15
+Nodes (14): changeSections, groups, invalidateMmtPlans(), invalidateMmtUi(), listeners, notifyMmtWrite(), planListeners, subscribeMmtUiInvalidation() (+6 more)
 
-### Community 42 - "tradeSetupChecklistSweeps.js"
-Cohesion: 0.16
-Nodes (20): orderBlockFollowsSweep(), detectSweepRetestSources(), compareSweepAge(), sweepAgeSec(), collectChecklistH1Sweeps(), refineChecklistH1Sweeps(), detectChecklistReactions(), sameChecklistSweep() (+12 more)
+### Community 42 - "dailyStopContract.js"
+Cohesion: 0.18
+Nodes (11): assertDailyStopSnapshot(), evaluateDailyStop(), finite(), guardCommandsForExposure(), tradingDay(), validateGuardExposure(), now, window (+3 more)
 
-### Community 43 - "biasCheck.ts"
-Cohesion: 0.09
-Nodes (34): AgeTier, businessSecondsBetween(), classifyAge(), computeSweepAgeHours(), MAJOR_MIN_HOURS, MAJOR_MIN_SECONDS, MINOR_MAX_HOURS, MINOR_MAX_SECONDS (+26 more)
+### Community 43 - "findAntiConfluenceCandidates.js"
+Cohesion: 0.10
+Nodes (32): AgeTier, businessSecondsBetween(), classifyAge(), computeSweepAgeHours(), MAJOR_MIN_HOURS, MAJOR_MIN_SECONDS, MINOR_MAX_HOURS, MINOR_MAX_SECONDS (+24 more)
 
 ### Community 44 - "obReactionGraph.js"
-Cohesion: 0.09
-Nodes (49): chartDebuggerFvgZones(), chartDebuggerOpponentZones(), chartDebuggerReactionZones(), fvgZone(), dobPairGraph(), GATE_STATUS, GATES, reactionGate() (+41 more)
+Cohesion: 0.12
+Nodes (41): dobPairGraph(), GATE_STATUS, GATES, reactionGate(), VARIANT_TEXT, adjective(), attemptHistory(), bCheckNode() (+33 more)
 
-### Community 45 - "applySimulationCommission"
-Cohesion: 0.15
-Nodes (14): COUNTERTREND_RANGE_COURSE_VERSION, groupResults(), latestCompletedRun(), compactSnapshot(), compileSimulationStatistics(), projectionDataset(), projectSimulationStatistics(), applySimulationCommission() (+6 more)
+### Community 45 - "useMmtExitEditor.js"
+Cohesion: 0.23
+Nodes (16): draftKey(), messages, stateNames, useMmtExitEditor(), add(), changeRiskMode(), initTargets(), refresh() (+8 more)
 
 ### Community 46 - "marketStructureAnalysis Rules Overview"
 Cohesion: 0.22
 Nodes (15): Arbitrary Nesting Depth (2026-08-09), Rendering Rules (renderMarketStructureAnalysis), marketStructureAnalysis Rules Overview, Docht-vs-Bruch (Wick vs Close-Break) Unification, Standalone Downtrend Detection/Invalidation, Fibonacci Level (computeFibLevels/collectFibLevels), Inner-Pivots (Period 2) Fast Pre-Detection, LQ-Sweep Classification (markLqSweeps) (+7 more)
 
 ### Community 47 - "Laniakea Persona Command (/l)"
-Cohesion: 0.11
-Nodes (21): 00-trading-steps.md Entry Point, Laniakea Persona Command (/l), trading/claude-project-instructions.md, trading-runs Relative Link Path Convention, 00-trading-steps.md#visuelle-antworten-chart-annotationen, 06-anti-confluence.md, glossar.md Consistency Check, kontext-ausführung.md (+13 more)
+Cohesion: 0.13
+Nodes (18): 00-trading-steps.md Entry Point, Laniakea Persona Command (/l), trading/claude-project-instructions.md, trading-runs Relative Link Path Convention, 00-trading-steps.md#visuelle-antworten-chart-annotationen, 06-anti-confluence.md, glossar.md Consistency Check, kontext-ausführung.md (+10 more)
 
 ### Community 48 - "poi-watcher/index.ts"
-Cohesion: 0.09
-Nodes (26): FOREX_H1_LOOKBACK_CANDLES, TRADE_SETUP_M5_CANDLE_LIMIT, unprocessedTimeframes(), fmt(), InstrumentConfig, INSTRUMENTS, isInWindows(), LIQUIDITY_TIMEFRAMES (+18 more)
+Cohesion: 0.08
+Nodes (30): FOREX_H1_LOOKBACK_CANDLES, TRADE_SETUP_M5_CANDLE_LIMIT, unprocessedTimeframes(), fmt(), InstrumentConfig, INSTRUMENTS, isInWindows(), LIQUIDITY_TIMEFRAMES (+22 more)
 
 ### Community 49 - "fachdoku-router/SKILL.md"
-Cohesion: 0.11
-Nodes (19): Fachdoku-Router, Autosave vs Manual Copy Separation, .debug/metadata.json Snapshot, Debug-Metadata-Panel Notes, News Events Seed Workflow (ForexFactory Screenshot), News Events Seeding Notes, news_events Consumption (No-Go + Chart Markers), Settings-Sync Notes (+11 more)
+Cohesion: 0.12
+Nodes (16): Fachdoku-Router, Autosave vs Manual Copy Separation, .debug/metadata.json Snapshot, Debug-Metadata-Panel Notes, News Events Seed Workflow (ForexFactory Screenshot), News Events Seeding Notes, news_events Consumption (No-Go + Chart Markers), Settings-Sync Notes (+8 more)
 
-### Community 50 - "evidence.js"
-Cohesion: 0.08
-Nodes (33): createLiveEvidence(), record(), iso(), checkpointEvidence(), EVIDENCE_REQUEST_BYTES, canonical(), evidenceHash(), priceInputHash() (+25 more)
+### Community 50 - "dobTradeKey"
+Cohesion: 0.20
+Nodes (10): root, root, root, SCHEMES, root, WINDOWS, root, dobTradeKey() (+2 more)
 
 ### Community 51 - "drMerkmale.py"
 Cohesion: 0.27
@@ -570,21 +527,21 @@ Nodes (4): gruppiere_drs(), messe_drs(), Eine DR = ein M5-OB, Zeilen desselben O
 Cohesion: 0.06
 Nodes (31): busy, clearPending(), confirm(), confirmation, direction, durationMinutes, emit, error (+23 more)
 
-### Community 53 - "src/instrumentConfig.js"
-Cohesion: 0.09
-Nodes (38): counterZones(), formatPips(), MEASURE_COLOR, measureDrawing(), pips(), riskPips, labelMitQuote(), PIP_BAENDER (+30 more)
+### Community 53 - "rScale.js"
+Cohesion: 0.13
+Nodes (26): labelMitQuote(), PIP_BAENDER, pipQuote(), quoteAusBaendern(), QUOTEN_HERKUNFT, R_BAENDER, rQuote(), strategyDistance() (+18 more)
 
 ### Community 54 - "useMmtUiData"
-Cohesion: 0.10
-Nodes (36): apiForNativePosition(), changeSections, groups, pending(), useMmtUiData(), changed(), clear(), desired() (+28 more)
+Cohesion: 0.24
+Nodes (21): apiForNativePosition(), pending(), useMmtUiData(), changed(), clear(), desired(), merge(), probe() (+13 more)
 
 ### Community 55 - "PLAN: DR-Statistik in der UI anzeigen"
 Cohesion: 0.13
 Nodes (15): Beide Leitern nach festem Risiko-Band, Definitionen (nicht neu herleiten), Die Falle: Path B hat kein echtes Invalidierungslevel — ERLEDIGT 20.09.2026, Die Zahlen (Stand 23.09.2026, n=3179), Grenzen, die in die Anzeige gehören, Idee: wie wir den Trend doch noch dazubekommen, PLAN: DR-Statistik in der UI anzeigen, Reihenfolge (+7 more)
 
-### Community 56 - "formatDatedTime"
-Cohesion: 0.10
-Nodes (30): formatDatedTime(), currentNewsNoGo(), INSTRUMENT_CURRENCIES, NEWS_NOGO_WINDOW_MINUTES, newsEventsForInstrument(), newsEventsInWindow(), supportsNewsInstrument(), newsCalendar (+22 more)
+### Community 56 - "newsEvents.js"
+Cohesion: 0.24
+Nodes (11): usePriceChartSessionsAndNews(), refreshNewsMarkers(), currentNewsNoGo(), INSTRUMENT_CURRENCIES, NEWS_NOGO_WINDOW_MINUTES, newsEventsForInstrument(), newsEventsInWindow(), supportsNewsInstrument() (+3 more)
 
 ### Community 57 - "useMmtBatchEntrySearch.js"
 Cohesion: 0.12
@@ -594,61 +551,61 @@ Nodes (27): emit, props, {role,riskMode,duration,rows,busy,error,unresolved,sele
 Cohesion: 0.12
 Nodes (8): TP-Änderungen und Teilcloses adressieren immer ein konkretes Broker-…, same(), TargetBroker, Serverreservierung plus SQLite-Ergebnisjournal: unbekannte Teilcloses werden…, TargetEngine, exit_plan(), SplitStopBrokerTests, SplitStopEngineTests
 
-### Community 59 - "closedChecklistCandles"
-Cohesion: 0.04
-Nodes (88): closedCandleEnd(), usePriceChartM1Structure(), load(), markUpdating(), render(), renderNow(), updateContext(), dealingRangeConfirmedAt() (+80 more)
+### Community 59 - "computeRangesPivots"
+Cohesion: 0.07
+Nodes (43): isCandleAppend(), createChartStructureCalculator(), calculate, dobEntryM1Structure(), M5_PERIODS, fmtDateTime(), lsReactionStructureOverlay(), buildM1Structure() (+35 more)
 
 ### Community 60 - "DobEntryM1Section.vue"
-Cohesion: 0.05
-Nodes (49): chartEl, current, data, draw(), drawStructure(), error, GROUPS, inserted (+41 more)
+Cohesion: 0.07
+Nodes (37): chartEl, current, data, error, GROUPS, inserted, kind, lead (+29 more)
 
 ### Community 61 - "fmtPrice"
-Cohesion: 0.03
-Nodes (66): candidateLabel(), candidatePrice(), emit, mergedCandidates, precision, props, bearish, colors (+58 more)
+Cohesion: 0.04
+Nodes (81): AgeTier, classifyAge(), MAJOR_MIN_SECONDS, MINOR_MAX_SECONDS, chartObjectDisplayLabel(), roleItemHead(), businessSecondsBetween(), computeNextReplayTime() (+73 more)
 
 ### Community 62 - "MilkyMetaTraderStatistics.vue"
 Cohesion: 0.09
-Nodes (22): {asset,from,to,outcomes,selectedWeek,offset,extremeLimit,view,summary,page,series,loading,pageLoading,seriesLoading,refreshing,error,selectedAccounts,weeks,weekIndex,week,refresh}, assets, breakdown, commission, coverage, emit, excluded, fees (+14 more)
+Nodes (23): {asset,from,to,outcomes,selectedWeek,offset,extremeLimit,view,summary,page,series,loading,pageLoading,seriesLoading,refreshing,error,selectedAccounts,weeks,weekIndex,week,refresh}, assets, breakdown, commission, coverage, emit, excluded, fees (+15 more)
 
 ### Community 63 - "useTradePositionForm.js"
-Cohesion: 0.10
-Nodes (24): berlinDatetimeInput(), parseBerlinDatetimeInput(), usePositionExitDate(), empty(), fromTrade(), names, numeric, useTradePositionForm() (+16 more)
+Cohesion: 0.14
+Nodes (18): berlinDatetimeInput(), parseBerlinDatetimeInput(), usePositionExitDate(), empty(), fromTrade(), names, numeric, useTradePositionForm() (+10 more)
 
-### Community 64 - "patternLocalSweepAgeFrozen.integration.mjs"
-Cohesion: 0.10
-Nodes (18): anchor, archive, [archiveArg,runtimeArg], check, common, context, current, directory (+10 more)
+### Community 64 - "MmtDailyStopStatus.vue"
+Cohesion: 0.15
+Nodes (12): activeCommands, hp, labels, money(), props, ready, stop, dailyHealth() (+4 more)
 
 ### Community 65 - "compilerOptions"
 Cohesion: 0.11
 Nodes (17): src/marketStructureAnalysis.ts, src/marketStructureRendering.ts, src/pivotMarkers.ts, test/tdd_mit_claude/ranges/tdd_mit_claude.ts, compilerOptions, allowImportingTsExtensions, allowJs, checkJs (+9 more)
 
 ### Community 66 - "mmtTargetDrafts.js"
-Cohesion: 0.07
-Nodes (61): draftKey(), messages, stateNames, useMmtExitEditor(), add(), changeRiskMode(), initTargets(), refresh() (+53 more)
+Cohesion: 0.23
+Nodes (21): addStopDraft(), addTargetDraft(), changeTargetShare(), dirtyLeg(), drafts, entryDraftLines(), listKey(), moveTargetDraft() (+13 more)
 
-### Community 67 - "berlinTime.ts"
-Cohesion: 0.11
-Nodes (28): berlinDateStrFor(), berlinDateTimeStrFor(), DATE_FORMATTER, OFFSET_FORMATTER, TIME_FORMATTER, BERLIN_HM_FORMATTER, BERLIN_WEEKDAY_FORMATTER, berlinWeekdayAndMinutes() (+20 more)
+### Community 67 - "biasCheck.ts"
+Cohesion: 0.10
+Nodes (34): berlinDateStrFor(), berlinDateTimeStrFor(), berlinDayRangeUtcMs(), DATE_FORMATTER, OFFSET_FORMATTER, TIME_FORMATTER, berlinWeekdayAndMinutes(), WeekdayGroup (+26 more)
 
 ### Community 68 - "candlePatterns.js"
 Cohesion: 0.27
-Nodes (10): body(), candleDirection(), candleHammer(), candlePatternsIn(), candleStar(), HAMMER_MAX_BODY, HAMMER_MAX_OTHER_WICK, HAMMER_MIN_WICK (+2 more)
+Nodes (9): body(), candleHammer(), candlePatternsIn(), candleStar(), HAMMER_MAX_BODY, HAMMER_MAX_OTHER_WICK, HAMMER_MIN_WICK, STAR_MAX_MIDDLE_BODY (+1 more)
 
 ### Community 69 - "AGENTS.md"
 Cohesion: 0.13
 Nodes (13): Architecture, Commands, Conventions, Forex candle data: FXCM ForexConnect, Frontend data flow (`PriceChart.vue`), Gotchas, graphify, "Laniakea" persona (`/l`) (+5 more)
 
 ### Community 70 - "DashboardMmt.vue"
-Cohesion: 0.06
-Nodes (30): accountFor(), afterSubmit(), ambiguity, apiFor(), emit, entryDisabledReason, lastResult, managedPositions (+22 more)
-
-### Community 71 - "tradeSetup2Publish.mjs"
-Cohesion: 0.13
-Nodes (23): records(), openPublicationPostgres(), PUBLICATION_READ_BATCH_SIZE, readPublicationCatalog(), readRows(), recordGroups(), savePublicationRecords(), flush() (+15 more)
-
-### Community 72 - "countertrendScan.js"
 Cohesion: 0.07
-Nodes (43): createClosedCandlePrefix(), scanCountertrendWindow(), COUNTERTREND_SCAN_STATE_VERSION, countertrendScanState(), validateCountertrendResume(), completeCountertrendSnapshots(), markCountertrendCandles(), naturalSourceFamilyKey() (+35 more)
+Nodes (29): accountFor(), afterSubmit(), ambiguity, apiFor(), brokerPositions, emit, entryDisabledReason, lastResult (+21 more)
+
+### Community 71 - "lsReactionRowVerdicts"
+Cohesion: 0.18
+Nodes (12): lsReactionM5Start(), lsReactionRowVerdicts(), m5Start(), oldestPassedSource(), candles(), fixture(), verdict(), candles() (+4 more)
+
+### Community 72 - "marketPreview.ts"
+Cohesion: 0.27
+Nodes (13): marketPreviewAction(), buildEntrySearchPreview(), buildMarketPreview(), decode(), encode(), key(), signMarketPreview(), verifyMarketPreview() (+5 more)
 
 ### Community 73 - "closed_rows"
 Cohesion: 0.14
@@ -658,9 +615,9 @@ Nodes (13): main(), Begrenzter History-Test ohne Datenbank, Upload oder Handelsr
 Cohesion: 0.10
 Nodes (19): 03.06.2026 · Short · DR#40, 03.08.2026 · Short · DR#27, 07.08.2026 · Long · DR#29, 07.08.2026 · Short · DR#28, 07.08.2026 · Short · DR#30, 10.08.2026 · Short · DR#41, 14.07.2026 · Short · DR#44, 25.08.2026 · Long · DR#46 (+11 more)
 
-### Community 75 - "Statistik.vue"
-Cohesion: 0.08
-Nodes (18): createCheckpointSnapshotLoader(), useSimulationRangeDetails(), useSimulationRangePage(), currentDataset, features, filters, legacySourceHint, loadCheckpointSnapshot (+10 more)
+### Community 75 - "entryRisk.js"
+Cohesion: 0.20
+Nodes (10): formatPips(), MEASURE_COLOR, measureDrawing(), riskPips, ENTRY_RISK_REASON_LABELS, entryRiskScale(), MAX_FOREX_WIDE_STOP_PIPS, M1_FVG_RETEST_PATTERN_VERSION (+2 more)
 
 ### Community 76 - "windows_account_launcher.py"
 Cohesion: 0.12
@@ -668,11 +625,11 @@ Nodes (13): WindowsAccountLauncherTests, HistoryLauncherTests, TestCase, WorkerL
 
 ### Community 77 - "tradeSetupCockpit.ts"
 Cohesion: 0.10
-Nodes (26): trendChain, m5TrendInfo, trendChainDisplay, TrendReaction, RangeTrend, ANTI_CONFLUENCE_COLOR, ANTI_CONFLUENCE_THRESHOLD, AntiConfluence (+18 more)
+Nodes (23): trendChain, m5TrendInfo, trendChainDisplay, TrendReaction, RangeTrend, ANTI_CONFLUENCE_COLOR, ANTI_CONFLUENCE_THRESHOLD, AntiConfluence (+15 more)
 
 ### Community 78 - "doubleOrderBlockRendering.js"
-Cohesion: 0.10
-Nodes (21): nextCandlePollDelay(), useDoubleOrderBlockChart(), clear(), dispose(), draw(), hit(), hover(), load() (+13 more)
+Cohesion: 0.11
+Nodes (19): useDoubleOrderBlockChart(), clear(), dispose(), draw(), hit(), hover(), load(), refresh() (+11 more)
 
 ### Community 79 - "useMmtTargetDrawing"
 Cohesion: 0.23
@@ -683,64 +640,64 @@ Cohesion: 0.20
 Nodes (4): lade_bekannte_level(), lade_setups(), Die simulierten Zeilen tragen keine DB-id -- die Auswertung braucht aber einen…, Schluessel der in liquidity_levels persistierten Level -- die Tabelle fuehrt…
 
 ### Community 81 - "pinContext.js"
-Cohesion: 0.10
-Nodes (42): emit, useDobTradePins(), loadPins(), pinAction(), dobTradePinKey(), addDobTradePin(), addPinChartObEntry(), addPinChartObject() (+34 more)
+Cohesion: 0.13
+Nodes (32): emit, useDobTradePins(), loadPins(), pinAction(), dobTradePinKey(), addDobTradePin(), addPinChartObEntry(), addPinChartObject() (+24 more)
 
 ### Community 82 - "fxcm-feed.md"
-Cohesion: 0.11
-Nodes (13): Betrieb und Abnahme, Gold: normaler Chart, Livefeed und Historie 2026, Preisabstände, Umfang und Daten, Betrieb und Grenzen, Gold H4: begrenzte September-Vorschau, Speicherung und Darstellung, Umfang und Ergebnis (+5 more)
+Cohesion: 0.20
+Nodes (5): Betrieb und Grenzen, Gold H4: begrenzte September-Vorschau, Speicherung und Darstellung, Umfang und Ergebnis, Vorläufige H4-Schwelle
 
-### Community 83 - "setup2PerformanceReplay.mjs"
-Cohesion: 0.11
-Nodes (18): cache, coreFile, directory, fixture, fromTime, input, options, results (+10 more)
+### Community 83 - "src/sessionOccurrences.js"
+Cohesion: 0.24
+Nodes (12): ALL_DAYS, attachRangeExtremes(), bonusLabelForPivot(), buildSessionContextLookup(), contextForPivot(), firstIndexAtOrAfter(), localMidnightUtc(), localWeekday() (+4 more)
 
 ### Community 84 - "AI Capabilities and Limitations Notes"
 Cohesion: 0.18
 Nodes (11): Delegation (4D Framework), Description (4D Framework), Diligence (4D Framework), Discernment (4D Framework), AI Fluency: 4D Framework Notes, AI Capabilities and Limitations Notes, Letter-over-Spirit Failure Mode, Reasoning Drift (+3 more)
 
-### Community 85 - "tradeSetupSimulationStatistics.js"
+### Community 85 - "SessionBandPrimitive"
 Cohesion: 0.14
-Nodes (14): [baseline,replay], result, props, summaries, result, rows, simulationChartReplayTime(), filteredDealingRangeStatistics() (+6 more)
+Nodes (3): SessionBandPaneView, SessionBandPrimitive, SessionBandRenderer
 
 ### Community 86 - "useDrawings.js"
 Cohesion: 0.12
 Nodes (23): removeDrawing(), toggleDrawingVisible(), add(), currentSymbol, dateStr, drawings, flatAnnotations, instrument (+15 more)
 
 ### Community 87 - "marketStructureRendering.ts"
-Cohesion: 0.04
-Nodes (46): usePriceChartMarketStructure(), cancelCalculation(), clearCalculationState(), computeRangesPivotsAndMetadata(), computeRangesPivotsFor(), dispose(), invalidateRendering(), loadOlderM5() (+38 more)
+Cohesion: 0.07
+Nodes (29): Candle, ArrowPaneView, ArrowPrimitive, ArrowRenderer, collectFibLevels(), computeFibLevels(), fibBetween(), FibLevel (+21 more)
 
-### Community 88 - "Trade Setups 2.0: historische Positionen und Statistik"
-Cohesion: 0.18
-Nodes (9): Abnahme, Berechnung, Gemeinsamer Datenvertrag, Historischer Runner, Kommission, Oberfläche und historische Details, Trade Setups 2.0: historische Positionen und Statistik, Ziel und Grenzen (+1 more)
+### Community 88 - "tradingSchedules.js"
+Cohesion: 0.23
+Nodes (10): addWindow(), cloneWindows(), DEFAULT_SCHEDULES, EMPTY_WINDOWS, loadInitial(), removeWindow(), syncFromRemote(), tradingSchedules (+2 more)
 
 ### Community 89 - "twelvedata/client.ts"
 Cohesion: 0.21
 Nodes (11): Candle, fetchCandles(), FetchCandlesOptions, INTERVAL_MAP, requestTimeSeries(), resample(), RESAMPLE_BUCKET_SEC, SUPPORTED_PERIODS (+3 more)
 
 ### Community 90 - "lsReactionContextLoader.js"
-Cohesion: 0.20
-Nodes (11): mergeCandles(), usePriceChartLsReaction(), computeTradeSetups(), fetchM5Candles(), loadLsReactionContext(), LS_REACTION_CONTEXT_COUNTS, LS_REACTION_MAX_M5_HISTORY, lsReactionRequestedBoundary() (+3 more)
+Cohesion: 0.21
+Nodes (10): usePriceChartLsReaction(), computeTradeSetups(), fetchM5Candles(), loadLsReactionContext(), LS_REACTION_CONTEXT_COUNTS, LS_REACTION_MAX_M5_HISTORY, lsReactionRequestedBoundary(), m5HistoryCount() (+2 more)
 
-### Community 91 - "countertrendChecklist.js"
-Cohesion: 0.07
-Nodes (53): antiConfluenceStatus(), checklistObservationRules(), currentAntiConfluenceCheck(), divergenceObservationRule(), H1_COUNTER_DIVERGENCE_RULE, M5_SWEEP_DIVERGENCE_RULE, OBSERVATION_RULE_VERSION, OBSERVATION_STATUS_LABELS (+45 more)
+### Community 91 - "FibTickPrimitive"
+Cohesion: 0.15
+Nodes (3): FibTickPaneView, FibTickPrimitive, FibTickRenderer
 
-### Community 92 - "tradeSetup2Benchmark.mjs"
-Cohesion: 0.12
-Nodes (14): anchors, args, config, coreFile, daily, directory, h1, m1 (+6 more)
+### Community 92 - "usePriceChartCockpit.js"
+Cohesion: 0.19
+Nodes (8): usePriceChartCockpit(), refreshCockpit(), currentSessionDanger(), isForbiddenAt(), computeAntiConfluences(), computeCockpitState(), EURUSD, GBPUSD
 
-### Community 93 - "Trade Setup 2.0 — Trade Setup Checklist"
-Cohesion: 0.18
-Nodes (11): DR 114: Abgleich mit echten historischen Daten, Fachliche Ausrichtung, Festgelegte Oberfläche, Gespeicherte Trade Setups 2.0, Implementationsaufgaben, Prüfbeispiel, Späterer Vergleich, Trade Setup 2.0 — Trade Setup Checklist (+3 more)
+### Community 93 - "findAntiConfluences.js"
+Cohesion: 0.38
+Nodes (11): byDistance(), findAntiConfluenceCandidates(), findAntiConfluenceDivergenceCandidates(), findAntiConfluenceObCandidates(), findAntiConfluenceSweepCandidates(), findInvalidationObCandidates(), inBand(), INDUCEMENT_TIMEFRAMES (+3 more)
 
 ### Community 94 - "MCP-Server: Tiefere Referenz"
-Cohesion: 0.11
-Nodes (19): MCP Auth & Table Permissions, Backfill Scripts, Candle Archive (forex_candles), MCP Server Deployment (Supabase Edge Function), MCP-Server: Tiefere Referenz, get_data_export Tool, get_forex_rsi / get_forex_ema Tools, Single Deno Copy (Dual-Copy Removed) (+11 more)
+Cohesion: 0.18
+Nodes (10): MCP Auth & Table Permissions, Backfill Scripts, Candle Archive (forex_candles), MCP Server Deployment (Supabase Edge Function), MCP-Server: Tiefere Referenz, get_forex_rsi / get_forex_ema Tools, Single Deno Copy (Dual-Copy Removed), Trade-Journal Write Tools (tools/trades.ts) (+2 more)
 
-### Community 95 - "Technische Machbarkeit — geprüft am 27.09.2026"
-Cohesion: 0.25
-Nodes (8): 1. Zeitmodell und automatische Aktualisierung, 2. Liquidity Sweep: Ereignis und Setup-Zuordnung, 3. Wiederverwendung je Checklistenpunkt, 4. M5-Trendphasen: früher anzeigen ist nicht früher erkennen, 5. Weitere geprüfte Zeit- und Datenfallen, 6. Umsetzung und belastbarer Vergleich, 7. Prüfung und spätere Abnahme, Technische Machbarkeit — geprüft am 27.09.2026
+### Community 95 - "liquidity2.js"
+Cohesion: 0.26
+Nodes (9): alternatingPivots(), countBrokenSwings(), detectStrongLiquidityLevels(), LIQUIDITY2_MIN_BROKEN_SWINGS, LIQUIDITY2_MIN_IMPULSE_ATR, measureImpulse(), at(), berlin() (+1 more)
 
 ### Community 96 - "filterTrend.py"
 Cohesion: 0.20
@@ -750,33 +707,33 @@ Nodes (6): lade_trend(), Steht die DR mit dem 1H-Trend oder gegen ihn? uptrend +
 Cohesion: 0.21
 Nodes (15): dr_schluessel(), Stabile Identitaet einer DR ueber Datenstaende hinweg: Richtung + Impuls-Kerze.…, drs_laden(), ergebnis(), ev(), kandidaten(), main(), mcp() (+7 more)
 
-### Community 98 - "Checkliste des ersten Setups"
-Cohesion: 0.14
-Nodes (14): A / #1 — 1-Stunden-Trend, Checkliste des ersten Setups, D / #4 — Targets bestimmen, Darstellung in der Checklist, Darstellung in der Checklist, Fachliche Bedingung, Fachliche Beschreibung, G / #7 — Weitere Confluences (+6 more)
+### Community 98 - "Vegapunk Slimming Results (-86%)"
+Cohesion: 0.18
+Nodes (12): get_data_export Tool, Lana Test Data README, Chronological MCP Tool Call Sequence, Output-too-large Problem, Vegapunk Slimming Results (-86%), marketStructureAnalysis Developer Notes, File Separation: Algorithm vs Rendering, Rules Doc Maintenance Convention (+4 more)
 
 ### Community 99 - "filterGegenkraft.py"
 Cohesion: 0.31
 Nodes (8): Ehrliche Dreiteilung statt einer unvollstaendigen Zuordnung: HTF sicher : in…, sweep_herkunft(), analyse(), build(), konstellation(), -> (reach, t_inval_min|None, t_target_min|None), Welche Gegenkraft-Lage liegt zum Start dieser DR vor? Gefaehrlich ist eine…, walk()
 
-### Community 100 - "SimulationFeatureChips.vue"
-Cohesion: 0.09
-Nodes (18): date(), emit, props, reviews, emit, active, emit, props (+10 more)
+### Community 100 - "SimulationPinFlag.vue"
+Cohesion: 0.43
+Nodes (6): flag, hide(), leave(), place(), show(), tooltip
 
-### Community 101 - "tradeSetup2Derive.mjs"
-Cohesion: 0.07
-Nodes (25): algorithmFiles, allKeys, cache, configuration, controller, coreFile, cpu, derivation (+17 more)
+### Community 101 - "chartColors.test.js"
+Cohesion: 0.17
+Nodes (10): DEFAULT_CHART_COLORS, DEFAULT_CHART_LINE_WIDTHS, allSourceFiles, EXCLUDED_FROM_USAGE_SCAN, fieldsBlocks, SOURCE_EXTENSIONS, SRC_DIR, styleModalFieldKeys (+2 more)
 
 ### Community 102 - "dobSwingStop.test.js"
-Cohesion: 0.11
-Nodes (29): COUNTER_ZONE_LOOKBACK_SECONDS, COUNTER_ZONE_NEAR_ATR, counterZoneHits(), TIMEFRAMES, aggregateCandles(), candlesInWindow(), closedHourAtrResolver(), wilderAtrValues() (+21 more)
+Cohesion: 0.12
+Nodes (26): COUNTER_ZONE_LOOKBACK_SECONDS, counterZoneHits(), candlesInWindow(), hasSwingStop, dobStopText(), dobSwingStopOf(), DOB_INTRADAY_DAY_END, dobIntradayEnd() (+18 more)
 
-### Community 104 - "AlgoWatcher.vue"
-Cohesion: 0.09
-Nodes (26): fetchWatcherProblemHistory(), testPushover(), createWatcherArchive(), labels, watcherArchivedBlock(), watcherArchivedEnd(), watcherEndLabels, berlinHour (+18 more)
+### Community 104 - "doubleOrderBlocks.test.js"
+Cohesion: 0.21
+Nodes (11): days, DROPPED_BY_Q7, find(), livePairs, load(), manifest, OPPOSING_SOURCES, PRE_OPPONENT_CANDIDATES (+3 more)
 
 ### Community 105 - "m1FvgEntrySelection.js"
 Cohesion: 0.11
-Nodes (29): fvgCandleTimes(), tintCandleTimes(), tintFvgCandles(), tintM1FvgCandidates(), tintM1FvgCandle(), tintManualFvgConfirmation(), tintManualFvgConfirmations(), createM1FvgChartSelection() (+21 more)
+Nodes (31): fvgCandleTimes(), tintCandleTimes(), tintFvgCandles(), tintM1FvgCandidates(), tintM1FvgCandle(), tintManualFvgConfirmation(), tintManualFvgConfirmations(), createM1FvgChartSelection() (+23 more)
 
 ### Community 106 - "Lana-Fehlerdiagnose"
 Cohesion: 0.33
@@ -787,8 +744,8 @@ Cohesion: 0.29
 Nodes (7): allowed-tools Skill Config, Context-free Scripts in Skills, Agent Skills Pro Notes, Progressive Disclosure in Skills, Skill Sharing & Troubleshooting, Skills Embedded in Subagents, Skills vs CLAUDE.md vs Hooks vs Subagents
 
 ### Community 108 - "MmtArchivedAccounts.vue"
-Cohesion: 0.16
-Nodes (14): account, archived, gain(), money(), open, props, accountArchiveLabel(), accountAvailability() (+6 more)
+Cohesion: 0.15
+Nodes (16): account, archived, gain(), money(), open, props, accountArchiveLabel(), accountAvailability() (+8 more)
 
 ### Community 109 - "fetch-trend-fixture.mjs"
 Cohesion: 0.38
@@ -803,12 +760,12 @@ Cohesion: 0.48
 Nodes (6): ctraderPeriodFor(), fetchCandles(), fetchInitialCandles(), fetchOlderCandles(), fetchRecentCandles(), PERIOD_MAP
 
 ### Community 112 - "dobGuardrails.js"
-Cohesion: 0.10
-Nodes (44): dobRetestOutlook(), dobTpLine(), rText(), clock(), DOB_TP_WR_MIN_N, dobBlockKey(), dobBlockStats(), dobTpKey() (+36 more)
+Cohesion: 0.05
+Nodes (90): candleDirection(), hasCounterCandles, hasPoiMatch, slAlgoImpacts, dobRetestOutlook(), dobTpLine(), rText(), clock() (+82 more)
 
 ### Community 113 - "DobSetupConfigPanel.vue"
-Cohesion: 0.05
-Nodes (66): minutesToTimeInput(), timeInputToMinutes(), addWindow(), AGE_OPTIONS, candleImpacts, clone(), configSumR(), dirty (+58 more)
+Cohesion: 0.06
+Nodes (40): minutesToTimeInput(), timeInputToMinutes(), addWindow(), AGE_OPTIONS, candleImpacts, clone(), configSumR(), dirty (+32 more)
 
 ### Community 114 - "AI Failure as Property Collision"
 Cohesion: 1.00
@@ -818,9 +775,9 @@ Nodes (6): AI Failure as Property Collision, Knowledge, Next Token Prediction, S
 Cohesion: 0.33
 Nodes (6): MCP Advanced Topics Notes, MCP Advanced: Why Not Relevant Yet, MCP Log & Progress Notifications, MCP Roots, MCP Sampling, MCP Transports (STDIO/StreamableHTTP)
 
-### Community 116 - "detectOrderBlocks"
-Cohesion: 0.04
-Nodes (64): isCandleAppend(), createIncrementalOrderBlockDetector(), advanceOrderBlocks(), detectOrderBlocks(), HTF_FOREX_LABELS, LOWER_TF_LABELS, orderBlockSnapshot(), orderBlockState() (+56 more)
+### Community 116 - "orderBlocks.ts"
+Cohesion: 0.05
+Nodes (53): FOREX_MIN_FVG, FOREX_MIN_FVG_PIPS, instrumentConfig(), obMinimum(), strategyDistance(), Candle, reconstructObLifecycle(), Row (+45 more)
 
 ### Community 117 - "vite.config.js"
 Cohesion: 0.25
@@ -838,9 +795,9 @@ Nodes (17): useJournalTpFinder(), choose(), clear(), select(), createJournalTpCh
 Cohesion: 0.08
 Nodes (24): nextPivot1, nextPivot10, nextPivot11, nextPivot2, nextPivot3, nextPivot4, nextPivot5, nextPivot6 (+16 more)
 
-### Community 124 - "SimulationDrList.vue"
-Cohesion: 0.08
-Nodes (31): emit, error, props, save(), saved, saving, selected, cards (+23 more)
+### Community 124 - "Plan: Sehr Große Dateien Refactoren (PriceChart.vue)"
+Cohesion: 0.18
+Nodes (11): Keep Codebase Clean / ~1000 Line Backstop Convention, liquidity_levels Table, Pip-Distance Server-Side Query Filter, Plan: Sehr Große Dateien Refactoren (PriceChart.vue), Phase 1: Candle-/Zeit-Helfer -> priceChartCandles.js, Phase 3: Liquidity-Merge -> priceChartLiquidity.js, Phase 4: RSI-Divergenz-Pin-Merge, Phase 5: Klick-Hittest-Funktionen (priceChartHitTest.js) (+3 more)
 
 ### Community 125 - "Handbuch-Check"
 Cohesion: 0.40
@@ -850,13 +807,13 @@ Nodes (4): Ergebnis, Handbuch-Check, Prüfpunkte, Wann aufrufen
 Cohesion: 0.29
 Nodes (7): handelsstunden(), merkmale(), Alle Nicht-Preis-Merkmale einer DR aus ihrer Setup-Zeile., Stunden zwischen a und b, Samstag/Sonntag herausgerechnet (wie…, quote(), Statische, reproduzierbare Übersicht der gemessenen FXCM-Reichweiten., table()
 
-### Community 132 - "berlinDateStrFor"
-Cohesion: 0.17
-Nodes (20): berlinDateStrFor(), berlinDayRangeUtcMs(), activeFilter, load(), useJournalDobEntryFinder(), apply(), choose(), clear() (+12 more)
+### Community 132 - "dobEntrySuggestion.js"
+Cohesion: 0.20
+Nodes (15): useJournalDobEntryFinder(), apply(), choose(), clear(), request(), dobAnchorTime(), dobEntrySuggestions(), dobEvaluationTime() (+7 more)
 
 ### Community 133 - "dobCandleCache.mjs"
-Cohesion: 0.12
-Nodes (15): root, TARGETS, dobCandleCache(), DOB_CONFIG_RUN, loadDobConfigTrades(), root, root, PINS (+7 more)
+Cohesion: 0.17
+Nodes (11): dobCandleCache(), PINS, root, root, base, root, SAMPLES, PINS (+3 more)
 
 ### Community 134 - "XAUUSD: begrenzter FXCM-H1-Kontotest, 24.09.2026"
 Cohesion: 0.18
@@ -870,33 +827,33 @@ Nodes (3): Ablauf, Dealing Range anlegen, Warum ein eigener Skill (nicht nur ein
 Cohesion: 0.50
 Nodes (3): { execFileSync }, path, TRADING_REPO
 
-### Community 138 - "useSimulationPins.js"
-Cohesion: 0.10
-Nodes (35): confirmation, dialog, emit, props, removable, removeConfirmed(), sections, useSimulationPins() (+27 more)
+### Community 138 - "ObReactionGraph.vue"
+Cohesion: 0.18
+Nodes (8): colors, detail, LAYOUT, PATHS, props, selected, SIDE, STATUS_TEXT
 
 ### Community 139 - "PinPanel.vue"
-Cohesion: 0.08
-Nodes (34): chartObjectType(), copyStatus, dateFilterActive, effectiveInstruments, emit, filteredEntries, instrumentOptions, noteSaveTimers (+26 more)
+Cohesion: 0.10
+Nodes (31): chartObjectType(), copyStatus, dateFilterActive, effectiveInstruments, emit, filteredEntries, instrumentOptions, noteSaveTimers (+23 more)
 
-### Community 141 - "chartColors.js"
-Cohesion: 0.04
-Nodes (36): chartColors, currentColorKey(), DEFAULT_CHART_COLORS, LEGACY_COLOR_KEYS, resetChartColors(), syncFromRemote(), chartLineWidths, DEFAULT_CHART_LINE_WIDTHS (+28 more)
+### Community 141 - "StyleModal.vue"
+Cohesion: 0.20
+Nodes (8): chartColors, resetChartColors(), chartLineWidths, resetChartLineWidths(), collapsed, emit, GROUPS, resetAll()
 
 ### Community 143 - "dataExport.ts"
+Cohesion: 0.06
+Nodes (62): LIQUIDITY_FRACTAL_PERIOD, markIgnored(), withoutIgnored(), detectLiquidityLevels, filterRelevantLevels, dropLowerTimeframeDuplicates(), isWatchedObTimeframe(), PIP_SIZE (+54 more)
+
+### Community 144 - "lsReactionDebugger.js"
 Cohesion: 0.07
-Nodes (58): createAnalysisSnapshotFetch(), compressed, root, rows, LIQUIDITY_MAX_RELEVANT, withoutIgnored(), detectLiquidityLevels, detectOrderBlockLiquidityLevels (+50 more)
+Nodes (62): berlinOffsetMinutes(), detectLiquidityLevels(), hasUninterruptedSweepReaction(), assessLsReactionSources(), contextEntry(), filterLsReactionCandidates(), LS_REACTION_VERSION, lsReactionChainAt() (+54 more)
 
-### Community 144 - "tradeSetup.js"
-Cohesion: 0.08
-Nodes (61): createIncrementalLiquidityDetector(), obMinimum(), advanceLiquidityTouches(), buildLevel(), confirmedLiquidityLevels(), detectLiquidityLevels(), detectOrderBlockLiquidityLevels(), firstIndexAtOrAfter() (+53 more)
+### Community 145 - "TradesTable.vue"
+Cohesion: 0.20
+Nodes (8): emit, lessonBadges(), OUTCOME_LABEL, props, rangeLabel(), rowStyle(), showCommission, fmtDate()
 
-### Community 145 - "tradeSetupChecklist.js"
-Cohesion: 0.09
-Nodes (25): entryPattern1TargetExclusions(), usesEntryPattern1TargetReplacement(), m1AnchorFromM5(), buildChecklistMarketContext(), evaluateTradeSetupChecklist(), openChecks(), evaluateChecklistCandidates(), finalizeChecklistCandidates() (+17 more)
-
-### Community 146 - "B / #2 — Liquidity Sweep"
-Cohesion: 0.40
-Nodes (5): Anzeige am Prüfbeispiel, B / #2 — Liquidity Sweep, Fachliche Bedingung, Noch zu präzisieren, Technischer Anknüpfungspunkt
+### Community 146 - "priceChartSetup.js"
+Cohesion: 0.27
+Nodes (8): setInstrument(), createPriceChart(), crosshairTimeFormatter(), DAY_MONTH, MONTH_YEAR, priceFormatFor(), tickMarkFormatter(), WEEKDAYS_DE
 
 ### Community 147 - "supabaseRowCapGuard.test.js"
 Cohesion: 0.33
@@ -906,21 +863,21 @@ Nodes (8): ALLOWLIST, blankComments(), findUnbounded(), overCap(), readChain(), 
 Cohesion: 0.33
 Nodes (9): appendSketch(), barTime(), lsAt(), rootWaypoints(), sketchCandles(), sketchSetup(), ROOT_END, run() (+1 more)
 
-### Community 149 - "F / #6 — Uhrzeit"
-Cohesion: 0.40
-Nodes (5): Darstellung in der Checklist, F / #6 — Uhrzeit, News, Session und Handelszeit, Technischer Anknüpfungspunkt
+### Community 149 - "poi-watcher Alert-Cron Notes"
+Cohesion: 0.22
+Nodes (9): Pin Tools (tools/pins.ts), poi-watcher Alert-Cron Notes, poi-watcher 3-Tier Fetch Throttling, UTC-Hours Exception for Refresh Ticks, Cost Optimization: Prompt Caching + Prefiltering, Modellwahl: Kein Automatisches Routing, Serverseitige Variante: Kein Reasoning-Agent, Session-Signale (CronCreate) vs Serverseitige Auto-Analyse (+1 more)
 
-### Community 152 - "usePriceChartChecklist"
-Cohesion: 0.44
-Nodes (9): usePriceChartChecklist(), evaluateAt(), evaluationTime(), m1PrerequisitesAt(), publish(), refresh(), retainedWhileLoading(), scheduleTimeBoundary() (+1 more)
+### Community 152 - "dobTradeSetupsFill.mjs"
+Cohesion: 0.25
+Nodes (6): atrText, DAYS, DRY, root, runId(), RUNS
 
 ### Community 153 - "Plan: Forex-Chart-Objekte Datengrundlage"
-Cohesion: 0.10
-Nodes (23): Keep Codebase Clean / ~1000 Line Backstop Convention, liquidity_levels Table, ob_zones Table, Archive-First Auto-Reload Pattern (Tried, Then Reverted), BTC Scope Removal from Chart-Objects Plan, OB-Zones Canonical FK Consolidation Approach, 1H/4H DB-Read vs Live-Recompute Decision, Four Independent OB Render Passes Problem (+15 more)
+Cohesion: 0.16
+Nodes (16): daily_structure_pivots Table, forex_candles Table, ob_zones Table, Archive-First Auto-Reload Pattern (Tried, Then Reverted), BTC Scope Removal from Chart-Objects Plan, OB-Zones Canonical FK Consolidation Approach, 1H/4H DB-Read vs Live-Recompute Decision, Four Independent OB Render Passes Problem (+8 more)
 
-### Community 154 - "liveWatcherMonth.js"
-Cohesion: 0.11
-Nodes (36): useSimulationComparison(), enrichLiveRuns(), refresh(), liveEvidenceOriginalOrder(), selectLiveEvidenceIndex(), createLiveEvidenceRepository(), M1_FIELDS, identity() (+28 more)
+### Community 154 - "Pip-/Pixel-Schwellwerte Übersicht"
+Cohesion: 0.28
+Nodes (9): HTF_FOREX_MIN_GAP_PIPS Constant, LOWER_TF_MIN_GAP_PIPS Constant, Pip-/Pixel-Schwellwerte Übersicht, MIN_PIXELS_PER_HOUR_FOR_LABELS Constants, PIP_SIZE Constant, RANGE_FIB_MIN_PP_DISTANCE_PIPS Constant, TRADE_SETUP_LS_MAX_DISTANCE_M5 Constant, poi-watcher 4H+1H OB-Zonen-Wächter Edge Function (+1 more)
 
 ### Community 155 - "Entschiedene Design-Fragen"
 Cohesion: 0.20
@@ -930,69 +887,69 @@ Nodes (10): Das Kriterium ist das Sweep-ALTER, nicht die Herkunft — korrigiert
 Cohesion: 0.38
 Nodes (4): SECONDS, validateCandles(), candle, closedAt
 
-### Community 157 - "dobTradeSetupsFill.mjs"
-Cohesion: 0.12
-Nodes (13): atrText, DAYS, DRY, root, runId(), RUNS, CHECK_WEEK, options (+5 more)
+### Community 157 - "dobWinrate.mjs"
+Cohesion: 0.21
+Nodes (7): CHECK_WEEK, options, outDir, root, aggregateDobByMonth(), aggregateDobRoutes(), OUTCOMES
 
-### Community 158 - "dobFixtures.js"
-Cohesion: 0.12
-Nodes (21): DOB_GUARDRAILS_DEFAULT, berlin(), cfg, row(), [nyClose,nyOpen], sql, berlin(), directory (+13 more)
+### Community 158 - "WeekdayToggles.vue"
+Cohesion: 0.31
+Nodes (8): active(), DISPLAY_ORDER, emit, props, toggle(), onDay(), daysOrAll(), WEEKDAY_LABELS
 
-### Community 159 - "tradeSetup2YearRun.mjs"
-Cohesion: 0.09
-Nodes (16): frozenBatchInputs(), client, controller, directory, executionStartedAt, instruments, modelVersions, options (+8 more)
+### Community 159 - "usePriceChartLsReactionLevels.js"
+Cohesion: 0.36
+Nodes (5): drawLsReactionLevels(), usePriceChartLsReactionLevels(), clear(), render(), lsReactionLevelBands()
 
-### Community 160 - "Phase 2: gespeicherte DR-Begriffe (zur Freigabe)"
-Cohesion: 0.40
-Nodes (4): Absicherung, Phase 2: gespeicherte DR-Begriffe (zur Freigabe), Reihenfolge, Vorgeschlagene Änderung nach Freigabe
+### Community 160 - "debugMetadata.js"
+Cohesion: 0.39
+Nodes (7): buildActiveMetadataSnapshot(), earliestRelevantTime(), hasActiveMetadata(), selectActiveMetadataSections(), ALL_OFF, BASE_CTX, SECTIONS
 
 ### Community 161 - "supabaseClient.js"
-Cohesion: 0.08
-Nodes (34): bar, berlin, config, container, count, error, load(), loading (+26 more)
-
-### Community 163 - "simulationRunComparison.js"
-Cohesion: 0.08
-Nodes (31): outcome, props, crossTables, crossTone(), entryBranches, funnelTone(), outcomeCounts(), outcomeHint() (+23 more)
-
-### Community 164 - "setup2Repository.test.js"
-Cohesion: 0.24
-Nodes (6): simulationChartVariants(), createLinkedSnapshotReader(), tradeSetup2Positions(), events, row, view()
-
-### Community 165 - "gbp_h1_uptrend.ts"
 Cohesion: 0.10
-Nodes (20): pivot1, pivot10, pivot11, pivot12, pivot13, pivot2, pivot3, pivot4 (+12 more)
+Nodes (28): bar, berlin, config, container, count, error, load(), loading (+20 more)
+
+### Community 163 - "messeFxcmKontext.ts"
+Cohesion: 0.32
+Nodes (4): createAnalysisSnapshotFetch(), compressed, root, rows
+
+### Community 164 - "DobPairGraph.vue"
+Cohesion: 0.29
+Nodes (7): click(), colors, detail, emit, props, selected, STATUS_TEXT
+
+### Community 165 - "dobAutoPin.test.js"
+Cohesion: 0.29
+Nodes (6): args(), candles(), entry, pair, retest, setup
 
 ### Community 166 - "src/doubleOrderBlockPin.js"
-Cohesion: 0.12
-Nodes (25): bounds(), dobAutoPin(), HTF, must(), pinHtfPoi(), pinLsReactionPoi(), POI_PINS, collectDoubleOrderBlockPins() (+17 more)
+Cohesion: 0.17
+Nodes (19): pinCandidates(), bounds(), dobAutoPin(), HTF, must(), pinHtfPoi(), pinLsReactionPoi(), POI_PINS (+11 more)
 
-### Community 168 - "goldWeekendGap.js"
-Cohesion: 0.22
-Nodes (11): clock(), closedAt(), forexM1ClosureCovered(), goldM1ClosureCovered(), goldWeekendGapCovered(), m1GapCovered(), newYorkClock, m5EntryHistoryKnown() (+3 more)
+### Community 168 - "m1GapCovered"
+Cohesion: 0.19
+Nodes (12): evaluateDoubleOrderBlockOutcome(), clock(), closedAt(), forexM1ClosureCovered(), goldM1ClosureCovered(), goldWeekendGapCovered(), m1GapCovered(), newYorkClock (+4 more)
 
 ### Community 169 - "MilkyMetaTrader.vue"
-Cohesion: 0.07
-Nodes (40): HTTP_BACKGROUND, MMT_HEALTH_MAX_AGE_MS, createMilkyMetaTraderClient(), messages, forgetMilkyMetaTraderKey(), readMilkyMetaTraderKey(), saveMilkyMetaTraderKey(), privateJournalApi() (+32 more)
+Cohesion: 0.08
+Nodes (32): MMT_HEALTH_MAX_AGE_MS, forgetMilkyMetaTraderKey(), saveMilkyMetaTraderKey(), accountForOrder(), active, allPositions, brokerHistory, busy (+24 more)
 
-### Community 170 - "buildPatternLocalSweepAgeRuntime.mjs"
-Cohesion: 0.17
-Nodes (11): archive, [archiveArg,outArg], changes, digest(), edits, exports, nodes, out (+3 more)
+### Community 170 - "dobLabDayLimit.mjs"
+Cohesion: 0.43
+Nodes (4): DOB_CONFIG_RUN, loadDobConfigTrades(), root, root
 
 ### Community 171 - "dob-watcher/index.ts"
-Cohesion: 0.15
-Nodes (22): slimLiquiditySweepSelection(), dobCanonicalRunId(), dobDataAsOf(), LIQUIDITY_SWEEP_SELECTION_VERSION, insideEntryWindow(), alarmPolicy(), blockStatsFor(), closedCandles() (+14 more)
+Cohesion: 0.08
+Nodes (52): berlinDateStrFor(), formatBerlinTime(), hint, title, dobStaleAlarm(), DOB_DEFAULT_TP_R, slimLiquiditySweepSelection(), dobCanonicalRunId() (+44 more)
 
 ### Community 172 - "trade_evidence Table (Dual-Level, Confirmation/Confluence)"
 Cohesion: 0.18
 Nodes (13): dealing_ranges Table, trade_evidence Table (Dual-Level, Confirmation/Confluence), trade_partial_exits Table, trade_positions Table, trade_targets Table, Confirmation/Confluence/Anti-Confluence Categories, trading repo trade-from-poi.md (Confirmation/Confluence/Anti-Confluence Definition), Anti-Confluences Snapshot Feature (Planned) (+5 more)
 
-### Community 173 - "dobTradeSetup.js"
-Cohesion: 0.12
-Nodes (32): dobH1AtrSeries(), dobPoiContext(), dobPoiZoneAgeSeconds(), h1AtrAt(), htfPoiCandidates(), lowerBound(), lowerBoundValue(), nearestHtfPoi() (+24 more)
+### Community 173 - "dobHtfObPoi.js"
+Cohesion: 0.20
+Nodes (19): aggregateCandles(), closedHourAtrResolver(), wilderAtrValues(), dobH1AtrSeries(), dobPoiContext(), h1AtrAt(), htfPoiCandidates(), lowerBound() (+11 more)
 
-### Community 174 - "E / #5 — Anti Confluences"
-Cohesion: 0.40
-Nodes (5): Aktueller Umfang, Darstellung in der Checklist, E / #5 — Anti Confluences, Noch zu präzisieren und später auszuwerten, Zurückgestellte fachliche Bedingungen
+### Community 174 - "dobReferenceDiagnostics.mjs"
+Cohesion: 0.29
+Nodes (6): days, footprint, manifest, previous, root, source
 
 ### Community 175 - "trading-monitor-mcp/marketStructureAnalysis.ts"
 Cohesion: 0.15
@@ -1003,84 +960,68 @@ Cohesion: 0.16
 Nodes (5): engine(), IdleTests, WakeListenerTests, Realtime-Weckruf statt Leerlauf-Poll. Nur stdlib: Releases verteilen .py-…, WakeListener
 
 ### Community 177 - "MmtTargetChartControls.vue"
-Cohesion: 0.12
-Nodes (22): cancel(), edit(), editing, editingOrder(), emit, idle(), key(), keyboard() (+14 more)
+Cohesion: 0.08
+Nodes (26): money(), cancel(), edit(), editing, editingOrder(), emit, idle(), key() (+18 more)
 
-### Community 179 - "format.js"
-Cohesion: 0.09
-Nodes (39): definitions, format(), metricValue(), props, resultTone(), props, commission(), emit (+31 more)
+### Community 179 - "mmtTargetDrawing.test.js"
+Cohesion: 0.33
+Nodes (4): useTargetDraft(), renderer, {renderOverlay}, setup()
 
 ### Community 180 - "fachdoku-router-reminder.cjs"
 Cohesion: 0.40
 Nodes (3): { join }, { readFileSync }, SKILL
 
 ### Community 181 - "forexCandles.js"
-Cohesion: 0.05
-Nodes (44): cachedCandlesUpTo(), cacheKey(), fetchCandlesCached(), getCachedCandles(), hasLargeCandleGap(), openDb(), safeCompleteUpTo(), setCachedCandles() (+36 more)
+Cohesion: 0.07
+Nodes (44): renderAnnotations(), nextCandlePollDelay(), drawStructure(), ideaPointAt(), useGoldChartHistory(), load(), usePriceChartDrawings(), refresh() (+36 more)
 
-### Community 182 - "tradeSetupChecklistTargets.js"
-Cohesion: 0.11
-Nodes (25): MAX_TARGET_DISTANCE_PIPS Constant, find_targets Target-Candidate Algorithm Design, Plan: find_targets Algorithmus, TSC-Neuaufbau Precondition, candidateLabel(), distanceLabel, emit, mergedCandidates (+17 more)
-
-### Community 183 - "TradeSetupChecklist.vue"
-Cohesion: 0.05
-Nodes (45): checklistHistoryChanges(), snapshotChecklistAt(), CHECKPOINT_H_KEYS, checkpointHExplanation(), active, checkpoint, entries, hSnapshot (+37 more)
+### Community 182 - "src/pipConfig.js"
+Cohesion: 0.15
+Nodes (18): MAX_TARGET_DISTANCE_PIPS Constant, find_targets Target-Candidate Algorithm Design, Plan: find_targets Algorithmus, TSC-Neuaufbau Precondition, openTargetPicker(), distanceLabel, emit, mergedCandidates (+10 more)
 
 ### Community 184 - "tradeIdeas.js"
-Cohesion: 0.12
-Nodes (28): CHART_MODES, chartHint, chartMode, suspendChartScrolling(), suspensions, nearest, useTradeIdeaDrawing(), click() (+20 more)
+Cohesion: 0.13
+Nodes (26): chartHint, chartMode, suspendChartScrolling(), suspensions, useTradeIdeaDrawing(), click(), finish(), move() (+18 more)
 
 ### Community 185 - "DobWatcherPanel.vue"
 Cohesion: 0.06
-Nodes (33): assetFilter, ASSETS, CURRENT, emit, log, logOpen, openKey, props (+25 more)
+Nodes (28): berlinDayRangeUtcMs(), assetFilter, ASSETS, CURRENT, emit, log, logOpen, openKey (+20 more)
 
 ### Community 188 - "Milky Meta Trader (MMT)"
 Cohesion: 0.13
 Nodes (15): Abhängigkeitsprüfung 29.10.2026, Aktives Handelskonto wechseln, Asynchrone Entry-Suche als Standard, Ausfälle und Rücknahme, Balance aller Konten, Betrieb, Dashboard und Tagesstopp, Erste Version (+7 more)
 
-### Community 191 - "checked"
-Cohesion: 0.11
-Nodes (38): readAccountBalances(), marketPreviewAction(), accountBridge(), activeMt5Account(), activeMt5AccountId(), cachedMt5Read(), checked(), enableMt5ReadCache() (+30 more)
+### Community 191 - "mt5Credentials.ts"
+Cohesion: 0.20
+Nodes (18): activeMt5Account(), activeMt5AccountId(), cachedMt5Read(), credentialKey(), decode(), decryptCredential(), enableMt5ReadCache(), encode() (+10 more)
 
 ### Community 192 - "Engine"
 Cohesion: 0.11
 Nodes (8): Journal, trigger_matches(), validate_intent(), CoreTests, intent(), configure_cloud(), WorkerTests, Engine
 
 ### Community 193 - "usePriceChartDobPositions.js"
-Cohesion: 0.14
-Nodes (21): useDobRunOptions(), usePriceChartDobPositions(), clear(), draw(), load(), refresh(), dobAlarmRow(), DOB_RAW_CONFIG (+13 more)
+Cohesion: 0.10
+Nodes (29): useDobTradePair(), useDobRunOptions(), usePriceChartDobPositions(), clear(), draw(), load(), refresh(), dobAlarmLogRows() (+21 more)
 
-### Community 194 - "writeJson"
-Cohesion: 0.11
-Nodes (26): digest(), json(), lock(), claim(), openBatchCheckpoint(), verifyJournal(), scanBatchInstrument(), atomicWriteFile() (+18 more)
+### Community 194 - "Die Filter"
+Cohesion: 0.40
+Nodes (5): Die Filter, Gegenkraft — teilweise gekippt, Handelszeit — als Fenster tot, als Stunde lebendig, Sweep-Alter — der größte Effekt, Sweep-Herkunft — der stärkste, und er hält
 
 ### Community 196 - "Fachdoku-Router Skill"
 Cohesion: 0.15
 Nodes (13): poi-watcher UTC Refresh-Tick Exception, Trading-Hours/Timezone Handling (Europe/Berlin), sessions Table, trading_schedules Table, docs/debug-metadata-panel.md, Fachdoku-Router Skill, src/marketStructureAnalysis.notes.md, docs/mcp-server.md (+5 more)
 
-### Community 198 - "Entry Pattern 1"
-Cohesion: 0.40
-Nodes (4): Aktuelle Regel, Entry Pattern 1, Gemeinsame Ausführung und Alarme, Historische Belege
+### Community 197 - "berlinTime.js"
+Cohesion: 0.09
+Nodes (20): DATE_FORMATTER, formatDatedTime(), OFFSET_FORMATTER, TIME_FORMATTER, checks, { element: scrollElement, rememberScroll }, heading, json (+12 more)
 
-### Community 200 - "runtimeCopySyncGuard.test.js"
-Cohesion: 0.33
-Nodes (3): ROOT, TEILPORTS, VOLL_KOPIEN
-
-### Community 201 - "C / #3 — Reaktion aus Liquidity Sweep"
+### Community 198 - "Gold: normaler Chart, Livefeed und Historie 2026"
 Cohesion: 0.50
-Nodes (4): Anzeige am Prüfbeispiel, C / #3 — Reaktion aus Liquidity Sweep, Fachliche Bedingung, Technischer Anknüpfungspunkt und spätere Erweiterungen
+Nodes (4): Betrieb und Abnahme, Gold: normaler Chart, Livefeed und Historie 2026, Preisabstände, Umfang und Daten
 
-### Community 202 - "Parallelisierungsplan"
+### Community 200 - "Gold M5: Abruf erfolgreich, Feed-Gleichheit nicht bestätigt"
 Cohesion: 0.50
-Nodes (4): Parallelisierungsplan, Runde 1 — drei getrennte Chats, Runde 2 — nach der gemeinsamen Zeitbasis, Runde 3 — nach Sweep-Zuordnung und Targets
-
-### Community 203 - "replayAsOf.ts"
-Cohesion: 0.13
-Nodes (22): Candle, Row, WATCHED_OB_TIMEFRAMES, asOfProbeCandles(), applyAsOf(), applyAsOfZones(), earliestAmbiguousEventSec(), existsAsOf() (+14 more)
-
-### Community 204 - "findAntiConfluenceCandidates.js"
-Cohesion: 0.11
-Nodes (29): fromPips(), createDealingRange(), deleteDealingRange(), fetchActiveTscRangeId(), fetchDealingRangeCockpit(), getOpenOppositeDealingRanges(), computeEvidenceScore(), EvidenceScoreBreakdownEntry (+21 more)
+Nodes (4): Gold M5: Abruf erfolgreich, Feed-Gleichheit nicht bestätigt, Konsequenz und Betrieb, Native Demo-Bid-Daten, TradingView-Gegenprobe
 
 ### Community 206 - "MetadataPanel.vue"
 Cohesion: 0.17
@@ -1090,45 +1031,33 @@ Nodes (14): emit, height, left, onDrag(), panelEl, props, startDrag(), stopDrag(
 Cohesion: 0.29
 Nodes (3): api(), Broker(), BrokerTests
 
-### Community 210 - "prepareSimulationStatistics.mjs"
-Cohesion: 0.19
-Nodes (11): db, repository, root, selected, buildSimulationStatistics(), projectionCompiler(), decodeStatisticsIndex(), encodeStatisticsIndex() (+3 more)
-
 ### Community 211 - "orderBlockReaction.js"
-Cohesion: 0.09
-Nodes (45): m1FvgFullyFilled(), priceRoundingTolerance(), qualifiedFvgRetest(), candleTouchesOrderBlock(), measureOrderBlockPenetration(), createOrderBlockReactionContext(), ENTRY_WINDOW_MINUTES, evaluateOrderBlockReaction() (+37 more)
+Cohesion: 0.08
+Nodes (43): DOUBLE_ORDER_BLOCK_VERSION, m1FvgFullyFilled(), priceRoundingTolerance(), measureOrderBlockPenetration(), ENTRY_B_MAX_ORDER_BLOCK_DEPTH, ENTRY_WINDOW_MINUTES, evaluateOrderBlockReaction(), evaluateReactionStop() (+35 more)
 
 ### Community 212 - "trading-monitor-mcp/mt5Execution.ts"
-Cohesion: 0.23
-Nodes (18): account(), fields(), finite(), isSameExecutionResult(), positive(), validateDispatchAccount(), validateExecutionIntent(), validateExecutionResult() (+10 more)
-
-### Community 214 - "tradeSetup2Review.js"
-Cohesion: 0.05
-Nodes (87): deliveryReason(), minuteAlarmEvents(), structureReady(), watcherRangeEvidence(), checkpointHCandidateEvidence(), countertrendComplete(), fields(), known() (+79 more)
+Cohesion: 0.26
+Nodes (19): account(), fields(), finite(), isSameExecutionResult(), positive(), validateDispatchAccount(), validateExecutionIntent(), validateExecutionResult() (+11 more)
 
 ### Community 215 - "priceChartConstants.js"
-Cohesion: 0.08
-Nodes (28): CALLOUT_STACK_GAP_PX, CATEGORY_COLOR_KEY, CATEGORY_ICON, DEBUG_AUTOSAVE_INTERVAL_MS, FOREX_HISTORY_PAGE_SIZE, INITIAL_CANDLE_COUNT, JUMP_TARGET_BUFFER_BARS, LAZY_LOAD_LOGICAL_THRESHOLD (+20 more)
+Cohesion: 0.07
+Nodes (31): CALLOUT_STACK_GAP_PX, CATEGORY_COLOR_KEY, CATEGORY_ICON, COPIED_FEEDBACK_MS, DEBUG_AUTOSAVE_INTERVAL_MS, FOREX_HISTORY_PAGE_SIZE, INITIAL_CANDLE_COUNT, JUMP_TARGET_BUFFER_BARS (+23 more)
 
-### Community 219 - "load"
-Cohesion: 0.15
-Nodes (9): root, row(), days, only, out, root, root, load() (+1 more)
+### Community 219 - "lsDobCouplingFixture.mjs"
+Cohesion: 0.18
+Nodes (8): CASES, root, row(), sessions, days, only, out, root
 
 ### Community 220 - "DebuggerTimeBar.vue"
 Cohesion: 0.29
 Nodes (9): emit, jump(), jumpTarget(), move(), props, clampTime(), jumpTarget(), useDebuggerTime() (+1 more)
 
 ### Community 221 - "tradingAccounts.js"
-Cohesion: 0.09
-Nodes (21): currentLabel, open, selectedAccount, wrapperRef, useDealingRangeExecutions(), refresh(), accounts, accountsLoaded (+13 more)
+Cohesion: 0.13
+Nodes (17): currentLabel, open, selectedAccount, wrapperRef, accounts, accountsLoaded, createAccount(), deleteAccount() (+9 more)
 
-### Community 222 - "useStatusBar"
-Cohesion: 0.17
-Nodes (11): usePolledFetch(), load(), useSimulationStatistics(), refresh(), lastSuccessAt, pageStatuses, useStatusBar(), markSuccess() (+3 more)
-
-### Community 223 - "setup1BuildSets.mjs"
-Cohesion: 0.14
-Nodes (19): controller, directory, options, report, results, root, started, compareSet() (+11 more)
+### Community 222 - "alarmLog.js"
+Cohesion: 0.16
+Nodes (13): fetchAlarmLog(), fetchDobAlarms(), fetchLsReactionSetups(), fetchTouchedLiquidityLevels(), usePolledFetch(), lastSuccessAt, pageStatuses, useStatusBar() (+5 more)
 
 ### Community 225 - "imports"
 Cohesion: 0.40
@@ -1136,39 +1065,31 @@ Nodes (4): imports, npm:@modelcontextprotocol/sdk@^1.12.0/, npm:zod@3.24.1, node
 
 ### Community 226 - "App.vue"
 Cohesion: 0.11
-Nodes (21): activeHint, { activeLabels, isActive }, { health: watcherHealth, tooltip: watcherTooltip }, isFresh, { lastSuccessAt, pageStatuses }, lastUpdateText, loadNewVersion(), newSha (+13 more)
-
-### Community 228 - "setup2PerformancePrimitives.mjs"
-Cohesion: 0.18
-Nodes (7): coreFile, directory, input, measurements, minutes, options, rows
+Nodes (21): activeHint, { activeLabels, isActive }, isFresh, { lastSuccessAt, pageStatuses }, lastUpdateText, loadNewVersion(), newSha, now (+13 more)
 
 ### Community 229 - "TradeExecutionCard.vue"
-Cohesion: 0.14
-Nodes (20): applyPrefill(), cancel(), categories, closeFinder(), emit, entryTarget(), finderOpen, form (+12 more)
+Cohesion: 0.13
+Nodes (21): applyPrefill(), cancel(), categories, closeFinder(), emit, entryTarget(), evidenceLabel(), finderOpen (+13 more)
 
-### Community 230 - "poi-watcher Alert-Cron Notes"
-Cohesion: 0.11
-Nodes (18): Dealing-Range-Loop Diagram, News-Blackout Mid-Loop Pause, Pin-Aufräumen after TSC-Link, Target Selection Remains Lana's Judgment, Trading-Steps-Ablauf Diagram, Fall 4 -> Zurück zu Schritt 3, Two Permanent LLM-Only Steps (3 and 6), News-Pause Doesn't Replace the Cron (+10 more)
+### Community 230 - "Dealing-Range-Loop Diagram"
+Cohesion: 0.22
+Nodes (9): Dealing-Range-Loop Diagram, News-Blackout Mid-Loop Pause, Pin-Aufräumen after TSC-Link, Target Selection Remains Lana's Judgment, Trading-Steps-Ablauf Diagram, Fall 4 -> Zurück zu Schritt 3, Two Permanent LLM-Only Steps (3 and 6), News-Pause Doesn't Replace the Cron (+1 more)
 
 ### Community 231 - "annotations.js"
-Cohesion: 0.10
-Nodes (13): ANNOTATION_COLOR, annotationAnchorPoint(), AnnotationsPaneView, AnnotationsPrimitive, AnnotationsRenderer, renderAnnotations(), resolveLabelPlacements(), resolveTime() (+5 more)
+Cohesion: 0.12
+Nodes (10): ANNOTATION_COLOR, annotationAnchorPoint(), AnnotationsPaneView, AnnotationsPrimitive, AnnotationsRenderer, resolveLabelPlacements(), resolveTime(), VALID_TYPES (+2 more)
 
-### Community 232 - "mmtBrokerPositions.test.js"
-Cohesion: 0.22
-Nodes (13): brokerPositions, useBrokerPositionDrawing(), clear(), create(), dispose(), refresh(), brokerPositionLines(), positive() (+5 more)
+### Community 232 - "mmtTargetEditor.test.js"
+Cohesion: 0.14
+Nodes (19): useBrokerPositionDrawing(), clear(), create(), dispose(), refresh(), cancelTargetDraft(), editors, nativeTargetKey() (+11 more)
 
-### Community 233 - "Versionierte Setup 1 Eingabesätze"
-Cohesion: 0.33
-Nodes (5): Ablage und Backup, Erstellen und wiederholen, Schlüssel und Abgleich, Versionierte Setup 1 Eingabesätze, Verwendung im Jahreslauf
+### Community 234 - "checked"
+Cohesion: 0.16
+Nodes (27): readAccountBalances(), isExecutionId(), ACCOUNT_SELECTION_ERRORS, listMt5TradingAccounts(), manageMt5Accounts(), readActiveMt5AccountId(), readMt5TradingAccounts(), selectMt5TradingAccount() (+19 more)
 
-### Community 234 - "mt5-control/index.ts"
-Cohesion: 0.15
-Nodes (21): assertDailyStopSnapshot(), evaluateDailyStop(), finite(), guardCommandsForExposure(), tradingDay(), validateGuardExposure(), dailyStopAction(), readAccountDailyStopStatus() (+13 more)
-
-### Community 235 - "formatBerlinTime"
-Cohesion: 0.07
-Nodes (49): formatBerlinTime(), clock(), DOB_ALARM_FRESH_SECONDS, DOB_BLOCKED_ENTRY_ALARM, DOB_COUNTER_CANDLES_ALARM, DOB_COUNTER_DOB_ALARM, DOB_SITE_URL, DOB_STALE_SECONDS (+41 more)
+### Community 235 - "dobAlarm.js"
+Cohesion: 0.08
+Nodes (42): clock(), DOB_ALARM_FRESH_SECONDS, DOB_BLOCKED_ENTRY_ALARM, DOB_COUNTER_CANDLES_ALARM, DOB_COUNTER_DOB_ALARM, DOB_SITE_URL, DOB_STALE_SECONDS, dobAlarmEvents() (+34 more)
 
 ### Community 236 - "compare-signals.mjs"
 Cohesion: 0.14
@@ -1178,13 +1099,13 @@ Nodes (10): a, b, common, data, left, result, right, root (+2 more)
 Cohesion: 0.18
 Nodes (9): color(), colors, host, plot, props, width, mmtEquityPlot(), {descriptor} (+1 more)
 
-### Community 241 - "berlinTime.js"
-Cohesion: 0.08
-Nodes (40): CASES, root, sessions, berlinOffsetMinutes(), DATE_FORMATTER, OFFSET_FORMATTER, TIME_FORMATTER, isCountertrendRangeCourseVersion() (+32 more)
+### Community 241 - "m5StructureContext.js"
+Cohesion: 0.10
+Nodes (28): buildHistoricalDailyAnchors(), dailyPivotKnownAt(), historicalSettingsAt(), latestKnownDailyPivot(), assessLiquiditySourceValidity(), findLiquiditySourceOwner(), pivotBeforeRangeOrigin(), rangeOriginTime() (+20 more)
 
 ### Community 242 - "tradeSetupFromRow"
-Cohesion: 0.27
-Nodes (9): strongestSetupSweeps(), sweepLevel(), toSec(), tradeSetupFromRow(), tradeSetupToRow(), fixture, input, iso() (+1 more)
+Cohesion: 0.11
+Nodes (20): lsReactionSourceTimes(), setup1RecognitionTime(), strongestSetupSweeps(), sweepLevel(), toSec(), tradeSetupFromRow(), tradeSetupToRow(), fetchTradeSetups() (+12 more)
 
 ### Community 243 - "worker.py"
 Cohesion: 0.08
@@ -1194,113 +1115,77 @@ Nodes (24): HTTPRedirectHandler, normalise_deal(), Gemeinsame native Deal-Normal
 Cohesion: 0.20
 Nodes (10): Betrieb, Datenfluss, Demokonto abgelaufen oder gesperrt, FXCM-Kerzenfeed, Gold-Betrieb, Historie nachholen und Sicherungen, Neuaufbau und Wartung, Umstellung und Sicherung (+2 more)
 
-### Community 246 - "priceChartObZones.js"
-Cohesion: 0.10
-Nodes (30): isChartOrderBlockTimeframe(), goldNativeObZones, isTradeConfirmationSelected(), isTradeTargetSelected(), obZoneCtx(), refreshPoiZonesInternal(), refreshTradeConfirmationLinksInternal(), refreshTradeTargetLinksInternal() (+22 more)
+### Community 246 - "usePriceChartMarketStructure.js"
+Cohesion: 0.06
+Nodes (39): checklistEvaluationTime(), closedReplayEvaluationTime(), doubleOrderBlocks, entryFvgPicker, findClickedFibLevel(), goldNativeObZones, journalTpPicker, usePriceChartMarketStructure() (+31 more)
 
 ### Community 248 - "useHttpActivity.js"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (12): copiedId, { errors }, backgroundCounts, beginActivity(), dismissHttpError(), errors, extractErrorMessage(), foregroundCounts (+4 more)
 
 ### Community 249 - "mt5RiskContract.js"
-Cohesion: 0.09
-Nodes (34): buffer, busy, confirmed, emit, error, floor, props, save() (+26 more)
+Cohesion: 0.15
+Nodes (21): buffer, busy, confirmed, emit, error, floor, props, save() (+13 more)
 
 ### Community 251 - "dailyPivotMarkers.js"
 Cohesion: 0.14
 Nodes (7): usePriceChartDailyPivots(), refresh(), DailyPivotMarkerPaneView, DailyPivotMarkerPrimitive, DailyPivotMarkerRenderer, drawCircle(), renderDailyPivotMarkers()
 
-### Community 252 - "stopRiskContract.js"
-Cohesion: 0.35
-Nodes (8): finite(), positive(), stopRiskBudget(), stopRiskPreview(), validateStopRisk(), p, policy, q
+### Community 252 - "stopPlanContract.js"
+Cohesion: 0.27
+Nodes (11): positive(), rescaleExitLeg(), validateStopAllocation(), finite(), positive(), stopRiskBudget(), stopRiskPreview(), validateStopRisk() (+3 more)
 
 ### Community 253 - "PinAddPopup.vue"
-Cohesion: 0.21
-Nodes (12): clampedX, clampedY, confirm(), emit, note, onKeydown(), onWindowMousedown(), pinType (+4 more)
+Cohesion: 0.25
+Nodes (10): clampedX, clampedY, confirm(), emit, note, onKeydown(), onWindowMousedown(), pinType (+2 more)
 
-### Community 254 - "setup2Notifications.js"
-Cohesion: 0.06
-Nodes (59): missed(), readHealth(), tick(), WATCHER_GRACE_MS, watcherFreshness(), db(), env(), headers (+51 more)
-
-### Community 255 - "tradeSetup2Configuration.js"
-Cohesion: 0.05
-Nodes (45): COUNTERTREND_STAGE_VERSION, evaluateJointLossRisk(), JOINT_LOSS_INVALIDATION_DETAIL, JOINT_LOSS_RISK_VERSION, savedRiskInvalidationLabel(), ENTRY_CATEGORY_VERSION, simulationPinOutcomeLabel(), simulationPinStageLabel() (+37 more)
-
-### Community 256 - "entryPattern2FrozenObRegression.integration.mjs"
-Cohesion: 0.17
-Nodes (9): cluster, entryHash, entryModule, m1, out, proof, records, results (+1 more)
+### Community 254 - "mt5TargetPlans.ts"
+Cohesion: 0.11
+Nodes (25): env(), secretMatches(), sendPushover(), sendTelegramText(), exitPlanAlertMessage(), observedReason(), checkMt5Health(), deliverMt5Health() (+17 more)
 
 ### Community 258 - "dobRuns.mjs"
+Cohesion: 0.14
+Nodes (17): root, TARGETS, TRIGGERS, root, root, root, LEVELS, root (+9 more)
+
+### Community 260 - "collectNestedChain"
 Cohesion: 0.10
-Nodes (27): root, TARGETS, TRIGGERS, root, root, root, LEVELS, root (+19 more)
-
-### Community 259 - "SimulationRunDerivation.vue"
-Cohesion: 0.23
-Nodes (11): assertT82ParentReference(), T82_DERIVATION_REFERENCE, derivation, props, createRunDerivation(), rangeDerivationLabel(), RUN_DERIVATION_VERSION, runDerivation() (+3 more)
-
-### Community 260 - "dobLabFeatures.js"
-Cohesion: 0.15
-Nodes (21): bosPivotOf(), dobLevelTrend(), dobM5Confirmation(), dobObsInPoiZone(), dobOpposingBosPivot(), dobOuterTrend(), dobOuterTrendClass(), dobPivotBroken() (+13 more)
+Nodes (32): counterDead(), createDobCounterDobGate(), DOB_COUNTER_DOB_LOOKBACK_SECONDS, dobCounterDobs(), dobCounterDobStatus(), dobPoiRetestTime(), lowerBound(), bosPivotOf() (+24 more)
 
 ### Community 261 - "useJournalEntryFinder"
 Cohesion: 0.14
 Nodes (12): cardKey, journalCardArmedAction(), journalExecutionCardKey(), useJournalEntryFinder(), apply(), close(), refFor(), resolve() (+4 more)
 
 ### Community 262 - "mt5Reader.ts"
-Cohesion: 0.21
-Nodes (11): credentialKey(), decode(), decryptCredential(), encode(), encryptCredential(), readerAction(), READER_ACTIONS, validateReaderRequest() (+3 more)
-
-### Community 263 - "doubleOrderBlockNativeInputs.test.js"
-Cohesion: 0.20
-Nodes (8): days, detected(), load(), manifest, assertNativeReferenceCandles(), at(), candle(), goldObs()
-
-### Community 264 - "dobCounterDob.js"
-Cohesion: 0.29
-Nodes (9): counterDead(), createDobCounterDobGate(), DOB_COUNTER_DOB_LOOKBACK_SECONDS, dobCounterDobs(), dobCounterDobStatus(), dobPoiRetestTime(), lowerBound(), {cases} (+1 more)
-
-### Community 266 - "algoWatcher.js"
-Cohesion: 0.23
-Nodes (13): fetchAlgoWatcher(), setup2AlarmRow(), WATCHER_LABELS, watcherHealth(), watcherTime(), watcherTooltip(), error, failureSince (+5 more)
+Cohesion: 0.15
+Nodes (14): historyWorkerAction(), finite(), integer(), keys, validateHistoryBatch(), readerAction(), READER_ACTIONS, validateReaderRequest() (+6 more)
 
 ### Community 267 - "importMmtCsv.py"
 Cohesion: 0.52
 Nodes (6): literal(), number(), parse_export(), prepare_sql(), IQCapital CSV als eigene private Statistikquelle vorbereiten; führt kein SQL…, timestamp()
 
 ### Community 268 - "MmtTradeExtremes.vue"
-Cohesion: 0.23
-Nodes (10): count, groups, props, ranked, tradeExtremes(), tradeOutcome(), tradeOutcomeClass(), tradePerformance() (+2 more)
+Cohesion: 0.32
+Nodes (8): count, groups, props, ranked, tradeExtremes(), tradeOutcome(), tradeOutcomeClass(), tradePerformance()
 
 ### Community 270 - "HistoryMailbox"
 Cohesion: 0.11
 Nodes (7): HistoryMailbox, Lokaler Weckauftrag aus dem bestehenden Poll; im Leerlauf kein…, read_text(), PositionCosts, HistoryMailboxTests, TestCase, PositionCostsTests
 
-### Community 273 - "relativeM5SweepRanges.test.js"
-Cohesion: 0.20
-Nodes (8): choch, incoming, input, level, origin, owner, root, source
-
-### Community 274 - "orderBlocks.js"
-Cohesion: 0.03
-Nodes (34): HTF_FOREX_MIN_GAP_PIPS Constant, LOWER_TF_MIN_GAP_PIPS Constant, Pip-/Pixel-Schwellwerte Übersicht, MIN_PIXELS_PER_HOUR_FOR_LABELS Constants, PIP_SIZE Constant, RANGE_FIB_MIN_PP_DISTANCE_PIPS Constant, TRADE_SETUP_LS_MAX_DISTANCE_M5 Constant, poi-watcher 4H+1H OB-Zonen-Wächter Edge Function (+26 more)
-
-### Community 275 - "reads.ts"
-Cohesion: 0.09
-Nodes (41): setup1StructureWindow(), berlinDayRangeUtcMs(), readClosedFxcmCandles(), computeLsReactionVerdicts(), Load, LS_REACTION_CONTEXT, LS_REACTION_VERSION, lsReactionM5Start (+33 more)
+### Community 274 - "newsMarkers.js"
+Cohesion: 0.13
+Nodes (10): DAY_KEY_FORMATTER, extrapolatedX(), formatEventLabel(), isSameBerlinDay(), NewsMarkerPaneView, NewsMarkerPrimitive, NewsMarkerRenderer, renderNewsMarkers() (+2 more)
 
 ### Community 276 - "NewsModal.vue"
 Cohesion: 0.16
 Nodes (12): CURRENCIES, emit, LIST_FORMATTER, newCurrency, newDateTime, newTitle, saving, submit() (+4 more)
 
-### Community 277 - "alarmLog.js"
-Cohesion: 0.06
-Nodes (34): fetchAlarmLog(), fetchDobAlarms(), fetchLsReactionSetups(), fetchSetup2Alarms(), fetchTouchedLiquidityLevels(), ALARM_TYPES, fetchAlarmSettings(), setAlarmEnabled() (+26 more)
+### Community 277 - "router.js"
+Cohesion: 0.18
+Nodes (9): ALARM_TYPES, fetchAlarmSettings(), setAlarmEnabled(), router, installRouteRecovery(), alarms, errorText, loading (+1 more)
 
 ### Community 279 - "Invoke-MmtReleaseDeployment"
 Cohesion: 0.17
 Nodes (22): Assert-MmtContainedPath(), Assert-MmtExistingState(), Assert-MmtHash(), Get-MmtEnvironmentFile(), Get-MmtRelease(), Invoke-MmtReleaseDeployment(), New-MmtAction(), New-MmtPrivateLauncher() (+14 more)
-
-### Community 280 - "TradeJournalComments.vue"
-Cohesion: 0.11
-Nodes (12): body, busy, editing, error, kind, labels, props, reset() (+4 more)
 
 ### Community 285 - "afterBrowserPaint"
 Cohesion: 0.27
@@ -1311,36 +1196,28 @@ Cohesion: 0.20
 Nodes (10): parseAnnotations(), validateAnnotationList(), applyText(), emit, error, { instrument, dateStr, drawings, loading, add, remove, setDrawingVisible }, removingId, saving (+2 more)
 
 ### Community 287 - "useMmtStatistics.js"
-Cohesion: 0.33
-Nodes (5): loadMmtHistory(), refreshMmtHistory(), requestMmtHistoryRefresh(), importedClosedTrades(), statisticsGroups()
+Cohesion: 0.38
+Nodes (4): loadMmtHistory(), refreshMmtHistory(), requestMmtHistoryRefresh(), importedClosedTrades()
 
 ### Community 289 - "dobSetupGrid.mjs"
-Cohesion: 0.18
-Nodes (12): R_MAIN, R_SIDE, root, collectDobSetups(), dobGridInputAt(), dobGridTrades(), lowerBound(), slice() (+4 more)
+Cohesion: 0.22
+Nodes (10): R_MAIN, R_SIDE, root, collectDobSetups(), dobGridInputAt(), lowerBound(), slice(), uniqueDobTrades() (+2 more)
 
 ### Community 290 - "Trading-Monitor Project Overview (CLAUDE.md)"
-Cohesion: 0.09
-Nodes (28): cTrader Open API as Forex Candle Source, DRY Within a Single Runtime Convention, CLAUDE.md Pointer to /l Persona, npm run build Command, Trading-Monitor Project Overview (CLAUDE.md), Supabase/PostgREST ~1000 Row Cap Gotcha, Rename Consistency Convention, REPLAY_LOOKAHEAD_SEC M1 Scaling Gotcha (+20 more)
-
-### Community 291 - "TradeStats.vue"
-Cohesion: 0.27
-Nodes (6): pnlClass, props, stats, winrateClass, useJournalRoute(), computeTradeStats()
+Cohesion: 0.10
+Nodes (24): cTrader Open API as Forex Candle Source, DRY Within a Single Runtime Convention, CLAUDE.md Pointer to /l Persona, npm run build Command, Trading-Monitor Project Overview (CLAUDE.md), Supabase/PostgREST ~1000 Row Cap Gotcha, Rename Consistency Convention, REPLAY_LOOKAHEAD_SEC M1 Scaling Gotcha (+16 more)
 
 ### Community 292 - "useMmtStatistics"
 Cohesion: 0.33
 Nodes (7): useMmtStatistics(), load(), loadPage(), loadSeries(), refresh(), mount(), renderer
 
-### Community 294 - "m1Entry.js"
-Cohesion: 0.06
-Nodes (41): advanceEntryPattern1Follow(), evaluateEntryPattern2(), ENTRY_PATTERN_2_MAX_OB_RETEST_FRACTION, ENTRY_PATTERN_2_OB_RULE, ENTRY_PATTERN_2_OB_RULE_VERSION, entryPattern2OrderBlockPlacement(), evaluateEntryPattern2OrderBlockDepth(), validZone() (+33 more)
+### Community 294 - "closedChecklistCandles"
+Cohesion: 0.08
+Nodes (27): closedCandleEnd(), createClosedCandlePrefix(), closedChecklistCandles(), dobEntryM1Zones(), doubleOrderBlockInput(), confirmedM1Fvg(), m1FvgBounds(), evaluateM1FvgRetestSequence() (+19 more)
 
-### Community 295 - "useSnapshotIndicators.js"
-Cohesion: 0.11
-Nodes (17): useSnapshotIndicators(), useSnapshotM1(), SNAPSHOT_REPLAY_DEBOUNCE_MS, watchSnapshotOverlay(), calculateSnapshotM1InWorker(), runSnapshotWorker(), SETUP2_VERSION, supportsSnapshotIndicators() (+9 more)
-
-### Community 296 - "milkyMetaTraderWeeks.js"
-Cohesion: 0.36
-Nodes (5): berlinTradeParts(), date(), monday(), tradeCalendarWeeks(), db
+### Community 296 - "mt5StatisticsReadModel.integration.mjs"
+Cohesion: 0.26
+Nodes (9): berlinTradeParts(), filterBrokerTrades(), statisticsGroups(), date(), monday(), tradeCalendarWeeks(), closeEnough(), compareMetrics() (+1 more)
 
 ### Community 297 - "mmtBatchEntrySearch.test.js"
 Cohesion: 0.32
@@ -1351,40 +1228,24 @@ Cohesion: 0.39
 Nodes (6): anyFileMatches(), filesIn(), functionsToDeploy(), listFunctions(), sharedUsersOf(), SRC_DEPENDENT
 
 ### Community 299 - "LsReactionSection.vue"
-Cohesion: 0.03
-Nodes (94): days, footprint, manifest, previous, root, source, basisText(), cases (+86 more)
-
-### Community 300 - "useJournalExecutionDraft"
-Cohesion: 0.39
-Nodes (5): useJournalExecutionDraft(), cancel(), onCreated(), reload(), setup()
-
-### Community 301 - "marketStructureAnalysisInnerPivots.test.js"
-Cohesion: 0.25
-Nodes (7): h1Candles, p2Pivot3, p2Pivot4, p2Pivot5, pivot1, pivot2, pivot3
+Cohesion: 0.05
+Nodes (53): basisText(), cases, chain, changeTimes, chartEl, current, data, diagnosing (+45 more)
 
 ### Community 302 - "PinListFilter.vue"
 Cohesion: 0.09
 Nodes (14): busy, message, props, emit, props, set(), typeMenuOpen, emit (+6 more)
 
-### Community 303 - "marketStructureAnalysisLqSweep.test.js"
-Cohesion: 0.25
-Nodes (7): baseState(), candles, levelRealBreak, levelSweep, levelUntouched, origin, triggerPivot
-
-### Community 304 - "ignoredCandles.test.js"
-Cohesion: 0.33
-Nodes (6): ASIA, kerze(), mark(), serie(), SPREAD_HOUR, START
+### Community 304 - "liquidityDetection.js"
+Cohesion: 0.08
+Nodes (29): createIncrementalLiquidityDetector(), advanceLiquidityTouches(), buildLevel(), confirmedLiquidityLevels(), detectOrderBlockLiquidityLevels(), firstIndexAtOrAfter(), isDownFractal(), isUpFractal() (+21 more)
 
 ### Community 305 - "JsonTree.vue"
 Cohesion: 0.25
 Nodes (5): entries, expanded, isArray, isObject, props
 
-### Community 307 - "calcPositionLineForecast"
-Cohesion: 0.62
-Nodes (5): amount(), calcPositionLineForecast(), finite(), positive(), forecast()
-
-### Community 309 - "mt5Statistics.ts"
-Cohesion: 0.67
-Nodes (4): statisticsAction(), date(), invalid(), statisticsParameters()
+### Community 307 - "targetPlanContract.js"
+Cohesion: 0.24
+Nodes (11): amount(), calcPositionLineForecast(), finite(), positive(), positionRiskBasis(), positionRiskMultiple(), positive(), validateTargetAllocation() (+3 more)
 
 ### Community 310 - "dobPoiAtrSweep.mjs"
 Cohesion: 0.33
@@ -1398,94 +1259,45 @@ Nodes (7): Laniakea milk-city Task-Status Rule, /task Default Data-Maintenance M
 Cohesion: 0.46
 Nodes (5): m5ClockState(), useM5CandleClock(), refresh(), retry(), tick()
 
-### Community 313 - "src/sessionOccurrences.js"
-Cohesion: 0.06
-Nodes (35): emit, instrumentSessions, props, active(), DISPLAY_ORDER, emit, props, toggle() (+27 more)
+### Community 313 - "sessions.js"
+Cohesion: 0.17
+Nodes (14): emit, instrumentSessions, props, refreshSessions(), addSession(), DANGER_LEVELS, DANGER_SEVERITY, hexToRgba() (+6 more)
 
-### Community 314 - "journalExecutionCards.component.test.js"
-Cohesion: 0.33
-Nodes (3): api, {descriptor}, renderer
-
-### Community 315 - "range.type.ts"
-Cohesion: 0.08
-Nodes (25): ClosedRange, MarketStructureState, PivotBase, PivotHigh, PivotLow, PivotTouched, PivotTypeAll, PivotUntouched (+17 more)
-
-### Community 316 - "fetchTradeSetups"
-Cohesion: 0.40
-Nodes (3): fetchTradeSetups(), { data: dbTradeSetups, refresh: refreshDbTradeSetups }, db
-
-### Community 318 - "toggleIndicatorGroup"
-Cohesion: 0.50
-Nodes (3): toggleIndicatorGroup(), toggleIndikatoren(), toggleObs()
-
-### Community 319 - "src/marketStructureAnalysis.ts"
-Cohesion: 0.33
-Nodes (17): closesPastLevel(), advanceNestedTrend(), applyInnerMarketStructurePivotCore(), applyMarketStructurePivotCore(), closesAboveLevel(), closesAboveOldHigh(), closesBelowLevel(), evaluateConfirmingBreak() (+9 more)
+### Community 315 - "gbp_h1_uptrend.ts"
+Cohesion: 0.05
+Nodes (44): ClosedRange, PivotBase, PivotHigh, PivotLow, PivotTouched, PivotTypeAll, PivotUntouched, pivot1 (+36 more)
 
 ### Community 320 - "build_release_manifest.py"
 Cohesion: 0.39
 Nodes (6): git_bytes(), manifest(), Hashmanifest für ein vollständiges, unveränderliches Worker-Codeverzeichnis., runtime_name(), Release-Hashes müssen trotz Windows-autocrlf den GitHub-Commit-Bytes…, ReleaseManifestTest
 
 ### Community 327 - "Dealing-Range-Anlegen Skill"
-Cohesion: 0.18
-Nodes (12): kind=pivot = Liquidity-Sweep-Only Semantics, Dealing-Range-Anlegen Skill, milk-city Task: Confluence-Tracking bei Dealing Ranges, trading/liquidität.md (Liquiditäts-Sweep-Mechanismus), Diagnose-to-Fix Routing Table, Lana-Fehlerdiagnose Skill, docs/steerabilty-vs-wrong-ai-outputs.md, add_trade_confirmation MCP Tool (+4 more)
-
-### Community 328 - "buildMarketStructureState"
-Cohesion: 0.24
-Nodes (8): createChartStructureCalculator(), calculate, buildMarketStructureState(), hasContinued(), at(), input(), setup(), createChartStructureWorker()
+Cohesion: 0.14
+Nodes (15): kind=pivot = Liquidity-Sweep-Only Semantics, Dealing-Range-Anlegen Skill, milk-city Task: Confluence-Tracking bei Dealing Ranges, trading/liquidität.md (Liquiditäts-Sweep-Mechanismus), AI Capabilities Framework (Next Token Prediction/Knowledge/Working Memory/Steerability), Diagnose-to-Fix Routing Table, Lana-Fehlerdiagnose Skill, docs/steerabilty-vs-wrong-ai-outputs.md (+7 more)
 
 ### Community 330 - "cTrader ACCESS_DENIED Lockout (No Auto-Recovery)"
 Cohesion: 0.50
 Nodes (3): cTrader ACCESS_DENIED Lockout (No Auto-Recovery), ctrader_oauth_tokens Table, tokenUrl
 
-### Community 331 - "chartObjectRegistry.js"
-Cohesion: 0.05
-Nodes (51): applyChartObjectHighlights(), chartObjectDisplayLabel(), chartObjectLabel(), chartObjectLine(), chartObjectPinCandidates(), chartObjectPinKey(), chartObjectRoleTarget(), hasChartObjectPinCandidate() (+43 more)
-
-### Community 339 - "marketStructureAnalysisNestedNestedChoch.test.js"
-Cohesion: 0.17
-Nodes (11): confirmBreak, originHigh, originLow, pivotB, pivotC, pivotD, pivotE, pivotF (+3 more)
+### Community 331 - "priceChartObZones.js"
+Cohesion: 0.06
+Nodes (46): chartObjectPinCandidates(), hasChartObjectPinCandidate(), isChartOrderBlockTimeframe(), findClickedDivergence(), findClickedLiquidityLevel(), findClickedOBZone(), findClickedSetup(), findClickedTarget() (+38 more)
 
 ### Community 341 - "TradeEditModal.vue"
-Cohesion: 0.10
-Nodes (27): addEntryEvidence(), {draftKey,draftBase,container:executionSectionRef,visiblePositions:visibleExecutions,start:startPositionDraft,cancel:cancelDraft,
-  reload:refreshExecutions,onCreated:onExecutionCreated}, emit, entryFinder, instrumentMismatch, invalidationItems, isFavorite, lessonBadges (+19 more)
+Cohesion: 0.05
+Nodes (54): emit, error, props, save(), saved, saving, selected, addEntryEvidence() (+46 more)
 
 ### Community 343 - "fault_details"
 Cohesion: 0.47
 Nodes (3): fault_details(), Fehlerposition melden, niemals rohe Exception-Texte mit Zugangsdaten., HealthTests
 
-### Community 345 - "SimulationComparisonFilters.vue"
-Cohesion: 0.12
-Nodes (17): archivedGbpRuns, emit, label(), props, set(), at(), h1Start, measurableProgress (+9 more)
-
-### Community 346 - "tradeSetup2Visit.component.test.js"
-Cohesion: 0.35
-Nodes (6): useSnapshotVisitToggle(), useTradeSetup2Route(), renderer, setup(), harness(), link
-
 ### Community 347 - "liquidityDetectionBeforePerformanceRound2.js"
-Cohesion: 0.31
-Nodes (6): buildLevel(), detectLiquidityLevels(), isDownFractal(), isUpFractal(), LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT
+Cohesion: 0.27
+Nodes (7): buildLevel(), detectLiquidityLevels(), isDownFractal(), isUpFractal(), LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT, computeRangesPivots()
 
 ### Community 348 - "createChartStructureWorker"
 Cohesion: 0.36
 Nodes (5): createChartStructureWorker(), cancel(), run(), createLsReactionWorker(), setup()
-
-### Community 349 - "mt5HistoryContract.js"
-Cohesion: 0.31
-Nodes (7): finite(), integer(), keys, validateHistoryBatch(), account, body, deal
-
-### Community 350 - "marketStructureAnalysis.test.js"
-Cohesion: 0.22
-Nodes (8): pivot1, pivot2, pivot3, pivot4, pivot5, pivot6, pivot7, pivot8
-
-### Community 352 - "prefill.mjs"
-Cohesion: 0.29
-Nodes (7): base, candles, data, iso(), obs, summary, zones
-
-### Community 359 - "prefill-obs.mjs"
-Cohesion: 0.33
-Nodes (6): base, candles, data, iso(), rows, zones
 
 ### Community 365 - "mmtBalanceCache.test.js"
 Cohesion: 0.40
@@ -1496,24 +1308,24 @@ Nodes (3): account, now, status
   docs/steerabilty-vs-wrong-ai-outputs.md · relation: references
 
 ## Knowledge Gaps
-- **2554 isolated node(s):** `{ readFileSync }`, `{ join }`, `SKILL`, `{ execFileSync }`, `path` (+2549 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3371 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2070 isolated node(s):** `{ readFileSync }`, `{ join }`, `SKILL`, `{ execFileSync }`, `path` (+2065 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2692 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **What is the exact relationship between `Trading-Steps-Ablauf Diagram` and `calc_rr Tool Idea (Deterministic RR Calc)`?**
   _Edge tagged AMBIGUOUS (relation: references) - confidence is low._
-- **Why does `marketStructureAnalysis Developer Notes` connect `fachdoku-router/SKILL.md` to `marketStructureAnalysis Rules Overview`, `MCP-Server: Tiefere Referenz`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
-- **Why does `renderMarketStructureAnalysis()` connect `marketStructureRendering.ts` to `fachdoku-router/SKILL.md`, `liquidity.js`, `cssColor`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
-- **Why does `File Separation: Algorithm vs Rendering` connect `fachdoku-router/SKILL.md` to `marketStructureRendering.ts`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `renderMarketStructureAnalysis()` connect `marketStructureRendering.ts` to `Vegapunk Slimming Results (-86%)`, `collectNestedChain`, `usePriceChartMarketStructure.js`, `FibTickPrimitive`, `cssColor`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **Why does `cssColor()` connect `cssColor` to `usePriceChartRsi.js`, `PriceChart.vue`, `ObReactionGraph.vue`, `DobStatistik.vue`, `ChartDebugger.vue`, `newsMarkers.js`, `priceChartSetup.js`, `usePriceChartLsReactionLevels.js`, `snapToBarTime`, `supabaseClient.js`, `DobPairGraph.vue`, `MilkyMetaTrader.vue`, `LsReactionSection.vue`, `DobEntryM1Section.vue`, `fmtPrice`, `mmtTargetDrafts.js`, `priceChartObZones.js`, `tradeSetupCockpit.ts`, `doubleOrderBlockRendering.js`, `useMmtTargetDrawing`, `marketStructureRendering.ts`, `mmtTargetEditor.test.js`, `MilkyMetaTraderEquityChart.vue`, `usePriceChartMarketStructure.js`, `dailyPivotMarkers.js`, `PinAddPopup.vue`?**
+  _High betweenness centrality (0.044) - this node is a cross-community bridge._
+- **Why does `File Separation: Algorithm vs Rendering` connect `Vegapunk Slimming Results (-86%)` to `marketStructureRendering.ts`?**
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **What connects `{ readFileSync }`, `{ join }`, `SKILL` to the rest of the system?**
-  _2554 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _2070 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Dashboard.vue` be split into smaller, more focused modules?**
-  _Cohesion score 0.010038270907836126 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.010294820717131474 - nodes in this community are weakly interconnected._
 - **Should `gbp_h1_uptrend_uptrend_break_of_structure_und_trendumkehr.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.0196078431372549 - nodes in this community are weakly interconnected._
