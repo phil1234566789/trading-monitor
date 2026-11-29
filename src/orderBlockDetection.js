@@ -90,11 +90,14 @@ export function orderBlockState(timeframe,isForex,minGapOverride) {
       ? FOREX_MIN_FVG_PIPS[timeframe] * PIP_SIZE
       : null);
 
-  return {zones:[],isLowerTf,minGapAbs};
+  // live: nicht invalidierte Zonen (nur die prüft die Kerzenschleife), active: aktive Zonen je Richtung. Beides nur Index über zones,
+  // gleiches Ergebnis wie die volle Schleife; ohne lief jede Kerze über jede je erkannte Zone (dob-watcher Edge-CPU, 15000 M5).
+  return {zones:[],live:[],active:{1:[],[-1]:[]},isLowerTf,minGapAbs};
 }
 
 export function advanceOrderBlocks(candles,state,from) {
-  const {zones,isLowerTf,minGapAbs}=state;
+  const {zones,isLowerTf,minGapAbs,active}=state;
+  let live=state.live;
   for (let i = Math.max(3,from); i < candles.length; i++) {
     const c1 = candles[i - 2];
     const c2 = candles[i - 1];
@@ -117,7 +120,8 @@ export function advanceOrderBlocks(candles,state,from) {
       : minGapAbs != null ? bearGap >= minGapAbs - GAP_EPSILON : bearGapPct >= IRRELEVANT_PCT;
 
     if (bullRelevant) {
-      for (const z of zones) if (z.dir === 1 && z.active) z.active = false;
+      for (const z of active[1]) z.active = false;
+      active[1] = [];
       // Lower-TF (Bug-Report Philip 2026-07-29: "M5 OB Code noch nicht perfekt ... die Kante, die
       // NICHT an die FVG anknüpft, ist zu eng, direkt auf der erstbesten Kerzen-Range") — bezieht
       // die Impuls-Kerze (c2) UND die 2 Kerzen davor mit ein (candles[i-3]/c1/c2), nimmt den
@@ -141,8 +145,10 @@ export function advanceOrderBlocks(candles,state,from) {
         ...(edge ? { pendingEdge: edge } : {}),
         endTime: cur.time,
       });
+      live.push(zones.at(-1));active[zones.at(-1).dir].push(zones.at(-1));
     } else if (bearRelevant) {
-      for (const z of zones) if (z.dir === -1 && z.active) z.active = false;
+      for (const z of active[-1]) z.active = false;
+      active[-1] = [];
       const edge = isLowerTf ? null : c1EdgeCandidate(candles[i - 3], c1, c2, -1);
       const top = isLowerTf ? Math.max(candles[i - 3].high, c1.high, c2.high) : c2.high;
       zones.push({
@@ -159,10 +165,12 @@ export function advanceOrderBlocks(candles,state,from) {
         ...(edge ? { pendingEdge: edge } : {}),
         endTime: cur.time,
       });
+      live.push(zones.at(-1));active[zones.at(-1).dir].push(zones.at(-1));
     }
 
     // Gültigkeits-/Touched-Regeln laufen für alle bestehenden Zonen gegen die aktuelle Kerze.
-    for (const z of zones) {
+    let invalidated=false;
+    for (const z of live) {
       if (z.invalidated) continue;
       applyPendingEdge(z, cur.time);
       // Den ersten Kontakt separat erhalten: eine spätere Invalidierung darf das Zeichenende nicht ersetzen.
@@ -176,6 +184,7 @@ export function advanceOrderBlocks(candles,state,from) {
       if (candleInvalidatesOrderBlock(cur, z)) {
         z.invalidated = true;
         z.endTime = cur.time;
+        invalidated = true;
         continue;
       }
 
@@ -184,7 +193,9 @@ export function advanceOrderBlocks(candles,state,from) {
       // friert die Box eine Kerze zu frueh ein) — danach (wasTouched war schon true) nicht mehr.
       if (!wasTouched) z.endTime = cur.time;
     }
+    if (invalidated) live = live.filter(z => !z.invalidated);
   }
+  state.live = live;
 
 }
 
