@@ -80,14 +80,16 @@ export function causalLqSweepPoi(input){
  }
 }
 
-// Gespeicherte TS1.1-Zeile zum LS: aktuelle Detektorversion, gleiche Richtung und Touch-Kerze, Primär-LS = Witness-Pivot; bei mehreren die mit
+// Gespeicherte TS1.1-Zeile zum LS: aktuelle Detektorversion, gleiche Richtung, Witness = Primär-LS oder einer ihrer Sweeps (Preis, Pivot und
+// Touch gleich, nicht nur dieselbe Touch-Zeit); bei mehreren die mit
 // dem Umkehr-OB als eigenem OB. Sonst zeichnete der Chart die Box einer fremden Zeile. Fehlt sie, ist das nur eine Persistenzlücke.
 export function tradeSetupRowIndex(rows=[]){
  const sec=iso=>Math.floor(Date.parse(iso)/1000);
  const current=rows.filter(r=>r.detector_version===TRADE_SETUP_DETECTOR_VERSION);
  return (dir,touch,ls,obStart)=>{
-  const hits=current.filter(r=>(r.direction==='short'?1:-1)===dir&&sec(r.ls_touched_time)===touch
-   &&Number(r.ls_price)===ls.price&&sec(r.ls_pivot_time)===ls.pivotTime);
+  const same=(price,pivot,touched)=>Number(price)===ls.price&&sec(pivot)===ls.pivotTime&&sec(touched)===touch;
+  const hits=current.filter(r=>(r.direction==='short'?1:-1)===dir
+   &&(same(r.ls_price,r.ls_pivot_time,r.ls_touched_time)||(r.trade_setup_sweeps??[]).some(w=>same(w.price,w.pivot_time,w.touched_time))));
   return (hits.find(r=>sec(r.ob_start_time)===obStart)??hits[0])?.id??null;
  };
 }
