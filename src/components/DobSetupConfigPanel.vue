@@ -1,7 +1,7 @@
 <script setup>
 import {computed,ref,watch} from 'vue';
 import {supabase} from '../supabaseClient.js';
-import {dobGuardrailsToRow,dobGuardrailsFromRow,dobRowGuardrailReason,dobRuleActive,dobPartialText,dobEntryWindowOverlaps,dobSortEntryWindows,DOB_COUNTER_DOB_MODES,DOB_COUNTER_DOB_MODE_LABELS,DOB_COUNTER_CANDLES_MODES,DOB_COUNTER_CANDLES_MODE_LABELS,DOB_POI_MATCH_MODE_LABELS,dobRowConfigTpR} from '../dobGuardrails.js';
+import {dobGuardrailsToRow,dobGuardrailsFromRow,dobRowGuardrailReason,dobRuleActive,dobPartialText,dobEntryWindowOverlaps,dobSortEntryWindows,DOB_COUNTER_DOB_MODES,DOB_COUNTER_DOB_MODE_LABELS,DOB_COUNTER_CANDLES_MODES,DOB_COUNTER_CANDLES_MODE_LABELS,DOB_POI_MATCH_MODE_LABELS,dobRowConfigTpR,dobCounterImpulseText} from '../dobGuardrails.js';
 import {SL_ALGO_DEFAULT,SL_ALGO_V1,SL_ALGO_POI_TYPES,slAlgoText} from '../slAlgo.js';
 import {dobIntradayWinrate} from '../dobIntraday.js';
 import {DOB_LQ_MATCH_LEVELS} from '../dobLqSweepPoi.js';
@@ -53,7 +53,7 @@ async function save(){
  emit('saved',clone(draft.value));
 }
 
-const REASONS={blockedMonth:'gesperrt: Monat',blockedZoneAge:'gesperrt: Zonenalter',blockedEntryHour:'gesperrt: Uhrzeit',counterDob:'gesperrt: Gegen-DOB',counterCandles:'gesperrt: Gegenkerzen',poiMatch:'gesperrt: POI-Verbindung'};
+const REASONS={blockedMonth:'gesperrt: Monat',blockedZoneAge:'gesperrt: Zonenalter',blockedEntryHour:'gesperrt: Uhrzeit',counterDob:'gesperrt: Gegen-DOB',counterCandles:'gesperrt: Gegenkerzen',counterImpulse:'gesperrt: Gegenimpuls',poiMatch:'gesperrt: POI-Verbindung'};
 const configTp=row=>dobRowConfigScore(draft.value,row);
 // Erlaubt und je Sperrgrund getrennt, jeweils Jan–Jun / Jul–Dez, alle Routen, feste Ziele und TP nach Konfig.
 const robustness=computed(()=>{
@@ -83,6 +83,10 @@ const hasSwingStop=computed(()=>props.rows.some(dobHasSwingStopVariant));
 // Wirkung für die POI-Familie dieses Panels (seine Zeilen sind nur diese Familie), unabhängig von den Häkchen.
 const slAlgoImpacts=computed(()=>SL_ALGOS.map(algo=>{const slAlgo=algo.method==='dob'?algo:{...algo,poiTypes:[props.poiType]},cfg={...draft.value,slAlgo},rows=props.rows.filter(r=>!dobRowGuardrailReason(cfg,r));
  return {...dobTotalStats(rows,r=>dobRowConfigScore(cfg,r)),intraday:dobIntradayWinrate(rows,cfg,r=>dobRowConfigTpR(cfg,r)).winrate};}));
+// Gegenimpuls (v3d-Merkmal): Wirkung als WR · Max-DD · ΣR (Bewertung nach Winrate), aus gegen an mit der eingestellten Schwelle.
+const hasCounterImpulse=computed(()=>props.rows.some(r=>dobFeaturesOf(r).counter_impulse!==undefined));
+const configStats=cfg=>dobTotalStats(props.rows.filter(r=>!dobRowGuardrailReason(cfg,r)),r=>dobRowConfigScore(cfg,r));
+const impulseImpacts=computed(()=>[false,true].map(enabled=>configStats({...draft.value,counterImpulse:{...draft.value.counterImpulse,enabled}})));
 const candleImpacts=computed(()=>Object.fromEntries(DOB_COUNTER_CANDLES_MODES.map(m=>[m,configSumR({...draft.value,counterCandlesMode:m})])));
 // Teilprofit: nur Stufen, deren Rest-Verlauf (SL auf Entry) der Lauf gespeichert hat; ohne SL-auf-Entry reicht max_r für jede Stufe.
 const partialLevels=computed(()=>DOB_BREAKEVEN_AT_R_LEVELS.filter(r=>dobHasPartialData(props.rows,r)));
@@ -135,6 +139,13 @@ const ruleImpacts=computed(()=>{
         <label v-for="m in DOB_COUNTER_CANDLES_MODES" :key="m"><input type="radio" name="counterCandlesMode" :value="m" v-model="draft.counterCandlesMode"> {{ DOB_COUNTER_CANDLES_MODE_LABELS[m] }}
           <span class="impact" title="ΣR nach Konfig mit dieser Stellung">{{ dobSignedR(candleImpacts[m]) }} R</span></label>
       </fieldset>
+      <fieldset v-if="hasCounterImpulse"><legend>Gegenimpuls vor Entry (Gegenbewegung bis Entry in H1-ATR)</legend>
+        <label><input type="checkbox" v-model="draft.counterImpulse.enabled"> sperrt ab</label>
+        <input type="number" min="0.1" step="0.1" class="atr" :value="draft.counterImpulse.atr" aria-label="Gegenimpuls-Schwelle in H1-ATR" @change="e=>{const v=Number(e.target.value);if(v>0)draft.counterImpulse.atr=v;else e.target.value=draft.counterImpulse.atr;}"> H1-ATR
+        <label><input type="checkbox" v-model="draft.counterImpulse.noPivot"> nur ohne Zwischen-Pivot (M5 P5)</label>
+        <span v-for="(s,i) in impulseImpacts" :key="i" class="impact" :title="`Erlaubte Trades nach Konfig ${i?'mit':'ohne'} dieser Sperre`">{{ i?'an':'aus' }}: WR {{ dobPct(s.winrate) }} · Max-DD {{ s.maxDd }} R · {{ dobSignedR(s.sumR) }} R · n {{ s.success+s.loss }}</span>
+        <p class="note">Wirkt in Statistik und Vorschau; der Watcher rechnet den Gegenimpuls noch nicht.</p>
+      </fieldset>
       <fieldset v-if="partialLevels.length"><legend>Teilprofit (Rest bis zum Konfig-TP; TP ≤ Stufe: alles beim TP)</legend>
         <label v-for="(atR,i) in partialOptions" :key="String(atR)"><input type="radio" name="partialAtR" :value="atR" v-model="draft.partialAtR">
           {{ atR==null?'aus':dobPartialText({atR,pct:draft.partialPct,be:draft.partialBe}) }}
@@ -173,5 +184,5 @@ const ruleImpacts=computed(()=>{
   </details>
 </template>
 <style scoped>
-.setup-config{background:#1e222d;border:1px solid #2a2e39;border-radius:4px;padding:12px 16px;margin:16px 0}summary{cursor:pointer}summary h2{display:inline;font-size:15px;font-weight:600}h3{font-size:14px;margin:16px 0 4px}.note{font-size:13px;color:#b1b7c5}.editor{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}fieldset{border:1px solid #2a2e39;border-radius:4px;padding:8px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}fieldset.windows{flex-direction:column;align-items:flex-start}legend{color:#b1b7c5}.window{display:flex;gap:6px;align-items:center}.window.off>:not(input[type=checkbox]):not(.impact){opacity:.45}.impact{font-size:12px;margin-left:6px}.overlap{font-size:12px;color:#f5a623}.window-label{min-width:120px;color:#b1b7c5}.positive{color:var(--positive)}.negative{color:var(--negative)}input[type=time],select,button{background:#131722;color:#d1d4dc;border:1px solid #434651;padding:4px 8px;border-radius:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.apply{margin:0 12px;font-size:13px;color:#d1d4dc;cursor:pointer}.unsaved{margin-left:8px;padding:2px 8px;border-radius:10px;background:#f5a623;color:#131722;font-size:12px;font-weight:600}.actions{display:flex;gap:8px;align-items:center;width:100%}.error{color:#ff8b91}.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px;min-width:100%}th,td{padding:6px 10px;border-bottom:1px solid #2a2e39;text-align:right;white-space:nowrap}th[scope=row],thead th:first-child{text-align:left}td.config{background:rgba(145,184,255,.08)}:is(button,select,input,summary):focus-visible{outline:2px solid #91b8ff;outline-offset:2px}
+.setup-config{background:#1e222d;border:1px solid #2a2e39;border-radius:4px;padding:12px 16px;margin:16px 0}summary{cursor:pointer}summary h2{display:inline;font-size:15px;font-weight:600}h3{font-size:14px;margin:16px 0 4px}.note{font-size:13px;color:#b1b7c5}.editor{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}fieldset{border:1px solid #2a2e39;border-radius:4px;padding:8px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}fieldset.windows{flex-direction:column;align-items:flex-start}legend{color:#b1b7c5}.atr{width:64px}.window{display:flex;gap:6px;align-items:center}.window.off>:not(input[type=checkbox]):not(.impact){opacity:.45}.impact{font-size:12px;margin-left:6px}.overlap{font-size:12px;color:#f5a623}.window-label{min-width:120px;color:#b1b7c5}.positive{color:var(--positive)}.negative{color:var(--negative)}input[type=time],input[type=number],select,button{background:#131722;color:#d1d4dc;border:1px solid #434651;padding:4px 8px;border-radius:4px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}.apply{margin:0 12px;font-size:13px;color:#d1d4dc;cursor:pointer}.unsaved{margin-left:8px;padding:2px 8px;border-radius:10px;background:#f5a623;color:#131722;font-size:12px;font-weight:600}.actions{display:flex;gap:8px;align-items:center;width:100%}.error{color:#ff8b91}.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13px;min-width:100%}th,td{padding:6px 10px;border-bottom:1px solid #2a2e39;text-align:right;white-space:nowrap}th[scope=row],thead th:first-child{text-align:left}td.config{background:rgba(145,184,255,.08)}:is(button,select,input,summary):focus-visible{outline:2px solid #91b8ff;outline-offset:2px}
 </style>

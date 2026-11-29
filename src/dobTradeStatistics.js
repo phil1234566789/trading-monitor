@@ -14,11 +14,21 @@ export function dobRouteStats(rows,k=2){
  const kOf=typeof k==='function'?k:()=>k;
  const scored=rows.map(r=>{const t=kOf(r);
   if(typeof t==='object')return {route:r.route,...t};
-  const outcome=dobTargetOutcome(r,t);return {route:r.route,target:t,outcome,r:outcome==='success'?t:outcome==='loss'?-1:null};});
+  const outcome=dobTargetOutcome(r,t);return {route:r.route,target:t,outcome,r:outcome==='success'?t:outcome==='loss'?-1:null};})
+  .map((s,i)=>({...s,time:rows[i].entry_time}));
  const routes=aggregateDobRoutes(scored.map(s=>({entries:{[s.route]:{status:'ready',outcome:{status:s.outcome}}}}))).routes;
- for(const [route,c] of Object.entries(routes))
-  c.sumR=Math.round(scored.filter(s=>s.route===route).reduce((sum,s)=>sum+(s.r??0),0)*1000)/1000;
+ for(const [route,c] of Object.entries(routes)){
+  const list=scored.filter(s=>s.route===route);
+  c.sumR=Math.round(list.reduce((sum,s)=>sum+(s.r??0),0)*1000)/1000;
+  c.maxDd=dobMaxDrawdown(list);
+ }
  return routes;
+}
+// Max-DD in R: tiefster Abstand der R-Equity (Entry-Reihenfolge) unter ihrem bisherigen Hoch, Start bei 0.
+export function dobMaxDrawdown(scored){
+ let cum=0,peak=0,dd=0;
+ for(const s of [...scored].sort((a,b)=>a.time-b.time)){cum+=s.r??0;peak=Math.max(peak,cum);dd=Math.max(dd,peak-cum);}
+ return Math.round(dd*1000)/1000;
 }
 export const dobBreakEven=k=>1/(1+k);
 // Die Seite zeigt diese Ziele fest nebeneinander (Schwerpunkt 3R und 5R); kompakt „37,9 % · +54“.

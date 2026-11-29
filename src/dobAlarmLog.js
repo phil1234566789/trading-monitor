@@ -4,7 +4,7 @@ import {dobPoiTypeLabel} from './dobPoiType.js';
 // der Chart-Link ist derselbe wie im Alarm. Testnachrichten fehlen, Datenlücke und Fehler erscheinen als Systemzeile.
 const PHASES={ob2Retest:'Retest',entry:'Entry'};
 const REASONS={outsideAlarmWindow:'außerhalb Alarmfenster',alarmDisabled:'Alarm aus',poiTypeAlarmOff:'Alarm der POI-Art aus',
- blockedEntryHour:'Sperrzeit',blockedMonth:'Monat gesperrt',blockedZoneAge:'POI-Zone zu jung',counterDob:'Gegen-DOB',counterCandles:'Gegenkerzen'};
+ blockedEntryHour:'Sperrzeit',blockedMonth:'Monat gesperrt',blockedZoneAge:'POI-Zone zu jung',counterDob:'Gegen-DOB',counterCandles:'Gegenkerzen',counterImpulse:'Gegenimpuls'};
 const SYSTEM={stale:'keine neuen M1-Kerzen',error:'Watcher-Fehler'};
 
 export function dobAlarmRow(event){

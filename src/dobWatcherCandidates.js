@@ -9,7 +9,7 @@ import {dobLsReactionLabel} from './dobPoiLabel.js';
 // dob_watcher_state.candidates, die Seite zeigt sie nur an. Frühe OB1-Phasen bleiben draußen (Philip), unklar zählt als „läuft“.
 // Status: retest (Retest + wartet auf Entry), entry (frischer Entry), running, win, loss, blocked (Konfig-Sperre), dropped.
 export const DOB_ENTRY_FRESH_SECONDS=15*60;
-const BLOCK_LABEL={blockedEntryHour:'Sperrzeit',blockedMonth:'Monat',blockedZoneAge:'Zonenalter',counterDob:'Gegen-DOB',counterCandles:'Gegenkerzen'};
+const BLOCK_LABEL={blockedEntryHour:'Sperrzeit',blockedMonth:'Monat',blockedZoneAge:'Zonenalter',counterDob:'Gegen-DOB',counterCandles:'Gegenkerzen',counterImpulse:'Gegenimpuls'};
 const PHASES=new Set(['ob2Retest','ob2Recognized','entry','win','loss','ambiguous','unknown']);
 const RANK={dropped:0,blocked:1,retest:2,entry:3,running:3,win:4,loss:4};
 
