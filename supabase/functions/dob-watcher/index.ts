@@ -7,7 +7,7 @@ import {insideEntryWindow} from '../../../src/orderBlockReaction.js';
 import {dobPoiTypeAlarmRuns,dobStaleAlarm} from '../../../src/dobAlarm.js';
 import {dobBlockStats} from '../../../src/dobBlockStats.js';
 import {dobWatcherCandidates} from '../../../src/dobWatcherCandidates.js';
-import {dobCanonicalRunId,DOB_LQ_LIVE_COUPLING} from '../../../src/dobPoiType.js';
+import {dobCanonicalRunId,dobLqCouplingFor} from '../../../src/dobPoiType.js';
 import {fetchAllRows} from '../_shared/fetchAllRows.ts';
 import {readClosedFxcmCandles} from '../_shared/fxcmCandles.ts';
 import {dobGuardrailsFromRow,dobEntryRule} from '../../../src/dobGuardrails.js';
@@ -159,7 +159,7 @@ async function writeState(client:any,instrument:string,state:Record<string,unkno
 }
 
 // dry: rechnet auch außerhalb 02:00–22:00, verschickt nichts und schreibt keinen Herzschlag (Prüfung von Datenpfad und Laufzeit).
-async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dry=false,probes:number[]=[],budget={left:LS_REACTION_PER_TICK}){
+async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dry=false,probes:number[]=[],budget={left:LS_REACTION_PER_TICK},couplingOverride?:string){
   const started=performance.now();
   // Einziger Guardrail (Q2): kein Entry 22:00–02:00 Berlin, also auch kein Alarm.
   if(!dry&&!insideEntryWindow(evaluatedAt)){await writeState(client,instrument,{evaluated_at:new Date(evaluatedAt*1000).toISOString(),skipped:'outsideEntryWindow',error:null});return {skipped:'outsideEntryWindow'};}
@@ -173,7 +173,7 @@ async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dr
   const [m1,m5,h1,h4]=await Promise.all(['1m','5m','1h','4h'].map(bar=>closedCandles(client,instrument,bar,evaluatedAt)));
   const mark=(rows:any[])=>markIgnoredCandles(rows,sessions,offset);
   const m1Marked=mark(m1),m5Marked=mark(m5);
-  const lq=poiTypes.some(p=>p.poiType==='lq_sweep'),v3=lq&&DOB_LQ_LIVE_COUPLING[instrument as keyof typeof DOB_LQ_LIVE_COUPLING]==='v3';
+  const lq=poiTypes.some(p=>p.poiType==='lq_sweep'),v3=lq&&dobLqCouplingFor(instrument,{dry,coupling:couplingOverride})==='v3';
   if(v3)for(const p of poiTypes as any[])if(p.poiType==='lq_sweep')p.poiOptions=DOB_LQ_V3_POI_OPTIONS;
   // POI wie Lauf v2: Geometrie über die LS-Reaktion-Zeilen, der LS kausal aus dem LQ-Algo (M5 bis zur Kontext-Obergrenze, reicht für
   // den D1-Anker; D1 für die Anker). Ohne bestandene LS-Reaktion findet die Geometrie keinen POI und fragt den LS nie ab: dann
@@ -299,7 +299,7 @@ Deno.serve(async request=>{
     const probes=Array.isArray(body?.probes)?body.probes.filter(Number.isFinite):[];
     // Instrument-Aufruf vom Verteiler (tick): Minute steht schon fest, also nicht noch einmal auf die Kerze warten.
     if(INSTRUMENTS.includes(body?.instrument)&&Number.isInteger(body?.evaluatedAt)){
-      try{return json(await tickInstrument(client,body.instrument,body.evaluatedAt,Boolean(body.dry),probes));}
+      try{return json(await tickInstrument(client,body.instrument,body.evaluatedAt,Boolean(body.dry),probes,undefined,body.coupling));}
       catch(error){return json({error:await reportError(client,body.instrument,error)});}
     }
     // FXCM liefert die M1-Kerze erst ~14 s nach Schluss (10 s Abschlussabstand + Upload). Ohne Warten sieht der Lauf zu :00 sie nicht,
