@@ -418,6 +418,7 @@ const emit = defineEmits([
 const targetDrawing=useMmtTargetDrawing(()=>props.showBrokerPositions);
 const brokerPositionDrawing=useBrokerPositionDrawing(()=>props.showBrokerPositions?props.brokerPositions:[],()=>props.symbol);
 const lastCandleTime=ref(null);
+const debugSetDataLog=[];
 const ideaStore=useDrawings();
 function ideaPointAt(x,y){
   if(!chart||!candleSeries||!allCandles.length)return null;
@@ -1972,6 +1973,8 @@ function applyCandleData() {
   lastCandleTime.value=candles[candles.length-1]?.time??null;
   const tinted=tintM1FvgCandle(candles, snapshot ? (props.showM1Structure ? snapshot.m1Check?.fvg : null) : m1Structure.check.value.fvg, props.currentBar, color);
   candleSeries.setData(journalTpPicker.paint(entryFvgPicker.paint(tinted,color,cssColor('tradeConnector')),cssColor('tradeConnector')));
+  // DIAGNOSE chart-schwarz (temporär): Containergröße und Zeitachse beim letzten setData.
+  const el=chartContainerRef.value;debugSetDataLog.push({t:Math.round(performance.now()),len:tinted.length,cw:el?.clientWidth,ch:el?.clientHeight,tsw:chart?.timeScale().width()});
 }
 
 const entryFvgPicker=createM1FvgChartSelection(()=>({candles:markIgnored(clipReplay(allCandles),props.symbol),
@@ -2718,6 +2721,8 @@ function jumpToDivergence(d) {
 }
 
 defineExpose({
+  // DIAGNOSE chart-schwarz (temporär)
+  debugChart:()=>({chart,candleSeries,setDataLog:debugSetDataLog,allCandles:allCandles.length}),
   lastCandleTime,
   async refreshData() {
     if (snapshotView.value) {
