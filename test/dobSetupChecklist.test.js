@@ -24,6 +24,8 @@ it('POI kompakt: alle Level ältestes zuerst mit Alter bis zur Sweep-Kerze, daru
   ['LS-Level','3.693,43','','04:10','']]);
  expect(byKey(dobSetupChecklistSections({row:long})).poi.grid.at(-1)[3]).toBe('');
  expect(poi.lines).toEqual([]);
+ expect(byKey(dobSetupChecklistSections({row:{...long,features:{...long.features,poi_coupling:{r1:{extreme:3693.43},r3:{multipleH1:1.21}}}}})).poi.lines)
+  .toEqual(['Abstand LS-Extrem → OB2: 1,21 H1-ATR']);
  expect(poi.frames.map(f=>f.label)).toEqual(['Umkehr-OB nach dem Sweep (13:10)']);
 });
 it('DOB mit beiden OB-Rahmen, Entry mit Bestätigungskerze; ohne Paar nur die Startzeiten',()=>{

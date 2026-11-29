@@ -29,7 +29,9 @@ function poiSection(row,dir,m5){
  if(row.poi_kind==='ts11'&&f.poi_match==='causal'&&Number.isFinite(f.poi_ls_price)){
   const touch=f.poi_ls_touched_time,extreme=f.poi_coupling?.r1?.extreme;
   const levels=[...(f.poi_ls_levels??[{price:f.poi_ls_price,pivotTime:f.poi_ls_pivot_time,sourceKind:'liquidity'}])].sort((a,b)=>a.pivotTime-b.pivotTime);
-  return {status:'passed',lines:[],grid:[...levels.map(l=>['LQ-Level',price(l.price),SOURCE_KIND[l.sourceKind]??l.sourceKind,formatDatedTime(l.pivotTime),
+  const r3=f.poi_coupling?.r3;
+  // R3 in H1-ATR (Philips Messgröße); ältere Läufe ohne H1-Wert zeigen nichts.
+  return {status:'passed',lines:Number.isFinite(r3?.multipleH1)?[`Abstand LS-Extrem → OB2: ${r3.multipleH1.toLocaleString('de-DE')} H1-ATR`]:[],grid:[...levels.map(l=>['LQ-Level',price(l.price),SOURCE_KIND[l.sourceKind]??l.sourceKind,formatDatedTime(l.pivotTime),
     `(Alter ${hours(touch-l.pivotTime)})`]),...(Number.isFinite(extreme)?[['LS-Level',price(extreme),'',extremeTime(m5,touch,extreme,dir)??'','']]:[])],
    frames:zone?[frame(zone,dir,`Umkehr-OB nach dem Sweep (${formatBerlinTime(zone.startTime)})`)]:[]};
  }
