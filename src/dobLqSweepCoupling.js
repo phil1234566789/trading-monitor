@@ -46,8 +46,9 @@ function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds,maxR3Atr})
 // („gehalten bis zum Entry“); ohne Entry (Retest-Kandidat) gilt der Stand bei Erkennung des Paars.
 export function causalLqSweepPoi(input){
  const select=input.liquiditySweepSelector,tick=instrumentConfig(input.instrument).tick,memo=new Map();
- const ctx={tick,atrBefore:t=>select.m5AtrBefore?.(t)??null,maxOb1Seconds:input.poiOptions?.maxOb1Seconds??LQ_COUPLING_MAX_OB1_SECONDS,
-  maxR3Atr:input.poiOptions?.maxR3Atr};
+ // maxR3Atr: Zahl oder Grenze je Instrument ({XAUUSD:…, GBPUSD:…}); fehlt das Instrument, wird nur gemessen.
+ const r3Max=input.poiOptions?.maxR3Atr,maxR3Atr=typeof r3Max==='object'&&r3Max?r3Max[input.instrument]:r3Max;
+ const ctx={tick,atrBefore:t=>select.m5AtrBefore?.(t)??null,maxOb1Seconds:input.poiOptions?.maxOb1Seconds??LQ_COUPLING_MAX_OB1_SECONDS,maxR3Atr};
  const rowIdOf=tradeSetupRowIndex(input.tradeSetupRows);
  return (pair,setup)=>{
   const dir=pair.direction==='short'?1:-1,holdEnd=setup?.entryTime??pair.recognizedAt;
