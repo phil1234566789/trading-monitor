@@ -23,15 +23,18 @@ while (!existsSync(path.join(envDir, '.env')) && path.dirname(envDir) !== envDir
 const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 try {
   const load = p => server.ssrLoadModule(p);
-  const [{ fetchInitialCandles }, { supabase }, { fetchAllRows }, bt, { closedHourAtrResolver }, { counterMoveMetrics, counterMovePivots }, { dobChartUrl }]
+  const [{ fetchInitialCandles }, { supabase }, { fetchAllRows }, bt, { closedHourAtrResolver }, { counterMoveMetrics, counterMovePivots }, { dobChartUrl }, { dobCounterImpulse }, { markIgnoredCandles }]
     = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dbReadPaging.js', '/src/berlinTime.js', '/src/atr.js',
-      '/src/counterMove.js', '/src/dobAlarm.js'].map(load));
+      '/src/counterMove.js', '/src/dobAlarm.js', '/src/dobCounterImpulse.js', '/src/sessionOccurrences.js'].map(load));
   const startSec = bt.berlinDayRangeUtcMs('2025-12-20').startUtcMs / 1000;
   const data = {};
   for (const sym of ['XAUUSD', 'GBPUSD', 'EURUSD']) {
-    const m5 = await dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol: sym, refresh: false, defaultStartSec: startSec, startSec,
-      fetchInitialCandles, supabase }).candles('5m', 300, 300);
-    data[sym] = { m5, atr: closedHourAtrResolver(m5) };
+    const cache = dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol: sym, refresh: false, defaultStartSec: startSec, startSec,
+      fetchInitialCandles, supabase });
+    const m5 = await cache.candles('5m', 300, 300);
+    // marked: wie Fill/R3 (Spread Hour ignoriert, ATR ohne ignored); m5 ungefiltert bleibt für den Vergleich mit der ersten Messung.
+    const marked = markIgnoredCandles(m5, await cache.sessions(), s => bt.berlinOffsetMinutes(s * 1000));
+    data[sym] = { m5, atr: closedHourAtrResolver(m5), marked, atrMarked: closedHourAtrResolver(marked.filter(c => !c.ignored)) };
   }
   const cols = 'id,run_id,instrument,direction,setup_id,entry_time,entry_price,stop_price,target_price,outcome';
   const rows = [];
@@ -51,8 +54,9 @@ try {
     const m0 = counterMoveMetrics({ ...base, m5, ob2Start: +ob2 });
     // Pivot-Fenster ab 2 Tagen vor OB2, damit das letzte bestätigte Gegen-Pivot auch vor OB2 liegen darf.
     const m = m0 && { ...m0, ...counterMovePivots({ ...base, m5: d.m5.slice(Math.max(0, lo - 576), lo + 2000), extremeTime: m0.extremeTime }) };
+    const ci = dobCounterImpulse({ ...base, h1Atr: d.atrMarked(r.entry_time), m5: d.marked.slice(Math.max(0, lo - 576), lo + 2000), ob2Start: +ob2 });
     const rWin = Math.abs(r.target_price - r.entry_price) / Math.abs(r.entry_price - r.stop_price);
-    return { ...r, rWin, m, half: bt.berlinDateStrFor(r.entry_time).slice(5, 7) <= '06' ? 'Jan–Jun' : 'Jul–Nov',
+    return { ...r, rWin, m, ci, half: bt.berlinDateStrFor(r.entry_time).slice(5, 7) <= '06' ? 'Jan–Jun' : 'Jul–Nov',
       when: `${bt.formatDatedTime(r.entry_time)}`, url: dobChartUrl(r.id, r.instrument, r.entry_time) };
   };
   const all = rows.map(measure);
@@ -86,8 +90,8 @@ try {
     definition: ['Gegenbewegung: Extrem gegen die Trade-Richtung (Long höchstes Hoch, Short tiefstes Tief) der M5-Kerzen von OB2-Start bis vor den Entry, bis zum Entry-Preis.',
       'er = Nettoweg / Close-zu-Close-Weg (Kaufman), speed = Strecke in H1-ATR(14) pro Stunde, pullbackShare = Anteil Kerzen in Trade-Richtung nach dem Extrem, maxRun = längste Folge von Kerzen in Bewegungsrichtung.',
       'impulsiv: er/speed/maxRun ≥ Schwelle, pullbackShare < Schwelle. Ausgang wie im Lauf (TP des Laufs), Max-DD in R nach Entry-Reihenfolge.'],
-    philip: philip.map(({ when, direction, entry_price, outcome, m, url }) => ({ when, direction, entry_price, outcome, m, url })),
-    models: models.map(({ pin, missing, when, run_id, direction, outcome, m, url }) => ({ pin, missing, when, run_id, direction, outcome, m, url })),
+    philip: philip.map(({ when, direction, entry_price, outcome, m, ci, url }) => ({ when, direction, entry_price, outcome, m, ci, url })),
+    models: models.map(({ pin, missing, when, run_id, direction, outcome, m, ci, url }) => ({ pin, missing, when, run_id, direction, outcome, m, ci, url })),
     runs: {} };
   const groups = { ...Object.fromEntries(RUNS.map(r => [r, all.filter(t => t.run_id === r)])),
     'v3b XAU+GBP': all.filter(t => t.run_id.includes('v3b')), 'v3c XAU+GBP': all.filter(t => t.run_id.includes('v3c')), 'LQ-v2 alle': all.filter(t => t.run_id.startsWith('dob-lq') && t.run_id.endsWith('-v2')),
@@ -96,7 +100,7 @@ try {
     result.runs[g] = { base: stats(list), measured: list.filter(t => t.m).length, splits: {} };
     for (const [k, ths] of Object.entries(METRICS)) for (const th of ths) result.runs[g].splits[`${k}@${th}`] = split(list, k, th);
   }
-  result.trades = all.map(({ id, run_id, direction, when, outcome, rWin, half, m }) => ({ id, run_id, direction, when, outcome, rWin: +rWin.toFixed(2), half, m }));
+  result.trades = all.map(({ id, run_id, direction, when, outcome, rWin, half, m, ci }) => ({ id, run_id, direction, when, outcome, rWin: +rWin.toFixed(2), half, m, ci }));
   await fs.mkdir(path.join(root, 'analysis', 'dob-setup'), { recursive: true });
   await fs.writeFile(path.join(root, 'analysis', 'dob-setup', 'lab-counter-move-2026.json'), JSON.stringify(result, null, 1));
   const f = x => x == null ? '–' : (+x).toFixed(2);
