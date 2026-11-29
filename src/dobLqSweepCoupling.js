@@ -1,5 +1,6 @@
 import {instrumentConfig} from './instrumentConfig.js';
 import {berlinDateStrFor} from './berlinTime.js';
+import {TRADE_SETUP_DETECTOR_VERSION} from './tradeSetup.js';
 
 // Kausale LS-DOB-Kopplung v3 (Philip, Pseudochart „POI ↔ DOB Kopplung“): ein DOB gehört zum LS, dessen Reaktion ihn erzeugt hat = der
 // jüngste Kandidat des LQ-Algos vor OB1 (liquiditySweepSelection.js candidates), der R1, R2 und R5 erfüllt und als TS1.1 ein LS-Reaktion-
@@ -37,7 +38,7 @@ function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds}){
 }
 
 // input.liquiditySweepSelector (createLiquiditySweepSelector, mit lsReactionVerdict) → (pair, setup) → {poi, reason}. input.tradeSetupRows
-// (optional, trade_setups mit trade_setup_sweeps): gibt es zur Sweep-Kerze eine gespeicherte TS1.1-Zeile, trägt der POI ihre ID. poiOptions.maxOb1Seconds nur für die
+// (optional, trade_setups mit trade_setup_sweeps): gibt es zum LS eine gespeicherte TS1.1-Zeile der aktuellen Detektorversion, trägt der POI ihre ID. poiOptions.maxOb1Seconds nur für die
 // Diagnose (Infinity = R2 nur messen), Standard Philips 3 h. setup.entryTime ist das Ende von R1
 // („gehalten bis zum Entry“); ohne Entry (Retest-Kandidat) gilt der Stand bei Erkennung des Paars.
 export function causalLqSweepPoi(input){
@@ -51,35 +52,42 @@ export function causalLqSweepPoi(input){
   return memo.get(key);
  };
  function couple(pair,dir,holdEnd){
-  let lastVerdict=null; // Urteil des jüngsten gescheiterten Kandidaten, für die Diagnose
+  let failed=null; // Grund des jüngsten gescheiterten Kandidaten, für die Diagnose
   for(const cand of select.candidates({dir,before:pair.firstOrderBlock.startTime})){
    const rules=rulesFor(cand,pair,dir,holdEnd,ctx);
    // Jüngste zuerst: verfehlt dieser R2 oder R5, verfehlen ihn alle älteren auch.
    if(!rules.r2.passed||!rules.r5.passed)break;
    if(!rules.r1.passed)continue;
-   // TS1.1-Pflicht: nur „passed“ koppelt, „unknown“ und „unmet“ nicht; das TS1.1 muss beim Erkennen von OB2 schon bekannt sein.
+   // TS1.1-Pflicht: nur „passed“ koppelt, „unknown“ und „unmet“ nicht. Das TS1.1 muss beim Erkennen von OB2 schon bekannt sein, sonst
+   // sähe der Lauf ein Setup, das es live zu diesem Zeitpunkt noch nicht gab (Lookahead).
    const verdict=select.lsReactionVerdict(cand),ob2Known=pair.secondOrderBlock.recognizedAt??pair.recognizedAt;
-   if(verdict.status!=='passed'||!(verdict.sourceKnownAt<=ob2Known)){lastVerdict??=verdict;continue;}
+   const lsReaction={status:verdict.status,reason:verdict.reason};
+   if(verdict.status!=='passed'){failed??={reason:'lsReactionNotPassed',lsReaction};continue;}
+   if(!(verdict.sourceKnownAt<=ob2Known)){failed??={reason:'ts11NotKnownAtOb2',lsReaction};continue;}
    const ref=cand.reaction.reactionOb,witness=verdict.witness;
    // kind 'ts11' (= dob_trade_setups.poi_kind): Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt; zone = Umkehr-OB des LS.
-   // LS des DOB = LS des TS1.1 (bestandene Quelle des Urteils), sonst der älteste LS der Sweep-Kerze.
+   // LS des DOB = Witness des Urteils (älteste bestandene Quelle, wie v0–v2 über lsReactionRowVerdicts), sonst der älteste LS der Kerze.
    const ls=witness??cand.primary;
-   const poi={kind:'ts11',tradeSetupId:rowIdOf(dir,cand.touchTime),zone:{top:ref.top,bottom:ref.bottom},zoneStartTime:ref.startTime,match:'causal',
+   const poi={kind:'ts11',tradeSetupId:rowIdOf(dir,cand.touchTime,ls,ref.startTime),zone:{top:ref.top,bottom:ref.bottom},zoneStartTime:ref.startTime,match:'causal',
     matchedOb:null,matchedEdge:null,gapUsd:rules.r3.distance,lsSource:'causal',lsPrice:ls.price,lsPivotTime:ls.pivotTime,
     lsTouchedTime:cand.touchTime,lsTimeframe:'5M',lsSourceKind:ls.sourceKind??'liquidity',lsCount:cand.lsCount,
-    lsReaction:{status:verdict.status,reason:verdict.reason},
+    lsReaction,
     reactionObStart:ref.startTime,lsLevels:cand.levels.map(l=>({price:l.price,pivotTime:l.pivotTime,sourceKind:l.sourceKind??'liquidity'})),
     coupling:rules};
    return {poi:rules.r4.passed?poi:null,reason:rules.r4.passed?null:'dobBeyondLsReactionOb',...(rules.r4.passed?{}:{rejectedPoi:poi})};
   }
-  return {poi:null,reason:lastVerdict?'lsReactionNotPassed':'noCausalSweep',...(lastVerdict?{lsReaction:{status:lastVerdict.status,reason:lastVerdict.reason}}:{})};
+  return failed?{poi:null,...failed}:{poi:null,reason:'noCausalSweep'};
  }
 }
 
-// Gespeicherte TS1.1-Zeile zur Sweep-Kerze (Richtung + Touch-Zeit eines ihrer Sweeps); fehlt sie, ist das nur eine Persistenzlücke.
-function tradeSetupRowIndex(rows=[]){
- const index=new Map(),sec=iso=>Math.floor(Date.parse(iso)/1000);
- for(const r of rows){const dir=r.direction==='short'?1:-1;
-  for(const t of [r.ls_touched_time,...(r.trade_setup_sweeps??[]).map(s=>s.touched_time)].filter(Boolean)){const k=`${dir}:${sec(t)}`;if(!index.has(k))index.set(k,r.id);}}
- return (dir,touch)=>index.get(`${dir}:${touch}`)??null;
+// Gespeicherte TS1.1-Zeile zum LS: aktuelle Detektorversion, gleiche Richtung und Touch-Kerze, Primär-LS = Witness-Pivot; bei mehreren die mit
+// dem Umkehr-OB als eigenem OB. Sonst zeichnete der Chart die Box einer fremden Zeile. Fehlt sie, ist das nur eine Persistenzlücke.
+export function tradeSetupRowIndex(rows=[]){
+ const sec=iso=>Math.floor(Date.parse(iso)/1000);
+ const current=rows.filter(r=>r.detector_version===TRADE_SETUP_DETECTOR_VERSION);
+ return (dir,touch,ls,obStart)=>{
+  const hits=current.filter(r=>(r.direction==='short'?1:-1)===dir&&sec(r.ls_touched_time)===touch
+   &&Number(r.ls_price)===ls.price&&sec(r.ls_pivot_time)===ls.pivotTime);
+  return (hits.find(r=>sec(r.ob_start_time)===obStart)??hits[0])?.id??null;
+ };
 }

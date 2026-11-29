@@ -2,6 +2,8 @@ import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {createLiquiditySweepSelector} from '../src/liquiditySweepSelection.js';
 import {lqSweepPoi} from '../src/dobLqSweepPoi.js';
+import {tradeSetupRowIndex} from '../src/dobLqSweepCoupling.js';
+import {TRADE_SETUP_DETECTOR_VERSION} from '../src/tradeSetup.js';
 import {dobLsReactionLabel} from '../src/dobPoiLabel.js';
 import {createM5StructureContextResolver,currentM5StructureRange} from '../src/m5StructureContext.js';
 import {assessLiquiditySourceValidity} from '../src/liquiditySourceOwnership.js';
@@ -15,18 +17,23 @@ const berlin=t=>new Date(t*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin
 // TS1.1 #56748 aus der DB (GBP 20.11.): v2 koppelt ihn geometrisch über OB2 („adjacent“, 2,3 Pip); v3 darf das nicht.
 const ts56748={id:56748,direction:'short',top:1.31086,bottom:1.31045,rawTop:1.31075,rawBottom:1.31045,startTime:1795152600,knownAt:1795153500,
  lsPrice:1.31084,lsPivotTime:1795114500,lsTouchedTime:1795150800,lsTimeframe:'5M',lsSourceKind:'liquidity'};
+// Gespeicherte TS1.1-Zeilen (nur die Felder der ID-Zuordnung); je eine Zeile alter Detektorversion mit demselben LS als Köder.
+const tsRow=(id,direction,ls,pivot,touch,ob,version=TRADE_SETUP_DETECTOR_VERSION)=>({id,direction,detector_version:version,ls_price:ls,
+ ls_pivot_time:new Date(pivot*1000).toISOString(),ls_touched_time:new Date(touch*1000).toISOString(),ob_start_time:new Date(ob*1000).toISOString()});
+const tsRows={pin843:[tsRow(47047,'short',3887.65,1794796800,1794840300,1794841500),tsRow(1,'short',3887.65,1794796800,1794840300,1794841500,'setup1-old')],
+ pin844:[tsRow(55608,'long',3719.76,1795030500,1795056900,1795058400),tsRow(2,'long',3719.76,1795030500,1795056900,1795058400,'setup1-old')]};
 const couple=key=>{
  const c=fixture.cases.find(x=>x.key===key);
  const selector=createLiquiditySweepSelector({instrument:c.instrument,m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),
   sessionConfigs:fixture.sessions[c.instrument]});
- return lqSweepPoi({instrument:c.instrument,poiOptions:{match:'adjacent',coupling:'causal'},tradeSetups:key==='gbp2011'?[ts56748]:[],liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
+ return lqSweepPoi({instrument:c.instrument,poiOptions:{match:'adjacent',coupling:'causal'},tradeSetups:key==='gbp2011'?[ts56748]:[],tradeSetupRows:tsRows[key]??[],liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
 };
 
 describe('LS-DOB-Kopplung kausal (v3)',()=>{
  it('Pin 843 (XAU Short 16.11.): DOB gehört zum LS 3.887,65, Sweep 15:45',()=>{
   const {poi,reason}=couple('pin843');
   expect(reason).toBeNull();
-  expect(poi).toMatchObject({kind:'ts11',lsSource:'causal',lsPrice:3887.65,lsReaction:{status:'passed'}});
+  expect(poi).toMatchObject({kind:'ts11',tradeSetupId:47047,lsSource:'causal',lsPrice:3887.65,lsReaction:{status:'passed'}});
   expect(berlin(poi.lsTouchedTime)).toBe('16.11., 15:45');
   // R2: OB1 16:05 liegt 20 min nach der Sweep-Kerze 15:45.
   expect(poi.coupling).toMatchObject({r1:{passed:true,extreme:3888.89},r2:{passed:true,minutes:20},r5:{passed:true},r4:{passed:true,ob1:'same'}});
@@ -42,6 +49,8 @@ describe('LS-DOB-Kopplung kausal (v3)',()=>{
   expect(poi).toBeNull();
   expect(reason).toBe('lsReactionNotPassed');
   expect(lsReaction).toEqual({status:'unknown',reason:'innerTrendUnknown'});
+  // Die gespeicherte Zeile zu diesem LS ist #55608 (aktuelle Detektorversion), nicht der Köder alter Version.
+  expect(tradeSetupRowIndex(tsRows.pin844)(-1,1795056900,{price:3719.76,pivotTime:1795030500},1795058400)).toBe(55608);
  });
  it('GBP 20.11. (OB1 08:55, OB2 10:50): hängt nicht an LS 1,31084, kein DOB-OB über dem Umkehr-OB',()=>{
   const {poi}=couple('gbp2011');
@@ -63,11 +72,14 @@ describe('Invariante TS1.1 + DOB',()=>{
  const touch=1794840300,reaction={status:'in',reactionOb:{top:10,bottom:9,startTime:touch+1200},extreme:{price:11},extremeBrokenAt:null};
  const cand={dir:1,touchTime:touch,reaction,levels:[{price:10.5,pivotTime:touch-7200}],primary:{price:10.5,pivotTime:touch-7200},lsCount:1,pivotLevels:[]};
  const pair={direction:'short',firstOrderBlock:{startTime:touch+1200,top:10,bottom:9},secondOrderBlock:{startTime:touch+2100,top:9.5,bottom:8.8,recognizedAt:touch+2700},recognizedAt:touch+5000};
- const selector=status=>Object.assign(()=>null,{candidates:function*(){yield cand;},m5AtrBefore:()=>1,
-  lsReactionVerdict:()=>({status,reason:status==='passed'?'currentTrendDirection':'innerTrendUnknown',sourceKnownAt:touch+1800})});
- const couple=status=>lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal'},liquiditySweepSelector:selector(status)})(pair,{entryTime:touch+5000});
+ const selector=(status,known=touch+1800)=>Object.assign(()=>null,{candidates:function*(){yield cand;},m5AtrBefore:()=>1,
+  lsReactionVerdict:()=>({status,reason:status==='passed'?'currentTrendDirection':'innerTrendUnknown',sourceKnownAt:known})});
+ const couple=(status,known)=>lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal'},liquiditySweepSelector:selector(status,known)})(pair,{entryTime:touch+5000});
  it.each(['unknown','unmet'])('LS-Reaktion %s koppelt nicht',status=>{
   expect(couple(status)).toMatchObject({poi:null,reason:'lsReactionNotPassed'});
+ });
+ it('„passed“, aber erst nach OB2 bekannt: kein POI, eigener Grund statt lsReactionNotPassed',()=>{
+  expect(couple('passed',touch+9999)).toMatchObject({poi:null,reason:'ts11NotKnownAtOb2',lsReaction:{status:'passed'}});
  });
  it('nur „passed“ koppelt, und der POI trägt das Urteil',()=>{
   expect(couple('passed').poi).toMatchObject({kind:'ts11',lsReaction:{status:'passed'}});

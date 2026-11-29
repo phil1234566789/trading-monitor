@@ -96,9 +96,10 @@ export function assessLiquiditySourceValidity({setup,context,resolveContext,clos
  const owner=!withTrend||setup.ls.sourceKind==='orderBlock'?findLiquiditySourceOwner({setup,context,resolveContext,expectedTrend,current}):null;
  const ownerPivot=owner?.pivot?.pivotTime??setup.ls.pivotTime,evidence=owner?{...counterEvidence,sourceOwner:owner}:counterEvidence;
  if((withTrend||owner.status==='ready')&&!pivotBeforeRangeOrigin(current,expectedTrend,ownerPivot))return {status:'unmet',reason:'sourcePivotInCounterMove',evidence};
- // R6 (Philip): der LS darf nicht das Extrem der aktuellen Range selbst sein, an dem sie startet (Long: range.low, Short: range.high);
- // gesweept werden nur Higher Lows bzw. Lower Highs. Pin 844: Long am Low 3.719,76, das den Uptrend erst begründet.
- if((withTrend||owner.status==='ready')&&samePivot(expectedTrend==='uptrend'?current.low:current.high,owner?.pivot??setup.ls))
+ // R6 (Philip): im Trend darf der LS nicht das Extrem sein, an dem die aktuelle Range startet (Long: range.low, Short: range.high);
+ // gesweept werden nur Higher Lows bzw. Lower Highs. Pin 844: Long am Low 3.719,76, das den Uptrend erst begründet. Nur withTrend: läuft
+ // die Range gegen das Setup (Owner-Pfad), ist dieses Extrem ihr Ende, nicht ihr Start.
+ if(withTrend&&samePivot(expectedTrend==='uptrend'?current.low:current.high,owner?.pivot??setup.ls))
   return {status:'unmet',reason:'sourceIsCurrentRangeExtreme',evidence};
  if(withTrend)return {status:'passed',reason:'currentTrendDirection',evidence};
  if(owner.status==='ready')return {status:'passed',reason:'sourceRangeDirection',evidence};
