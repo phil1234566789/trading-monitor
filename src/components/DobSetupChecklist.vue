@@ -57,7 +57,10 @@ const json = computed(() => JSON.stringify({ trade: props.dobTrade, pair: pair.v
             <ChecklistStatusIcon class="checklist-status" :symbol="check.symbol" :label="check.label" />
           </div>
           <ChecklistOrderBlock v-for="f in check.frames" :key="f.label" :preview="f" :instrument="instrument" :label="f.label" />
-          <ul class="checklist-details">
+          <div v-if="check.grid?.length" class="checklist-grid">
+            <template v-for="(cells, r) in check.grid" :key="r"><span v-for="(cell, c) in cells" :key="c">{{ cell }}</span></template>
+          </div>
+          <ul v-if="check.lines.length" class="checklist-details">
             <li v-for="(line, index) in check.lines" :key="index">{{ line }}</li>
           </ul>
         </li>
@@ -73,7 +76,7 @@ const json = computed(() => JSON.stringify({ trade: props.dobTrade, pair: pair.v
 </template>
 
 <style scoped>
-.dob-setup-checklist { width: 340px; flex: none; align-self: flex-start; box-sizing: border-box; display: flex; flex-direction: column; min-height: 0; padding: 16px; border: 1px solid #2a2e39; border-radius: 8px; background: #131722; color: #d1d4dc; }
+.dob-setup-checklist { width: 420px; flex: none; align-self: flex-start; box-sizing: border-box; display: flex; flex-direction: column; min-height: 0; padding: 16px; border: 1px solid #2a2e39; border-radius: 8px; background: #131722; color: #d1d4dc; }
 .dob-setup-checklist > :not(.checklist-checks) { flex-shrink: 0; }
 .checklist-header, .checklist-check-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 h2, h3, p { margin: 0; }
@@ -95,6 +98,10 @@ h3 { font-size: 13px; line-height: 1.5; }
 [data-status="found"] .checklist-status { color: #ff8a87; }
 [data-status="clear"] .checklist-status { color: #71c8b3; }
 .checklist-details { padding-left: 16px; margin: 4px 0 0; font-size: 13px; line-height: 1.5; }
+/* Tabelle ohne Kopf (POI-Level): Spalten bündig, Preise rechtsbündig mit Ziffern gleicher Breite. */
+.checklist-grid { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; gap: 2px 10px; margin-top: 4px; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.checklist-grid > span { white-space: nowrap; }
+.checklist-grid > span:nth-child(5n+2) { text-align: right; }
 .checklist-json summary { cursor: pointer; font-size: 13px; color: #a5aab5; }
 .checklist-json summary:focus-visible { outline: 2px solid #90b4ff; outline-offset: 2px; }
 .checklist-json pre { margin: 8px 0 0; max-height: 320px; overflow: auto; font-size: 11px; line-height: 1.4; background: #1e222d; padding: 8px; border-radius: 4px; }

@@ -11,13 +11,18 @@ const row={id:'dob-lq-sweep-v3-probe:dob:XAUUSD:-1:1794918300:1794921300:a',setu
   poi_coupling:{r1:{extreme:3870.88}}}};
 const byKey=s=>Object.fromEntries(s.map(x=>[x.key,x]));
 
-it('nennt LS, Sweep-Kerze, alle gesweepten Level und den Umkehr-OB, ohne Algo-Jargon',()=>{
- const {poi}=byKey(dobSetupChecklistSections({row}));
- expect(poi.lines[0]).toBe('LS 3.870,80 (OB-Kante, entstanden 2026-11-17 10:10)');
- expect(poi.lines[1]).toBe('Gesweept von der M5-Kerze 2026-11-17 12:45 Uhr, Extrem 3.870,88, gehalten bis zum Entry.');
- expect(poi.lines[2]).toMatch(/^Dieselbe Kerze hat 2 Level gesweept: 3\.868,11 \(M5-Pivot/);
- expect(poi.frames).toEqual([{ob:{dir:-1,top:3869.17,bottom:3866.46,startTime:1794917400},label:'Umkehr-OB nach dem Sweep (13:10)'}]);
- expect(JSON.stringify(dobSetupChecklistSections({row}))).not.toMatch(/kausal/);
+it('POI kompakt: alle Level ältestes zuerst mit Alter bis zur Sweep-Kerze, darunter das LS-Level, ohne Prosa (Philips Beispiel 19.11.)',()=>{
+ const long={...row,direction:'long',features:{...row.features,poi_ls_price:3719.76,poi_ls_touched_time:1795056900,poi_ls_count:3,
+  poi_ls_levels:[{price:3719.76,pivotTime:1795030500,sourceKind:'liquidity'},{price:3722.88,pivotTime:1795038600,sourceKind:'liquidity'},
+   {price:3719.87,pivotTime:1795032000,sourceKind:'orderBlock'}],poi_coupling:{r1:{extreme:3693.43}}}};
+ const {poi}=byKey(dobSetupChecklistSections({row:long}));
+ expect(poi.grid).toEqual([
+  ['LQ-Level','3.719,76','M5-Pivot','2026-11-18 20:35','(Alter 7,3 h)'],
+  ['LQ-Level','3.719,87','OB-Kante','2026-11-18 21:00','(Alter 6,9 h)'],
+  ['LQ-Level','3.722,88','M5-Pivot','2026-11-18 22:50','(Alter 5,1 h)'],
+  ['LS-Level','3.693,43','','2026-11-19 03:55','']]);
+ expect(poi.lines).toEqual([]);
+ expect(poi.frames.map(f=>f.label)).toEqual(['Umkehr-OB nach dem Sweep (13:10)']);
 });
 it('DOB mit beiden OB-Rahmen, Entry mit Bestätigungskerze; ohne Paar nur die Startzeiten',()=>{
  const pair={firstOrderBlock:{startTime:1794918300,top:3866.28,bottom:3860,recognizedAt:1794918900},secondOrderBlock:{startTime:1794921300,top:3858,bottom:3852,recognizedAt:1794921900},

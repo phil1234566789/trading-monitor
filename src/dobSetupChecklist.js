@@ -10,19 +10,21 @@ import {dobFeature} from './dobTradeFeatures.js';
 const SOURCE_KIND={liquidity:'M5-Pivot',orderBlock:'OB-Kante'};
 const ROUTE_REASON={opposingFvgOpen:'offene Gegen-FVG vor dem Entry',outsideEntryWindow:'außerhalb des Entry-Fensters',entryAlreadyFound:'Entry a schon gefunden'};
 const COUNTER_DOB={none:'Kein Gegen-DOB seit dem POI-Retest.',dead:'Toter Gegen-DOB (Retest bereits gescheitert).',live:'Lebender Gegen-DOB in Gegenrichtung.'};
+// Alter immer in Stunden (Philip: „Alter XX h“), auch über einen Tag; dobAge schaltet dort auf Tage um.
+const hours=sec=>`${(sec/3600).toLocaleString('de-DE',{maximumFractionDigits:1})} h`;
 const frame=(ob,dir,label)=>({ob:{dir,top:ob.top,bottom:ob.bottom,startTime:ob.startTime},label});
 
 function poiSection(row,dir){
  const f=row.features??{},price=v=>dobPrice(v,row.instrument);
  const zone=Number.isFinite(row.poi_zone_top)?{top:row.poi_zone_top,bottom:row.poi_zone_bottom,startTime:row.poi_zone_start}:null;
- // Lauf v3: der LS, dessen Sweep den DOB erzeugt hat (dobLqSweepCoupling.js), keine LS-Reaktion-Zeile.
+ // Lauf v3: der LS, dessen Sweep den DOB erzeugt hat (dobLqSweepCoupling.js), keine LS-Reaktion-Zeile. Kompakt als Tabelle (Philip:
+ // „zu viel Text“): alle Level der Sweep-Kerze, ältestes zuerst, Alter bis zur Sweep-Kerze; darunter das LS-Level = Sweep-Extrem (R1)
+ // mit der Zeit der Sweep-Kerze. grid-Zeilen haben gleich viele Zellen, damit die Spalten bündig stehen.
  if(row.poi_kind==='ts11'&&f.poi_trade_setup_id==null&&Number.isFinite(f.poi_ls_price)){
-  const levels=f.poi_ls_levels??[],primary=levels.find(l=>l.price===f.poi_ls_price);
-  const levelText=l=>`${price(l.price)} (${SOURCE_KIND[l.sourceKind]??l.sourceKind}, entstanden ${formatDatedTime(l.pivotTime)})`;
-  const extreme=f.poi_coupling?.r1?.extreme;
-  return {status:'passed',lines:[`LS ${primary?levelText(primary):price(f.poi_ls_price)}`,
-   `Gesweept von der M5-Kerze ${formatDatedTime(f.poi_ls_touched_time)} Uhr${Number.isFinite(extreme)?`, Extrem ${price(extreme)}, gehalten bis zum Entry`:''}.`,
-   ...(levels.length>1?[`Dieselbe Kerze hat ${levels.length} Level gesweept: ${levels.map(levelText).join(', ')}.`]:[])],
+  const touch=f.poi_ls_touched_time,extreme=f.poi_coupling?.r1?.extreme;
+  const levels=[...(f.poi_ls_levels??[{price:f.poi_ls_price,pivotTime:f.poi_ls_pivot_time,sourceKind:'liquidity'}])].sort((a,b)=>a.pivotTime-b.pivotTime);
+  return {status:'passed',lines:[],grid:[...levels.map(l=>['LQ-Level',price(l.price),SOURCE_KIND[l.sourceKind]??l.sourceKind,formatDatedTime(l.pivotTime),
+    `(Alter ${hours(touch-l.pivotTime)})`]),...(Number.isFinite(extreme)?[['LS-Level',price(extreme),'',formatDatedTime(touch),'']]:[])],
    frames:zone?[frame(zone,dir,`Umkehr-OB nach dem Sweep (${formatBerlinTime(zone.startTime)})`)]:[]};
  }
  return {status:row.poi_kind?'passed':'unknown',lines:[dobPoiLabel(row)],frames:zone?[frame(zone,dir,`POI-Zone (${formatBerlinTime(zone.startTime)})`)]:[]};
