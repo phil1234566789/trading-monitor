@@ -31,10 +31,10 @@ export function evaluateLiquiditySweepReaction(setup,{obs=[],candles=[],pivots={
  const reaction=Number.isFinite(setup.obStartTime)?{startTime:setup.obStartTime}:firstFrom(obs,touch,'startTime',ob=>ob.dir===-setup.dir);
  if(!reaction)return {status:'pending',touchTime:touch};
  const extreme=firstFrom(setup.dir===1?pivots.highs:pivots.lows,touch,'pivotTime',()=>true);
- // Vorläufige Auslegung (Philip prüft später) — Gegen-FVG nach dem Touch und erst ab der Kerze des Sweep-Extrems: FVGs des Sweep-Schenkels selbst sind der Sweep, keine
- // Fortsetzung (Pin 641: OBs 06:45/06:50 vor dem Extrem 06:55 zählen nicht, IN 07:00). Liegt das Extrem auf der Touch-Kerze, zählt wie
- // bisher erst die Kerze danach (Pin 479).
- const counter=firstFrom(obs,Math.max(touch+1,extreme?.pivotTime??-Infinity),'startTime',ob=>ob.dir===setup.dir);
+ // Regel A (Philip 29.11., Pin 636): eine Gegen-FVG ab der Kerze nach dem Touch bricht den Sweep, auch zwischen Touch und Sweep-Extrem; nur
+ // so ist die Sweep-Price-Action sauber. Ersetzt die Auslegung „erst ab dem Extrem“ (Pin 641); LQ-Auswahl und TS1.1-Urteil prüfen damit gleich.
+ // Die Touch-Kerze selbst zählt nicht (Pin 479: Extrem auf der Touch-Kerze).
+ const counter=firstFrom(obs,touch+1,'startTime',ob=>ob.dir===setup.dir);
  if(counter&&counter.startTime<reaction.startTime)return {status:'out',reason:'sweepReactionInterrupted',touchTime:touch};
  const brokenAt=extreme?firstFrom(candles,extreme.pivotTime+1,'time',c=>setup.dir===1?c.high>extreme.price:c.low<extreme.price)?.time??null:null;
  const base={touchTime:touch,reactionOb:reaction,extreme:extreme&&{price:extreme.price,time:extreme.pivotTime},extremeBrokenAt:brokenAt};

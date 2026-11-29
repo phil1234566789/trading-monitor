@@ -20,8 +20,6 @@ describe('kausale LS-Auswahl an den Pin-Fällen',()=>{
   [639,'15.09., 04:35',[4313.2,4312.94],'15.09., 04:45',4317.33,'15.09., 05:35'],
   // OB-Kante 4.399,23 zählt als eigener LS derselben Sweep-Kerze.
   [640,'11.09., 15:35',[4400.19,4399.23],'11.09., 15:55',4402.45,'11.09., 16:10'],
-  // Fall 4 (Loss bleibt): 3.852,40 ist ein gültiger, 4 Tage alter LS; 3.859,81 liegt nach dem Range-High und zählt nicht.
-  [641,'16.11., 06:45',[3852.4],'16.11., 06:55',3832.18,'16.11., 07:00'],
  ])('Pin %i: Touch %s, LS %j, Extrem %s %f, IN %s',(id,touch,ls,extremeAt,extreme,inAt)=>{
   const c=pin(id),s=selectFor(c)({dir:c.dir,before:c.before});
   expect(berlin(s.touchTime)).toBe(touch);
@@ -29,6 +27,13 @@ describe('kausale LS-Auswahl an den Pin-Fällen',()=>{
   expect(s.lsCount).toBe(ls.length);
   expect([berlin(s.reaction.extreme.time),s.reaction.extreme.price]).toEqual([extremeAt,extreme]);
   expect(berlin(s.reaction.reactionOb.startTime)).toBe(inAt);
+ });
+
+ // Fall 4 (Bug-Pin 641, Philip: „der fliegt raus nach dem POI LS fix“): seit Regel A (Philip 29.11.) bricht die Gegen-FVG zwischen Touch 06:45 und
+ // Extrem 06:55 (OBs 06:45/06:50) den Sweep; vorher zählte sie erst ab dem Extrem, und 3.852,40 war der LS. Kein anderer Sweep trägt.
+ it('Pin 641: Sweep 06:45 ist durch die Gegen-FVG vor dem Extrem OUT, kein kausaler Sweep',()=>{
+  const c=pin(641);
+  expect(selectFor(c)({dir:c.dir,before:c.before})).toBeNull();
  });
 
  // Zwischenlösung (Philip): ob ein POI trägt, entscheidet die Kanten-Geometrie wie v1; welcher LS, die kausale Auswahl.

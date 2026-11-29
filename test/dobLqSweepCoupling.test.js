@@ -111,3 +111,15 @@ describe('OB-Kante als LS ohne Ursprungsfraktal',()=>{
   expect(selector.lsReactionVerdict(cand)).toMatchObject({status:'passed',reason:'sourceRangeDirection',witness:{price:4004.92}});
  });
 });
+
+// Regel A (Philip 29.11.): eine Gegen-FVG zwischen Touch und Sweep-Extrem bricht den Sweep; Pin 636 fällt damit bewusst raus
+// („passt, gibt noch andere kriterien um 636 zu erwischen“).
+describe('Regel A: Gegen-FVG ab der Touch-Kerze',()=>{
+ it('Pin 636: Sweep 14.10. 04:55 (LS 4.166,41) ist OUT, also kein LQ-Sweep-DOB an diesem LS',()=>{
+  const c=fixture.cases.find(x=>x.key==='pin636');
+  const selector=createLiquiditySweepSelector({instrument:'XAUUSD',m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),sessionConfigs:fixture.sessions.XAUUSD});
+  expect([...selector.candidates({dir:1,before:c.ob1})].map(x=>berlin(x.touchTime))).not.toContain('14.10., 04:55');
+  const {poi}=lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal'},liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
+  expect(poi?.lsPrice).not.toBe(4166.41);
+ });
+});
