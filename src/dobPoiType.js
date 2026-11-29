@@ -7,7 +7,7 @@ export const DOB_DEFAULT_POI_TYPE='htf_ob';
 export const dobPoiTypeLabel=poiType=>DOB_POI_TYPES[poiType]??poiType;
 // Kopplung des dob-watchers je Instrument: 'v3' = kausale Kopplung wie Lauf v3d, 'v2' = Geometrie + kausaler LS (Rückfall, falls ein
 // Instrument das Edge-CPU-Limit reißt). Umschalten = Code-Push; Statistik und WR im Alarm folgen über dobCanonicalRunId.
-export const DOB_LQ_LIVE_COUPLING=Object.freeze({XAUUSD:'v2',GBPUSD:'v2',EURUSD:'v2'}); // v3-Build-Tick riss auf der Edge das CPU-Limit (546 im Dry-Worst-Case 29.11.); zurück auf v3 erst nach Perf-Fix + Edge-Messung.
+export const DOB_LQ_LIVE_COUPLING=Object.freeze({XAUUSD:'v3',GBPUSD:'v3',EURUSD:'v3'}); // 'v2' = alter Pfad als Notschalter pro Instrument (Build läuft ausgelagert, Edge-Messung 29.11.: Aufrufe 0,2–0,5 s calc).
 // Referenzlauf je Instrument und POI-Art (Statistik der Sperren im ⛔-Alarm): HTF-OB v3, LQ-Sweep nach Live-Kopplung; XAU ohne Instrument im Namen.
 // Kopplung für einen Watcher-Aufruf: live immer DOB_LQ_LIVE_COUPLING; nur ein Dry-Aufruf darf sie per Body (coupling 'v2'/'v3') übersteuern,
 // damit sich v3 auf der Edge messen lässt, während live v2 läuft.
