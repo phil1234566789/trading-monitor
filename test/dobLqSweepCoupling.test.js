@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {createLiquiditySweepSelector} from '../src/liquiditySweepSelection.js';
 import {lqSweepPoi} from '../src/dobLqSweepPoi.js';
+import {dobLsReactionLabel} from '../src/dobPoiLabel.js';
 
 // Spec der kausalen LS-DOB-Kopplung v3 (Philip, Regeln R1–R5, Pseudochart-Tab „POI ↔ DOB Kopplung“): ein DOB gehört zum jüngsten LS vor
 // OB1, der R1 (kein DOB-OB über dem LS-Extrem, Extrem bis zum Entry gehalten), R2 (OB1 ≤ 3 h nach der Sweep-Kerze, Q41) und R5 (selber
@@ -39,5 +40,9 @@ describe('LS-DOB-Kopplung kausal (v3)',()=>{
   expect(poi?.lsPrice).not.toBe(1.31084);
   if(poi)for(const ob of ['firstOrderBlock','secondOrderBlock'])
    expect(fixture.cases.find(x=>x.key==='gbp2011').pair[ob].bottom).toBeLessThanOrEqual(poi.zone.top);
+ });
+ it('Anzeige: v3-POI ohne LS-Reaktion-Zeile heißt „LS-Sweep · kausal“, nicht „#null“',()=>{
+  expect(dobLsReactionLabel({tradeSetupId:null,match:'causal',gapUsd:13.14,instrument:'XAUUSD',lsPrice:3887.65,lsCount:1})).toBe('3.887,65 · LS-Sweep · kausal');
+  expect(dobLsReactionLabel({tradeSetupId:50327,match:'edge',lsCount:2})).toBe('LS-Reaktion #50327 · Kante · 2 LS');
  });
 });

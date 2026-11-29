@@ -51,7 +51,7 @@ RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v2' : `dob-lq-sweep-${SYMBOL.toLowerCas
   sort: 12, version: 'dob-lq-sweep-v2', poiOptions: { ...lqV0.poiOptions, selection: 'causal' } };
 // LQ-Sweep v3: kausale Kopplung (src/dobLqSweepCoupling.js, Philips R1–R5) statt Geometrie; erst als Probelauf auf ausgewählten Tagen.
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3-probe`] = { ...lqV0, label: 'v3 · LS-DOB-Kopplung kausal (Probe)',
-  description: 'DOB gehört zum jüngsten LS vor OB1 mit gehaltenem Extrem bis zum Entry (R1), OB1 ≤ 3 h nach der Sweep-Kerze (R2), selber Tag (R5); kein DOB-OB über dem Umkehr-OB (R4); Abstand in M5-ATR gemessen (R3)',
+  description: 'Nur Probetage. DOB gehört zum jüngsten LS vor OB1 mit gehaltenem Extrem bis zum Entry (R1), OB1 ≤ 3 h nach der Sweep-Kerze (R2), selber Tag (R5); kein DOB-OB über dem Umkehr-OB (R4); Abstand in M5-ATR gemessen (R3)',
   sort: 13, version: 'dob-lq-sweep-v3', poiOptions: { selection: 'causal', coupling: 'causal' } };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
