@@ -87,3 +87,15 @@ describe('R6: LS ist nicht das range.low/range.high der aktuellen Range',()=>{
   expect(v).toMatchObject({status:'unmet',reason:'sourceIsCurrentRangeExtreme'});
  });
 });
+
+// OB-Kanten-LS (Philip, Skizze zu Pin 632): eine OB-Kante ohne Ursprungsfraktal gehört zur Range in Setup-Richtung, in der ihr OB vor
+// dem Range-Extrem entstand; sie ist so gültig wie ein Pivot-LS.
+describe('OB-Kante als LS ohne Ursprungsfraktal',()=>{
+ it('Pin 632: Sweep 30.10. 06:25 der OB-Kante 4.004,92 (OB 03:45) ist als TS1.1 „passed“',()=>{
+  const c=fixture.cases.find(x=>x.key==='pin632');
+  const selector=createLiquiditySweepSelector({instrument:'XAUUSD',m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),sessionConfigs:fixture.sessions.XAUUSD});
+  const cand=[...selector.candidates({dir:1,before:c.ob1})].find(x=>berlin(x.touchTime)==='30.10., 06:25');
+  expect(cand.levels.map(l=>[l.price,l.sourceKind])).toEqual([[4004.92,'orderBlock']]);
+  expect(selector.lsReactionVerdict(cand)).toMatchObject({status:'passed',reason:'sourceRangeDirection',witness:{price:4004.92}});
+ });
+});

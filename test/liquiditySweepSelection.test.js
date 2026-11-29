@@ -15,8 +15,9 @@ const pin=id=>fixture.cases.find(c=>c.pin===id);
 describe('kausale LS-Auswahl an den Pin-Fällen',()=>{
  it.each([
   [634,'16.10., 11:05',[4190.77],'16.10., 11:15',4192.21,'16.10., 11:20'],
-  // 4.315,90 um 04:40 ist ungültig (Range), deshalb der ältere Sweep 04:35; Pivot und OB-Kante 4.313,20 sind ein LS.
-  [639,'15.09., 04:35',[4313.2],'15.09., 04:45',4317.33,'15.09., 05:35'],
+  // 4.315,90 um 04:40 ist ungültig (Range), deshalb der ältere Sweep 04:35; Pivot und OB-Kante 4.313,20 sind ein LS. Die OB-Kante 4.312,94
+  // zählt seit der OB-Kanten-Regel (Philip, Pin 632: OB vor dem Range-Extrem gehört zur Range, auch ohne Ursprungsfraktal) als zweiter LS.
+  [639,'15.09., 04:35',[4313.2,4312.94],'15.09., 04:45',4317.33,'15.09., 05:35'],
   // OB-Kante 4.399,23 zählt als eigener LS derselben Sweep-Kerze.
   [640,'11.09., 15:35',[4400.19,4399.23],'11.09., 15:55',4402.45,'11.09., 16:10'],
   // Fall 4 (Loss bleibt): 3.852,40 ist ein gültiger, 4 Tage alter LS; 3.859,81 liegt nach dem Range-High und zählt nicht.

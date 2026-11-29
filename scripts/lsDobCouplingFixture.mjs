@@ -1,5 +1,5 @@
 // Baut test/fixtures/ls-sweep-selection/ls-dob-coupling.json für die Spec der LS-DOB-Kopplung v3 (Pin 843, Prüffälle XAU 19.11. und
-// GBP 20.11. aus dem Pseudochart-Tab „POI ↔ DOB Kopplung“, Pin 844). Kerzen aus dem Lauf-Cache (.debug/dob-setup), OB-Geometrie aus detectSetupObs.
+// GBP 20.11. aus dem Pseudochart-Tab „POI ↔ DOB Kopplung“, Pins 844 und 632). Kerzen aus dem Lauf-Cache (.debug/dob-setup), OB-Geometrie aus detectSetupObs.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {detectSetupObs} from '../src/tradeSetup.js';
 import {obMinimum} from '../src/instrumentConfig.js';
@@ -13,6 +13,8 @@ const CASES=[
  {key:'gbp2011',instrument:'GBPUSD',dir:1,ob1:1795161300,ob2:1795168200,entryTime:1795174440},
  // Pin 844: Long 19.11. am TS1.1 #55608 (LS-Reaktion unknown/innerTrendUnknown), darf kein LQ-Sweep-DOB werden.
  {key:'pin844',instrument:'XAUUSD',dir:-1,ob1:1795060800,ob2:1795064700,entryTime:1795080780},
+ // Pin 632: Short 30.10., Sweep 06:25 der OB-Kante 4.004,92 (OB 03:45, ohne Ursprungsfraktal) gehört zur Abwärts-Range.
+ {key:'pin632',instrument:'XAUUSD',dir:1,ob1:1793339700,ob2:1793351100,entryTime:1793352180},
 ];
 const row=c=>[c.time,c.open,c.high,c.low,c.close],sessions={},cases=[];
 for(const c of CASES){
