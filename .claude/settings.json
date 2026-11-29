@@ -48,6 +48,10 @@
           {
             "type": "command",
             "command": "node \".claude/hooks/lana-git-pull.cjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \".claude/hooks/trading-rules-lookup.cjs\""
           }
         ]
       }
