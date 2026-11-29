@@ -5,11 +5,14 @@
 export const DOB_POI_TYPES={htf_ob:'HTF-OB',lq_sweep:'LQ-Sweep'};
 export const DOB_DEFAULT_POI_TYPE='htf_ob';
 export const dobPoiTypeLabel=poiType=>DOB_POI_TYPES[poiType]??poiType;
-// Referenzlauf je Instrument und POI-Art (Statistik der Sperren im ⛔-Alarm): HTF-OB v3, LQ-Sweep v0; XAU ohne Instrument im Namen.
+// Kopplung des dob-watchers je Instrument: 'v3' = kausale Kopplung wie Lauf v3d, 'v2' = Geometrie + kausaler LS (Rückfall, falls ein
+// Instrument das Edge-CPU-Limit reißt). Umschalten = Code-Push; Statistik und WR im Alarm folgen über dobCanonicalRunId.
+export const DOB_LQ_LIVE_COUPLING=Object.freeze({XAUUSD:'v3',GBPUSD:'v3',EURUSD:'v3'});
+// Referenzlauf je Instrument und POI-Art (Statistik der Sperren im ⛔-Alarm): HTF-OB v3, LQ-Sweep nach Live-Kopplung; XAU ohne Instrument im Namen.
 export function dobCanonicalRunId(instrument,poiType){
  const suffix=instrument==='XAUUSD'?'':`-${instrument.toLowerCase()}`;
- // LQ-Sweep: Jahreslauf v3d mit der kausalen Kopplung, wie sie der dob-watcher live rechnet (Statistik und WR im Entry-Alarm).
- return poiType==='lq_sweep'?`dob-lq-sweep${suffix}-v3d`:`dob-setup${suffix}-v3`;
+ // LQ-Sweep: der Lauf, dessen Kopplung der dob-watcher live rechnet (Statistik und WR im Entry-Alarm), v3d bzw. v2 im Rückfall.
+ return poiType==='lq_sweep'?`dob-lq-sweep${suffix}-${DOB_LQ_LIVE_COUPLING[instrument]==='v2'?'v2':'v3d'}`:`dob-setup${suffix}-v3`;
 }
 export function dobPoiTypeOf(poiType){
  if(poiType==null)return DOB_DEFAULT_POI_TYPE;

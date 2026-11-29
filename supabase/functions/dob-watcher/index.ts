@@ -7,7 +7,7 @@ import {insideEntryWindow} from '../../../src/orderBlockReaction.js';
 import {dobPoiTypeAlarmRuns,dobStaleAlarm} from '../../../src/dobAlarm.js';
 import {dobBlockStats} from '../../../src/dobBlockStats.js';
 import {dobWatcherCandidates} from '../../../src/dobWatcherCandidates.js';
-import {dobCanonicalRunId} from '../../../src/dobPoiType.js';
+import {dobCanonicalRunId,DOB_LQ_LIVE_COUPLING} from '../../../src/dobPoiType.js';
 import {fetchAllRows} from '../_shared/fetchAllRows.ts';
 import {readClosedFxcmCandles} from '../_shared/fxcmCandles.ts';
 import {dobGuardrailsFromRow,dobEntryRule} from '../../../src/dobGuardrails.js';
@@ -18,7 +18,8 @@ import {dobAutoPin} from '../../../src/dobAutoPin.js';
 import {dobLsReactionFromRow,slimLiquiditySweepSelection} from '../../../src/dobLqSweepPoi.js';
 import {computeLsReactionVerdicts,LS_REACTION_VERSION,LS_REACTION_CONTEXT} from '../_shared/lsReactionVerdicts.ts';
 import {createLiquiditySweepSelector,LIQUIDITY_SWEEP_SELECTION_VERSION} from '../../../src/liquiditySweepSelection.js';
-import {DOB_LQ_LIVE_COUPLING,DOB_LQ_V3_POI_OPTIONS,cachedCouplingSelector,slimCouplingCandidates} from '../../../src/dobLqCouplingCache.js';
+import {DOB_LQ_V3_POI_OPTIONS,DOB_LQ_COUPLING_CACHE_SCHEMA,cachedCouplingSelector,slimCouplingCandidates,couplingListDue} from '../../../src/dobLqCouplingCache.js';
+import {LQ_COUPLING_MAX_OB1_SECONDS} from '../../../src/dobLqSweepCoupling.js';
 import {secretMatches} from '../_shared/setup2Notifications.js';
 import {flushDobOutbox} from '../_shared/dobDelivery.js';
 import {db,env,json,checked,headers} from '../_shared/setup2Http.ts';
@@ -132,22 +133,24 @@ async function lsSelectionCache(client:any,instrument:string,evaluatedAt:number,
     }};
 }
 
-// Kopplung v3: Kandidaten mit TS1.1-Urteil je (Richtung, OB1-Start) in dob_ls_selections (eigene Version, dieselbe jsonb-Spalte). Gespeichert
-// erst 2 h nach OB1-Start: das Urteil eines Kandidaten sieht M5 bis 70 min nach seinem Umkehr-OB (lsReactionVerdict), der liegt vor OB1.
-const COUPLING_CACHE_VERSION=`${LIQUIDITY_SWEEP_SELECTION_VERSION}+v3-${LS_REACTION_VERSION}`,COUPLING_SETTLE_SECONDS=7200;
+// Kopplung v3: Kandidaten mit TS1.1-Urteil je (Richtung, OB1-Start) in dob_ls_selections (eigene Version, dieselbe jsonb-Spalte). Jede
+// gebaute Liste wird sofort gespeichert, vorläufige überschrieben, bis sie endgültig ist (couplingListDue): so baut der Watcher den LQ-Algo
+// höchstens einmal je Tick und nur bei fälligen Listen, statt nach jedem neuen OB1 jede Minute.
+const COUPLING_CACHE_VERSION=`${LIQUIDITY_SWEEP_SELECTION_VERSION}+v3-${LS_REACTION_VERSION}+r2-${LQ_COUPLING_MAX_OB1_SECONDS}+s${DOB_LQ_COUPLING_CACHE_SCHEMA}`;
 async function couplingCache(client:any,instrument:string,evaluatedAt:number){
   const read=await client.from('dob_ls_selections').select('dir,before_time,result').eq('instrument',instrument)
     .eq('version',COUPLING_CACHE_VERSION).gte('before_time',new Date((evaluatedAt-2*86400)*1000).toISOString()).order('before_time').limit(1000);
   if(read.error)console.error('dob_ls_selections (v3) lesen fehlgeschlagen',instrument,read.error.message);
-  const map=new Map<string,unknown>(((read.data??[]) as any[]).map(r=>[`${r.dir}:${Date.parse(r.before_time)/1000}`,r.result]));
+  const map=new Map<string,{builtAt:number,candidates:unknown[]}>(((read.data??[]) as any[]).map(r=>[`${r.dir}:${Date.parse(r.before_time)/1000}`,r.result]));
   const fresh:string[]=[];
-  return {cached:map.size,fresh,lookup:(dir:number,before:number)=>map.get(`${dir}:${before}`) as any,
-    put(key:string,list:unknown){map.set(key,list);fresh.push(key);},
+  return {cached:map.size,fresh,lookup:(dir:number,before:number)=>map.get(`${dir}:${before}`)?.candidates as any,
+    due:(keys:Iterable<string>)=>[...keys].filter(k=>couplingListDue(map.get(k),Number(k.split(':')[1]),evaluatedAt)),
+    put(key:string,candidates:unknown[]){map.set(key,{builtAt:evaluatedAt,candidates});fresh.push(key);},
     async save(){
-      const settled=fresh.map(k=>k.split(':').map(Number)).filter(([,before])=>before<=evaluatedAt-COUPLING_SETTLE_SECONDS);
-      if(settled.length)checked(await client.from('dob_ls_selections').upsert(settled.map(([dir,before])=>({instrument,version:COUPLING_CACHE_VERSION,
-        dir,before_time:new Date(before*1000).toISOString(),result:map.get(`${dir}:${before}`)})),{onConflict:'instrument,version,dir,before_time',ignoreDuplicates:true}));
-      return settled.length;
+      if(fresh.length)checked(await client.from('dob_ls_selections').upsert(fresh.map(k=>{const [dir,before]=k.split(':').map(Number);
+        return {instrument,version:COUPLING_CACHE_VERSION,dir,before_time:new Date(before*1000).toISOString(),result:{schema:DOB_LQ_COUPLING_CACHE_SCHEMA,...map.get(k)}};}),
+        {onConflict:'instrument,version,dir,before_time'}));
+      return fresh.length;
     }};
 }
 
@@ -197,20 +200,22 @@ async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dr
   // Je aktive POI-Art ein Durchlauf mit deren Konfig; Ereignisse tragen ihre POI-Art (eigene IDs, eigene Historie).
   const calcStart=performance.now();
   let runs:any[]=dobPoiTypeAlarmRuns({poiTypes,input,evaluatedAt:asOf,check:checkDobTradeSetup});
-  // v3: fehlen Kandidatenlisten (neues OB1), einmal den LQ-Algo bauen, sie rechnen und neu prüfen; sonst weder 15000 M5 noch LQ-Algo.
-  const couplingBuilt=!!v3Selector?.missing.size;
+  // v3: fehlende oder fällige Kandidatenlisten (neues OB1, vorläufige Liste) mit einem LQ-Algo-Bau rechnen, dann nur LQ-Sweep neu prüfen.
+  const dueKeys=coupling?coupling.due(v3Selector!.asked):[],couplingBuilt=dueKeys.length>0;
   if(couplingBuilt){
     const [lsM5,lsD1]=await Promise.all([closedCandles(client,instrument,'5m',evaluatedAt,LS_REACTION_CONTEXT.maxM5),closedCandles(client,instrument,'1D',evaluatedAt,LS_REACTION_CONTEXT.d1)]);
     const full=createLiquiditySweepSelector({instrument,sessionConfigs:sessions,h1Candles:h1,m5Candles:lsM5,d1Candles:lsD1});
-    for(const key of v3Selector!.missing){const [dir,before]=key.split(':').map(Number);coupling!.put(key,slimCouplingCandidates(full,{dir,before}));}
+    for(const key of dueKeys){const [dir,before]=key.split(':').map(Number);coupling!.put(key,slimCouplingCandidates(full,{dir,before}));}
     v3Selector=couplingSelector();
-    runs=dobPoiTypeAlarmRuns({poiTypes,input:{...input,liquiditySweepSelector:v3Selector},evaluatedAt:asOf,check:checkDobTradeSetup});
+    const lqTypes=poiTypes.filter((p:any)=>p.poiType==='lq_sweep');
+    const lqRuns=dobPoiTypeAlarmRuns({poiTypes:lqTypes,input:{...input,liquiditySweepSelector:v3Selector},evaluatedAt:asOf,check:checkDobTradeSetup});
+    runs=runs.map(r=>lqRuns.find((x:any)=>x.poiType===r.poiType)??r);
   }
   const calcMs=Math.round(performance.now()-calcStart);
   // Ein Speicherfehler kostet nur CPU im nächsten Aufruf, nie einen Alarm.
   const cacheStore=lsSelection??coupling;
   const lsSaved=!dry&&cacheStore?await cacheStore.save().catch(error=>{console.error('dob_ls_selections speichern fehlgeschlagen',instrument,error);return 0;}):0;
-  const couplingInfo=coupling&&{mode:'v3',cached:coupling.cached,built:couplingBuilt,fresh:coupling.fresh.length};
+  const couplingInfo=coupling&&{mode:'v3',cached:coupling.cached,built:couplingBuilt,rebuilt:dueKeys.length};
   const stale=dobStaleAlarm({instrument:instrument,lastM1Time:m1.at(-1)?.time,evaluatedAt});
   const events=[...runs.flatMap(r=>r.events.map((event:any)=>({event,run:r}))),...(stale?[{event:stale,run:null}]:[])];
   const count=(key:'setups'|'rejected')=>runs.reduce((n,r)=>n+r.result[key].length,0);

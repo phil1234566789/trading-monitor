@@ -1,13 +1,17 @@
 // Live-Cache der kausalen LS-DOB-Kopplung v3 (src/dobLqSweepCoupling.js) für den dob-watcher: je (Richtung, OB1-Start) die Kandidaten des
-// LQ-Algos mit TS1.1-Urteil und ATR am Touch, einmal gerechnet und in dob_ls_selections gespeichert. Den LQ-Algo (15000 M5 + Struktur,
-// größter CPU-Posten) baut der Watcher nur für fehlende Schlüssel (Edge-CPU ~2 s je Worker). Deno-tauglich: relative Importe mit Endung.
+// LQ-Algos mit TS1.1-Urteil und ATR am Touch, gespeichert in dob_ls_selections. Den LQ-Algo (15000 M5 + Struktur, größter CPU-Posten)
+// baut der Watcher nur für fehlende oder fällige Listen, höchstens einmal je Tick (Edge-CPU ~2 s je Worker). Deno-tauglich: relative Importe.
 import {LQ_COUPLING_MAX_OB1_SECONDS,DOB_LQ_R3_MAX_H1_ATR} from './dobLqSweepCoupling.js';
+import {sweepExtremeBrokenAt} from './liquiditySweepReaction.js';
 
-// Kopplung des dob-watchers je Instrument: 'v3' = kausale Kopplung wie Lauf v3d, 'v2' = Geometrie + kausaler LS (Rückfall, falls ein
-// Instrument das Edge-CPU-Limit reißt). Umschalten = Code-Push.
-export const DOB_LQ_LIVE_COUPLING=Object.freeze({XAUUSD:'v3',GBPUSD:'v3',EURUSD:'v3'});
 // poiOptions des Watchers für LQ-Sweep v3, gleich dem Lauf v3d (scripts/dobTradeSetupsFill.mjs).
 export const DOB_LQ_V3_POI_OPTIONS=Object.freeze({selection:'causal',coupling:'causal',maxR3Atr:DOB_LQ_R3_MAX_H1_ATR});
+// Gespeicherte Form (result = {schema, builtAt, candidates}); geht in den Versionsschlüssel des Watchers ein, mit der R2-Grenze, ab der
+// slimCouplingCandidates abschneidet.
+export const DOB_LQ_COUPLING_CACHE_SCHEMA=2;
+// Liste endgültig, wenn mit Daten bis 30 min nach OB1-Start gebaut: mit Kerzen bis OB1 + 10/30/120 min abgeschnitten stimmten alle
+// Spec-Fälle mit dem Lauf überein (test/dobLqCouplingCache.test.js). Davor gilt sie vorläufig und wird alle 10 min neu gebaut.
+export const DOB_LQ_COUPLING_FINAL_SECONDS=1800,DOB_LQ_COUPLING_REBUILD_SECONDS=600;
 
 // Kandidaten älter als R2 (OB1 > 3 h nach der Sweep-Kerze) koppelt couple() nie: dort bricht die Schleife ab, sie zu speichern lohnt nicht.
 export function slimCouplingCandidates(select,{dir,before}){
@@ -24,25 +28,31 @@ export function slimCouplingCandidates(select,{dir,before}){
  return out;
 }
 
-// Selector-Schnittstelle für causalLqSweepPoi aus gespeicherten Listen. lookup(dir, before) → Liste oder undefined (fehlt → missing, keine
-// Kandidaten, also in diesem Durchlauf kein POI; der Watcher baut den LQ-Algo und rechnet neu). Das Bruch-Datum des Sweep-Extrems kann
-// nach dem Speichern kommen: fehlt es, wird es aus den aktuellen M5 ohne ignorierte Kerzen nachgerechnet wie liquiditySweepReaction.js.
+// Neu bauen: fehlt, oder vorläufig und (jetzt endgültig baubar oder seit dem letzten Bau 10 min vergangen).
+export function couplingListDue(entry,before,evaluatedAt){
+ if(!entry)return true;
+ const final=before+DOB_LQ_COUPLING_FINAL_SECONDS;
+ return entry.builtAt<final&&(evaluatedAt>=final||evaluatedAt-entry.builtAt>=DOB_LQ_COUPLING_REBUILD_SECONDS);
+}
+
+// Selector-Schnittstelle für causalLqSweepPoi aus gespeicherten Listen. lookup(dir, before) → Liste oder undefined (fehlt: keine Kandidaten,
+// also in diesem Durchlauf kein POI; asked sammelt die Schlüssel für den Neubau). Das Bruch-Datum des Sweep-Extrems kann nach dem Speichern
+// kommen: fehlt es, wird es aus den aktuellen M5 ohne ignorierte Kerzen nachgerechnet, gleiche Regel wie liquiditySweepReaction.js.
 export function cachedCouplingSelector({lookup,m5Clean}){
- const missing=new Set(),atr=new Map(),brokenOf=new Map();
+ const asked=new Set(),atr=new Map(),brokenOf=new Map();
  const brokenAt=(dir,extreme)=>{
   const key=`${dir}:${extreme.time}:${extreme.price}`;
-  if(!brokenOf.has(key))brokenOf.set(key,m5Clean.find(c=>c.time>extreme.time&&(dir===1?c.high>extreme.price:c.low<extreme.price))?.time??null);
+  if(!brokenOf.has(key))brokenOf.set(key,sweepExtremeBrokenAt(m5Clean,dir,extreme));
   return brokenOf.get(key);
  };
  function* candidates({dir,before}){
-  const list=lookup(dir,before);
-  if(list===undefined){missing.add(`${dir}:${before}`);return;}
-  for(const c of list??[]){
+  asked.add(`${dir}:${before}`);
+  for(const c of lookup(dir,before)??[]){
    const broken=c.reaction.extremeBrokenAt??(c.reaction.extreme?brokenAt(dir,c.reaction.extreme):null);
    if(broken!=null&&broken<before)continue;
    atr.set(c.touchTime,c);
    yield {...c,reaction:{...c.reaction,extremeBrokenAt:broken}};
   }
  }
- return {candidates,missing,lsReactionVerdict:c=>c.verdict,m5AtrBefore:t=>atr.get(t)?.atrM5??null,h1AtrBefore:t=>atr.get(t)?.atrH1??null};
+ return {candidates,asked,lsReactionVerdict:c=>c.verdict,m5AtrBefore:t=>atr.get(t)?.atrM5??null,h1AtrBefore:t=>atr.get(t)?.atrH1??null};
 }

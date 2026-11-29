@@ -2,6 +2,7 @@
 // OB1-Erkennung bekannt ist und dessen Extrem bis dahin hält. Bezug OB1, nicht Entry (Philip: „die Entries sind auch noch nicht perfekt“).
 // Die Messung mit Bezug Entry bzw. über Gegen-LS mit eigenem DOB fand keinen stabilen Effekt; die zweite hatte Lookahead (Gegen-DOB erst
 // nach dem Entry erkannt), siehe side-session-notes gegen-ls-analyse. Hier nur die saubere Definition als Rohwert für spätere Prüfungen.
+// Nur Merkmalsgrenze, sperrt nichts: ältere Gegen-LS zählen als „kein Gegen-LS“ (wie die Messung, 48 h decken Wochenende + Vortag).
 export const DOB_COUNTER_LS_MAX_AGE_SECONDS=48*3600;
 
 // select: createLiquiditySweepSelector (candidates, lsReactionVerdict, h1AtrBefore). ob1: {startTime, recognizedAt, top, bottom}.
