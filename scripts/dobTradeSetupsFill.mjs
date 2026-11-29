@@ -76,8 +76,9 @@ try {
       '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js'].map(load));
   const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js'].map(load));
   const LQ = RUNS[RUN_ID].poiType === 'lq_sweep', COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
-  // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext.
-  const tradeSetupRows = LQ && !COUPLED ? await (async () => { const { data, error } = await fetchAllRows((from, to) => supabase.from('trade_setups')
+  // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext. v3 urteilt je
+  // Kandidat selbst (liquiditySweepSelection.js lsReactionVerdict) und braucht die Zeilen nur für die TS1.1-ID.
+  const tradeSetupRows = LQ ? await (async () => { const { data, error } = await fetchAllRows((from, to) => supabase.from('trade_setups')
     .select('*,trade_setup_sweeps(price,pivot_time,touched_time,timeframe,is_primary),ob_zones(top,bottom)')
     .eq('instrument', SYMBOL).order('ob_start_time').order('id').range(from, to)); if (error) throw error; return data; })() : undefined;
 
@@ -119,7 +120,7 @@ try {
   // SL-Algo 1.0 (Struktur-P2) gemessen für jede POI-Familie ab v1 (mit POI); ob er wirkt, entscheidet erst sl_algo.poiTypes der Konfig.
   // ATR aus demselben POI-Kontext wie der Watcher (dobH1AtrSeries).
   const swingStopGate = RUNS[RUN_ID].version !== 'dob-setup-v0' ? createDobSwingStopGate({ m5Candles: m5Marked, instrument: SYMBOL, atr: poiContext.atr }) : undefined;
-  const runSetups = live => ({ setups: RUNS[RUN_ID].pick(checkDobTradeSetup({ ...live, poiType: RUNS[RUN_ID].poiType, poiContext, poiOptions: RUNS[RUN_ID].poiOptions, counterDobGate, swingStopGate, slAlgo: { ...SL_ALGO_V1, poiTypes: SL_ALGO_POI_TYPES }, tradeSetups, liquiditySweepSelector })) });
+  const runSetups = live => ({ setups: RUNS[RUN_ID].pick(checkDobTradeSetup({ ...live, poiType: RUNS[RUN_ID].poiType, poiContext, poiOptions: RUNS[RUN_ID].poiOptions, counterDobGate, swingStopGate, slAlgo: { ...SL_ALGO_V1, poiTypes: SL_ALGO_POI_TYPES }, tradeSetups, ...(COUPLED ? { tradeSetupRows } : {}), liquiditySweepSelector })) });
   const trades = dobGridTrades(collectDobSetups(grid, { startSec, dataEnd, checkDobTradeSetup: runSetups, dobLiveWindowInput,
     keep: DAYS && (at => DAYS.includes(berlinDateStrFor(at - 1))) }).setups,
     grid, dataEnd, evaluateDoubleOrderBlockOutcome);
@@ -180,6 +181,11 @@ try {
   const missingModels = missingDobModelTrades((await fetchDobTradePins(SYMBOL)).filter(p => !DAYS || DAYS.includes(berlinDateStrFor(p.dobTradeContext?.entry_time))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
   for (const pin of missingModels) console.error(`Mustertrade fehlt: ${pin.dobTradeContext.direction} ${berlinDateStrFor(pin.dobTradeContext.entry_time)} (Pin ${pin.id}${pin.dealingRangeId ? `, DR #${pin.dealingRangeId}` : ''})`);
   if (missingModels.length && !process.argv.includes('--allow-missing-model')) { console.error('Abbruch: Mustertrade(s) fehlen im Lauf.'); process.exitCode = 1; }
+  // DOB-Setup = TS1.1 + DOB (Philip): eine LQ-Sweep-Zeile der kausalen Kopplung ohne LS-Reaktion „passed“ wird nie geschrieben. Die Regel
+  // stand lange nur in der Doku; dieser Wächter und test/dobLqSweepCoupling.test.js halten sie im Code fest. Kein Schalter zum Umgehen.
+  const withoutTs11 = COUPLED ? rows.filter(r => r.features?.poi_ls_reaction?.status !== 'passed') : [];
+  for (const r of withoutTs11) console.error(`LQ-Sweep-DOB ohne TS1.1 mit LS-Reaktion passed: ${r.id} (${JSON.stringify(r.features?.poi_ls_reaction ?? null)})`);
+  if (withoutTs11.length) { console.error('Abbruch: LQ-Sweep-DOB ohne TS1.1 (LS-Reaktion passed).'); process.exitCode = 1; }
   // Geometrisch gekoppelt, aber ohne kausalen Sweep: zählen und melden, kein Rückfall auf den LS der LS-Reaktion-Zeile.
   if (CAUSAL) console.log(`LS kausal: ${rows.filter(r => r.features?.poi_ls_source === 'causal').length} · ohne kausalen Sweep: ${rows.filter(r => r.features?.poi_ls_source === 'none').length}`);
   const { data: storedRun, error: runError } = await supabase.from('dob_trade_setup_runs').select('data_end').eq('id', RUN_ID).eq('instrument', SYMBOL).limit(1);

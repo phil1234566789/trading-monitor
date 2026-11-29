@@ -20,7 +20,7 @@ function poiSection(row,dir){
  // Lauf v3: der LS, dessen Sweep den DOB erzeugt hat (dobLqSweepCoupling.js), keine LS-Reaktion-Zeile. Kompakt als Tabelle (Philip:
  // „zu viel Text“): alle Level der Sweep-Kerze, ältestes zuerst, Alter bis zur Sweep-Kerze; darunter das LS-Level = Sweep-Extrem (R1)
  // mit der Zeit der Sweep-Kerze. grid-Zeilen haben gleich viele Zellen, damit die Spalten bündig stehen.
- if(row.poi_kind==='ts11'&&f.poi_trade_setup_id==null&&Number.isFinite(f.poi_ls_price)){
+ if(row.poi_kind==='ts11'&&f.poi_match==='causal'&&Number.isFinite(f.poi_ls_price)){
   const touch=f.poi_ls_touched_time,extreme=f.poi_coupling?.r1?.extreme;
   const levels=[...(f.poi_ls_levels??[{price:f.poi_ls_price,pivotTime:f.poi_ls_pivot_time,sourceKind:'liquidity'}])].sort((a,b)=>a.pivotTime-b.pivotTime);
   return {status:'passed',lines:[],grid:[...levels.map(l=>['LQ-Level',price(l.price),SOURCE_KIND[l.sourceKind]??l.sourceKind,formatDatedTime(l.pivotTime),
