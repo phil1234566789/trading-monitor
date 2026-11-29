@@ -41,8 +41,10 @@ describe('LS-DOB-Kopplung kausal (v3)',()=>{
   if(poi)for(const ob of ['firstOrderBlock','secondOrderBlock'])
    expect(fixture.cases.find(x=>x.key==='gbp2011').pair[ob].bottom).toBeLessThanOrEqual(poi.zone.top);
  });
- it('Anzeige: v3-POI ohne LS-Reaktion-Zeile heißt „LS-Sweep · kausal“, nicht „#null“',()=>{
-  expect(dobLsReactionLabel({tradeSetupId:null,match:'causal',gapUsd:13.14,instrument:'XAUUSD',lsPrice:3887.65,lsCount:1})).toBe('3.887,65 · LS-Sweep · kausal');
-  expect(dobLsReactionLabel({tradeSetupId:50327,match:'edge',lsCount:2})).toBe('LS-Reaktion #50327 · Kante · 2 LS');
+ it('Anzeige: v3-POI nennt LS-Preis, Sweep-Zeit (Berlin) und die Zahl der gesweepten Level, ohne Algo-Jargon',()=>{
+  expect(dobLsReactionLabel({tradeSetupId:null,match:'causal',gapUsd:6.35,instrument:'XAUUSD',lsPrice:3870.8,lsTouchedTime:1794915900,lsCount:6}))
+   .toBe('LS 3.870,80 · Sweep 12:45 · 6 Level gesweept');
+  expect(dobLsReactionLabel({tradeSetupId:null,instrument:'XAUUSD',lsPrice:3887.65,lsTouchedTime:1794840300,lsCount:1})).toBe('LS 3.887,65 · Sweep 15:45');
+  expect(dobLsReactionLabel({tradeSetupId:50327,match:'edge',lsCount:2})).toBe('LS-Reaktion #50327 · Kante · 2 Level gesweept');
  });
 });

@@ -5,14 +5,14 @@ import { useSnapshotVisitToggle } from '../src/composables/useSnapshotVisitToggl
 
 function harness(initial) {
   const query = ref(initial), scope = effectScope();
-  const state = Object.fromEntries(Object.entries({ showTradeSetup2: false, showTradeSetupChecklist: false,
+  const state = Object.fromEntries(Object.entries({ showTradeSetup2: false, showDobSetupChecklist: false,
     tradeSetup2Variant: 'wide', currentSymbol: 'EURUSD', currentBar: '1h', replayTime: 123, replayActive: false,
   }).map(([key, value]) => [key, ref(value)]));
-  const saved={setup:state.showTradeSetup2,checklist:state.showTradeSetupChecklist};
+  const saved={setup:state.showTradeSetup2,checklist:state.showDobSetupChecklist};
   scope.run(() => {
     const view=computed(()=>!!(query.value.setup2&&query.value.run));
     state.showTradeSetup2=useSnapshotVisitToggle(saved.setup,view);
-    state.showTradeSetupChecklist=useSnapshotVisitToggle(saved.checklist,view);
+    state.showDobSetupChecklist=useSnapshotVisitToggle(saved.checklist,view);
     useTradeSetup2Route(() => query.value, state, ['GBPUSD', 'EURUSD']);
   });
   return { query, state, scope,saved };
@@ -26,7 +26,7 @@ it('opens a DR link with both alternatives while keeping later stop selections e
 });
 it('keeps visit switches editable without persisting them and restores saved settings on close',async()=>{
   const {state,saved,query,scope}=harness(link);
-  state.showTradeSetup2.value=false;state.showTradeSetupChecklist.value=false;
+  state.showTradeSetup2.value=false;state.showDobSetupChecklist.value=false;
   await nextTick();expect(saved.setup.value).toBe(false);expect(saved.checklist.value).toBe(false);
   state.showTradeSetup2.value=true;
   query.value={};await nextTick();
@@ -45,7 +45,7 @@ it('restores a direct link over stale settings on mount and reload', () => {
   for (let i = 0; i < 2; i++) {
     const { state, scope } = harness(link);
     expect(Object.fromEntries(Object.entries(state).map(([k, v]) => [k, v.value]))).toEqual({
-      showTradeSetup2: true, showTradeSetupChecklist: true, tradeSetup2Variant: 'narrow', currentSymbol: 'GBPUSD',
+      showTradeSetup2: true, showDobSetupChecklist: true, tradeSetup2Variant: 'narrow', currentSymbol: 'GBPUSD',
       currentBar: '1m', replayTime: 1772809740, replayActive: true,
     });
     scope.stop();

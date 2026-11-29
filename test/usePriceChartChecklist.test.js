@@ -22,7 +22,7 @@ it('shares the replay prefix across renderers and invalidates on replay, instrum
 
 it('uses the saved checklist without evaluating or saving a new checklist in a snapshot link', () => {
   const scope=effectScope(),emit=vi.fn(),statistics={save:vi.fn()};
-  const props=reactive({symbol:'GBPUSD',currentBar:'5m',replayUntil:300,showTradeSetupChecklist:true,
+  const props=reactive({symbol:'GBPUSD',currentBar:'5m',replayUntil:300,
     showM1Structure:true,showTradeSetup2:true,tradeSetup2RunId:'run',selectedTradeSetup2Id:'entry'});
   try {
     const api=scope.run(()=>usePriceChartChecklist(props,[],emit,()=>600,{},statistics));
@@ -36,7 +36,7 @@ it('uses the saved checklist without evaluating or saving a new checklist in a s
 
 function setup() {
   const evaluatedAt = candles.at(-1).time + 3600;
-  const props = reactive({ symbol: 'GBPUSD', currentBar: '5m', replayUntil: null, showTradeSetupChecklist: true,
+  const props = reactive({ symbol: 'GBPUSD', currentBar: '5m', replayUntil: null, showM1Structure: true,
     rangesPeriod: 5, ranges2Period: 2, rangesFixedStartActive: true, rangesFixedStartTime: 1783918800 });
   const sessions = reactive([]);
   const events = [];
@@ -76,7 +76,7 @@ describe('Chart-Checklist: asynchrone Integration', () => {
     } finally { ctx.scope.stop(); vi.unstubAllGlobals(); vi.useRealTimers(); }
   });
   it('aktualisiert leere Kalender nach tatsächlichem Ladeerfolg und Ladefehler', async () => {
-    const props = reactive({symbol:'GBPUSD',replayUntil:null,showTradeSetupChecklist:true});
+    const props = reactive({symbol:'GBPUSD',replayUntil:null,showM1Structure:true});
     const timeData = reactive({newsEvents:[],newsCalendar:{status:'loading'}});
     const events = [];
     const scope = effectScope();
@@ -94,7 +94,7 @@ describe('Chart-Checklist: asynchrone Integration', () => {
   it('hält News-Grenzen aus A–G heraus und beendet Timer im Replay', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-09-09T07:29:59Z'));
-    const props = reactive({ symbol: 'GBPUSD', replayUntil: null, showTradeSetupChecklist: true });
+    const props = reactive({ symbol: 'GBPUSD', replayUntil: null, showM1Structure: true });
     const timeData = reactive({ tradingSchedules: { GBPUSD: { tradingWindows: { weekday: [[0, 1440]] } } },
       newsEvents: [{ currency: 'USD', eventTime: Date.parse('2026-09-09T08:00:00Z') / 1000, title: 'Testtermin' }] });
     const events = [];

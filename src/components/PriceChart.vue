@@ -142,7 +142,6 @@ const props = defineProps({
   tradeSetup2Variant: { type: String, default: 'wide' },
   selectedTradeSetup2Id: { type: String, default: null },
   tradeSetup2RunId: { type: String, default: null },
-  showTradeSetupChecklist: { type: Boolean, default: false },
   symbol: { type: String, required: true },
   currentBar: { type: String, required: true },
   trades: { type: Array, default: () => [] },
@@ -1658,7 +1657,7 @@ async function loadRangesCandles({ refresh = true } = {}) {
 function rangesNeedsData() {
   if (snapshotView.value) return false;
   // M5-Struktur ankert am 1h-Outer-Cutoff, braucht also dieselben H1-Kerzen.
-  return props.showTradeSetup2 || props.showM1Structure || props.showTradeSetupChecklist || props.showRanges || props.showRangesMetadata || props.showTradeSetupCockpit || props.showTradeSetups || props.showM5Structure || props.showLsReactionLevels;
+  return props.showTradeSetup2 || props.showM1Structure || props.showRanges || props.showRangesMetadata || props.showTradeSetupCockpit || props.showTradeSetups || props.showM5Structure || props.showLsReactionLevels;
 }
 // An den H1-Kerzenschluss ausgerichtet statt festem Intervall (Chat 2026-07-20) — H1-Kerzen
 // ändern sich nur stündlich, ein häufigerer Poll bringt nichts außer zusätzlichen Requests.
@@ -2510,10 +2509,6 @@ watch(() => props.showRanges, () => {
   refreshMarketStructureInternal();
 });
 watch(() => props.showRangesMetadata, refreshRangesPollingState);
-watch(() => props.showTradeSetupChecklist, (on) => {
-  refreshRangesPollingState();
-  if (on) loadTradeSetupM5();
-});
 watch(() => props.showTradeSetup2, (on) => {refreshRangesPollingState();if(on)loadTradeSetupM5();});
 // Lookback-Änderung braucht mehr/weniger H1-Historie -> neu fetchen, aber nur solange mindestens
 // einer der beiden Ranges-Toggles überhaupt an ist (sonst reicht es, beim nächsten Einschalten

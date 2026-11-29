@@ -24,8 +24,7 @@ let scope;
 afterEach(() => { scope?.stop(); vi.useRealTimers(); });
 async function setup(clock, rows = m1, currentBar = '1m') {
   scope = effectScope();
-  const props = reactive({ symbol: 'GBPUSD', replayUntil: at(clock), currentBar, showM1Structure: true,
-    showTradeSetupChecklist: true, rangesFixedStartActive: true, rangesFixedStartTime: h1.cutoff });
+  const props = reactive({ symbol: 'GBPUSD', replayUntil: at(clock), currentBar, showM1Structure: true, rangesFixedStartActive: true, rangesFixedStartTime: h1.cutoff });
   const fetchCached = vi.fn(async () => rows);
   const api = scope.run(() => {
     const checklist = usePriceChartChecklist(props, reactive(m5.sessions), () => {}, () => at('12:00'));

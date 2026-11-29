@@ -36,7 +36,7 @@ describe('DOB-Detail LQ-Sweep',()=>{
   const lines=draw(causal).filter(p=>p instanceof LiquidityLinePrimitive).map(p=>p._options.label);
   expect(lines).toEqual(expect.arrayContaining(['LS 3.878,45','LS 3.877,9',expect.stringMatching(/^Sweep \d\d:\d\d$/)]));
   expect(lines).not.toContain('LS 3.877,19');
-  expect(draw(causal).filter(p=>p instanceof OrderBlockPrimitive).map(b=>b._options.label)).toEqual(['LS-Reaktion #47791 · Kante · 2 LS']);
+  expect(draw(causal).filter(p=>p instanceof OrderBlockPrimitive).map(b=>b._options.label)).toEqual(['LS-Reaktion #47791 · Kante · 2 Level gesweept']);
   expect(dobTradeFrame(causal).from).toBe(1794896400);
  });
  it('ohne kausalen Sweep keine LS-Linie statt der Primär-LS',()=>{

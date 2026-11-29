@@ -12,7 +12,7 @@ import {useDobWatcher} from '../composables/useDobWatcher.js';
 import PriceChart from "../components/PriceChart.vue";
 import { GOLD_CHART_BARS, goldChartSelection } from "../goldChartPolicy.js";
 import TradeSetupCockpit from "../components/TradeSetupCockpit.vue";
-import TradeSetupChecklist from "../components/TradeSetupChecklist.vue";
+import DobSetupChecklist from "../components/DobSetupChecklist.vue";
 import TradesTable from "../components/TradesTable.vue";
 import TradeStats from "../components/TradeStats.vue";
 import StyleModal from "../components/StyleModal.vue";
@@ -371,7 +371,7 @@ const visibleAnnotations = computed(() => (drawingsVisible.value ? annotations.v
 // Chat 2026-07-27 eine echte Vue-Komponente mit festem Platz — der frühere "neben der letzten
 // Kerze"-Positionsmodus (und sein Abstands-Regler) ist entfallen, siehe TradeSetupCockpit.vue.
 const showTradeSetupCockpit = useLocalStorageRef("showTradeSetupCockpit", true);
-const savedTradeSetupChecklist = useLocalStorageRef("showTradeSetupChecklist", false);
+const savedDobSetupChecklist = useLocalStorageRef("showDobSetupChecklist", false);
 const savedTradeSetup2 = useLocalStorageRef("showTradeSetup2", false);
 const tradeSetup2HistoryCount = useLocalStorageRef("tradeSetup2HistoryCount", 5);
 const tradeSetup2Variant = useLocalStorageRef("tradeSetup2Variant", "wide");
@@ -385,21 +385,17 @@ const snapshotView = computed(() => isTradeSetup2SnapshotView({
 const mmtVisibility=computed(()=>mmtChartVisibility(showMmt.value,showMmtPositions.value,showTradeSetupCockpit.value,snapshotView.value));
 const mmtControllerStarted=ref(showMmt.value||showMmtPositions.value);
 watch(()=>mmtVisibility.value.controller,enabled=>{if(enabled)mmtControllerStarted.value=true;});
-const showTradeSetupChecklist = useSnapshotVisitToggle(savedTradeSetupChecklist,snapshotView);
+const showDobSetupChecklist = useSnapshotVisitToggle(savedDobSetupChecklist,snapshotView);
 const showTradeSetup2 = useSnapshotVisitToggle(savedTradeSetup2,snapshotView);
 function closeTradeSetup2Selection() {
   if(!snapshotView.value){priceChartRef.value?.clearTradeSetup2Selection();return;}
   const {setup2,run,variant,...query}=route.query;
-  setup2Detail.value=null;
   void router.replace({query});
 }
 watch(currentSymbol,symbol=>{
   if(snapshotView.value&&route.query.instrument&&symbol!==route.query.instrument)closeTradeSetup2Selection();
 });
 const dashboardDataOptions = { enabled: () => !snapshotView.value };
-const checklistState = ref(null);
-const setup2Detail = ref(null);
-const m1Check = ref(null);
 const renderedChartHeight = ref(null);
 // Style-Modal (Farben aller Chart-Indikatoren, siehe StyleModal.vue/chartColors.js) — reiner
 // Öffnen/Schließen-Zustand, NICHT in localStorage (die Farben selbst persistieren bereits über
@@ -1511,10 +1507,6 @@ const replayActive = useLocalStorageRef("replayActive", false);
 const replayUntil = computed(() => (replayActive.value ? replayTime.value : null));
 watchM1FvgPreviewContext({preview:entryFvgPreview,message:entryFvgMessage,editingTradeId,symbol:currentSymbol,bar:currentBar,replayUntil,armed:armedAction,selection:entryFvgSelection,disarm:disarmChartClick});
 // Alte Ergebnisse dürfen beim Kontextwechsel nicht bis zum nächsten Chart-Event stehen bleiben.
-watch([currentSymbol, replayUntil, showTradeSetupChecklist], () => {
-  checklistState.value = null;
-  m1Check.value = null;
-}, { flush: "sync" });
 watch([currentSymbol, currentBar], () => {
   if (currentSymbol.value !== 'XAUUSD') return;
   const selection = goldChartSelection(currentBar.value, replayTime.value);
@@ -1522,7 +1514,7 @@ watch([currentSymbol, currentBar], () => {
   replayTime.value = selection.replayTime;
 }, { immediate: true, flush: 'sync' });
 useTradeSetup2Route(() => route.query, {
-  showTradeSetup2, showTradeSetupChecklist, tradeSetup2Variant,
+  showTradeSetup2, tradeSetup2Variant,
   currentSymbol, currentBar, replayTime, replayActive,
 }, SYMBOLS);
 const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, SYMBOLS);
@@ -2090,8 +2082,8 @@ watch(selectedTradingAccountId, () => {
           <ToggleButton variant="menu" :class="{ active: showTradeSetupCockpit }" @click="showTradeSetupCockpit = !showTradeSetupCockpit">
             Trade Setup Cockpit
           </ToggleButton>
-          <ToggleButton variant="menu" :class="{ active: showTradeSetupChecklist }" :aria-pressed="showTradeSetupChecklist" aria-controls="trade-setup-checklist" @click="showTradeSetupChecklist = !showTradeSetupChecklist">
-            Trade Setup Checklist
+          <ToggleButton variant="menu" :class="{ active: showDobSetupChecklist }" :aria-pressed="showDobSetupChecklist" aria-controls="dob-setup-checklist" @click="showDobSetupChecklist = !showDobSetupChecklist">
+            DOB Setup Checklist
           </ToggleButton>
           <div class="toggle-dropdown-divider"></div>
           <ToggleButton variant="menu" :class="{ active: showTradeSetup2 }" :aria-pressed="showTradeSetup2" @click="showTradeSetup2 = !showTradeSetup2">
@@ -2476,7 +2468,6 @@ watch(selectedTradingAccountId, () => {
     :show-news="showNews"
     :show-sessions="showSessions"
     :show-trade-setup-cockpit="showTradeSetupCockpit"
-    :show-trade-setup-checklist="showTradeSetupChecklist"
     :show-trade-setup2="showTradeSetup2"
     :trade-setup2-history-count="tradeSetup2HistoryCount"
     :trade-setup2-variant="tradeSetup2Variant"
@@ -2497,10 +2488,7 @@ watch(selectedTradingAccountId, () => {
     :anti-confluence-mode-active="antiConfluenceAddTrade != null || rangeAntiConfluenceAddTrade != null"
     :tsc-range="tscRange"
     @close-ranges-metadata="showRangesMetadata = false"
-    @checklist-state-change="checklistState = $event"
-    @setup2-detail-change="setup2Detail = $event"
     @setup2-close="closeTradeSetup2Selection"
-    @m1-check-change="m1Check = $event"
     @chart-height-change="renderedChartHeight = $event"
     @close-debug-metadata="showDebugMetadata = false"
     @close-rsi-divergence-stats="showRsiDivergenceStats = false"
@@ -2550,22 +2538,13 @@ watch(selectedTradingAccountId, () => {
 
     </aside>
 
-    <TradeSetupChecklist
-      v-if="showTradeSetupChecklist || setup2Detail"
-      :key="setup2Detail?.id ?? 'live-checklist'"
-      id="trade-setup-checklist"
+    <DobSetupChecklist
+      v-if="showDobSetupChecklist"
+      id="dob-setup-checklist"
       :style="renderedChartHeight == null ? undefined : { height: renderedChartHeight + 'px' }"
       :instrument="currentSymbol"
-      :checklist-state="setup2Detail?.checklist ?? checklistState"
-      :m1-check="setup2Detail ? setup2Detail.m1Check : m1Check"
-      :saved-entry="setup2Detail?.entry"
-      :snapshot-view="snapshotView || !!setup2Detail"
-      :snapshot-history="setup2Detail?.checklistHistory"
-      :snapshot-run="setup2Detail?.sourceRun"
-      :snapshot-setup-key="setup2Detail?.setupKey"
-      :replay-at="replayUntil ?? Math.floor(Date.now()/1000)"
-      @history-jump="replayTime=$event; replayActive=true"
-      @close="setup2Detail ? closeTradeSetup2Selection() : (showTradeSetupChecklist = false)"
+      :dob-trade="dobTrade?.instrument === currentSymbol ? dobTrade : null"
+      @close="showDobSetupChecklist = false"
     />
   </div>
 

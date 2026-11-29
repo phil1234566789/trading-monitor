@@ -1,0 +1,77 @@
+import {formatBerlinTime,formatDatedTime} from './berlinTime.js';
+import {dobPoiLabel} from './dobPoiLabel.js';
+import {dobPrice,dobTpLine,dobBlockReasonText} from './dobAlarm.js';
+import {dobRowGuardrailReason} from './dobGuardrails.js';
+import {dobFeature} from './dobTradeFeatures.js';
+
+// DOB Setup Checklist (Dashboard): erklärt einen DOB-Trade aus dob_trade_setups. row = Lauf-Zeile, pair = dasselbe Paar aus
+// detectDoubleOrderBlocks (OB-Grenzen, Retests, Bestätigungskerze; null, solange es rechnet oder fehlt), config/blockStats = Konfig
+// der POI-Art wie im Alarm. Abschnitte: POI, DOB, Targets, Anti-Confluences, Entry; frames = OB-Rahmen wie ChecklistOrderBlock.
+const SOURCE_KIND={liquidity:'M5-Pivot',orderBlock:'OB-Kante'};
+const ROUTE_REASON={opposingFvgOpen:'offene Gegen-FVG vor dem Entry',outsideEntryWindow:'außerhalb des Entry-Fensters',entryAlreadyFound:'Entry a schon gefunden'};
+const COUNTER_DOB={none:'Kein Gegen-DOB seit dem POI-Retest.',dead:'Toter Gegen-DOB (Retest bereits gescheitert).',live:'Lebender Gegen-DOB in Gegenrichtung.'};
+const frame=(ob,dir,label)=>({ob:{dir,top:ob.top,bottom:ob.bottom,startTime:ob.startTime},label});
+
+function poiSection(row,dir){
+ const f=row.features??{},price=v=>dobPrice(v,row.instrument);
+ const zone=Number.isFinite(row.poi_zone_top)?{top:row.poi_zone_top,bottom:row.poi_zone_bottom,startTime:row.poi_zone_start}:null;
+ // Lauf v3: der LS, dessen Sweep den DOB erzeugt hat (dobLqSweepCoupling.js), keine LS-Reaktion-Zeile.
+ if(row.poi_kind==='ts11'&&f.poi_trade_setup_id==null&&Number.isFinite(f.poi_ls_price)){
+  const levels=f.poi_ls_levels??[],primary=levels.find(l=>l.price===f.poi_ls_price);
+  const levelText=l=>`${price(l.price)} (${SOURCE_KIND[l.sourceKind]??l.sourceKind}, entstanden ${formatDatedTime(l.pivotTime)})`;
+  const extreme=f.poi_coupling?.r1?.extreme;
+  return {status:'passed',lines:[`LS ${primary?levelText(primary):price(f.poi_ls_price)}`,
+   `Gesweept von der M5-Kerze ${formatDatedTime(f.poi_ls_touched_time)} Uhr${Number.isFinite(extreme)?`, Extrem ${price(extreme)}, gehalten bis zum Entry`:''}.`,
+   ...(levels.length>1?[`Dieselbe Kerze hat ${levels.length} Level gesweept: ${levels.map(levelText).join(', ')}.`]:[])],
+   frames:zone?[frame(zone,dir,`Umkehr-OB nach dem Sweep (${formatBerlinTime(zone.startTime)})`)]:[]};
+ }
+ return {status:row.poi_kind?'passed':'unknown',lines:[dobPoiLabel(row)],frames:zone?[frame(zone,dir,`POI-Zone (${formatBerlinTime(zone.startTime)})`)]:[]};
+}
+
+function dobSection(row,pair,dir){
+ if(!pair)return {status:'unknown',lines:[`OB1 ${formatDatedTime(row.first_ob_start)} · OB2 ${formatDatedTime(row.second_ob_start)} (OB-Grenzen werden nachgerechnet)`],frames:[]};
+ const ob1=pair.firstOrderBlock,ob2=pair.secondOrderBlock;
+ return {status:'passed',lines:[`OB1 erkannt ${formatBerlinTime(ob1.recognizedAt)}, retestet ${formatBerlinTime(pair.firstRetest.candleTime)} · OB2 erkannt ${formatBerlinTime(ob2.recognizedAt)}, retestet ${formatBerlinTime(pair.secondRetest.candleTime)}.`],
+  frames:[frame(ob1,dir,`OB1 (${formatBerlinTime(ob1.startTime)})`),frame(ob2,dir,`OB2 (${formatBerlinTime(ob2.startTime)})`)]};
+}
+
+// Sperren der Konfig: Gegen-DOB und Gegenkerzen sind Anti-Confluences, alles andere (Monat, Sperrzeit, Zonenalter) betrifft den Entry selbst.
+const ANTI_REASONS=new Set(['counterDob','counterCandles']);
+const blockReason=(row,config)=>config?dobRowGuardrailReason(config,row):null;
+
+function targetSection(row,config,blockStats){
+ const line=dobTpLine({direction:row.direction,entryTime:row.entry_time,entryPrice:row.entry_price,stopPrice:row.stop_price,instrument:row.instrument,
+  counterDob:{status:row.counter_dob_status??null}},config,blockStats);
+ const reason=blockReason(row,config),blocked=reason&&!ANTI_REASONS.has(reason);
+ return {status:!line?'unknown':blocked?'found':'passed',lines:[line??'Keine Setup-Konfiguration geladen.',
+  ...(blocked?[`Die Konfig sperrt diesen Entry: ${dobBlockReasonText(reason,config,row.entry_time)}.`]:[])],frames:[]};
+}
+
+// Anti-Confluences des DOB stehen als Merkmal in der Lauf-Zeile; sperren tut erst die Konfig (Statistik, Watcher), nicht der Lauf.
+function antiSection(row,config){
+ const n3=dobFeature(row.features,'counterCandles3'),n5=dobFeature(row.features,'counterCandles5');
+ const r=blockReason(row,config),reason=ANTI_REASONS.has(r)?r:null;
+ return {status:reason?'found':'clear',lines:[COUNTER_DOB[row.counter_dob_status]??'Gegen-DOB nicht gemessen.',
+  ...(n3!=null?[`Gegenkerzen vor dem Entry: ${n3} von 3 bzw. ${n5} von 5 letzten M5 gegen den Trade.`]:[]),
+  reason?`Die Konfig sperrt diesen Trade: ${dobBlockReasonText(reason,config,row.entry_time)}.`:'Keine Anti-Confluence sperrt diesen Trade.'],frames:[]};
+}
+
+function entrySection(row,pair){
+ const price=v=>dobPrice(v,row.instrument),side=row.direction==='short'?'bärische':'bullische';
+ const entry=pair?.entries?.[row.route],conf=entry?.confirmationCandleTime??row.entry_time-60;
+ const why=row.route==='a'
+  ?`Nach dem OB2-Retest${pair?` (${formatBerlinTime(pair.secondRetest.candleTime)})`:''} bildet die M1-Reaktion eine ${side} M1-FVG, keine offene Gegen-FVG davor. Route a steigt sofort bei ihrer Bestätigung ein.`
+  :`Route a kam nicht zustande${pair?.entries?.a?.reason?` (${ROUTE_REASON[pair.entries.a.reason]??pair.entries.a.reason})`:''}. Route b wartet, bis die Reaktions-FVG zu mindestens 50 % retestet ist, und steigt mit der nächsten ${side} M1-Kerze ein.`;
+ const stop=entry?.stopAnchor==='m5-edge'?' (ferne OB2-Kante, weil eine OB-FVG offen war)':entry?.stopAnchor==='retestExtreme'?' (Extrem beim Retest)':'';
+ return {status:'passed',lines:[why,`Bestätigungskerze: M1 ${formatBerlinTime(conf)} Uhr, Entry ${formatDatedTime(row.entry_time)} Uhr zum Schlusskurs ${price(row.entry_price)}.`,
+  `SL ${price(row.stop_price)}${stop}.`],frames:[]};
+}
+
+export function dobSetupChecklistSections({row,pair=null,config=null,blockStats=null}){
+ const dir=row.direction==='short'?-1:1;
+ return [['poi','POI',poiSection(row,dir)],['dob','DOB',dobSection(row,pair,dir)],['targets','Targets',targetSection(row,config,blockStats)],
+  ['antiConfluences','Anti-Confluences',antiSection(row,config)],['entry','Entry',entrySection(row,pair)]]
+  .map(([key,title,s],i)=>({key,title,letter:String.fromCharCode(65+i),...s}));
+}
+// Paar-ID aus der Lauf-Zeile: setup_id = Paar-ID plus Route.
+export const dobPairIdOf=row=>row.setup_id.replace(/:[ab]$/,'');

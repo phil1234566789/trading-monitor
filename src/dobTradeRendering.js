@@ -110,5 +110,6 @@ function addLsReactionPoi(add,row,candles,eventBarSeconds){
   drawStartTime:Math.max(box.start,candles[0].time),endTime:box.start+TRADE_SETUP_OB_WIDTH_SEC,touched:true},
   {fillColor:cssColorScaled(key,TRADE_SETUP_OB_FILL_RATIO),borderColor:cssColorScaled(key,TRADE_SETUP_OB_BORDER_RATIO),borderWidth:lineWidth(key),
    textColor:'rgba(255, 255, 255, 0.9)',forceLabel:true,eventBarSeconds,
-   label:dobLsReactionLabel({tradeSetupId:ts?.id,match:f.poi_match,gapUsd:f.poi_gap_usd,lsCount:f.poi_ls_count})},candles));
+   label:dobLsReactionLabel({tradeSetupId:ts?.id??f.poi_trade_setup_id,match:f.poi_match,gapUsd:f.poi_gap_usd,lsCount:f.poi_ls_count,
+    lsPrice:ts?null:f.poi_ls_price,lsTouchedTime:ts?null:f.poi_ls_touched_time})},candles));
 }
