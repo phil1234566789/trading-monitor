@@ -10,6 +10,9 @@ import {TRADE_SETUP_DETECTOR_VERSION} from './tradeSetup.js';
 // R2 (Philip, Q41): OB1 spätestens 3 h nach der Sweep-Kerze; OB2, Retest und Entry dürfen länger dauern (die alte 2-h-Grenze auf die
 // OB2-Erkennung verlor 5 von 7 XAU-Mustertrades).
 export const LQ_COUPLING_MAX_OB1_SECONDS=3*3600;
+// R3-Grenze (Philip, zum Einstellen): Abstand LS-Extrem → nächste OB2-Kante in H1-ATR(14), pro Instrument, fehlend = nur gemessen.
+// Eine Stelle für Lauf (scripts/dobTradeSetupsFill.mjs) und Watcher.
+export const DOB_LQ_R3_MAX_H1_ATR=Object.freeze({XAUUSD:1.5});
 
 // Lage eines DOB-OB zum Umkehr-OB des LS (R4): tradeSide = Short darunter (erlaubt), against = komplett auf der LS-Seite (verboten).
 function sideOf(ob,ref,dir,tick){

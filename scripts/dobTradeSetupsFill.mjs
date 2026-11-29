@@ -13,6 +13,7 @@ import { aggregateDobByMonth } from './dobWinrateAggregate.mjs';
 import { dobCandleCache } from './dobCandleCache.mjs';
 import { collectDobSetups, dobGridTrades, dobEntryKey, uniqueDobTrades } from './dobSetupGrid.mjs';
 import { instrumentConfig } from '../src/instrumentConfig.js';
+import { DOB_LQ_R3_MAX_H1_ATR } from '../src/dobLqSweepCoupling.js';
 
 const flag = name => process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined;
 const SYMBOL = flag('--instrument') ?? 'XAUUSD', START_DAY = flag('--from') ?? '2026-01-01', DRY = process.argv.includes('--dry');
@@ -59,13 +60,17 @@ const lqV3 = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3-probe' : `dob-lq-sweep-
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3b-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3b-probe`] = { ...lqV3, label: 'v3b · LS-DOB-Kopplung mit TS1.1 (Probe)',
   description: `${lqV3.description}; zusätzlich TS1.1 mit LS-Reaktion passed Pflicht, R6 (kein Start-Extrem der Range), OB-Kanten ohne Ursprungsfraktal, Sweep-Regel A`,
   sort: 14, version: 'dob-lq-sweep-v3b' };
-// R3-Grenze (Philip, zum Einstellen): Abstand LS-Extrem → nächste OB2-Kante. Einheit H1-ATR(14), pro Instrument, fehlend = kein Filter.
-const DOB_LQ_R3_MAX_H1_ATR = { XAUUSD: 1.5 };
 // v3c: wie v3b (inkl. Dubletten-Regel „ein Entry = ein Trade“) plus R3 als Filter mit DOB_LQ_R3_MAX_H1_ATR.
 const lqV3b = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3b-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3b-probe`];
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3c-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3c-probe`] = { ...lqV3b, label: 'v3c · wie v3b, R3 in H1-ATR (Probe)',
   description: `${lqV3b.description}; ein Entry = ein Trade (hinterer OB2); R3 als Filter in H1-ATR(14): ${Object.entries(DOB_LQ_R3_MAX_H1_ATR).map(([k, v]) => `${k} ≤ ${v}`).join(', ')}, sonst nur gemessen`,
   sort: 15, version: 'dob-lq-sweep-v3c', poiOptions: { ...lqV3b.poiOptions, maxR3Atr: DOB_LQ_R3_MAX_H1_ATR } };
+// v3d: Jahreslauf wie v3c (R3-Grenze aus src/dobLqSweepCoupling.js), dazu als reine Merkmale ohne Sperre Gegenimpuls
+// (src/dobCounterImpulse.js) und Gegen-LS mit Bezug OB1 (src/dobCounterLs.js); Schwellen erst nach diesem Lauf.
+const lqV3c = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3c-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3c-probe`];
+RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3d' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3d`] = { ...lqV3c, label: 'v3d · LS-DOB-Kopplung kausal (Jahr)',
+  description: lqV3c.description.replace('Nur Probetage. ', '') + '; Gegenimpuls und Gegen-LS (Bezug OB1) nur als Merkmal',
+  sort: 16, version: 'dob-lq-sweep-v3d', counterFeatures: true };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
@@ -82,11 +87,11 @@ try {
   const load = p => server.ssrLoadModule(p);
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput },
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles, htfObCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
-    { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, DOB_BREAKEVEN_AT_R_LEVELS },
+    { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS },
     { dobLsReactionFromRow, dobLqMatchRank }, { fetchAllRows }, { lsReactionRowVerdicts, LS_REACTION_VERSION }, { createDobSwingStopGate }, { SL_ALGO_V1, SL_ALGO_POI_TYPES }, { dobIntradayOutcome },
-    { createLiquiditySweepSelector }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
+    { createLiquiditySweepSelector }, { dobCounterImpulse }, { dobCounterLs }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
       '/src/doubleOrderBlockOutcome.js', '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
-      '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js'].map(load));
+      '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js'].map(load));
   const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js'].map(load));
   const LQ = RUNS[RUN_ID].poiType === 'lq_sweep', COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
   // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext. v3 urteilt je
@@ -147,6 +152,14 @@ try {
   const bestPoi = new Map(), poiRank = dobLqMatchRank;
   if (LQ) for (const t of trades) { const k = dobEntryKey(t); if (t.poi && (!bestPoi.has(k) || poiRank(t.poi) < poiRank(bestPoi.get(k)))) bestPoi.set(k, t.poi); }
 
+  // v3d-Merkmale (Gegenimpuls, Gegen-LS), Schlüssel in src/dobTradeFeatures.js. Gegenimpuls: M5 ab 3 Tagen vor OB2 (≥ 1 Tag Vorlauf auch
+  // über das Wochenende), H1-ATR wie R3 aus dem LQ-Algo.
+  const m5Times = m5Marked.map(c => c.time), m5From = sec => { let lo = 0, hi = m5Times.length; while (lo < hi) { const m = (lo + hi) >> 1; if (m5Times[m] < sec) lo = m + 1; else hi = m; } return lo; };
+  const counterFeatures = t => dobCounterFeatures({
+    counterImpulse: dobCounterImpulse({ m5: m5Marked.slice(m5From(t.chart.secondOrderBlockStart - 3 * 86400), m5From(t.entryTime)), direction: t.direction,
+      ob2Start: t.chart.secondOrderBlockStart, entryTime: t.entryTime, entryPrice: t.entryPrice, h1Atr: liquiditySweepSelector.h1AtrBefore(t.entryTime) }),
+    counterLs: dobCounterLs({ select: liquiditySweepSelector, direction: t.direction,
+      ob1: { startTime: t.chart.firstOrderBlockStart, recognizedAt: t.chart.firstOrderBlockKnown, ...t.chart.firstOrderBlock } }) });
   const rows = unique.map(t => ({ id: `${RUN_ID}:${t.id}`, run_id: RUN_ID, instrument: SYMBOL,
     direction: t.direction, route: t.route, setup_id: t.id, carrying_setups: carrying.get(dobEntryKey(t)), recognized_at: t.recognizedAt,
     entry_time: t.entryTime, entry_price: t.entryPrice, stop_price: t.stopPrice, target_price: t.outcome.targetPrice,
@@ -168,7 +181,7 @@ try {
     // Teilprofit mit SL auf Entry: Rest-Verlauf je gespeicherter Stufe (DOB_BREAKEVEN_AT_R_LEVELS), gerechnet in src/dobPartialProfit.js.
     features: { ...dobTradeFeatures({ m5Candles: m5Marked, entryTime: t.entryTime, direction: t.direction }),
       ...Object.assign({}, ...DOB_BREAKEVEN_AT_R_LEVELS.map(atR => dobBreakevenFeatures(atR, dobMaxR(t, { candles: m1Marked, dataEnd, instrument: SYMBOL, breakevenAtR: atR })))),
-      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}) },
+      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}) },
     first_ob_start: t.chart.firstOrderBlockStart, second_ob_start: t.chart.secondOrderBlockStart,
     // poi_kind 'ts11': Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt (Altzeilen/Links/Toggles), Baustein heißt LS-Reaktion.
     ...(LQ ? (poi => ({ poi_kind: 'ts11', poi_distance_usd: poi.gapUsd, poi_zone_top: poi.zone.top, poi_zone_bottom: poi.zone.bottom,

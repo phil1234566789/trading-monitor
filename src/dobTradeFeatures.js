@@ -45,3 +45,7 @@ export const dobPoiFeature=(features,field)=>features?.[DOB_POI_FEATURE_KEYS[fie
 // Lesen: Zeile aus dob_trade_setups bzw. Setup des Watchers; ältere Läufe ohne features liefern {} (kein Urteil, keine Sperre).
 export const dobFeaturesOf=rowOrSetup=>rowOrSetup?.features??{};
 export const dobFeature=(features,key)=>Number.isFinite(features?.[DOB_FEATURE_KEYS[key]])?features[DOB_FEATURE_KEYS[key]]:null;
+
+// v3d (nur Merkmal, keine Sperre): Gegenimpuls (src/dobCounterImpulse.js) und Gegen-LS mit Bezug OB1 (src/dobCounterLs.js); null = keiner.
+export const DOB_COUNTER_FEATURE_KEYS=Object.freeze({counterImpulse:'counter_impulse',counterLs:'counter_ls'});
+export const dobCounterFeatures=values=>Object.fromEntries(Object.entries(DOB_COUNTER_FEATURE_KEYS).map(([field,key])=>[key,values[field]??null]));
