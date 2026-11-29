@@ -1,5 +1,5 @@
 // Baut test/fixtures/ls-sweep-selection/ls-dob-coupling.json für die Spec der LS-DOB-Kopplung v3 (Pin 843, Prüffälle XAU 19.11. und
-// GBP 20.11. aus dem Pseudochart-Tab „POI ↔ DOB Kopplung“, Pins 844, 632 und 636). Kerzen aus dem Lauf-Cache (.debug/dob-setup), OB-Geometrie aus detectSetupObs.
+// GBP 20.11. aus dem Pseudochart-Tab „POI ↔ DOB Kopplung“, Pins 844, 632, 633, 636, 638 und R3-Fall 14.10.). Kerzen aus dem Lauf-Cache (.debug/dob-setup), OB-Geometrie aus detectSetupObs.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {detectSetupObs} from '../src/tradeSetup.js';
 import {obMinimum} from '../src/instrumentConfig.js';
@@ -17,6 +17,10 @@ const CASES=[
  {key:'pin632',instrument:'XAUUSD',dir:1,ob1:1793339700,ob2:1793351100,entryTime:1793352180},
  // Pin 636: Short 14.10., Sweep 04:55 (LS 4.166,41) durch Regel A OUT (Gegen-FVG zwischen Touch und Extrem).
  {key:'pin636',instrument:'XAUUSD',dir:1,ob1:1791954300,ob2:1791958800,entryTime:1791966060},
+ // R3-Filter (Philip): XAU Short 14.10. 19:03, LS 4.196,75 mit 5,5 ATR Abstand zu OB2 darf nicht koppeln; Mustertrades 633/638 bleiben.
+ {key:'r3far1410',instrument:'XAUUSD',dir:1,ob1:1792168200,ob2:1792169100,entryTime:1792170180},
+ {key:'pin633',instrument:'XAUUSD',dir:1,ob1:1792147500,ob2:1792150200,entryTime:1792154280},
+ {key:'pin638',instrument:'XAUUSD',dir:1,ob1:1789449600,ob2:1789450200,entryTime:1789451460},
 ];
 const row=c=>[c.time,c.open,c.high,c.low,c.close],sessions={},cases=[];
 for(const c of CASES){
