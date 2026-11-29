@@ -59,6 +59,11 @@ const lqV3 = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3-probe' : `dob-lq-sweep-
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3b-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3b-probe`] = { ...lqV3, label: 'v3b · LS-DOB-Kopplung mit TS1.1 (Probe)',
   description: `${lqV3.description}; zusätzlich TS1.1 mit LS-Reaktion passed Pflicht, R6 (kein Start-Extrem der Range), OB-Kanten ohne Ursprungsfraktal, Sweep-Regel A`,
   sort: 14, version: 'dob-lq-sweep-v3b' };
+// v3c: wie v3b, R3 als harter Filter (höchstens 4,0 M5-ATR vom LS-Extrem zur nächsten OB2-Kante, Philip).
+const lqV3b = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3b-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3b-probe`];
+RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3c-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3c-probe`] = { ...lqV3b, label: 'v3c · wie v3b, R3 ≤ 4 ATR (Probe)',
+  description: `${lqV3b.description}; R3 als Filter: höchstens 4,0 M5-ATR vom LS-Extrem zur nächsten OB2-Kante`,
+  sort: 15, version: 'dob-lq-sweep-v3c', poiOptions: { ...lqV3b.poiOptions, maxR3Atr: 4 } };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {

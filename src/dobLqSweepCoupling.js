@@ -19,7 +19,7 @@ function sideOf(ob,ref,dir,tick){
  return 'overlap';
 }
 
-function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds}){
+function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds,maxR3Atr}){
  const ob1=pair.firstOrderBlock,ob2=pair.secondOrderBlock,touch=cand.touchTime,extreme=cand.reaction.extreme?.price;
  const ob2Known=ob2.recognizedAt??pair.recognizedAt;
  // R5 Berliner Kalendertag wie der DOB selbst (Retests am selben Tag, doubleOrderBlockRetestDay.js); XAU/Forex öffnen um Mitternacht Berlin.
@@ -31,19 +31,23 @@ function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds}){
   extreme,obEdge:edge,brokenAt};
  // R3 nur Messung: LS-Extrem bis zur nächsten Kante von OB2, in M5-ATR(14) vor der Sweep-Kerze.
  const distance=Number.isFinite(extreme)?Math.max(0,dir===1?extreme-ob2.top:ob2.bottom-extreme):null,atr=atrBefore(touch);
- const r3={distance:distance==null?null:Math.round(distance/tick)*tick,atr,multiple:distance!=null&&atr?Math.round(distance/atr*100)/100:null};
+ const multiple=distance!=null&&atr?Math.round(distance/atr*100)/100:null;
+ // R3 als Filter nur mit Laufoption (v3c: 4 ATR, Philip zu XAU 14.10. 5,5 ATR „ich würde da im Leben nimmer shorten“); ohne ATR kein Urteil.
+ const r3={distance:distance==null?null:Math.round(distance/tick)*tick,atr,multiple,passed:!Number.isFinite(maxR3Atr)||multiple==null||multiple<=maxR3Atr};
  const ref=cand.reaction.reactionOb,r4side=[sideOf(ob1,ref,dir,tick),sideOf(ob2,ref,dir,tick)];
  const r4={passed:!r4side.includes('against'),ob1:r4side[0],ob2:r4side[1]};
  return {r1,r2,r3,r4,r5};
 }
 
-// input.liquiditySweepSelector (createLiquiditySweepSelector, mit lsReactionVerdict) → (pair, setup) → {poi, reason}. input.tradeSetupRows
+// input.liquiditySweepSelector (createLiquiditySweepSelector, mit lsReactionVerdict) → (pair, setup) → {poi, reason}. poiOptions.maxR3Atr:
+// R3 als harter Filter (Abstand LS-Extrem → OB2 in M5-ATR), sonst nur gemessen. input.tradeSetupRows
 // (optional, trade_setups mit trade_setup_sweeps): gibt es zum LS eine gespeicherte TS1.1-Zeile der aktuellen Detektorversion, trägt der POI ihre ID. poiOptions.maxOb1Seconds nur für die
 // Diagnose (Infinity = R2 nur messen), Standard Philips 3 h. setup.entryTime ist das Ende von R1
 // („gehalten bis zum Entry“); ohne Entry (Retest-Kandidat) gilt der Stand bei Erkennung des Paars.
 export function causalLqSweepPoi(input){
  const select=input.liquiditySweepSelector,tick=instrumentConfig(input.instrument).tick,memo=new Map();
- const ctx={tick,atrBefore:t=>select.m5AtrBefore?.(t)??null,maxOb1Seconds:input.poiOptions?.maxOb1Seconds??LQ_COUPLING_MAX_OB1_SECONDS};
+ const ctx={tick,atrBefore:t=>select.m5AtrBefore?.(t)??null,maxOb1Seconds:input.poiOptions?.maxOb1Seconds??LQ_COUPLING_MAX_OB1_SECONDS,
+  maxR3Atr:input.poiOptions?.maxR3Atr};
  const rowIdOf=tradeSetupRowIndex(input.tradeSetupRows);
  return (pair,setup)=>{
   const dir=pair.direction==='short'?1:-1,holdEnd=setup?.entryTime??pair.recognizedAt;
@@ -58,6 +62,7 @@ export function causalLqSweepPoi(input){
    // Jüngste zuerst: verfehlt dieser R2 oder R5, verfehlen ihn alle älteren auch.
    if(!rules.r2.passed||!rules.r5.passed)break;
    if(!rules.r1.passed)continue;
+   if(!rules.r3.passed){failed??={reason:'r3TooFar'};continue;}
    // TS1.1-Pflicht: nur „passed“ koppelt, „unknown“ und „unmet“ nicht. Das TS1.1 muss beim Erkennen von OB2 schon bekannt sein, sonst
    // sähe der Lauf ein Setup, das es live zu diesem Zeitpunkt noch nicht gab (Lookahead).
    const verdict=select.lsReactionVerdict(cand),ob2Known=pair.secondOrderBlock.recognizedAt??pair.recognizedAt;
