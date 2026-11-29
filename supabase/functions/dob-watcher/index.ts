@@ -187,7 +187,7 @@ async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dr
     ()=>createLiquiditySweepSelector({instrument,sessionConfigs:sessions,h1Candles:h1,m5Candles:lsM5,d1Candles:lsD1})):null;
   const coupling=v3?await couplingCache(client,instrument,evaluatedAt):null,m5Clean=m5Marked.filter((c:any)=>!c.ignored);
   const couplingSelector=()=>cachedCouplingSelector({lookup:coupling!.lookup,m5Clean});
-  let v3Selector=coupling?couplingSelector():null;
+  const v3Selector=coupling?couplingSelector():null;
   const liquiditySweepSelector=v3Selector??(lsSelection?(q:{dir:number,before:number})=>lsSelection.select(q):undefined);
   // Erkennung zum Datenstand (letzte M1, Feed-Verzug ≤ 3 min), Herzschlag, Stale-Alarm und Alarmfenster zur Uhrzeit.
   const asOf=dobDataAsOf(m1Marked,evaluatedAt);
@@ -199,23 +199,15 @@ async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dr
     ...(tradeSetupRows?{tradeSetupRows}:{}),liquiditySweepSelector};
   // Je aktive POI-Art ein Durchlauf mit deren Konfig; Ereignisse tragen ihre POI-Art (eigene IDs, eigene Historie).
   const calcStart=performance.now();
-  let runs:any[]=dobPoiTypeAlarmRuns({poiTypes,input,evaluatedAt:asOf,check:checkDobTradeSetup});
-  // v3: fehlende oder fällige Kandidatenlisten (neues OB1, vorläufige Liste) mit einem LQ-Algo-Bau rechnen, dann nur LQ-Sweep neu prüfen.
-  const dueKeys=coupling?coupling.due(v3Selector!.asked):[],couplingBuilt=dueKeys.length>0;
-  if(couplingBuilt){
-    const [lsM5,lsD1]=await Promise.all([closedCandles(client,instrument,'5m',evaluatedAt,LS_REACTION_CONTEXT.maxM5),closedCandles(client,instrument,'1D',evaluatedAt,LS_REACTION_CONTEXT.d1)]);
-    const full=createLiquiditySweepSelector({instrument,sessionConfigs:sessions,h1Candles:h1,m5Candles:lsM5,d1Candles:lsD1});
-    for(const key of dueKeys){const [dir,before]=key.split(':').map(Number);coupling!.put(key,slimCouplingCandidates(full,{dir,before}));}
-    v3Selector=couplingSelector();
-    const lqTypes=poiTypes.filter((p:any)=>p.poiType==='lq_sweep');
-    const lqRuns=dobPoiTypeAlarmRuns({poiTypes:lqTypes,input:{...input,liquiditySweepSelector:v3Selector},evaluatedAt:asOf,check:checkDobTradeSetup});
-    runs=runs.map(r=>lqRuns.find((x:any)=>x.poiType===r.poiType)??r);
-  }
+  const runs:any[]=dobPoiTypeAlarmRuns({poiTypes,input,evaluatedAt:asOf,check:checkDobTradeSetup});
+  // v3: fehlende oder fällige Kandidatenlisten baut nie dieser Tick (Edge-CPU: ein Bau allein kostete 1,85 s), sondern der Verteiler danach
+  // in einem eigenen Aufruf (buildCouplingLists). Bis dahin koppelt ein neues OB1 nicht, der Alarm kommt höchstens eine Minute später.
+  const couplingDue=coupling?coupling.due(v3Selector!.asked):[];
   const calcMs=Math.round(performance.now()-calcStart);
   // Ein Speicherfehler kostet nur CPU im nächsten Aufruf, nie einen Alarm.
   const cacheStore=lsSelection??coupling;
   const lsSaved=!dry&&cacheStore?await cacheStore.save().catch(error=>{console.error('dob_ls_selections speichern fehlgeschlagen',instrument,error);return 0;}):0;
-  const couplingInfo=coupling&&{mode:'v3',cached:coupling.cached,built:couplingBuilt,rebuilt:dueKeys.length};
+  const couplingInfo=coupling&&{mode:'v3',cached:coupling.cached,due:couplingDue};
   const stale=dobStaleAlarm({instrument:instrument,lastM1Time:m1.at(-1)?.time,evaluatedAt});
   const events=[...runs.flatMap(r=>r.events.map((event:any)=>({event,run:r}))),...(stale?[{event:stale,run:null}]:[])];
   const count=(key:'setups'|'rejected')=>runs.reduce((n,r)=>n+r.result[key].length,0);
@@ -260,6 +252,26 @@ async function reportError(client:any,instrument:string,error:unknown){
 
 const CANDLE_ARRIVAL_SECONDS=20;
 
+// Bau der Kandidatenlisten der Kopplung v3 (eigener Aufruf, eigenes CPU-Budget): lädt M5 bis zur Kontext-Obergrenze, baut den LQ-Algo
+// einmal und rechnet die übergebenen fälligen Schlüssel, solange das Zeitbudget reicht; der Rest bleibt fällig für den nächsten Tick.
+// dry: rechnet, speichert nichts (Messung).
+const COUPLING_BUILD_BUDGET_MS=600;
+async function buildCouplingLists(client:any,instrument:string,evaluatedAt:number,keys:string[],dry=false){
+  const started=performance.now();
+  const sessions=(checked(await client.from('sessions').select(SESSION_ROW_COLUMNS).eq('instrument',instrument).limit(200)) as any[]).map(sessionFromRow);
+  const [lsM5,lsD1,h1]=await Promise.all([closedCandles(client,instrument,'5m',evaluatedAt,LS_REACTION_CONTEXT.maxM5),
+    closedCandles(client,instrument,'1D',evaluatedAt,LS_REACTION_CONTEXT.d1),closedCandles(client,instrument,'1h',evaluatedAt)]);
+  const loadedMs=Math.round(performance.now()-started),coupling=await couplingCache(client,instrument,evaluatedAt);
+  const due=coupling.due(keys),calcStart=performance.now();
+  const full=createLiquiditySweepSelector({instrument,sessionConfigs:sessions,h1Candles:h1,m5Candles:lsM5,d1Candles:lsD1});
+  for(const key of due){
+    if(coupling.fresh.length&&performance.now()-calcStart>COUPLING_BUILD_BUDGET_MS)break;
+    const [dir,before]=key.split(':').map(Number);coupling.put(key,slimCouplingCandidates(full,{dir,before}));
+  }
+  const calcMs=Math.round(performance.now()-calcStart),saved=dry?0:await coupling.save();
+  return {instrument,evaluatedAt,dry,due:due.length,built:coupling.fresh.length,saved,loadedMs,calcMs,runtimeMs:Math.round(performance.now()-started)};
+}
+
 // Jedes Instrument zur selben Minute in einem eigenen Aufruf dieser Function: das Edge-CPU-Limit (~2 s) gilt je Worker, und seit dem
 // LQ-Algo für den kausalen LS reichte es nicht mehr für alle drei in einem (546 WORKER_RESOURCE_LIMIT ohne jeden Hinweis). Nacheinander,
 // weil parallele Aufrufe im selben Worker landen können und ihre CPU dort zusammenzählt. Stirbt ein Instrument-Aufruf, meldet der
@@ -272,7 +284,14 @@ async function tick(client:any,token:string,dry=false,probes:number[]=[]){
         headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify({instrument,evaluatedAt,dry,probes})});
       const text=await response.text();
       if(!response.ok)throw new Error(`HTTP ${response.status}: ${text.slice(0,200)}`);
-      results[instrument]=JSON.parse(text);
+      const result=JSON.parse(text);results[instrument]=result;
+      // Fällige Kopplungslisten im eigenen Aufruf, nacheinander wie die Instrumente (nie parallel, CPU zählt je Worker).
+      if(!dry&&result?.coupling?.due?.length){
+        const build=await fetch(`${env('SUPABASE_URL')}/functions/v1/dob-watcher`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
+          body:JSON.stringify({instrument,evaluatedAt,buildCoupling:result.coupling.due})});
+        const buildText=await build.text();
+        result.couplingBuild=build.ok?JSON.parse(buildText):{error:`HTTP ${build.status}: ${buildText.slice(0,200)}`};
+      }
     }catch(error){results[instrument]={error:await reportError(client,instrument,error)};}
   }
   // Auch außerhalb 02–22 Uhr: Wiederholungen und Ausfallmeldungen dürfen nicht bis zum Morgen warten.
@@ -298,6 +317,11 @@ Deno.serve(async request=>{
     }
     const probes=Array.isArray(body?.probes)?body.probes.filter(Number.isFinite):[];
     // Instrument-Aufruf vom Verteiler (tick): Minute steht schon fest, also nicht noch einmal auf die Kerze warten.
+    if(INSTRUMENTS.includes(body?.instrument)&&Number.isInteger(body?.evaluatedAt)&&Array.isArray(body?.buildCoupling)){
+      const keys=body.buildCoupling.filter((k:unknown)=>typeof k==='string'&&/^-?1:\d+$/.test(k));
+      try{return json(await buildCouplingLists(client,body.instrument,body.evaluatedAt,keys,Boolean(body.dry)));}
+      catch(error){console.error('Kopplungsbau fehlgeschlagen',body.instrument,error);return json({error:error instanceof Error?error.message:String(error)},500);}
+    }
     if(INSTRUMENTS.includes(body?.instrument)&&Number.isInteger(body?.evaluatedAt)){
       try{return json(await tickInstrument(client,body.instrument,body.evaluatedAt,Boolean(body.dry),probes,undefined,body.coupling));}
       catch(error){return json({error:await reportError(client,body.instrument,error)});}
