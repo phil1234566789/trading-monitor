@@ -35,12 +35,7 @@ export function findLiquiditySourceOwner({setup,context,resolveContext,expectedT
    pivot,sourceKind:'orderBlock',sourceStartTime:start};
   return proofs.find(p=>p.status==='unknown')??{status:'unmet',reason:'orderBlockSourceRangeNotAssociated'};
  }
- const level=setup.ls,rows=context.candles,indices=new Map(rows.map((c,i)=>[c.time,i]));
- const knownAt=(pivot,period)=>{
-  const index=indices.get(pivot.pivotTime);
-  return index===undefined?null:rows[index+period]?.time+300;
- };
- const birth=knownAt(level,TRADE_SETUP_M5_FRACTAL_PERIOD);
+ const level=setup.ls,birth=pivotKnownAt(context)(level,TRADE_SETUP_M5_FRACTAL_PERIOD);
  if(!Number.isFinite(birth)||birth>level.touchedTime)return {status:'unknown',reason:'sourcePivotHistoryMissing'};
  const birthContext=resolveContext(birth);
  if(birthContext.status!=='ready')return {status:'unknown',reason:birthContext.reason};
@@ -62,11 +57,16 @@ export function findLiquiditySourceOwner({setup,context,resolveContext,expectedT
  return {status:'unmet',reason:'sourceRangeNotAssociated'};
 }
 
+// Ab wann ein Pivot (Fraktal mit `period` Kerzen rechts) im Kontext bekannt ist: Schluss der bestätigenden Kerze; null ohne Historie.
+function pivotKnownAt(context){
+ const rows=context.candles,indices=new Map(rows.map((c,i)=>[c.time,i]));
+ return (pivot,period)=>{const index=indices.get(pivot.pivotTime);return index===undefined?null:rows[index+period]?.time+300;};
+}
+
 // Erste innere Range in Setup-Richtung (tiefste zuerst, ohne Wurzel), die owns(state) erfüllt, zu den Strukturzeitpunkten zwischen
 // Entstehung des LS (birth) und Touch. Gemeinsam für Pivot- und OB-Kanten-Quellen.
 function firstOwnedState({birth,touchedTime,context,resolveContext,expectedTrend,owns}){
- const rows=context.candles,indices=new Map(rows.map((c,i)=>[c.time,i]));
- const knownAt=(pivot,period)=>{const index=indices.get(pivot.pivotTime);return index===undefined?null:rows[index+period]?.time+300;};
+ const knownAt=pivotKnownAt(context);
  const times=[...context.pivotsOuter.map(p=>knownAt(p,context.periods.outer)),
   ...context.pivotsInner.map(p=>knownAt(p,context.periods.inner)),touchedTime]
   .filter(at=>Number.isFinite(at)&&at>=birth&&at<=touchedTime);
