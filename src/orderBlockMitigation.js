@@ -1,5 +1,5 @@
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from './orderBlockDetection.js';
-import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
+import { closedChecklistCandles } from './closedCandleTimeBasis.js';
 import {confirmedM1Fvg} from './m1FairValueGap.js';
 export {m1FvgBounds} from './m1FairValueGap.js';
 

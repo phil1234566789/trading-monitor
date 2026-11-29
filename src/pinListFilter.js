@@ -5,8 +5,7 @@ import { chartObjectType } from "./chartObjectRegistry.js";
 const KIND_NAMES = {
   trade_position: "Trade", ob_zone: "OB-Zone", trade_setup: "Trade-Setup", trade_confirmation: "Bestätigung",
   liquidity_level: "LQ-Level (HTF)", m5_liquidity_level: "LQ-Level", rsi_divergence: "RSI-Divergenz",
-  double_order_block: "Doppel-OB", dob_trade: "DOB-Trade", simulation_dr: "Simulations-DR",
-  simulation_checkpoint: "Simulations-Checkpoint", simulation_entry: "Simulations-Entry",
+  double_order_block: "Doppel-OB", dob_trade: "DOB-Trade",
 };
 
 export function pinTypeKey(entry) {
@@ -26,7 +25,7 @@ const tradeOf = (entry, trades) => (entry.kind === "trade_position" ? trades.fin
 export function pinInstrument(entry, trades = []) {
   return entry.chartObject?.instrument ?? entry.obZone?.instrument ?? entry.liquidityLevel?.instrument ?? entry.m5Liquidity?.instrument
     ?? entry.rsiDivergence?.instrument ?? entry.tradeSetup?.instrument ?? entry.dobContext?.pair?.instrument
-    ?? entry.dobTradeContext?.instrument ?? entry.simulationContext?.instrument ?? tradeOf(entry, trades)?.instrument ?? null;
+    ?? entry.dobTradeContext?.instrument ?? tradeOf(entry, trades)?.instrument ?? null;
 }
 
 const toSec = (v) => {
@@ -47,7 +46,7 @@ function objectTime(entry, trades) {
     case "double_order_block": return entry.dobContext?.pair?.firstOrderBlock?.startTime;
     case "dob_trade": return entry.dobTradeContext?.entry_time;
     case "trade_position": return tradeOf(entry, trades)?.entryTime;
-    default: return entry.simulationContext?.entry?.time?.unix ?? entry.simulationContext?.recognizedAt?.unix;
+    default: return null;
   }
 }
 

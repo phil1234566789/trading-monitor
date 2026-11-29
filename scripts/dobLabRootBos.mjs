@@ -18,7 +18,7 @@ try {
   const [{ supabase }, { fetchInitialCandles }, { fetchAllRows }, st, { dobPoiFeature, dobFeaturesOf }, { berlinDayRangeUtcMs },
     { prepareM5StructureContext }, { currentM5StructureRange }, { createCloseReactionCache }, { buildHistoricalDailyAnchors }] = await Promise.all([
     '/src/supabaseClient.js', '/src/forexCandles.js', '/src/dbReadPaging.js', '/src/dobTradeStatistics.js', '/src/dobTradeFeatures.js', '/src/berlinTime.js',
-    '/src/m5StructureContext.js', '/src/m5StructureContext.js', '/src/m5CloseReactionHistory.js', '/src/tradeSetup2Anchors.js'].map(L));
+    '/src/m5StructureContext.js', '/src/m5StructureContext.js', '/src/m5CloseReactionHistory.js', '/src/dailyPivotAnchors.js'].map(L));
   const out = { measurement: 'dob-lab-root-bos-v1', git: execSync('git rev-parse --short HEAD').toString().trim(), target: '3R', instruments: {} };
   for (const [instrument, run] of [['XAUUSD', 'dob-lq-sweep-v1'], ['GBPUSD', 'dob-lq-sweep-gbpusd-v1']]) {
     const { data: rows, error } = await fetchAllRows((from, to) => supabase.from('dob_trade_setups').select('*').eq('run_id', run)

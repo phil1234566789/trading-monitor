@@ -5,7 +5,7 @@ import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/orderBl
 import {createOrderBlockReactionContext,evaluateOrderBlockReaction,exactRetestAnchor} from '../src/orderBlockReaction.js';
 import {detectOrderBlocks} from '../src/orderBlockDetection.js';
 import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
-import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 import {m1FvgFullyFilled} from '../src/m1FvgEntrySequence.js';
 
 const load=name=>JSON.parse(readFileSync(new URL(`./fixtures/dob-native/${name}.json`,import.meta.url),'utf8'));

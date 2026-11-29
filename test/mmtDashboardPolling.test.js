@@ -21,11 +21,10 @@ beforeEach(()=>{
  });
 });
 afterEach(()=>{app?.unmount();app=null;vi.useRealTimers();vi.unstubAllGlobals();});
-it('keeps live positions independent from the sidebar and suppresses every live source in snapshot mode',()=>{
+it('keeps live positions independent from the sidebar',()=>{
  for(const panel of [false,true])for(const positions of [false,true])for(const cockpit of [false,true]){
-  const visible=mmtChartVisibility(panel,positions,cockpit,false);
+  const visible=mmtChartVisibility(panel,positions,cockpit);
   expect(visible.controller).toBe(panel||positions);expect(visible.sidebar).toBe(panel||cockpit);expect(visible.positions).toBe(positions);
-  expect(mmtChartVisibility(panel,positions,cockpit,true)).toEqual({controller:false,sidebar:false,positions:false,panel:false});
  }
 });
 it('uses one boot read and only an activity signal after thirty idle seconds',async()=>{

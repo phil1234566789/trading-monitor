@@ -1,4 +1,4 @@
-import {closedReplayEvaluationTime} from './tradeSetupChecklistTimeBasis.js';
+import {closedReplayEvaluationTime} from './closedCandleTimeBasis.js';
 import {matchM1FvgEntryCandidate} from './m1FvgEntrySelection.js';
 import {createM1FvgEntryProjection} from './m1FvgEntryProjection.js';
 import {tintM1FvgCandidates,tintManualFvgConfirmations} from './fvgCandleTint.js';

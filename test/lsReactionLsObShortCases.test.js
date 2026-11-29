@@ -13,7 +13,7 @@ import {detectLiquidityLevels} from '../src/liquidityDetection.js';
 import {tradeSetupParameters} from '../src/tradeSetupParameters.js';
 import {markIgnoredCandles} from '../src/sessionOccurrences.js';
 import {berlinOffsetMinutes} from '../src/berlinTime.js';
-import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 import {obMinimum} from '../src/instrumentConfig.js';
 import {isForbiddenAt} from '../src/sessions.js';
 import {TRADE_SETUP_M5_CANDLE_COUNT} from '../src/priceChartConstants.js';

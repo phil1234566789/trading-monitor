@@ -1,20 +1,18 @@
 <script setup>
-import { fmtPrice, pricePrecisionForInstrument } from '../format.js';
 import { formatDatedTime } from '../berlinTime.js';
-defineProps({ status: Object, symbol: String });
+defineProps({ status: Object });
 </script>
 
 <template>
   <div class="m1-structure-status" role="status">
-    <template v-if="status.state === 'waiting'">M1: wartet auf A + B + C und bekannten M5-Anker</template>
+    <template v-if="status.state === 'waiting'">M1: Zeitraum wählen</template>
+    <template v-else-if="status.state === 'range'">M1: „Bis“ muss nach „Von“ liegen</template>
+    <template v-else-if="status.state === 'future'">M1: Zeitraum beginnt nach dem Chartstand</template>
+    <template v-else-if="status.state === 'too-long'">M1: Zeitraum zu lang (höchstens rund 9 Tage)</template>
     <template v-else-if="status.state === 'loading'">M1-Struktur lädt…</template>
     <template v-else-if="status.state === 'error'">M1: Kerzen konnten nicht geladen werden</template>
     <template v-else-if="status.state === 'missing'">M1: Kerzenvorlauf fehlt</template>
-    <template v-else>
-      M1 · P5 · Anker {{ fmtPrice(status.anchor.price, pricePrecisionForInstrument(symbol)) }}
-      · {{ formatDatedTime(status.anchor.pivotTime) }}
-      <span v-if="status.lastClosedAt"> · Stand {{ formatDatedTime(status.lastClosedAt) }}</span>
-    </template>
+    <template v-else>M1 · P5<span v-if="status.lastClosedAt"> · Stand {{ formatDatedTime(status.lastClosedAt) }}</span></template>
   </div>
 </template>
 

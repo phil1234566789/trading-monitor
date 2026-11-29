@@ -1,7 +1,7 @@
 import { computed, shallowRef, watch } from 'vue';
 import { fetchInitialCandles } from '../forexCandles.js';
 import { fetchCandlesCached } from '../candleCache.js';
-import { latestKnownDailyPivot } from '../tradeSetup2Anchors.js';
+import { latestKnownDailyPivot } from '../dailyPivotAnchors.js';
 
 // Strukturstart für "Start ab 1D-Pivot": live der neueste persistierte Pivot, im Replay der zum
 // Replay-Zeitpunkt schon bekannte (vier D1-Schlüsse, wie LS-Reaktion) — sonst zeigt ein Replay einen

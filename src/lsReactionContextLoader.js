@@ -1,8 +1,8 @@
 import {fetchInitialCandles} from './forexCandles.js';
 import {fetchCandlesCached} from './candleCache.js';
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {barSecondsFor} from './timeframes.js';
-import {buildHistoricalDailyAnchors} from './tradeSetup2Anchors.js';
+import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 import {TRADE_SETUP_M5_CANDLE_COUNT} from './priceChartConstants.js';
 
 export const LS_REACTION_CONTEXT_COUNTS={h1:2500,d1:300};

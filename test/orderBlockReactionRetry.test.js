@@ -3,7 +3,7 @@ import {describe,expect,it} from 'vitest';
 import {createOrderBlockReactionContext,evaluateOrderBlockReaction,reactionBreaksOrderBlock} from '../src/orderBlockReaction.js';
 import {detectOrderBlocks} from '../src/orderBlockDetection.js';
 import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
-import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 
 // Philips bestätigter Retry-Vertrag vom 16.11.2026: neuer Versuch erst nach Ablehnung bekannt;
 // der ursprüngliche M5-Bruch beendet die Suche. Frühere Versuche dürfen dadurch nicht umgeschrieben werden.

@@ -1,4 +1,4 @@
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {m1FvgEntryCandidates} from './m1FvgEntrySelection.js';
 import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult} from './m1FvgEntrySequence.js';
 

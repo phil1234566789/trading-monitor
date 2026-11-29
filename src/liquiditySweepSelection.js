@@ -8,7 +8,7 @@ import {evaluateLiquiditySweepReaction,LS_REACTION_EXTREME_PERIOD} from './liqui
 import {assessLiquiditySourceValidity} from './liquiditySourceOwnership.js';
 import {createM5StructureContextResolver} from './m5StructureContext.js';
 import {createCloseReactionCache} from './m5CloseReactionHistory.js';
-import {buildHistoricalDailyAnchors} from './tradeSetup2Anchors.js';
+import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 import {markIgnoredCandles} from './sessionOccurrences.js';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {obMinimum} from './instrumentConfig.js';

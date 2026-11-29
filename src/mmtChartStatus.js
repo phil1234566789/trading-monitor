@@ -1,6 +1,6 @@
 import {mmtRiskReason} from './mmtRiskReasons.js';
-export function mmtChartVisibility(panel,positions,cockpit,snapshot){
- return {controller:!snapshot&&(panel||positions),sidebar:!snapshot&&(panel||cockpit),positions:!snapshot&&positions,panel:!snapshot&&panel};
+export function mmtChartVisibility(panel,positions,cockpit){
+ return {controller:panel||positions,sidebar:panel||cockpit,positions,panel};
 }
 export function mmtSearchFeedback(orders,previous,submittedIds){
  let result=null;

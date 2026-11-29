@@ -4,7 +4,7 @@ import {describe,expect,it} from 'vitest';
 import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalFvgOpenAt} from '../src/orderBlockReaction.js';
 import {detectOrderBlocks,candleTouchesOrderBlock} from '../src/orderBlockDetection.js';
 import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
-import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 import {CHART_DEBUGGER_CASES,expectationOf,productMatches} from '../src/chartDebuggerCases.js';
 
 // Soll aus ff698950: ob-reaction-counter.test.cjs:3–5, ob-reaction-debugger-cases.js:6–8,18

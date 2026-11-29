@@ -18,9 +18,9 @@ import {dobAutoPin} from '../../../src/dobAutoPin.js';
 import {dobLsReactionFromRow,slimLiquiditySweepSelection} from '../../../src/dobLqSweepPoi.js';
 import {computeLsReactionVerdicts,LS_REACTION_VERSION,LS_REACTION_CONTEXT} from '../_shared/lsReactionVerdicts.ts';
 import {createLiquiditySweepSelector,LIQUIDITY_SWEEP_SELECTION_VERSION} from '../../../src/liquiditySweepSelection.js';
-import {secretMatches} from '../_shared/setup2Notifications.js';
+import {secretMatches} from '../_shared/notifications.js';
 import {flushDobOutbox} from '../_shared/dobDelivery.js';
-import {db,env,json,checked,headers} from '../_shared/setup2Http.ts';
+import {db,env,json,checked,headers} from '../_shared/edgeHttp.ts';
 import {isWithinTradingWindows,type TradingWindows} from '../_shared/tradingHoursGate.ts';
 
 // Jedes Instrument mit eigener Konfig (dob_guardrails), eigenem Alarmfenster und eigenem Herzschlag (dob_watcher_state); ein Fehler
@@ -238,6 +238,7 @@ Deno.serve(async request=>{
   if(request.method==='GET')return json(checked(await client.from('dob_watcher_state').select('*').in('instrument',INSTRUMENTS).order('instrument').limit(10)));
   if(request.method!=='POST')return json({error:'Method not allowed'},405);
   const token=request.headers.get('authorization')?.replace(/^Bearer /,'');
+  // Secret-Name bewusst alt: dob-watcher und mt5-health teilen das Vault-Secret setup2_watch_token der Cronjobs.
   if(!await secretMatches(token,env('SETUP2_WATCH_TOKEN')))return json({error:'Unauthorized'},401);
   const body=await request.json().catch(()=>({}));
   try{

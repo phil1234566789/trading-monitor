@@ -4,7 +4,7 @@ import {detectLiquidityLevels} from '../../src/liquidityDetection.js';
 import {tradeSetupParameters} from '../../src/tradeSetupParameters.js';
 import {markIgnoredCandles} from '../../src/sessionOccurrences.js';
 import {berlinOffsetMinutes} from '../../src/berlinTime.js';
-import {closedChecklistCandles} from '../../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../../src/closedCandleTimeBasis.js';
 
 export const fixture=JSON.parse(readFileSync(new URL('../fixtures/ls-reaction-native/context.json',import.meta.url),'utf8'));
 export const nativeInput={instrument:'XAUUSD',m5Candles:fixture.candles.m5,h1Candles:fixture.candles.h1,d1Candles:fixture.candles.d1,

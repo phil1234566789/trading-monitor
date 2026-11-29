@@ -7,7 +7,6 @@ import { berlinOffsetMinutes } from '../supabase/functions/_shared/berlinTime.ts
 import { detectOrderBlocks as detectFrontend } from '../src/orderBlockDetection.js';
 import { detectOrderBlocks as detectMcp } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
 import { detectOrderBlocks as detectShared } from '../supabase/functions/_shared/orderBlocks.ts';
-import { createIncrementalOrderBlockDetector } from '../src/incrementalOrderBlocks.js';
 
 const ASIA = { fromMinutes: 0, toMinutes: 420, days: null, highLowRelevant: true };
 const candles = htfObCandles(rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close })),
@@ -28,12 +27,6 @@ describe('Session-Low-Kante wird nach Session-Ende nachgetragen (Pin 603)', () =
       expect(after).not.toHaveProperty('pendingEdge');
     });
   }
-  it('inkrementelle Erkennung kommt Kerze für Kerze zum selben Ergebnis', () => {
-    const detect = createIncrementalOrderBlockDetector('15M');
-    let zones;
-    for (let n = 4; n <= candles.length; n++) zones = detect(candles.slice(0, n));
-    expect(pinZone(zones)).toEqual(pinZone(detectFrontend(candles, '15M')));
-  });
   it('ohne Session-Markierung bleibt es bei der c2-Kante', () => {
     const plain = rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close }));
     expect(pinZone(detectFrontend(plain, '15M')).bottom).toBe(1.09566);

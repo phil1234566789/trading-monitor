@@ -1,7 +1,7 @@
 import {fetchInitialCandles} from './forexCandles.js';
 import {fetchCandlesCached} from './candleCache.js';
 import {TRADE_SETUP_M5_CANDLE_COUNT} from './priceChartConstants.js';
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
 
 // Chart und Journal-Entry c) laden denselben Vorlauf, sonst sähe der Vorschlag andere Paare als der Chart.

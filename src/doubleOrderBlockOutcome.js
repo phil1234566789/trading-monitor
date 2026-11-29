@@ -1,4 +1,4 @@
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {entryRiskScale} from './entryRisk.js';
 import {candleTouchesPrice} from './structurePivotTime.ts';
 import {m1GapCovered} from './goldWeekendGap.js';

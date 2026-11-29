@@ -34,7 +34,7 @@ const poiType=ref(Object.hasOwn(DOB_POI_TYPES,route.query.poi)?route.query.poi:n
 const poiRuns=computed(()=>runs.value.filter(r=>r.poi_type===poiType.value&&(r.instrument??'XAUUSD')===instrument.value));
 function setPoiType(f){poiType.value=f;if(!poiRuns.value.some(r=>r.id===run.value))run.value=poiRuns.value[0]?.id??'';}
 
-// Läufe wie auf /statistik per Dropdown und ?run=; neueste (höchster sort) oben, ohne gültige Auswahl ist der neueste gewählt.
+// Läufe per Dropdown und ?run=; neueste (höchster sort) oben, ohne gültige Auswahl ist der neueste gewählt.
 async function loadRuns(){
  const {data,error:e}=await supabase.from('dob_trade_setup_runs').select('*').order('sort',{ascending:false}).order('id',{ascending:false}).limit(200);
  if(e){error.value=e.message;return false;}

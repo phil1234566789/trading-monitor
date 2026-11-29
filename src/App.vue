@@ -1,11 +1,9 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
-import { isTradeSetup2SnapshotView } from "./tradeSetup2Snapshot.js";
 import { useStatusBar } from "./composables/useStatusBar.js";
 import { useHttpActivity } from "./composables/useHttpActivity.js";
 import { useDrawings } from "./composables/useDrawings.js";
-import { useAlgoWatcher } from "./composables/useAlgoWatcher.js";
 import HttpErrorBanners from "./components/HttpErrorBanners.vue";
 import DrawingsModal from "./components/DrawingsModal.vue";
 import ToggleButton from "./components/ui/ToggleButton.vue";
@@ -15,7 +13,6 @@ import { CHART_MODES, chartMode, chartHint } from "./chartModes.js";
 
 const newSha = useNewVersion();
 const loadNewVersion = () => window.location.assign(reloadUrl(window.location, newSha.value));
-const { health: watcherHealth, tooltip: watcherTooltip } = useAlgoWatcher();
 const showDrawingsModal = ref(false);
 // Persistiert in Supabase (siehe useDrawings.js/drawingsStore.js) — hier nur der
 // Sichtbarkeits-Toggle nötig, die Liste selbst verwaltet DrawingsModal.vue direkt über
@@ -24,10 +21,7 @@ const { visible: drawingsVisible } = useDrawings({load:false});
 
 const FRESH_MS = 30_000;
 const route = useRoute();
-const statisticsView=computed(()=>['/statistik','/dob-statistik'].includes(route.path));
-const snapshotView = computed(() => route.path === '/' && isTradeSetup2SnapshotView({
-  tradeSetup2RunId: route.query.run, selectedTradeSetup2Id: route.query.setup2,
-}));
+const statisticsView=computed(()=>route.path==='/dob-statistik');
 
 const { lastSuccessAt, pageStatuses } = useStatusBar();
 const pageStatus=computed(()=>pageStatuses.get(route.path));
@@ -43,11 +37,9 @@ onMounted(() => {
 onUnmounted(() => clearInterval(timer));
 
 const isFresh = computed(() => lastSuccessAt.value != null && now.value - lastSuccessAt.value < FRESH_MS);
-const statusDotClass = computed(() => pageStatus.value ? `status-dot ${pageStatus.value.state}` : (snapshotView.value || statisticsView.value || lastSuccessAt.value == null ? "status-dot" : `status-dot ${isFresh.value ? "ok" : "dead"}`));
+const statusDotClass = computed(() => pageStatus.value ? `status-dot ${pageStatus.value.state}` : (statisticsView.value || lastSuccessAt.value == null ? "status-dot" : `status-dot ${isFresh.value ? "ok" : "dead"}`));
 const statusText = computed(() => {
   if(pageStatus.value)return pageStatus.value.label;
-  // Gespeicherte Entries pollen absichtlich nicht; eine Pause ist kein Verbindungsfehler.
-  if (snapshotView.value) return "Gespeicherter Stand";
   if (statisticsView.value) return "Statistik";
   if (lastSuccessAt.value == null) return "Verbinde...";
   return isFresh.value ? "Live" : "Verbindung tot";
@@ -68,14 +60,11 @@ const lastUpdateText = computed(() =>
              normalen (nicht-exakten) active-Matching waere "Dashboard" immer aktiv. -->
         <RouterLink to="/" exact-active-class="active">Dashboard</RouterLink>
         <RouterLink to="/protokoll" exact-active-class="active">Protokoll</RouterLink>
-        <RouterLink to="/statistik" exact-active-class="active">Statistik</RouterLink>
         <RouterLink to="/dob-statistik" exact-active-class="active">DOB-Statistik</RouterLink>
-        <RouterLink to="/setup-regeln" exact-active-class="active">Setup-Regeln</RouterLink>
         <RouterLink to="/alarme" exact-active-class="active">Alarme</RouterLink>
         <RouterLink to="/handelszeiten" exact-active-class="active">Handelszeiten</RouterLink>
         <RouterLink to="/konten" exact-active-class="active">Konten</RouterLink>
         <RouterLink to="/milky-meta-trader" exact-active-class="active">MMT</RouterLink>
-        <RouterLink to="/algo-watcher" exact-active-class="active" :title="watcherTooltip"><span class="watcher-dot" :class="[watcherHealth.state, { pulse: watcherHealth.pulse }]" aria-hidden="true"></span>Algo Watcher <span class="sr-only">{{ watcherHealth.label }}</span></RouterLink>
         <RouterLink to="/chart-debugger" exact-active-class="active">Chart-Debugger</RouterLink>
       </nav>
       <!-- Verbindungsstatus mittig: page-nav und bar-right teilen sich den Rest je zur Hälfte
@@ -299,10 +288,5 @@ const lastUpdateText = computed(() =>
   background: #2962ff;
   color: #fff;
 }
-.watcher-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #787b86; }
-.watcher-dot.live { background: #26a69a; } .watcher-dot.waiting, .watcher-dot.warning { background: #ffb300; } .watcher-dot.error { background: #ef5350; }
-.watcher-dot.pulse { animation: watcher-pulse 1.4s ease-in-out infinite; }
-@keyframes watcher-pulse { 50% { box-shadow: 0 0 0 5px rgba(38, 166, 154, .25); } }
-@media (prefers-reduced-motion: reduce) { .watcher-dot.pulse { animation: none; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 </style>

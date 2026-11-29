@@ -1,6 +1,6 @@
 import { orderBlockMitigationFvg,m1FvgBounds } from './orderBlockMitigation.js';
 import { candleTouchesOrderBlock } from './orderBlockDetection.js';
-import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
+import { closedChecklistCandles } from './closedCandleTimeBasis.js';
 
 export const M1_FVG_RETEST_PATTERN_VERSION='m1-structure-fvg-retest-v1';
 

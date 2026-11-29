@@ -2,8 +2,8 @@ import {readMt5TradingAccounts} from './mt5AccountManagement.ts';
 import {readExecutionOrders} from './mt5OrderRead.js';
 import {accountBridge,checked,mt5Database} from './mt5Credentials.ts';
 import {assessMt5Health,healthMessage} from './mt5HealthContract.js';
-import {sendPushover,sendTelegramText} from '../_shared/setup2Notifications.js';
-import {env} from '../_shared/setup2Http.ts';
+import {sendPushover,sendTelegramText} from '../_shared/notifications.js';
+import {env} from '../_shared/edgeHttp.ts';
 
 export async function getMt5Health() {
  const db=mt5Database();

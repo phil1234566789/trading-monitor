@@ -7,12 +7,12 @@ function browser(storage=new Map()){
 }
 it('recovers a removed route chunk by reloading at the intended hash route including filters',async()=>{
  const router=createRouter({history:createMemoryHistory('/trading-monitor/'),routes:[
-  {path:'/',component:{}},{path:'/statistik',component:()=>Promise.reject(new TypeError('Failed to fetch dynamically imported module: /assets/Statistik-old.js'))},
+  {path:'/',component:{}},{path:'/dob-statistik',component:()=>Promise.reject(new TypeError('Failed to fetch dynamically imported module: /assets/DobStatistik-old.js'))},
  ]});
  const env=browser();installRouteRecovery(router,env,()=>100000);
  await router.push('/');
- await expect(router.push('/statistik?run=saved#entry')).rejects.toThrow('dynamically imported');
- expect(env.history.replaceState).toHaveBeenCalledWith(env.history.state,'','/trading-monitor/statistik?run=saved#entry');
+ await expect(router.push('/dob-statistik?run=saved#entry')).rejects.toThrow('dynamically imported');
+ expect(env.history.replaceState).toHaveBeenCalledWith(env.history.state,'','/trading-monitor/dob-statistik?run=saved#entry');
  expect(env.location.reload).toHaveBeenCalledTimes(1);
 });
 it('handles hash-history destinations without replacing them by the old route',()=>{

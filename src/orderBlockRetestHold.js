@@ -1,4 +1,4 @@
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {candleInvalidatesOrderBlock} from './orderBlockDetection.js';
 import {closedCandleEnd} from './closedCandlePrefix.js';
 import {m1GapCovered} from './goldWeekendGap.js';

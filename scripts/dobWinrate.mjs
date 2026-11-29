@@ -31,7 +31,7 @@ try {
   const [{ fetchInitialCandles }, { supabase }, { detectDoubleOrderBlocks }, { evaluateDoubleOrderBlockOutcome },
     { closedChecklistCandles }, { markIgnoredCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
     { TRADE_SETUP_M5_CANDLE_COUNT }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js',
-    '/src/doubleOrderBlocks.js', '/src/doubleOrderBlockOutcome.js', '/src/tradeSetupChecklistTimeBasis.js',
+    '/src/doubleOrderBlocks.js', '/src/doubleOrderBlockOutcome.js', '/src/closedCandleTimeBasis.js',
     '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/priceChartConstants.js'].map(load));
 
   const startSec = berlinDayRangeUtcMs(START_DAY).startUtcMs / 1000;

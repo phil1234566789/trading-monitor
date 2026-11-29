@@ -1,16 +1,10 @@
 <script setup>
 import CopyButton from "./ui/CopyButton.vue";
 import {lsReactionRequestedBoundary} from '../lsReactionContextLoader.js';
-import {closedReplayEvaluationTime} from '../tradeSetupChecklistTimeBasis.js';
+import {closedReplayEvaluationTime} from '../closedCandleTimeBasis.js';
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { nextCandlePollDelay } from "../candlePolling.js";
 import { usePriceChartM1Structure } from '../composables/usePriceChartM1Structure.js';
-import { useTradeSetup2History } from '../composables/useTradeSetup2History.js';
-import { isTradeSetup2SnapshotView } from '../tradeSetup2Snapshot.js';
-import { snapshotChartCandleCount } from '../tradeSetup2SnapshotIndicators.js';
-import TradeSetup2Loading from './TradeSetup2Loading.vue';
-import { createSetup2Repository } from '../setup2Repository.js';
-import TradeSetup2Controls from './TradeSetup2Controls.vue';
 import M1StructureStatus from './M1StructureStatus.vue';
 import { useM5CandleClock } from "../composables/useM5CandleClock.js";
 import { isGoldInstrument } from '../goldChartPolicy.js';
@@ -67,7 +61,7 @@ import { DivergenceLinePrimitive } from "../rsiRendering.js";
 import { usePriceChartRsi } from "../composables/usePriceChartRsi.js";
 import { usePriceChartCockpit } from "../composables/usePriceChartCockpit.js";
 import { chartColors, cssColor, cssColorScaled } from "../chartColors.js";
-import { tintFvgCandles, tintM1FvgCandle } from "../fvgCandleTint.js";
+import { tintFvgCandles } from "../fvgCandleTint.js";
 import {createM1FvgChartSelection} from '../m1FvgChartSelection.js';
 import {createJournalTpChartSelection} from '../journalTpSelection.js';
 import { chartLineWidths, lineWidth } from "../chartLineWidths.js";
@@ -101,8 +95,6 @@ import {useDrawings} from '../composables/useDrawings.js';
 import { measureDrawing } from "../chartMeasure.js";
 import {usePriceChartLsReaction} from '../composables/usePriceChartLsReaction.js';
 import { usePriceChartMarketStructure } from "../composables/usePriceChartMarketStructure.js";
-import { usePriceChartChecklist } from "../composables/usePriceChartChecklist.js";
-import { createChecklistStatisticsStore } from "../tradeSetupChecklistStatistics.js";
 import { supabase } from "../supabaseClient.js";
 import { usePriceChartTradeSetupDrawing } from "../composables/usePriceChartTradeSetupDrawing.js";
 import { renderTradeMarkers } from "../tradeMarkers.js";
@@ -137,11 +129,6 @@ import TargetPickerModal from "./TargetPickerModal.vue";
 import AntiConfluencePickerModal from "./AntiConfluencePickerModal.vue";
 
 const props = defineProps({
-  showTradeSetup2: { type: Boolean, default: false },
-  tradeSetup2HistoryCount: { type: Number, default: 5 },
-  tradeSetup2Variant: { type: String, default: 'wide' },
-  selectedTradeSetup2Id: { type: String, default: null },
-  tradeSetup2RunId: { type: String, default: null },
   symbol: { type: String, required: true },
   currentBar: { type: String, required: true },
   trades: { type: Array, default: () => [] },
@@ -290,6 +277,8 @@ const props = defineProps({
   // M5-Struktur (PLAN-m5-trend.md) — zwei eigene Toggles, unabhängig vom 1h-showRanges.
   showM5Structure: { type: Boolean, default: false },
   showM1Structure: { type: Boolean, default: false },
+  m1StructureFrom: { type: Number, default: null },
+  m1StructureTo: { type: Number, default: null },
   m5StructurePeriod: { type: Number, default: 5 },
   m5Structure2Period: { type: Number, default: 2 },
   showEma: { type: Boolean, default: false },
@@ -390,10 +379,6 @@ const props = defineProps({
   tscRange: { type: Object, default: null },
 });
 const emit = defineEmits([
-  'setup2-close',
-  'setup2-detail-change',
-  "checklist-state-change",
-  "m1-check-change",
   "chart-height-change",
   "close-ranges-metadata",
   "close-debug-metadata",
@@ -431,30 +416,8 @@ const ideaDrawing=useTradeIdeaDrawing({
  pointAt:ideaPointAt,save:d=>ideaStore.add(d.annotations,d.title),refresh:()=>{if(chart&&candleSeries)refreshDrawingsInternal();}
 });
 const { markSuccess } = useStatusBar();
-const snapshotView = computed(() => isTradeSetup2SnapshotView(props));
-const snapshotCandleState = ref('loading'), snapshotCandleError = ref('');
-const checklist = usePriceChartChecklist(props, sessions, emit, undefined, { tradingSchedules, newsEvents, newsCalendar }, createChecklistStatisticsStore(supabase));
-const setup2 = useTradeSetup2History(props,checklist.state,{
-  repository:createSetup2Repository(supabase),evaluationTime:checklist.evaluationTime,
-  configurationInput:()=>({instrument:props.symbol,settings:checklist.settings(),sessionConfigs:sessions,
-    tradingWindows:tradingSchedules[props.symbol]?.tradingWindows,news:newsEvents,newsLoadStatus:newsCalendar.status}),
-});
-const setup2Positions=setup2.positions,setup2Selected=setup2.selected,setup2Loading=setup2.loading,setup2Status=setup2.status,setup2Error=setup2.error;
-const snapshotSteps = computed(() => [
-  { label: 'Gespeichertes Setup und Belege laden', done: setup2.linkedReady.value },
-  { label: 'Chartkerzen laden', done: snapshotCandleState.value === 'ready' },
-  { label: 'Setup und Belege zeichnen', done: setup2.linkedRendered.value },
-]);
-watch(setup2.detailSnapshot,snapshot=>{emit('setup2-detail-change',snapshot);if(candleSeries)refreshChart();});
-const m1Structure = usePriceChartM1Structure(props, checklist.state, {
-  prerequisitesAt: checklist.m1PrerequisitesAt, evaluationHorizon: checklist.evaluationTime,
-  detailSelected: () => snapshotView.value || !!setup2.selected.value,
-});
+const m1Structure = usePriceChartM1Structure(props);
 const m1StructureStatus = m1Structure.status;
-watch(m1Structure.check, value => {
-  emit('m1-check-change', value);
-  if (candleSeries) applyCandleData();
-});
 const { refreshSessions, refreshNewsMarkers } = usePriceChartSessionsAndNews();
 // EMA-/RSI-/Divergenz-Series-Lifecycle + Zeichenlogik (siehe usePriceChartRsi.js, Phase 6b) —
 // priceChartRsi.create(chart, candleSeries) wird in onMounted aufgerufen, priceChartRsi.dispose()
@@ -622,7 +585,7 @@ let invalidationLinePrimitives = [];
 // annotationPrimitives/-PriceLines leben seit Phase 6d in usePriceChartDrawings.js.
 let allCandles = [];
 const doubleOrderBlocks=useDoubleOrderBlockChart(()=>({series:candleSeries,candles:clipReplay(allCandles),
-  enabled:props.showDoubleOrderBlocks,snapshot:snapshotView.value,symbol:props.symbol,
+  enabled:props.showDoubleOrderBlocks,symbol:props.symbol,
   currentBar:props.currentBar,pinnedSnapshots:props.pinnedDoubleOrderBlocks,hoveredPin:props.hoveredDoubleOrderBlockPin,
   visibleRange:chart?.timeScale().getVisibleRange(),
   replayUntil:props.replayUntil,
@@ -642,7 +605,7 @@ function renderDobTradeOverlay(){
 }
 const dobDetails=doubleOrderBlocks.details;
 const dobPositions=usePriceChartDobPositions(()=>({series:candleSeries,candles:clipReplay(allCandles),currentBar:props.currentBar,symbol:props.symbol,
-  enabled:!!props.dobPositions?.enabled&&props.showTradeSetups&&!snapshotView.value,run:props.dobPositions?.run,showBlocked:!!props.dobPositions?.showBlocked,withConfig:props.dobPositions?.withConfig!==false}));
+  enabled:!!props.dobPositions?.enabled&&props.showTradeSetups,run:props.dobPositions?.run,showBlocked:!!props.dobPositions?.showBlocked,withConfig:props.dobPositions?.withConfig!==false}));
 const dobPositionsStatus=dobPositions.status;
 onUnmounted(dobPositions.dispose);
 let candlesReady = false;
@@ -701,7 +664,7 @@ const rsiDivergenceStatsData = ref(null);
 // eines simplen DB-Reads, kann spürbar dauern und lief bisher komplett unsichtbar. rangesMetadata
 // bleibt null bis zum ersten erfolgreichen Fetch, danach nie wieder — genau das späte
 // "leer -> gefüllt" ist der Moment, der ohne Feedback wie ein Hänger wirkt.
-const rangesLoading = computed(() => !snapshotView.value && (props.showRanges || props.showRangesMetadata) && rangesMetadata.value === null);
+const rangesLoading = computed(() => (props.showRanges || props.showRangesMetadata) && rangesMetadata.value === null);
 
 // Fürs Debug-Metadaten-Sammel-Panel (buildActiveMetadataSnapshot unten) — dieselben Werte, die auch
 // fürs Zeichnen berechnet werden, hier zusätzlich in Refs gespiegelt statt aus den Primitives
@@ -1269,7 +1232,7 @@ function refreshPoiZonesInternal() {
   // unten) laufen über denselben Pin-Halo-Highlight-Mechanismus wie eine gehoverte gepinnte OB-Zone.
   renderPersistedZones(
     candleSeries,
-    setup2.selected.value ? [] : visibleZones,
+    visibleZones,
     orderBlockPrimitives,
     candles,
     props.pinObZoneKeys,
@@ -1473,15 +1436,15 @@ function onAntiConfluencePickerSelect(candidate) {
 // Erkennung/Zeichnung selbst) — übersetzt Props/lokale Refs in dessen ctx-Format.
 function refreshLiquidityInternal() {
   refreshLiquidity(clipReplay(allCandles), allCandles, {
-    showLiquidity: props.showLiquidity && !setup2.selected.value,
-    pinnedLiquidityLevels: setup2.selected.value ? [] : props.pinnedLiquidityLevels,
+    showLiquidity: props.showLiquidity,
+    pinnedLiquidityLevels: props.pinnedLiquidityLevels,
     pinLiquidityLevelKeys: props.pinLiquidityLevelKeys,
     // Target-/Anti-Confluence-Picker-Hover (siehe oben) laufen über denselben Pin-Halo-Highlight-
     // Mechanismus wie ein gehoverter Pin — eigenständige Zeichnung wäre dieselbe Linie ein zweites Mal.
     hoveredPinLiquidityLevelKey: props.hoveredPinLiquidityLevelKey ?? targetPickerHoveredLiquidityKey.value ?? antiConfluencePickerHoveredLiquidityKey.value,
     journalLiquidityCategories: props.journalLiquidityCategories,
     invalidationLiquidityKeys: props.invalidationLiquidityKeys,
-    showPivotSweeps: props.showPivotSweeps, showObSweeps: props.showObSweeps, showLiquidity2: props.showLiquidity2 && !setup2.selected.value,
+    showPivotSweeps: props.showPivotSweeps, showObSweeps: props.showObSweeps, showLiquidity2: props.showLiquidity2,
     dbLiquidityLevelsHtf: props.dbLiquidityLevelsHtf,
     symbol: props.symbol,
     replayUntil: props.replayUntil,
@@ -1531,7 +1494,7 @@ function refreshRangesMarkersInternal() {
   refreshRangesMarkersPure({
     candles: clipReplay(allCandles),
     symbol: props.symbol,
-    showRanges: props.showRanges && !setup2.selected.value,
+    showRanges: props.showRanges,
     showLiquidityDebug: props.showLiquidityDebug,
   });
 }
@@ -1540,7 +1503,6 @@ function refreshRangesMarkersInternal() {
 // H1-Pivots + Metadaten-Panel-Spiegelung neu und stößt danach die abhängigen Refreshs an
 // (Zeichnung + Market-Structure-Trendalgorithmus + Debug-Metadaten-Panel).
 function refreshRangesInternal() {
-  if (snapshotView.value) return;
   const { earliestTime } = computeRangesPivotsAndMetadata(clipReplay(getRangesH1Candles()), {
     symbol: props.symbol,
     rangesPeriod: props.rangesPeriod,
@@ -1572,7 +1534,7 @@ async function refreshMarketStructureInternal() {
     h1CandlesClipped: clipReplay(getRangesH1Candles()),
     symbol: props.symbol,
     replayUntil: props.replayUntil,
-    showRanges: props.showRanges && !setup2.selected.value,
+    showRanges: props.showRanges,
     rangesPeriod: props.rangesPeriod,
     ranges2Period: props.ranges2Period,
   });
@@ -1600,7 +1562,7 @@ function refreshM5StructureInternal() {
     m5CandlesClipped: clipReplay(getTradeSetupM5Candles()),
     symbol: props.symbol,
     replayUntil: props.replayUntil,
-    showM5Structure: props.showM5Structure && !setup2.selected.value,
+    showM5Structure: props.showM5Structure,
     showLiquidityDebug: props.showLiquidityDebug,
     m5Period: props.m5StructurePeriod,
     m5Period2: props.m5Structure2Period,
@@ -1628,8 +1590,6 @@ function refreshCockpitInternal() {
 // Bug-Historie zum H1-Fetch) — löst nur den Fetch aus, die Refresh-Kaskade danach bleibt hier
 // (Pivots/Trendanalyse neu berechnen + 1H-OB-Zonen, die auf denselben Kerzen mitlaufen).
 async function loadRangesCandles({ refresh = true } = {}) {
-  if (snapshotView.value) return true;
-  const checklistTicket = checklist.begin('h1');
   const { ok, applied } = await fetchRangesCandles({
     symbol: props.symbol,
     toMs: replayToMs("1h"),
@@ -1639,7 +1599,6 @@ async function loadRangesCandles({ refresh = true } = {}) {
     rangesLookbackHours: props.rangesLookbackHours,
     ranges2LookbackHours: props.ranges2LookbackHours,
   });
-  checklist.finish(checklistTicket, { ok, applied }, getRangesH1Candles());
   if (!chart) return ok; // Ein ausstehender Fetch darf nach Unmount keine Primitive anfassen.
   if (ok && applied && refresh) {
     refreshRangesInternal();
@@ -1655,9 +1614,8 @@ async function loadRangesCandles({ refresh = true } = {}) {
 // (collectStructureLqLevels). showObs1h ebenso: der 1H-OB-Toggle nutzt dieselben Kerzen (collectObsZones).
 // Laden läuft also, solange MINDESTENS einer der vier an ist.
 function rangesNeedsData() {
-  if (snapshotView.value) return false;
   // M5-Struktur ankert am 1h-Outer-Cutoff, braucht also dieselben H1-Kerzen.
-  return props.showTradeSetup2 || props.showM1Structure || props.showRanges || props.showRangesMetadata || props.showTradeSetupCockpit || props.showTradeSetups || props.showM5Structure || props.showLsReactionLevels;
+  return props.showRanges || props.showRangesMetadata || props.showTradeSetupCockpit || props.showTradeSetups || props.showM5Structure || props.showLsReactionLevels;
 }
 // An den H1-Kerzenschluss ausgerichtet statt festem Intervall (Chat 2026-07-20) — H1-Kerzen
 // ändern sich nur stündlich, ein häufigerer Poll bringt nichts außer zusätzlichen Requests.
@@ -1691,7 +1649,6 @@ function refreshRangesPollingState() {
 // tradeSetupsMetadata bleibt über Refreshs hinweg stehen, nur renderTradeSetupsInternal()
 // (Positionierung) läuft bei jedem Chart-Refresh neu.
 function computeTradeSetupsInternal() {
-  if (snapshotView.value) return;
   computeTradeSetupsPure({
     candles: clipReplay(getTradeSetupM5Candles()),
     marketStructureState: marketStructureState.value,
@@ -1840,7 +1797,7 @@ const lsReactionLevels = usePriceChartLsReactionLevels();
 // Style-Watcher-Zeilen weiter unten) — hier nur noch dünne Wrapper, damit alle bestehenden
 // Call-Sites (refreshChart(), watch(...) unten) unverändert bleiben.
 function refreshEmaInternal() {
-  priceChartRsi.refreshEma(clipReplay(snapshotView.value ? allCandles : getTrendAnalysisM5Candles()), { showEma: props.showEma, currentBar: props.currentBar });
+  priceChartRsi.refreshEma(clipReplay(getTrendAnalysisM5Candles()), { showEma: props.showEma, currentBar: props.currentBar });
 }
 
 function refreshRsiInternal() {
@@ -1848,10 +1805,7 @@ function refreshRsiInternal() {
 }
 
 function refreshRsiDivergenceInternal() {
-  const drawing = setup2.selected.value
-    ? {...props, showRsiDivergence:false, showRsiDivergenceHistory:false, showRsiDivergenceStats:false, pinnedRsiDivergences:[]} : props;
-  priceChartRsi.refreshDivergence(clipReplay(allCandles), props.symbol, drawing, rsiDivergenceStatsData);
-  priceChartRsi.refreshSnapshot(props.showRsiDivergence || props.showRsiDivergenceHistory ? setup2.selected.value : null,clipReplay(allCandles),props.currentBar);
+  priceChartRsi.refreshDivergence(clipReplay(allCandles), props.symbol, props, rsiDivergenceStatsData);
 }
 
 // Dünner Wrapper um usePriceChartTradeSetups' fetchM5Candles() (siehe dort für
@@ -1861,11 +1815,8 @@ function refreshRsiDivergenceInternal() {
 // aktuell gewählten Chart-Timeframe (props.currentBar) — ein Setup basiert immer auf M5-Fraktal +
 // M5-OB, egal ob der Nutzer gerade den 1h- oder den 15m-Chart anschaut.
 async function loadTradeSetupM5({ refresh = true } = {}) {
-  if (snapshotView.value) return true;
-  const checklistTicket = checklist.begin('m5');
   const { ok, applied } = await fetchTradeSetupM5Candles({ symbol: props.symbol, toMs: replayToMs("5m"), showEma: props.showEma,
     evaluatedAt:lsReactionEvaluationTime() });
-  checklist.finish(checklistTicket, { ok, applied }, getTradeSetupM5Candles());
   if (!chart) return ok;
   if (ok && applied && refresh) {
     computeTradeSetupsInternal();
@@ -1967,11 +1918,9 @@ function scheduleNextTradeSetupM5Poll() {
 // FVG-Einfärbung hängt an ihnen, nicht an den Kerzen (siehe fvgCandleTint.js).
 function applyCandleData() {
   const color = cssColor("fvgCandle");
-  const snapshot=setup2.selected.value;
-  const candles = tintFvgCandles(clipReplay(allCandles), snapshot ? [] : tradeSetupsMetadata.value, props.currentBar, color);
+  const candles = tintFvgCandles(clipReplay(allCandles), tradeSetupsMetadata.value, props.currentBar, color);
   lastCandleTime.value=candles[candles.length-1]?.time??null;
-  const tinted=tintM1FvgCandle(candles, snapshot ? (props.showM1Structure ? snapshot.m1Check?.fvg : null) : m1Structure.check.value.fvg, props.currentBar, color);
-  candleSeries.setData(journalTpPicker.paint(entryFvgPicker.paint(tinted,color,cssColor('tradeConnector')),cssColor('tradeConnector')));
+  candleSeries.setData(journalTpPicker.paint(entryFvgPicker.paint(candles,color,cssColor('tradeConnector')),cssColor('tradeConnector')));
 }
 
 const entryFvgPicker=createM1FvgChartSelection(()=>({candles:markIgnored(clipReplay(allCandles),props.symbol),
@@ -1983,11 +1932,6 @@ const journalTpPicker=createJournalTpChartSelection(()=>({candles:markIgnored(cl
   selection:props.tradeModeActive?props.journalTpSelection:null}));
 watch(()=>props.journalTpSelection,()=>{if(chart&&candleSeries)applyCandleData();});
 
-function closeTradeSetup2Selection() {
-  void setup2.select(null);
-  if(snapshotView.value)emit('setup2-close');
-}
-
 function refreshChart({ structure = true } = {}) {
   // Async loads (loadInitial/pollRecent/lazy-load) koennen noch laufen, wenn die
   // Komponente schon unmounted wurde (z.B. schnelle Navigation zu /protokoll) — chart
@@ -1996,16 +1940,7 @@ function refreshChart({ structure = true } = {}) {
   doubleOrderBlocks.refresh();
   renderDobTradeOverlay();
   dobPositions.refresh();
-  checklist.setChartCandles(allCandles, candlesReady ? loadedCandleKey : null);
   applyCandleData();
-  if (snapshotView.value) {
-    setup2.updateCandles(clipReplay(allCandles),candlesReady&&loadedCandleKey===`${props.symbol}:${props.currentBar}`);
-    refreshSessionsInternal();
-    refreshEmaInternal();
-    refreshRsiInternal();
-    refreshRsiDivergenceInternal();
-    return;
-  }
   refreshPoiZonesInternal();
   refreshLiquidityInternal();
   refreshDailyPivotsInternal();
@@ -2021,7 +1956,6 @@ function refreshChart({ structure = true } = {}) {
   refreshRangesMarkersInternal();
   if (structure) refreshMarketStructureInternal();
   m1Structure.refresh(clipReplay(allCandles));
-  setup2.updateCandles(clipReplay(allCandles),candlesReady&&loadedCandleKey===`${props.symbol}:${props.currentBar}`);
   refreshEmaInternal();
   refreshRsiInternal();
   refreshRsiDivergenceInternal();
@@ -2031,22 +1965,17 @@ function refreshChart({ structure = true } = {}) {
 async function loadInitial({ preserveHistory = false, force = false, structure = true } = {}) {
   // Ein späterer Modus-/Timeframe-Wechsel überholt noch laufende Antworten.
   const seq = ++loadInitialFetchSeq;
-  snapshotCandleState.value = 'loading';
-  snapshotCandleError.value = '';
   const key = `${props.symbol}:${props.currentBar}`;
   const keepHistory = preserveHistory && candlesReady && loadedCandleKey === key;
   if (!keepHistory) candlesReady = false;
   try {
-    const linked=snapshotView.value?await setup2.waitForLinkedSnapshot():null;
-    if(!chart||seq!==loadInitialFetchSeq)return false;
     // Fester count (INITIAL_CANDLE_COUNT) reicht "bis jetzt" gerechnet nicht bei jedem Timeframe
     // gleich weit zurück (1000 M5-Kerzen ~3,5 Tage, 1000 H1-Kerzen ~41 Tage) — ohne replayToMs()
     // würde ein TF-Wechsel während eines weit zurückliegenden Replays (z.B. 1h -> M5) einen leeren
     // Kerzenbereich laden, der nach clipReplay komplett verschwindet (siehe Chat 2026-07-19: "1h
     // auf M5 gewechselt und sehe keinen Chart").
     const toMs = replayToMs(props.currentBar);
-    const count = linked ? snapshotChartCandleCount({...linked.snapshot,entrySnapshots:linked.snapshots}, props.currentBar,
-      INITIAL_CANDLE_COUNT,props.replayUntil ?? linked.snapshot.knownAt) : INITIAL_CANDLE_COUNT;
+    const count = INITIAL_CANDLE_COUNT;
     const candles = force
       ? await fetchInitialForexCandles(props.symbol, props.currentBar, count, toMs)
       : await fetchCandlesCached(
@@ -2055,10 +1984,9 @@ async function loadInitial({ preserveHistory = false, force = false, structure =
           props.currentBar,
           count,
           toMs,
-          snapshotView.value ? barSecondsFor(props.currentBar) * 20 : REPLAY_LOOKAHEAD_SEC,
+          REPLAY_LOOKAHEAD_SEC,
         );
     if (!chart || seq !== loadInitialFetchSeq) return false;
-    if (snapshotView.value && !candles.length) throw new Error('Für diesen Zeitraum sind keine Chartkerzen verfügbar.');
     const viewport = keepHistory ? chart.timeScale().getVisibleLogicalRange() : null;
     const firstTime = allCandles[0]?.time;
     allCandles = keepHistory ? mergeCandles(allCandles, candles) : candles;
@@ -2076,10 +2004,8 @@ async function loadInitial({ preserveHistory = false, force = false, structure =
       chart.timeScale().setVisibleLogicalRange({ from: viewport.from + offset, to: viewport.to + offset });
     }
     markSuccess();
-    snapshotCandleState.value = 'ready';
     return true;
   } catch (err) {
-    if (seq === loadInitialFetchSeq) { snapshotCandleState.value = 'error';snapshotCandleError.value = err.message; }
     console.error("Kerzen-Update fehlgeschlagen:", err);
     return false;
   }
@@ -2156,7 +2082,6 @@ onMounted(() => {
   brokerPositionDrawing.create(candleSeries);
   createMarketStructure(chart, candleSeries);
   m1Structure.create(candleSeries);
-  setup2.create(chart,candleSeries);
   createTradeSetupDrawing(candleSeries);
   createLiquidity(candleSeries);
   createDailyPivots(candleSeries);
@@ -2249,7 +2174,7 @@ onMounted(() => {
   function pinPrimitivesBag() {
     return {
       tradePrimitives,
-      orderBlockPrimitives:[...orderBlockPrimitives,...setup2.pinOrderBlockPrimitives()],
+      orderBlockPrimitives,
       liquidityPrimitives,
       tradeSetupLinkPrimitives,
       tradeConfirmationLinkPrimitives,
@@ -2418,11 +2343,6 @@ watch([() => props.trades, () => props.showTrades, () => props.tscRange], () => 
 // Confirmation-Links und Invalidation-Linien jedes Mal mit neu berechnen.
 watch(() => props.hoveredTradeId, refreshTradeMarkersInternal);
 watch(() => props.pinTradeIds, refreshTradeMarkersInternal);
-watch(setup2.selected, snapshot => {
-  if (snapshotView.value && snapshot && snapshotCandleState.value!=='loading' && snapshotChartCandleCount(snapshot, props.currentBar, INITIAL_CANDLE_COUNT,checklist.evaluationTime()) > allCandles.length) {
-    void loadInitial({ preserveHistory: true });
-  }
-});
 watch(() => props.pinObZoneKeys, refreshPoiZonesInternal);
 watch(() => props.pinTradeSetupIds, refreshTradeSetupLinksInternal);
 watch(() => props.pinTradeConfirmationIds, refreshTradeConfirmationLinksInternal);
@@ -2509,7 +2429,6 @@ watch(() => props.showRanges, () => {
   refreshMarketStructureInternal();
 });
 watch(() => props.showRangesMetadata, refreshRangesPollingState);
-watch(() => props.showTradeSetup2, (on) => {refreshRangesPollingState();if(on)loadTradeSetupM5();});
 // Lookback-Änderung braucht mehr/weniger H1-Historie -> neu fetchen, aber nur solange mindestens
 // einer der beiden Ranges-Toggles überhaupt an ist (sonst reicht es, beim nächsten Einschalten
 // frisch zu laden).
@@ -2561,7 +2480,6 @@ watch(() => props.showM5Structure, () => {
   refreshRangesPollingState();
   refreshM5StructureInternal();
 });
-watch(() => props.showM1Structure, refreshRangesPollingState);
 watch([() => props.m5StructurePeriod, () => props.m5Structure2Period], () => {
   refreshM5StructureInternal();computeTradeSetupsInternal();renderTradeSetupsInternal();refreshCockpitInternal();
 });
@@ -2572,7 +2490,7 @@ watch([() => props.rangesPeriod, () => props.ranges2Period], () => {
 // dann einmal nachladen; beim Ausschalten reicht refreshEmaInternal (blendet aus, kein Neu-Fetch
 // nötig). Nur der M5-Poller, H1 hat mit EMA nichts zu tun.
 watch(() => props.showEma, (on) => {
-  if (on && !snapshotView.value && getTrendAnalysisM5Candles().length === 0) loadTradeSetupM5();
+  if (on && getTrendAnalysisM5Candles().length === 0) loadTradeSetupM5();
   else refreshEmaInternal();
 });
 // RSI braucht keinen Nachlade-Zweig wie EMA oben — läuft auf allCandles, das für den Chart selbst
@@ -2720,12 +2638,6 @@ function jumpToDivergence(d) {
 defineExpose({
   lastCandleTime,
   async refreshData() {
-    if (snapshotView.value) {
-      const [candlesLoaded] = await Promise.all([loadInitial({ preserveHistory: true, force: true }), setup2.refresh()]);
-      // Erst danach sind beide Datenstände und die erhaltenen logischen Chart-Indizes endgültig.
-      if(candlesLoaded && !setup2.error.value)setup2.refocus();
-      return candlesLoaded && !setup2.error.value;
-    }
     const results = await Promise.all([
       loadInitial({ preserveHistory: true, force: true }),
       loadTradeSetupM5(),
@@ -2792,23 +2704,18 @@ defineExpose({
   // per Ref auf, statt es über den jetzt entfallenen tsc-*-Event-Relay zu bekommen.
   openTargetPicker,
   openAntiConfluencePicker,
-  clearTradeSetup2Selection:closeTradeSetup2Selection,
 });
 </script>
 
 <template>
   <div class="chart-wrapper" :style="{ height: chartWrapperHeight + 'px' }">
     <div ref="chartContainerRef" class="chart-container" @mouseleave="lsReactionHoverDetails='' "></div>
-    <TradeSetup2Loading v-if="snapshotView && showTradeSetup2" :steps="snapshotSteps" :error="setup2Error || snapshotCandleError"
-      @retry="setup2.refresh(); loadInitial()" />
-    <TradeSetup2Controls v-if="showTradeSetup2" :positions="setup2Positions" :selected="setup2Selected" :loading="setup2Loading"
-      :status="setup2Status" :error="setup2Error" :snapshot-view="snapshotView" :m1-status="setup2.snapshotM1.value.message" :indicator-status="setup2.snapshotIndicators.value.message" @select="setup2.select" @close="closeTradeSetup2Selection" @refresh="setup2.refresh" />
     <M5CandleClock v-if="m5ClockEnabled()" :state="m5Clock" @retry="retryM5Clock" />
     <ChartIndicatorStatusStack>
-      <M1StructureStatus v-if="showM1Structure && !snapshotView" :status="m1StructureStatus" :symbol="symbol" />
+      <M1StructureStatus v-if="showM1Structure" :status="m1StructureStatus" />
       <DoubleOrderBlockStatus v-if="(showDoubleOrderBlocks || pinnedDoubleOrderBlocks.length) && dobStatus" :status="dobStatus" :details="dobDetails" />
       <DoubleOrderBlockStatus v-if="dobPositionsStatus" :status="dobPositionsStatus" />
-      <LsReactionStatus v-if="showTradeSetups && (showTradeSetupsLong || showTradeSetupsShort) && !snapshotView" :status="lsReactionStatus" :details="lsReactionDetails" />
+      <LsReactionStatus v-if="showTradeSetups && (showTradeSetupsLong || showTradeSetupsShort)" :status="lsReactionStatus" :details="lsReactionDetails" />
     </ChartIndicatorStatusStack>
     <div v-if="ideaEditingStatus && !ideaDrawing.active.value" class="idea-drawing-controls" role="status">{{ideaEditingStatus}}</div>
     <div v-if="ideaDrawing.active.value" class="idea-drawing-controls" role="status">

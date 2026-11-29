@@ -424,12 +424,6 @@ enabled = true
 [functions.fxcm-ingest]
 verify_jwt = false
 
-[functions.pushover-test]
-verify_jwt = false
-
-[functions.setup2-notification-watch]
-verify_jwt = false
-
 # Cron-Aufruf mit Vault-Token statt JWT; die Function prüft den Token selbst (secretMatches).
 [functions.dob-watcher]
 verify_jwt = false

@@ -11,7 +11,7 @@ vi.mock('../src/sessions.js',async()=>({sessions:(await import('vue')).reactive(
 vi.mock('../src/ignoredCandles.js',()=>({markIgnored:vi.fn(rows=>rows.map(c=>({...c,ignored:true})))}));
 const workers=[];
 class WorkerMock {constructor(){this.terminate=vi.fn();this.postMessage=vi.fn();workers.push(this);}}
-const context=()=>({enabled:true,snapshot:false,symbol:'XAUUSD',evaluatedAt:1200,candles:[{time:100}],series:{detachPrimitive:vi.fn()}});
+const context=()=>({enabled:true,symbol:'XAUUSD',evaluatedAt:1200,candles:[{time:100}],series:{detachPrimitive:vi.fn()}});
 beforeEach(()=>{sessions.splice(0);workers.length=0;vi.clearAllMocks();vi.stubGlobal('Worker',WorkerMock);fetchCandlesCached.mockResolvedValue([{time:100}]);});
 afterEach(()=>vi.unstubAllGlobals());
 it('loads native cached M5 and M1 without future lookahead, dedupes a pending request and detaches on disable',async()=>{
@@ -40,9 +40,9 @@ it('ignores stale results after a symbol change without terminating the new work
   expect(workers[1].terminate).not.toHaveBeenCalled();expect(renderDoubleOrderBlocks).not.toHaveBeenCalled();
   workers[1].onmessage({data:{result:{status:'unknown',pairs:[]}}});expect(a.status.value).toContain('unvollständig');a.dispose();
 });
-it('does not evaluate snapshot charts and surfaces fetch failures so the next refresh can retry',async()=>{
-  const c=context();c.snapshot=true;const a=useDoubleOrderBlockChart(()=>c);a.refresh();expect(fetchCandlesCached).not.toHaveBeenCalled();
-  c.snapshot=false;fetchCandlesCached.mockRejectedValueOnce(new Error('offline'));a.refresh();
+it('surfaces fetch failures so the next refresh can retry',async()=>{
+  const c=context();const a=useDoubleOrderBlockChart(()=>c);
+  fetchCandlesCached.mockRejectedValueOnce(new Error('offline'));a.refresh();
   await vi.waitFor(()=>expect(a.status.value).toContain('offline'));a.refresh();await vi.waitFor(()=>expect(workers).toHaveLength(1));a.dispose();
 });
 it.each(['1h','4h','1d'])('bounds native reads independently of years of visible %s candles and anchors them at replay as-of',async bar=>{

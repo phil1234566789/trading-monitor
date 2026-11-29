@@ -7,7 +7,7 @@ import {detectLiquidityLevels} from './liquidityDetection.js';
 import {tradeSetupParameters} from './tradeSetupParameters.js';
 import {markIgnoredCandles} from './sessionOccurrences.js';
 import {berlinOffsetMinutes,formatDatedTime} from './berlinTime.js';
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {obMinimum,instrumentConfig} from './instrumentConfig.js';
 import {isForbiddenAt} from './sessions.js';
 import {evaluateSweepConfirmation} from './tradeSetupSweepSources.js';

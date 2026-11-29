@@ -1,5 +1,5 @@
 import {confirmedM1Fvg,m1FvgBounds} from './m1FairValueGap.js';
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {detectOrderBlocks} from './orderBlockDetection.js';
 export {M1_FVG_MIN_RETEST_FRACTION} from './m1FvgEntrySequence.js';
 import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult} from './m1FvgEntrySequence.js';

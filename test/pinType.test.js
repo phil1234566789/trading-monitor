@@ -14,7 +14,7 @@ vi.mock('../src/supabaseClient.js',()=>({supabase:{from:()=>{
   return query;
 }}}));
 vi.mock('../src/tradeIntake.js',()=>({findOrCreateObZoneId:vi.fn(async()=>7),findOrCreateTradeSetupId:vi.fn(async()=>8)}));
-import {addPinEntry,addPinChartObEntry,addPinM5LiquidityEntry,addPinRsiDivergenceEntry,addPinTscSetupEntry,addSimulationPin,updatePinNote,fetchSimulationPins} from '../src/pinContext.js';
+import {addPinEntry,addPinChartObEntry,addPinM5LiquidityEntry,addPinRsiDivergenceEntry,addPinTscSetupEntry,updatePinNote,fetchDobTradePins} from '../src/pinContext.js';
 import {findOrCreateObZoneId} from '../src/tradeIntake.js';
 beforeEach(()=>{db.row=null;db.writes=[];});
 describe('pin classification persistence',()=>{
@@ -42,14 +42,14 @@ describe('pin classification persistence',()=>{
     expect(pinTypeLabel(null)).toBe('Typ fehlt');expect(pinTypeLabel('observation')).toBe('Beobachtung');
   });
   it('changes only requested metadata and keeps the original snapshot through reload',async()=>{
-    const context={entry:{price:1.3},runId:'old'};
-    db.row={id:7,kind:'simulation_entry',pin_type:'observation',note:'Original',simulation_context:context};
+    const context={entry_price:1.3,run_id:'old'};
+    db.row={id:7,kind:'dob_trade',pin_type:'observation',note:'Original',dob_trade_context:context};
     await updatePinNote(7,'Neuer Kommentar');expect(db.row.pin_type).toBe('observation');
     await updatePinNote(7,undefined,'bug');expect(db.row.note).toBe('Neuer Kommentar');
-    const loaded=await fetchSimulationPins();expect(loaded[0]).toMatchObject({id:7,pinType:'bug',note:'Neuer Kommentar',simulationContext:context});
+    const loaded=await fetchDobTradePins('XAUUSD');expect(loaded[0]).toMatchObject({id:7,pinType:'bug',note:'Neuer Kommentar',dobTradeContext:context});
     expect(db.writes).toEqual([{note:'Neuer Kommentar'},{pin_type:'bug'}]);
     await expect(updatePinNote(7,'Verloren','invalid')).rejects.toThrow();expect(db.row.note).toBe('Neuer Kommentar');
-    db.row.pin_type=null;expect((await fetchSimulationPins())[0].pinType).toBeNull();
+    db.row.pin_type=null;expect((await fetchDobTradePins('XAUUSD'))[0].pinType).toBeNull();
   });
   it('stores classification for every supported create path without replacing existing types on comment-only calls',async()=>{
     const creators=[type=>addPinEntry('trade_position',9,'Text',type),type=>addPinEntry('trade_confirmation',9,'Text',type),
@@ -57,8 +57,7 @@ describe('pin classification persistence',()=>{
       type=>addPinChartObEntry({instrument:'GBPUSD',timeframe:'5M',dirNum:1,top:1.3,bottom:1.2,startTime:100},'Text',type),
       type=>addPinTscSetupEntry({instrument:'GBPUSD',direction:'long',setup:{}},'Text',type),
       type=>addPinM5LiquidityEntry({instrument:'GBPUSD',dirNum:1,pivotTime:100},'Text',type),
-      type=>addPinRsiDivergenceEntry('GBPUSD',{type:'bearish',fromTime:100,toTime:200},'Text',type),
-      type=>addSimulationPin({kind:'simulation_dr',key:'key',snapshotId:'s',context:{runId:'new'}},'Text',type)];
+      type=>addPinRsiDivergenceEntry('GBPUSD',{type:'bearish',fromTime:100,toTime:200},'Text',type)];
     for(const create of creators) {
       db.row=null;await create('observation');expect(db.row.pin_type).toBe('observation');
       await create(undefined);expect(db.row.pin_type).toBe('observation');

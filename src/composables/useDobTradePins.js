@@ -2,7 +2,7 @@ import {computed,ref,watch} from 'vue';
 import {matchDobTradePins} from '../dobTradeStatistics.js';
 import {fetchDobTradePins,addDobTradePin,removePinEntry,updatePinNote} from '../pinContext.js';
 
-// Pins je DOB-Trade wie auf /statistik (pin_context, Pin-Typ + Notiz), laufübergreifend nach derselben Regel (matchDobTradePins).
+// Pins je DOB-Trade (pin_context, Pin-Typ + Notiz), laufübergreifend nach derselben Regel (matchDobTradePins).
 // Gemeinsam für /dob-statistik und die Chart-Debugger-Sektion DOB-Entry M1; rows = Zeilen aus dob_trade_setups.
 export function useDobTradePins(instrument,rows){
  const pins=ref([]),pinTarget=ref(null),pinSaving=ref(false),pinError=ref('');

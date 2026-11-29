@@ -1,4 +1,3 @@
-import { setup2AlarmRow } from "./algoWatcher.js";
 import { supabase } from "./supabaseClient.js";
 import { LS_REACTION_VERSION } from "./lsReaction.js";
 import { fetchTouchedZones, MAX_PROTOKOLL_ZEILEN } from "./poiZones.js";
@@ -37,13 +36,6 @@ async function fetchLsReactionSetups(instrument) {
   return data;
 }
 
-async function fetchSetup2Alarms(instrument) {
-  const { data, error } = await supabase.from("setup2_alarm_events").select("*")
-    .eq("instrument", instrument).order("signal_at", { ascending: false }).limit(MAX_PROTOKOLL_ZEILEN);
-  if (error) throw error;
-  return data;
-}
-
 async function fetchDobAlarms(instrument) {
   const { data, error } = await supabase.from("dob_alarm_events").select("*")
     .eq("instrument", instrument).order("signal_at", { ascending: false }).limit(MAX_PROTOKOLL_ZEILEN);
@@ -56,11 +48,10 @@ async function fetchDobAlarms(instrument) {
 // eigenes DB-Schema mit, hier nur auf die fürs Protokoll gemeinsamen Anzeige-Felder gemappt.
 export async function fetchAlarmLog(instrument) {
   const precision = pricePrecisionForInstrument(instrument);
-  const [zones, liquidity, setups, setup2Events, dobEvents] = await Promise.all([
+  const [zones, liquidity, setups, dobEvents] = await Promise.all([
     fetchTouchedZones(instrument),
     fetchTouchedLiquidityLevels(instrument),
     fetchLsReactionSetups(instrument),
-    fetchSetup2Alarms(instrument),
     fetchDobAlarms(instrument),
   ]);
 
@@ -102,7 +93,6 @@ export async function fetchAlarmLog(instrument) {
       price: fmtPrice(s.alert_price, precision),
       notifiedAt: s.notified_at,
     })),
-    ...setup2Events.map(setup2AlarmRow),
     ...dobAlarmLogRows(dobEvents),
   ];
 

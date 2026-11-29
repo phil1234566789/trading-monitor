@@ -5,8 +5,8 @@ import {evaluateLiquiditySweepReaction} from './liquiditySweepReaction.js';
 import {markIgnoredCandles} from './sessionOccurrences.js';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {obMinimum} from './instrumentConfig.js';
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
-import {buildHistoricalDailyAnchors} from './tradeSetup2Anchors.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
+import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 
 export {LS_REACTION_VERSION} from './lsReaction.js';
 

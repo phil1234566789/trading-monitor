@@ -8,7 +8,7 @@ export const STRATEGY_SETUP_LABELS = {
   unclear: 'Setup unklar',
 };
 
-// Alte Journalwerte und Runmodelle bleiben lesbar; nur die sichtbare Taxonomie wird vereinigt.
+// Alte Journalwerte ('countertrend', 'setup2') bleiben lesbar; nur die sichtbare Taxonomie wird vereinigt.
 export function normalizeStrategySetup(value) {
   if (value === 'countertrend' || value === 'setup2') return 'setup1';
   return value === 'trendContinuation' ? 'continuation' : value;
