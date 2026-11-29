@@ -17,8 +17,8 @@ import {dobH1AtrSeries} from '../../../src/dobHtfObPoi.js';
 import {dobAutoPin} from '../../../src/dobAutoPin.js';
 import {dobLsReactionFromRow,slimLiquiditySweepSelection} from '../../../src/dobLqSweepPoi.js';
 import {computeLsReactionVerdicts,LS_REACTION_VERSION,LS_REACTION_CONTEXT} from '../_shared/lsReactionVerdicts.ts';
-import {createLiquiditySweepSelector,LIQUIDITY_SWEEP_SELECTION_VERSION} from '../../../src/liquiditySweepSelection.js';
-import {DOB_LQ_V3_POI_OPTIONS,DOB_LQ_COUPLING_CACHE_SCHEMA,cachedCouplingSelector,slimCouplingCandidates,couplingListDue} from '../../../src/dobLqCouplingCache.js';
+import {createLiquiditySweepSelector,LIQUIDITY_SWEEP_SELECTION_VERSION,lsReactionCandidateVerdict,lsReactionCandidateM5Start} from '../../../src/liquiditySweepSelection.js';
+import {DOB_LQ_V3_POI_OPTIONS,DOB_LQ_COUPLING_CACHE_SCHEMA,cachedCouplingSelector,slimCouplingCandidates,couplingListDue,pendingCouplingVerdicts,applyCouplingVerdict,slimVerdict} from '../../../src/dobLqCouplingCache.js';
 import {LQ_COUPLING_MAX_OB1_SECONDS} from '../../../src/dobLqSweepCoupling.js';
 import {secretMatches} from '../_shared/setup2Notifications.js';
 import {flushDobOutbox} from '../_shared/dobDelivery.js';
@@ -146,6 +146,9 @@ async function couplingCache(client:any,instrument:string,evaluatedAt:number){
   return {cached:map.size,fresh,lookup:(dir:number,before:number)=>map.get(`${dir}:${before}`)?.candidates as any,
     due:(keys:Iterable<string>)=>[...keys].filter(k=>couplingListDue(map.get(k),Number(k.split(':')[1]),evaluatedAt)),
     put(key:string,candidates:unknown[]){map.set(key,{builtAt:evaluatedAt,candidates});fresh.push(key);},
+    pending:(keys:Iterable<string>)=>pendingCouplingVerdicts([...keys].map(k=>map.get(k)?.candidates)),
+    // Urteil in alle geladenen Listen mit diesem Kandidaten; builtAt bleibt (Fälligkeit hängt am Listenbau, nicht am Urteil).
+    verdict(cand:any,verdict:unknown){for(const [k,e] of map)if(applyCouplingVerdict(e.candidates,cand,verdict)&&!fresh.includes(k))fresh.push(k);},
     async save(){
       if(fresh.length)checked(await client.from('dob_ls_selections').upsert(fresh.map(k=>{const [dir,before]=k.split(':').map(Number);
         return {instrument,version:COUPLING_CACHE_VERSION,dir,before_time:new Date(before*1000).toISOString(),result:{schema:DOB_LQ_COUPLING_CACHE_SCHEMA,...map.get(k)}};}),
@@ -202,12 +205,12 @@ async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dr
   const runs:any[]=dobPoiTypeAlarmRuns({poiTypes,input,evaluatedAt:asOf,check:checkDobTradeSetup});
   // v3: fehlende oder fällige Kandidatenlisten baut nie dieser Tick (Edge-CPU: ein Bau allein kostete 1,85 s), sondern der Verteiler danach
   // in einem eigenen Aufruf (buildCouplingLists). Bis dahin koppelt ein neues OB1 nicht, der Alarm kommt höchstens eine Minute später.
-  const couplingDue=coupling?coupling.due(v3Selector!.asked):[];
+  const couplingDue=coupling?coupling.due(v3Selector!.asked):[],couplingPending=coupling?coupling.pending(v3Selector!.asked).length:0;
   const calcMs=Math.round(performance.now()-calcStart);
   // Ein Speicherfehler kostet nur CPU im nächsten Aufruf, nie einen Alarm.
   const cacheStore=lsSelection??coupling;
   const lsSaved=!dry&&cacheStore?await cacheStore.save().catch(error=>{console.error('dob_ls_selections speichern fehlgeschlagen',instrument,error);return 0;}):0;
-  const couplingInfo=coupling&&{mode:'v3',cached:coupling.cached,due:couplingDue};
+  const couplingInfo=coupling&&{mode:'v3',cached:coupling.cached,due:couplingDue,pending:couplingPending,asked:[...v3Selector!.asked]};
   const stale=dobStaleAlarm({instrument:instrument,lastM1Time:m1.at(-1)?.time,evaluatedAt});
   const events=[...runs.flatMap(r=>r.events.map((event:any)=>({event,run:r}))),...(stale?[{event:stale,run:null}]:[])];
   const count=(key:'setups'|'rejected')=>runs.reduce((n,r)=>n+r.result[key].length,0);
@@ -252,9 +255,9 @@ async function reportError(client:any,instrument:string,error:unknown){
 
 const CANDLE_ARRIVAL_SECONDS=20;
 
-// Bau der Kandidatenlisten der Kopplung v3 (eigener Aufruf, eigenes CPU-Budget): lädt M5 bis zur Kontext-Obergrenze, baut den LQ-Algo
-// einmal und rechnet die übergebenen fälligen Schlüssel, solange das Zeitbudget reicht; der Rest bleibt fällig für den nächsten Tick.
-// dry: rechnet, speichert nichts (Messung).
+// Aufruf A der Kopplung v3 (eigenes CPU-Budget): lädt M5 bis zur Kontext-Obergrenze, baut den LQ-Algo einmal und rechnet die übergebenen
+// fälligen Schlüssel ohne TS1.1-Urteil, solange das Zeitbudget reicht; der Rest bleibt fällig. Die Urteile rechnet Aufruf B
+// (verdictCoupling), je Kandidat einer: Bau + Urteile zusammen kosteten auf der Edge bis 1,1 s CPU (EUR). dry: rechnet, speichert nichts.
 const COUPLING_BUILD_BUDGET_MS=600;
 async function buildCouplingLists(client:any,instrument:string,evaluatedAt:number,keys:string[],dry=false){
   const started=performance.now();
@@ -266,16 +269,39 @@ async function buildCouplingLists(client:any,instrument:string,evaluatedAt:numbe
   const full=createLiquiditySweepSelector({instrument,sessionConfigs:sessions,h1Candles:h1,m5Candles:lsM5,d1Candles:lsD1});
   for(const key of due){
     if(coupling.fresh.length&&performance.now()-calcStart>COUPLING_BUILD_BUDGET_MS)break;
-    const [dir,before]=key.split(':').map(Number);coupling.put(key,slimCouplingCandidates(full,{dir,before}));
+    const [dir,before]=key.split(':').map(Number);coupling.put(key,slimCouplingCandidates(full,{dir,before},{verdicts:false}));
   }
   const calcMs=Math.round(performance.now()-calcStart),saved=dry?0:await coupling.save();
   return {instrument,evaluatedAt,dry,due:due.length,built:coupling.fresh.length,saved,loadedMs,calcMs,runtimeMs:Math.round(performance.now()-started)};
+}
+
+// Aufruf B: ein offenes TS1.1-Urteil der gefragten Listen, ohne LQ-Algo; M5 nur ab dem D1-Anker des Kandidaten wie computeLsReactionVerdicts.
+async function verdictCouplingCandidate(client:any,instrument:string,evaluatedAt:number,keys:string[],dry=false){
+  const started=performance.now(),coupling=await couplingCache(client,instrument,evaluatedAt),pending=coupling.pending(keys);
+  if(!pending.length)return {instrument,evaluatedAt,dry,pending:0,judged:0};
+  const cand=pending[0];
+  const sessions=(checked(await client.from('sessions').select(SESSION_ROW_COLUMNS).eq('instrument',instrument).limit(200)) as any[]).map(sessionFromRow);
+  const [h1,d1]=await Promise.all([closedCandles(client,instrument,'1h',evaluatedAt),closedCandles(client,instrument,'1D',evaluatedAt,LS_REACTION_CONTEXT.d1)]);
+  const from=lsReactionCandidateM5Start(cand,{instrument,h1Candles:h1,d1Candles:d1});
+  const m5=from==null?[]:await closedCandles(client,instrument,'5m',evaluatedAt,Math.min(LS_REACTION_CONTEXT.maxM5,Math.ceil((evaluatedAt-from)/300)));
+  const loadedMs=Math.round(performance.now()-started),calcStart=performance.now();
+  const verdict=slimVerdict(lsReactionCandidateVerdict(cand,{instrument,m5Candles:m5,h1Candles:h1,d1Candles:d1,sessionConfigs:sessions}));
+  coupling.verdict(cand,verdict);
+  const calcMs=Math.round(performance.now()-calcStart),saved=dry?0:await coupling.save();
+  return {instrument,evaluatedAt,dry,pending:pending.length,judged:1,status:verdict.status,m5:m5.length,saved,loadedMs,calcMs,runtimeMs:Math.round(performance.now()-started)};
 }
 
 // Jedes Instrument zur selben Minute in einem eigenen Aufruf dieser Function: das Edge-CPU-Limit (~2 s) gilt je Worker, und seit dem
 // LQ-Algo für den kausalen LS reichte es nicht mehr für alle drei in einem (546 WORKER_RESOURCE_LIMIT ohne jeden Hinweis). Nacheinander,
 // weil parallele Aufrufe im selben Worker landen können und ihre CPU dort zusammenzählt. Stirbt ein Instrument-Aufruf, meldet der
 // Verteiler es in dessen Herzschlag und als Hinweis.
+const COUPLING_VERDICTS_PER_TICK=2;
+async function callSelf(token:string,body:Record<string,unknown>){
+  const response=await fetch(`${env('SUPABASE_URL')}/functions/v1/dob-watcher`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
+    body:JSON.stringify(body)});
+  const text=await response.text();
+  return response.ok?JSON.parse(text):{error:`HTTP ${response.status}: ${text.slice(0,200)}`};
+}
 async function tick(client:any,token:string,dry=false,probes:number[]=[]){
   const started=performance.now(),evaluatedAt=Math.floor(Date.now()/60000)*60,results:Record<string,unknown>={};
   for(const instrument of INSTRUMENTS){
@@ -285,12 +311,16 @@ async function tick(client:any,token:string,dry=false,probes:number[]=[]){
       const text=await response.text();
       if(!response.ok)throw new Error(`HTTP ${response.status}: ${text.slice(0,200)}`);
       const result=JSON.parse(text);results[instrument]=result;
-      // Fällige Kopplungslisten im eigenen Aufruf, nacheinander wie die Instrumente (nie parallel, CPU zählt je Worker).
-      if(!dry&&result?.coupling?.due?.length){
-        const build=await fetch(`${env('SUPABASE_URL')}/functions/v1/dob-watcher`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
-          body:JSON.stringify({instrument,evaluatedAt,buildCoupling:result.coupling.due})});
-        const buildText=await build.text();
-        result.couplingBuild=build.ok?JSON.parse(buildText):{error:`HTTP ${build.status}: ${buildText.slice(0,200)}`};
+      // Kopplung v3 in eigenen Aufrufen, nacheinander wie die Instrumente (nie parallel, CPU zählt je Worker): fällige Listen (A), sonst
+      // offene Urteile (B, je Aufruf eins, höchstens COUPLING_VERDICTS_PER_TICK).
+      if(!dry&&result?.coupling?.due?.length)result.couplingBuild=await callSelf(token,{instrument,evaluatedAt,buildCoupling:result.coupling.due});
+      else if(!dry&&result?.coupling?.pending){
+        result.couplingVerdicts=[];
+        for(let i=0;i<Math.min(result.coupling.pending,COUPLING_VERDICTS_PER_TICK);i++){
+          const r=await callSelf(token,{instrument,evaluatedAt,verdictCoupling:result.coupling.asked});
+          result.couplingVerdicts.push(r);
+          if(r.error||!r.judged)break;
+        }
       }
     }catch(error){results[instrument]={error:await reportError(client,instrument,error)};}
   }
@@ -317,8 +347,13 @@ Deno.serve(async request=>{
     }
     const probes=Array.isArray(body?.probes)?body.probes.filter(Number.isFinite):[];
     // Instrument-Aufruf vom Verteiler (tick): Minute steht schon fest, also nicht noch einmal auf die Kerze warten.
+    const couplingKeys=(list:unknown)=>Array.isArray(list)?list.filter((k:unknown)=>typeof k==='string'&&/^-?1:\d+$/.test(k)):[];
+    if(INSTRUMENTS.includes(body?.instrument)&&Number.isInteger(body?.evaluatedAt)&&Array.isArray(body?.verdictCoupling)){
+      try{return json(await verdictCouplingCandidate(client,body.instrument,body.evaluatedAt,couplingKeys(body.verdictCoupling),Boolean(body.dry)));}
+      catch(error){console.error('Kopplungsurteil fehlgeschlagen',body.instrument,error);return json({error:error instanceof Error?error.message:String(error)},500);}
+    }
     if(INSTRUMENTS.includes(body?.instrument)&&Number.isInteger(body?.evaluatedAt)&&Array.isArray(body?.buildCoupling)){
-      const keys=body.buildCoupling.filter((k:unknown)=>typeof k==='string'&&/^-?1:\d+$/.test(k));
+      const keys=couplingKeys(body.buildCoupling);
       try{return json(await buildCouplingLists(client,body.instrument,body.evaluatedAt,keys,Boolean(body.dry)));}
       catch(error){console.error('Kopplungsbau fehlgeschlagen',body.instrument,error);return json({error:error instanceof Error?error.message:String(error)},500);}
     }

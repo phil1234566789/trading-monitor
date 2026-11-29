@@ -88,31 +88,41 @@ export function createLiquiditySweepSelector({instrument,m5Candles=[],h1Candles=
  // H1-ATR(14) der letzten vor t geschlossenen Stunde (R3, Philip: M5-ATR ist in Asia winzig und bläst den Abstand auf).
  let h1Atr=null;
  select.h1AtrBefore=t=>(h1Atr??=closedHourAtrResolver(clean,14))(t);
- // LS-Reaktion-Urteil eines Kandidaten (Philip: „DOB-Setup = TS1.1 + DOB, TS1.1 hat LS-Reaktion im Bauch“): der Kandidat als TS1.1 aus
- // Richtung, LS (M5-Pivots der Sweep-Kerze, ältester vorn) und Umkehr-OB, geurteilt wie eine gespeicherte Zeile (lsReactionRowVerdicts).
- // Eine trade_setups-Zeile kennt nur Pivot-LS; OB-Kanten findet die LS-Reaktion selbst über ihre Projektion (natives TS1.1 am Umkehr-OB).
- // Ohne Pivot an der Sweep-Kerze dient die OB-Kante nur als Einstieg in die Zeile, das Urteil kommt aus der Projektion.
- // sourceKnownAt: ab dann ist das TS1.1 bekannt (Kopplung erst danach).
+ // TS1.1-Urteil eines Kandidaten (lsReactionCandidateVerdict, unten), je Sweep-Kerze einmal.
  const verdicts=new Map();
  select.lsReactionVerdict=cand=>{
   const key=`${cand.dir}:${cand.touchTime}`;
-  if(verdicts.has(key))return verdicts.get(key);
-  const pivots=[...(cand.pivotLevels.length?cand.pivotLevels:cand.levels)].sort((a,b)=>a.pivotTime-b.pivotTime),ob=cand.reaction.reactionOb,extreme=cand.reaction.extreme?.price;
-  let verdict;
-  {
-   const lvl=l=>({price:l.price,dir:cand.dir,pivotTime:l.pivotTime,touched:true,touchedTime:cand.touchTime,endTime:cand.touchTime});
-   // Box bis zum Sweep-Extrem aufgeweitet wie die TS1.1-Erkennung (ob_top/ob_bottom gespeicherter Zeilen).
-   const top=cand.dir===1&&Number.isFinite(extreme)?Math.max(ob.top,extreme):ob.top,bottom=cand.dir===-1&&Number.isFinite(extreme)?Math.min(ob.bottom,extreme):ob.bottom;
-   const ls=lvl(pivots[0]),known=ob.startTime+600;
-   const row=tradeSetupToRow({dir:cand.dir,fractal:ls,ls,sweeps:pivots.map(l=>({level:lvl(l),timeframe:'5M'})),obTop:top,obBottom:bottom,obFvg:ob.fvg??null,obStartTime:ob.startTime},
-    {id:key,instrument,createdAt:known});
-   const from=lsReactionM5Start({rows:[row],h1Candles,d1Candles})??-Infinity,evaluatedAt=known+3600;
-   const v=lsReactionRowVerdicts({rows:[row],instrument,m5Candles:m5Candles.filter(c=>c.time>=from&&c.time<evaluatedAt),h1Candles,d1Candles,evaluatedAt,sessionConfigs})
-    .get(key)??{status:'unknown',reason:'verdictMissing'};
-   verdict={...v,sourceKnownAt:lsReactionSourceTimes(tradeSetupFromRow(row)).sourceKnownAt,ob:{top,bottom,startTime:ob.startTime}};
-  }
-  verdicts.set(key,verdict);
-  return verdict;
+  if(!verdicts.has(key))verdicts.set(key,lsReactionCandidateVerdict(cand,{instrument,m5Candles,h1Candles,d1Candles,sessionConfigs}));
+  return verdicts.get(key);
  };
  return select;
+}
+
+// LS-Reaktion-Urteil eines Kandidaten (Philip: „DOB-Setup = TS1.1 + DOB, TS1.1 hat LS-Reaktion im Bauch“): der Kandidat als TS1.1 aus
+// Richtung, LS (M5-Pivots der Sweep-Kerze, ältester vorn) und Umkehr-OB, geurteilt wie eine gespeicherte Zeile (lsReactionRowVerdicts).
+// Eine trade_setups-Zeile kennt nur Pivot-LS; OB-Kanten findet die LS-Reaktion selbst über ihre Projektion (natives TS1.1 am Umkehr-OB).
+// Ohne Pivot an der Sweep-Kerze dient die OB-Kante nur als Einstieg in die Zeile, das Urteil kommt aus der Projektion.
+// sourceKnownAt: ab dann ist das TS1.1 bekannt (Kopplung erst danach). Ohne Selector nutzbar (dob-watcher rechnet es in einem eigenen
+// Aufruf aus der gespeicherten Kandidatenliste): cand braucht dir, touchTime, levels, pivotLevels, reaction.reactionOb (mit fvg) und extreme.
+const candidateRow=(cand,instrument)=>{
+ const pivots=[...(cand.pivotLevels.length?cand.pivotLevels:cand.levels)].sort((a,b)=>a.pivotTime-b.pivotTime),ob=cand.reaction.reactionOb,extreme=cand.reaction.extreme?.price;
+ const lvl=l=>({price:l.price,dir:cand.dir,pivotTime:l.pivotTime,touched:true,touchedTime:cand.touchTime,endTime:cand.touchTime});
+ // Box bis zum Sweep-Extrem aufgeweitet wie die TS1.1-Erkennung (ob_top/ob_bottom gespeicherter Zeilen).
+ const top=cand.dir===1&&Number.isFinite(extreme)?Math.max(ob.top,extreme):ob.top,bottom=cand.dir===-1&&Number.isFinite(extreme)?Math.min(ob.bottom,extreme):ob.bottom;
+ const ls=lvl(pivots[0]),known=ob.startTime+600,key=`${cand.dir}:${cand.touchTime}`;
+ const row=tradeSetupToRow({dir:cand.dir,fractal:ls,ls,sweeps:pivots.map(l=>({level:lvl(l),timeframe:'5M'})),obTop:top,obBottom:bottom,obFvg:ob.fvg??null,obStartTime:ob.startTime},
+  {id:key,instrument,createdAt:known});
+ return {row,key,known,top,bottom,ob};
+};
+// Ab wann das Urteil M5 braucht (D1-Anker); null = keine Historie. Der Watcher lädt damit nur so viele M5 wie nötig.
+/** @param {any} cand @param {{instrument:string,h1Candles?:any[],d1Candles?:any[]}} ctx */
+export const lsReactionCandidateM5Start=(cand,{instrument,h1Candles=[],d1Candles=[]})=>
+ lsReactionM5Start({rows:[candidateRow(cand,instrument).row],h1Candles,d1Candles});
+/** @param {any} cand @param {{instrument:string,m5Candles?:any[],h1Candles?:any[],d1Candles?:any[],sessionConfigs?:any[]}} ctx */
+export function lsReactionCandidateVerdict(cand,{instrument,m5Candles=[],h1Candles=[],d1Candles=[],sessionConfigs=[]}){
+ const {row,key,known,top,bottom,ob}=candidateRow(cand,instrument);
+ const from=lsReactionM5Start({rows:[row],h1Candles,d1Candles})??-Infinity,evaluatedAt=known+3600;
+ const v=lsReactionRowVerdicts({rows:[row],instrument,m5Candles:m5Candles.filter(c=>c.time>=from&&c.time<evaluatedAt),h1Candles,d1Candles,evaluatedAt,sessionConfigs})
+  .get(key)??{status:'unknown',reason:'verdictMissing'};
+ return {...v,sourceKnownAt:lsReactionSourceTimes(tradeSetupFromRow(row)).sourceKnownAt,ob:{top,bottom,startTime:ob.startTime}};
 }
