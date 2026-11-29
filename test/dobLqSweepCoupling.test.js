@@ -129,7 +129,7 @@ describe('R3-Filter 4 ATR',()=>{
  const coupleR3=key=>{
   const c=fixture.cases.find(x=>x.key===key);
   const selector=createLiquiditySweepSelector({instrument:'XAUUSD',m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),sessionConfigs:fixture.sessions.XAUUSD});
-  return lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal',maxR3Atr:4},liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
+  return lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal',maxR3Atr:{XAUUSD:4,GBPUSD:99}},liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
  };
  it('XAU Short 14.10. 19:03: LS 4.196,75 (5,5 ATR) koppelt nicht',()=>{
   expect(coupleR3('r3far1410').poi?.lsPrice).not.toBe(4196.75);
@@ -137,5 +137,14 @@ describe('R3-Filter 4 ATR',()=>{
  it.each([['pin843',3887.65,2.3],['pin632',4004.92,3.66],['pin633',4190.77,3.17],['pin638',4313.2,3.72]])('Mustertrade %s bleibt mit LS %f (R3 %f ATR)',(key,ls,r3)=>{
   const {poi}=coupleR3(key);
   expect(poi).toMatchObject({lsPrice:ls,coupling:{r3:{multiple:r3,passed:true}}});
+ });
+});
+
+describe('R3-Grenze je Instrument',()=>{
+ it('ohne Grenze für das Instrument wird nur gemessen: 14.10. koppelt wieder an 4.196,75',()=>{
+  const c=fixture.cases.find(x=>x.key==='r3far1410');
+  const selector=createLiquiditySweepSelector({instrument:'XAUUSD',m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),sessionConfigs:fixture.sessions.XAUUSD});
+  const {poi}=lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal',maxR3Atr:{GBPUSD:4}},liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
+  expect(poi).toMatchObject({lsPrice:4196.75,coupling:{r3:{multiple:5.5,passed:true}}});
  });
 });
