@@ -3,6 +3,8 @@ import {describe,expect,it} from 'vitest';
 import {createLiquiditySweepSelector} from '../src/liquiditySweepSelection.js';
 import {lqSweepPoi} from '../src/dobLqSweepPoi.js';
 import {dobLsReactionLabel} from '../src/dobPoiLabel.js';
+import {createM5StructureContextResolver,currentM5StructureRange} from '../src/m5StructureContext.js';
+import {assessLiquiditySourceValidity} from '../src/liquiditySourceOwnership.js';
 
 // Spec der kausalen LS-DOB-Kopplung v3 (Philip, Regeln R1–R5, Pseudochart-Tab „POI ↔ DOB Kopplung“): ein DOB gehört zum jüngsten LS vor
 // OB1, der R1 (kein DOB-OB über dem LS-Extrem, Extrem bis zum Entry gehalten), R2 (OB1 ≤ 3 h nach der Sweep-Kerze, Q41) und R5 (selber
@@ -69,5 +71,19 @@ describe('Invariante TS1.1 + DOB',()=>{
  });
  it('nur „passed“ koppelt, und der POI trägt das Urteil',()=>{
   expect(couple('passed').poi).toMatchObject({kind:'ts11',lsReaction:{status:'passed'}});
+ });
+});
+
+// R6 (Philip): nur Higher Lows im Uptrend bzw. Lower Highs im Downtrend; das Extrem, an dem die aktuelle Range startet, ist kein LS.
+describe('R6: LS ist nicht das range.low/range.high der aktuellen Range',()=>{
+ it('Pin 844: um 04:00 ist LS 3.719,76 das Low des Uptrends 18.11. 20:35 → 19.11. 01:45 und damit ungültig',()=>{
+  const c=fixture.cases.find(x=>x.key==='pin844');
+  const resolve=createM5StructureContextResolver({instrument:'XAUUSD',m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),
+   sessionConfigs:fixture.sessions.XAUUSD.map(s=>({...s,instrument:'XAUUSD'}))});
+  const context=resolve(1795057200); // 19.11. 04:00, nach Schluss der Sweep-Kerze 03:55
+  const current=currentM5StructureRange(context);
+  expect([current.trend,current.low.price,berlin(current.low.pivotTime)]).toEqual(['uptrend',3719.76,'18.11., 20:35']);
+  const v=assessLiquiditySourceValidity({setup:{dir:-1,ls:{price:3719.76,pivotTime:1795030500,touchedTime:1795056900,dir:-1}},context,resolveContext:resolve});
+  expect(v).toMatchObject({status:'unmet',reason:'sourceIsCurrentRangeExtreme'});
  });
 });
