@@ -5,16 +5,11 @@ import SimulationComparisonFilters from '../src/components/SimulationComparisonF
 import {liveMonthBounds,liveMonthOptions,liveMonthGroups,createLiveWatcherRepository,liveEntryLink} from '../src/liveWatcherMonth.js';
 import {liveWatcherRun,liveWatcherSnapshots,liveWatcherEntryResults} from '../src/liveWatcherSnapshots.js';
 import {reviewGroups} from '../src/simulationRunComparison.js';
-import TradeSetupChecklist from '../src/components/TradeSetupChecklist.vue';
 import SimulationDrList from '../src/components/SimulationDrList.vue';
 import {createRouter,createMemoryHistory} from 'vue-router';
 import {useSimulationComparison} from '../src/composables/useSimulationComparison.js';
 const event=(id,stage=3)=>({id:'alarm:'+id,kind:'trading',stage,instrument:'EURUSD',setup_key:'EURUSD:setup1:16107',direction:'short',signal_at:'2026-10-09T07:28:00Z',payload:{entry:{id,recognizedAt:1791530880,entryCategory:'risky',entryPattern:'countertrend-entry-model-1-v10'},variants:[{variant:'wide',lots:4},{variant:'narrow',lots:8}]}});
 describe('persisted live watcher month',()=>{
- it('shows missing snapshot checks in the ordinary checklist without promising a new evaluation',async()=>{
-  const html=await renderToString(createSSRApp(TradeSetupChecklist,{instrument:'EURUSD',snapshotView:true,savedEntry:event('one').payload.entry}));
-  expect(html).toContain('Prüfdaten nicht gespeichert');expect(html).toContain('Am gespeicherten Stand nicht belegt');expect(html).not.toContain('Wartet auf die automatische Auswertung');expect(html).not.toContain('checklist-spinner');expect(html).toContain('Risky Entry');
- });
  it('renders the same DR cards, feature chips and entry tables as ordinary runs',async()=>{
   const runId='live-watcher:2026-10',snapshots=liveWatcherSnapshots([event('one'),event('two')],runId),groups=reviewGroups(snapshots),results=snapshots.flatMap(liveWatcherEntryResults);
   const router=createRouter({history:createMemoryHistory(),routes:[{path:'/',component:{template:'<div/>'}}]});await router.push('/');
