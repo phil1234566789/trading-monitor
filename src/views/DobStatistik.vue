@@ -81,7 +81,9 @@ function openChart(t){
  chartReturn.arm();
  lastOpened.value=key;
  if(!seenKeys.value.has(key))seen.value=[...seen.value,key];
- window.open(router.resolve(dobChartLink(t)).href,'_blank','noopener');
+ // Ohne 'noopener': mit dem Flag blieb der Chart im neuen Tab fast immer schwarz (Kerzen geladen, nichts gezeichnet,
+ // Reload half); gleicher Ursprung, also kein Tabnabbing-Risiko.
+ window.open(router.resolve(dobChartLink(t)).href,'_blank');
 }
 function resetSeen(){seen.value=[];lastOpened.value=null;}
 // Nur bei der Rückkehr aus dem über „Im Chart“ geöffneten Tab, einmalig, zur zuletzt geöffneten Zeile, falls sie außer Sicht ist
