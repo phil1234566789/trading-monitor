@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { aggregateDobByMonth } from './dobWinrateAggregate.mjs';
 import { dobCandleCache } from './dobCandleCache.mjs';
-import { collectDobSetups, dobGridTrades, dobTradeKey, uniqueDobTrades } from './dobSetupGrid.mjs';
+import { collectDobSetups, dobGridTrades, dobEntryKey, uniqueDobTrades } from './dobSetupGrid.mjs';
 import { instrumentConfig } from '../src/instrumentConfig.js';
 
 const flag = name => process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined;
@@ -136,17 +136,17 @@ try {
     keep: DAYS && (at => DAYS.includes(berlinDateStrFor(at - 1))) }).setups,
     grid, dataEnd, evaluateDoubleOrderBlockOutcome);
   const carrying = new Map();
-  for (const t of trades) carrying.set(dobTradeKey(t), (carrying.get(dobTradeKey(t)) ?? 0) + 1);
+  for (const t of trades) carrying.set(dobEntryKey(t), (carrying.get(dobEntryKey(t)) ?? 0) + 1);
   const unique = uniqueDobTrades(trades);
   // Gegen-DOB-Status je Trade über alle tragenden Paare, bester gewinnt (none > dead > live): wie die Dedup „bleibt, sobald ein Paar passiert“.
   const RANK = { none: 0, dead: 1, live: 2 }, counterStatus = new Map();
-  for (const t of trades) { const s = t.counterDob?.status, k = dobTradeKey(t); if (s && (!counterStatus.has(k) || RANK[s] < RANK[counterStatus.get(k)])) counterStatus.set(k, s); }
+  for (const t of trades) { const s = t.counterDob?.status, k = dobEntryKey(t); if (s && (!counterStatus.has(k) || RANK[s] < RANK[counterStatus.get(k)])) counterStatus.set(k, s); }
   // LQ-Sweep: stärkste Verbindung über alle tragenden Paare (dobLqMatchRank, wie je Paar).
   const bestPoi = new Map(), poiRank = dobLqMatchRank;
-  if (LQ) for (const t of trades) { const k = dobTradeKey(t); if (t.poi && (!bestPoi.has(k) || poiRank(t.poi) < poiRank(bestPoi.get(k)))) bestPoi.set(k, t.poi); }
+  if (LQ) for (const t of trades) { const k = dobEntryKey(t); if (t.poi && (!bestPoi.has(k) || poiRank(t.poi) < poiRank(bestPoi.get(k)))) bestPoi.set(k, t.poi); }
 
   const rows = unique.map(t => ({ id: `${RUN_ID}:${t.id}`, run_id: RUN_ID, instrument: SYMBOL,
-    direction: t.direction, route: t.route, setup_id: t.id, carrying_setups: carrying.get(dobTradeKey(t)), recognized_at: t.recognizedAt,
+    direction: t.direction, route: t.route, setup_id: t.id, carrying_setups: carrying.get(dobEntryKey(t)), recognized_at: t.recognizedAt,
     entry_time: t.entryTime, entry_price: t.entryPrice, stop_price: t.stopPrice, target_price: t.outcome.targetPrice,
     outcome: t.outcome.status, outcome_reason: t.outcome.reason ?? null, exit_time: t.outcome.recognizedAt ?? null,
     exit_price: t.outcome.exitPrice ?? null,
@@ -161,16 +161,16 @@ try {
       ...(day => ({ intraday_max_r: day?.maxR ?? null, intraday_close_r: day?.closeR ?? null }))(dobIntradayOutcome(t, { candles: m1Marked, dataEnd, instrument: SYMBOL })),
       ...(day => ({ swing_intraday_max_r: day?.maxR ?? null, swing_intraday_close_r: day?.closeR ?? null }))(swing
         ? dobIntradayOutcome({ ...t, stopPrice: swing.stopPrice }, { candles: m1Marked, dataEnd, instrument: SYMBOL, rScale: Math.abs(t.entryPrice - t.stopPrice) / swing.riskUsd }) : null) }))(dobSwingStopVariant(t, { candles: m1Marked, dataEnd, instrument: SYMBOL })),
-    counter_dob_status: counterStatus.get(dobTradeKey(t)) ?? null,
+    counter_dob_status: counterStatus.get(dobEntryKey(t)) ?? null,
     // Konfig-Merkmale als jsonb (Philip): Schlüssel nur in src/dobTradeFeatures.js, gelesen über dobRowGuardrailReason.
     // Teilprofit mit SL auf Entry: Rest-Verlauf je gespeicherter Stufe (DOB_BREAKEVEN_AT_R_LEVELS), gerechnet in src/dobPartialProfit.js.
     features: { ...dobTradeFeatures({ m5Candles: m5Marked, entryTime: t.entryTime, direction: t.direction }),
       ...Object.assign({}, ...DOB_BREAKEVEN_AT_R_LEVELS.map(atR => dobBreakevenFeatures(atR, dobMaxR(t, { candles: m1Marked, dataEnd, instrument: SYMBOL, breakevenAtR: atR })))),
-      ...(LQ ? dobPoiFeatures(bestPoi.get(dobTradeKey(t))) : {}) },
+      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}) },
     first_ob_start: t.chart.firstOrderBlockStart, second_ob_start: t.chart.secondOrderBlockStart,
     // poi_kind 'ts11': Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt (Altzeilen/Links/Toggles), Baustein heißt LS-Reaktion.
     ...(LQ ? (poi => ({ poi_kind: 'ts11', poi_distance_usd: poi.gapUsd, poi_zone_top: poi.zone.top, poi_zone_bottom: poi.zone.bottom,
-      poi_zone_start: poi.zoneStartTime, poi_gap_seconds: t.chart.firstOrderBlockStart - poi.zoneStartTime }))(bestPoi.get(dobTradeKey(t)))
+      poi_zone_start: poi.zoneStartTime, poi_gap_seconds: t.chart.firstOrderBlockStart - poi.zoneStartTime }))(bestPoi.get(dobEntryKey(t)))
     : RUNS[RUN_ID].version === 'dob-setup-v0' ? {} : { poi_kind: `ob_${t.poi.timeframe.toLowerCase()}`, poi_distance_usd: t.poi.distanceUsd,
       poi_atr: t.poi.atr, poi_distance_atr: t.poi.distanceAtr,
       poi_gap_seconds: t.chart.firstOrderBlockStart - t.poi.zoneRecognizedAt,

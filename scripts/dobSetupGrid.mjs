@@ -1,5 +1,6 @@
 // Gemeinsames Raster der DOB-Setup-Skripte (dobSetupWinrate = Messung, dobTradeSetupsFill = Statistikseite), damit beide dieselben Trades zählen.
-// Ohne src-Importe: die Skripte laden die src-Module über Vite und reichen die Funktionen herein.
+// src-Module laden die Skripte über Vite und reichen sie herein; nur der reine Entry-Schlüssel (src/dobEntryKey.js) ist direkt importiert.
+import { dobEntryKey, dobBackOb2 } from '../src/dobEntryKey.js';
 
 const lowerBound = (rows, t) => { let lo = 0, hi = rows.length; while (lo < hi) { const m = (lo + hi) >> 1; if (rows[m].time < t) lo = m + 1; else hi = m; } return lo; };
 const slice = (rows, from, to) => rows.slice(lowerBound(rows, from), lowerBound(rows, to));
@@ -33,6 +34,12 @@ export const dobGridTrades = (setups, { symbol, m1Marked }, dataEnd, evaluateDou
     outcome: evaluateDoubleOrderBlockOutcome({ direction: s.direction, entryTime: s.entryTime, entryPrice: s.entryPrice,
       stopPrice: s.stopPrice, candles: m1Marked, evaluatedAt: dataEnd, instrument: symbol }) }));
 
-// Mehrere OB1-Partner können denselben Trade (Richtung, Entry, SL) tragen; einmal gezählt = echte Trades. Der letzte Träger gibt Route/Paar vor.
+// Trade-Identität inkl. SL (Ausgang hängt am SL; Lab-Skripte cachen Ausgänge darüber).
 export const dobTradeKey = t => `${t.direction}:${t.entryTime}:${t.entryPrice}:${t.stopPrice}`;
-export const uniqueDobTrades = trades => [...new Map(trades.map(t => [dobTradeKey(t), t])).values()];
+// Einmal gezählt = ein Entry (dobEntryKey, ohne SL); bei mehreren Trägern bleibt der hintere OB2, bei gleichem SL der letzte Träger.
+export { dobEntryKey };
+export const uniqueDobTrades = trades => {
+  const kept = new Map();
+  for (const t of trades) { const k = dobEntryKey(t), o = kept.get(k); kept.set(k, o && dobBackOb2(o, t) === o && o.stopPrice !== t.stopPrice ? o : t); }
+  return [...kept.values()];
+};
