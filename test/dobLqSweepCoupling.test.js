@@ -124,19 +124,27 @@ describe('Regel A: Gegen-FVG ab der Touch-Kerze',()=>{
  });
 });
 
-// R3 als harter Filter (Philip, Lauf v3c: höchstens 4,0 M5-ATR vom LS-Extrem zur nächsten OB2-Kante).
-describe('R3-Filter 4 ATR',()=>{
- const coupleR3=key=>{
+// R3 als harter Filter (Philip, Lauf v3c): Abstand LS-Extrem → nächste OB2-Kante in H1-ATR(14), XAU höchstens 1,5. Die M5-ATR bläst Asia-Fälle
+// auf (637: 4,79 M5 gegen 1,21 H1). Geprüft gegen die Grenze, nicht auf die zweite Stelle: die Wilder-ATR hängt etwas vom Fixture-Fenster ab.
+describe('R3-Filter in H1-ATR',()=>{
+ const coupleR3=(key,maxR3Atr={XAUUSD:1.5})=>{
   const c=fixture.cases.find(x=>x.key===key);
   const selector=createLiquiditySweepSelector({instrument:'XAUUSD',m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),sessionConfigs:fixture.sessions.XAUUSD});
-  return lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal',maxR3Atr:{XAUUSD:4,GBPUSD:99}},liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
+  return lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal',maxR3Atr},liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
  };
- it('XAU Short 16.10. 19:03: LS 4.196,75 (5,5 ATR) koppelt nicht',()=>{
+ it('XAU Short 16.10. 19:03: LS 4.196,75 liegt über 1,5 H1-ATR und koppelt nicht',()=>{
   expect(coupleR3('r3far1610').poi?.lsPrice).not.toBe(4196.75);
+  expect(coupleR3('r3far1610',{}).poi.coupling.r3.multipleH1).toBeGreaterThan(2);
  });
- it.each([['pin843',3887.65,2.3],['pin632',4004.92,3.66],['pin633',4190.77,3.17],['pin638',4313.2,3.72]])('Mustertrade %s bleibt mit LS %f (R3 %f ATR)',(key,ls,r3)=>{
+ it.each([['pin843',3887.65],['pin632',4004.92],['pin633',4190.77],['pin638',4313.2],['pin637',4370.93]])('Mustertrade %s bleibt mit LS %f',(key,ls)=>{
   const {poi}=coupleR3(key);
-  expect(poi).toMatchObject({lsPrice:ls,coupling:{r3:{multiple:r3,passed:true}}});
+  expect(poi).toMatchObject({lsPrice:ls,coupling:{r3:{passed:true}}});
+  expect(poi.coupling.r3.multipleH1).toBeLessThanOrEqual(1.5);
+ });
+ it('Pin 637: in M5-ATR weit (über 4), in H1-ATR nah (unter 1,5)',()=>{
+  const {r3}=coupleR3('pin637').poi.coupling;
+  expect(r3.multiple).toBeGreaterThan(4);
+  expect(r3.multipleH1).toBeLessThan(1.5);
  });
 });
 
@@ -144,7 +152,7 @@ describe('R3-Grenze je Instrument',()=>{
  it('ohne Grenze für das Instrument wird nur gemessen: 16.10. koppelt wieder an 4.196,75',()=>{
   const c=fixture.cases.find(x=>x.key==='r3far1610');
   const selector=createLiquiditySweepSelector({instrument:'XAUUSD',m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),sessionConfigs:fixture.sessions.XAUUSD});
-  const {poi}=lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal',maxR3Atr:{GBPUSD:4}},liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
-  expect(poi).toMatchObject({lsPrice:4196.75,coupling:{r3:{multiple:5.5,passed:true}}});
+  const {poi}=lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal',maxR3Atr:{GBPUSD:1}},liquiditySweepSelector:selector})(c.pair,{entryTime:c.entryTime});
+  expect(poi).toMatchObject({lsPrice:4196.75,coupling:{r3:{passed:true}}});
  });
 });

@@ -13,7 +13,7 @@ import {markIgnoredCandles} from './sessionOccurrences.js';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {obMinimum} from './instrumentConfig.js';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
-import {wilderAtrValues} from './atr.js';
+import {wilderAtrValues,closedHourAtrResolver} from './atr.js';
 import {lsReactionRowVerdicts,lsReactionM5Start} from './lsReactionRows.js';
 import {tradeSetupToRow,tradeSetupFromRow} from './tradeSetupRow.js';
 import {lsReactionSourceTimes} from './lsReactionContext.js';
@@ -85,6 +85,9 @@ export function createLiquiditySweepSelector({instrument,m5Candles=[],h1Candles=
 // Lazy: der dob-watcher (v2) fragt sie nie.
  let atr=null;
  select.m5AtrBefore=t=>{atr??=wilderAtrValues(clean,14);let lo=0,hi=clean.length;while(lo<hi){const m=(lo+hi)>>1;if(clean[m].time<t)lo=m+1;else hi=m;}return lo>0?atr[lo-1]:null;};
+ // H1-ATR(14) der letzten vor t geschlossenen Stunde (R3, Philip: M5-ATR ist in Asia winzig und bläst den Abstand auf).
+ let h1Atr=null;
+ select.h1AtrBefore=t=>(h1Atr??=closedHourAtrResolver(clean,14))(t);
  // LS-Reaktion-Urteil eines Kandidaten (Philip: „DOB-Setup = TS1.1 + DOB, TS1.1 hat LS-Reaktion im Bauch“): der Kandidat als TS1.1 aus
  // Richtung, LS (M5-Pivots der Sweep-Kerze, ältester vorn) und Umkehr-OB, geurteilt wie eine gespeicherte Zeile (lsReactionRowVerdicts).
  // Eine trade_setups-Zeile kennt nur Pivot-LS; OB-Kanten findet die LS-Reaktion selbst über ihre Projektion (natives TS1.1 am Umkehr-OB).

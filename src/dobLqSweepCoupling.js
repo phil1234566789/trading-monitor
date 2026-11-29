@@ -19,7 +19,7 @@ function sideOf(ob,ref,dir,tick){
  return 'overlap';
 }
 
-function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds,maxR3Atr}){
+function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,h1AtrBefore,maxOb1Seconds,maxR3Atr}){
  const ob1=pair.firstOrderBlock,ob2=pair.secondOrderBlock,touch=cand.touchTime,extreme=cand.reaction.extreme?.price;
  const ob2Known=ob2.recognizedAt??pair.recognizedAt;
  // R5 Berliner Kalendertag wie der DOB selbst (Retests am selben Tag, doubleOrderBlockRetestDay.js); XAU/Forex öffnen um Mitternacht Berlin.
@@ -29,26 +29,27 @@ function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds,maxR3Atr})
  const edge=dir===1?Math.max(ob1.top,ob2.top):Math.min(ob1.bottom,ob2.bottom),brokenAt=cand.reaction.extremeBrokenAt;
  const r1={passed:Number.isFinite(extreme)&&(dir===1?edge<=extreme+1e-9:edge>=extreme-1e-9)&&!(brokenAt!=null&&brokenAt<holdEnd),
   extreme,obEdge:edge,brokenAt};
- // R3 nur Messung: LS-Extrem bis zur nächsten Kante von OB2, in M5-ATR(14) vor der Sweep-Kerze.
- const distance=Number.isFinite(extreme)?Math.max(0,dir===1?extreme-ob2.top:ob2.bottom-extreme):null,atr=atrBefore(touch);
- const multiple=distance!=null&&atr?Math.round(distance/atr*100)/100:null;
- // R3 als Filter nur mit Laufoption (v3c: 4 ATR, Philip zu XAU Short 16.10. 19:03, 5,5 ATR „ich würde da im Leben nimmer shorten“); ohne ATR kein Urteil.
- const r3={distance:distance==null?null:Math.round(distance/tick)*tick,atr,multiple,passed:!Number.isFinite(maxR3Atr)||multiple==null||multiple<=maxR3Atr};
+ // R3: LS-Extrem bis zur nächsten Kante von OB2. Gefiltert wird in H1-ATR(14) der letzten vor dem Sweep geschlossenen Stunde (Philip: die
+ // M5-ATR ist in Asia winzig, Mustertrade 637 kam so auf 4,79, der Loss 16.10. 19:03 auf 5,5; in H1-ATR 1,21 gegen 2,16). M5 nur zur Info.
+ const distance=Number.isFinite(extreme)?Math.max(0,dir===1?extreme-ob2.top:ob2.bottom-extreme):null,atr=atrBefore(touch),atrH1=h1AtrBefore(touch);
+ const ratio=a=>distance!=null&&a?Math.round(distance/a*100)/100:null,multipleH1=ratio(atrH1);
+ const r3={distance:distance==null?null:Math.round(distance/tick)*tick,atr,multiple:ratio(atr),atrH1,multipleH1,
+  passed:!Number.isFinite(maxR3Atr)||multipleH1==null||multipleH1<=maxR3Atr};
  const ref=cand.reaction.reactionOb,r4side=[sideOf(ob1,ref,dir,tick),sideOf(ob2,ref,dir,tick)];
  const r4={passed:!r4side.includes('against'),ob1:r4side[0],ob2:r4side[1]};
  return {r1,r2,r3,r4,r5};
 }
 
 // input.liquiditySweepSelector (createLiquiditySweepSelector, mit lsReactionVerdict) → (pair, setup) → {poi, reason}. poiOptions.maxR3Atr:
-// R3 als harter Filter (Abstand LS-Extrem → OB2 in M5-ATR), sonst nur gemessen. input.tradeSetupRows
+// R3 als harter Filter (Abstand LS-Extrem → OB2 in H1-ATR), sonst nur gemessen. input.tradeSetupRows
 // (optional, trade_setups mit trade_setup_sweeps): gibt es zum LS eine gespeicherte TS1.1-Zeile der aktuellen Detektorversion, trägt der POI ihre ID. poiOptions.maxOb1Seconds nur für die
 // Diagnose (Infinity = R2 nur messen), Standard Philips 3 h. setup.entryTime ist das Ende von R1
 // („gehalten bis zum Entry“); ohne Entry (Retest-Kandidat) gilt der Stand bei Erkennung des Paars.
 export function causalLqSweepPoi(input){
  const select=input.liquiditySweepSelector,tick=instrumentConfig(input.instrument).tick,memo=new Map();
- // maxR3Atr: Zahl oder Grenze je Instrument ({XAUUSD:…, GBPUSD:…}); fehlt das Instrument, wird nur gemessen.
+ // maxR3Atr: Grenze in H1-ATR, Zahl oder je Instrument ({XAUUSD:…}); fehlt das Instrument, wird nur gemessen.
  const r3Max=input.poiOptions?.maxR3Atr,maxR3Atr=typeof r3Max==='object'&&r3Max?r3Max[input.instrument]:r3Max;
- const ctx={tick,atrBefore:t=>select.m5AtrBefore?.(t)??null,maxOb1Seconds:input.poiOptions?.maxOb1Seconds??LQ_COUPLING_MAX_OB1_SECONDS,maxR3Atr};
+ const ctx={tick,atrBefore:t=>select.m5AtrBefore?.(t)??null,h1AtrBefore:t=>select.h1AtrBefore?.(t)??null,maxOb1Seconds:input.poiOptions?.maxOb1Seconds??LQ_COUPLING_MAX_OB1_SECONDS,maxR3Atr};
  const rowIdOf=tradeSetupRowIndex(input.tradeSetupRows);
  return (pair,setup)=>{
   const dir=pair.direction==='short'?1:-1,holdEnd=setup?.entryTime??pair.recognizedAt;

@@ -59,11 +59,13 @@ const lqV3 = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3-probe' : `dob-lq-sweep-
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3b-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3b-probe`] = { ...lqV3, label: 'v3b · LS-DOB-Kopplung mit TS1.1 (Probe)',
   description: `${lqV3.description}; zusätzlich TS1.1 mit LS-Reaktion passed Pflicht, R6 (kein Start-Extrem der Range), OB-Kanten ohne Ursprungsfraktal, Sweep-Regel A`,
   sort: 14, version: 'dob-lq-sweep-v3b' };
-// v3c: wie v3b, R3 als harter Filter (höchstens 4,0 M5-ATR vom LS-Extrem zur nächsten OB2-Kante, Philip); Grenze je Instrument.
+// R3-Grenze (Philip, zum Einstellen): Abstand LS-Extrem → nächste OB2-Kante. Einheit H1-ATR(14), pro Instrument, fehlend = kein Filter.
+const DOB_LQ_R3_MAX_H1_ATR = { XAUUSD: 1.5 };
+// v3c: wie v3b (inkl. Dubletten-Regel „ein Entry = ein Trade“) plus R3 als Filter mit DOB_LQ_R3_MAX_H1_ATR.
 const lqV3b = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3b-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3b-probe`];
-RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3c-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3c-probe`] = { ...lqV3b, label: 'v3c · wie v3b, R3 ≤ 4 ATR (Probe)',
-  description: `${lqV3b.description}; R3 als Filter: höchstens 4,0 M5-ATR vom LS-Extrem zur nächsten OB2-Kante`,
-  sort: 15, version: 'dob-lq-sweep-v3c', poiOptions: { ...lqV3b.poiOptions, maxR3Atr: { XAUUSD: 4, GBPUSD: 4, EURUSD: 4 } } };
+RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3c-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3c-probe`] = { ...lqV3b, label: 'v3c · wie v3b, R3 in H1-ATR (Probe)',
+  description: `${lqV3b.description}; ein Entry = ein Trade (hinterer OB2); R3 als Filter in H1-ATR(14): ${Object.entries(DOB_LQ_R3_MAX_H1_ATR).map(([k, v]) => `${k} ≤ ${v}`).join(', ')}, sonst nur gemessen`,
+  sort: 15, version: 'dob-lq-sweep-v3c', poiOptions: { ...lqV3b.poiOptions, maxR3Atr: DOB_LQ_R3_MAX_H1_ATR } };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {

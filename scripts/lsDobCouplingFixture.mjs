@@ -21,6 +21,8 @@ const CASES=[
  {key:'r3far1610',instrument:'XAUUSD',dir:1,ob1:1792168200,ob2:1792169100,entryTime:1792170180},
  {key:'pin633',instrument:'XAUUSD',dir:1,ob1:1792147500,ob2:1792150200,entryTime:1792154280},
  {key:'pin638',instrument:'XAUUSD',dir:1,ob1:1789449600,ob2:1789450200,entryTime:1789451460},
+ // Pin 637: Short 22.09. 04:42 (Asia), R3 4,79 M5-ATR aber 1,21 H1-ATR – bleibt mit der H1-Grenze 1,5.
+ {key:'pin637',instrument:'XAUUSD',dir:1,ob1:1790039400,ob2:1790041200,entryTime:1790044920},
 ];
 const row=c=>[c.time,c.open,c.high,c.low,c.close],sessions={},cases=[];
 for(const c of CASES){
