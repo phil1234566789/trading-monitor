@@ -53,6 +53,12 @@ RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v2' : `dob-lq-sweep-${SYMBOL.toLowerCas
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3-probe`] = { ...lqV0, label: 'v3 · LS-DOB-Kopplung kausal (Probe)',
   description: 'Nur Probetage. DOB gehört zum jüngsten LS vor OB1 mit gehaltenem Extrem bis zum Entry (R1), OB1 ≤ 3 h nach der Sweep-Kerze (R2), selber Tag (R5); kein DOB-OB über dem Umkehr-OB (R4); Abstand in M5-ATR gemessen (R3)',
   sort: 13, version: 'dob-lq-sweep-v3', poiOptions: { selection: 'causal', coupling: 'causal' } };
+// v3b: dieselbe Kopplung mit TS1.1-Pflicht (LS-Reaktion passed), R6, OB-Kanten ohne Ursprungsfraktal und Sweep-Regel A; die
+// veröffentlichte v3-probe bleibt als Vergleich stehen.
+const lqV3 = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3-probe`];
+RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3b-probe' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3b-probe`] = { ...lqV3, label: 'v3b · LS-DOB-Kopplung mit TS1.1 (Probe)',
+  description: `${lqV3.description}; zusätzlich TS1.1 mit LS-Reaktion passed Pflicht, R6 (kein Start-Extrem der Range), OB-Kanten ohne Ursprungsfraktal, Sweep-Regel A`,
+  sort: 14, version: 'dob-lq-sweep-v3b' };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
