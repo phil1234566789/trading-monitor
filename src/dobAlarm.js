@@ -116,8 +116,9 @@ export function dobAlarmEvents(result,evaluatedAt,{blockedEntryAlarm=DOB_BLOCKED
 // check = checkDobTradeSetup, hereingereicht, damit dieses Modul die Erkennung nicht bündeln muss.
 // poiTypes: [{poiType, guardrails, blockStats}] (blockStats: src/dobBlockStats.js, für die Zahl im ⛔-Text).
 export function dobPoiTypeAlarmRuns({poiTypes,input,evaluatedAt,check}){
- return poiTypes.map(({poiType,guardrails,blockStats=null})=>{
-  const result=check({...input,poiType,guardrails});
+ // poiOptions je POI-Art (Watcher: LQ-Sweep-Kopplung v3), sonst die des Eingangs.
+ return poiTypes.map(({poiType,guardrails,blockStats=null,poiOptions})=>{
+  const result=check({...input,poiType,guardrails,...(poiOptions?{poiOptions}:{})});
   return {poiType,guardrails,result,events:dobAlarmEvents(result,evaluatedAt,{poiType,guardrails,blockStats})};
  });
 }

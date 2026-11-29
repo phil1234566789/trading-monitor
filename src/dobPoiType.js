@@ -8,7 +8,8 @@ export const dobPoiTypeLabel=poiType=>DOB_POI_TYPES[poiType]??poiType;
 // Referenzlauf je Instrument und POI-Art (Statistik der Sperren im ⛔-Alarm): HTF-OB v3, LQ-Sweep v0; XAU ohne Instrument im Namen.
 export function dobCanonicalRunId(instrument,poiType){
  const suffix=instrument==='XAUUSD'?'':`-${instrument.toLowerCase()}`;
- return poiType==='lq_sweep'?`dob-lq-sweep${suffix}-v0`:`dob-setup${suffix}-v3`;
+ // LQ-Sweep: Jahreslauf v3d mit der kausalen Kopplung, wie sie der dob-watcher live rechnet (Statistik und WR im Entry-Alarm).
+ return poiType==='lq_sweep'?`dob-lq-sweep${suffix}-v3d`:`dob-setup${suffix}-v3`;
 }
 export function dobPoiTypeOf(poiType){
  if(poiType==null)return DOB_DEFAULT_POI_TYPE;

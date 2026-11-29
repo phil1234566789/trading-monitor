@@ -18,6 +18,7 @@ import {dobAutoPin} from '../../../src/dobAutoPin.js';
 import {dobLsReactionFromRow,slimLiquiditySweepSelection} from '../../../src/dobLqSweepPoi.js';
 import {computeLsReactionVerdicts,LS_REACTION_VERSION,LS_REACTION_CONTEXT} from '../_shared/lsReactionVerdicts.ts';
 import {createLiquiditySweepSelector,LIQUIDITY_SWEEP_SELECTION_VERSION} from '../../../src/liquiditySweepSelection.js';
+import {DOB_LQ_LIVE_COUPLING,DOB_LQ_V3_POI_OPTIONS,cachedCouplingSelector,slimCouplingCandidates} from '../../../src/dobLqCouplingCache.js';
 import {secretMatches} from '../_shared/setup2Notifications.js';
 import {flushDobOutbox} from '../_shared/dobDelivery.js';
 import {db,env,json,checked,headers} from '../_shared/setup2Http.ts';
@@ -66,8 +67,9 @@ async function record(client:any,event:any,blockedReason:string|null=null){
 async function blockStatsFor(client:any,instrument:string,row:any,guardrails:any){
   const at=row.blocked_stats_at?Date.parse(row.blocked_stats_at):0;
   // Ohne tp (Stand vor der WR im Entry-Alarm) sofort neu rechnen statt bis zu einem Tag ohne Zahl.
-  if(row.blocked_stats?.tp&&at>=Date.parse(row.updated_at)&&Date.now()-at<86400e3)return row.blocked_stats;
+  // Auch neu, wenn der kanonische Lauf gewechselt hat (LQ-Sweep v0 → v3d): sonst stünde bis zu einem Tag die WR des alten Laufs im Alarm.
   const runId=dobCanonicalRunId(instrument,row.poi_type);
+  if(row.blocked_stats?.tp&&row.blocked_stats.runId===runId&&at>=Date.parse(row.updated_at)&&Date.now()-at<86400e3)return row.blocked_stats;
   const rows=await fetchAllRows((from:number,to:number)=>client.from('dob_trade_setups').select('run_id,entry_time,entry_price,stop_price,outcome,max_r,sl_hit,ambiguous_r,swing_max_r,swing_sl_hit,swing_ambiguous_r,swing_risk_usd,counter_dob_status,poi_zone_age_seconds,features')
     .eq('instrument',instrument).eq('run_id',runId).order('entry_time').order('id').range(from,to));
   const stats={...dobBlockStats(guardrails,rows),runId};
@@ -77,9 +79,11 @@ async function blockStatsFor(client:any,instrument:string,row:any,guardrails:any
 
 // LQ-Sweep-POI = LS-Reaktion wie im Chart: trade_setups der letzten 2 Tage (decken jeden DOB des Live-Fensters) durch lsReactionRowVerdicts.
 // Das Urteil wird je Zeile einmal gerechnet und gespeichert; M5/D1 für den Trendkontext nur laden, wenn eins fehlt (Edge-CPU).
+const recentTradeSetupRows=async(client:any,instrument:string,evaluatedAt:number)=>checked(await client.from('trade_setups')
+  .select('*,trade_setup_sweeps(price,pivot_time,touched_time,timeframe,is_primary),ob_zones(top,bottom)')
+  .eq('instrument',instrument).gte('ob_start_time',new Date((evaluatedAt-2*86400)*1000).toISOString()).order('ob_start_time').limit(1000)) as any[];
 async function lsReactionSetups(client:any,instrument:string,evaluatedAt:number,h1:any[],sessions:any[],dry:boolean,budget:{left:number}){
-  const rows=checked(await client.from('trade_setups').select('*,trade_setup_sweeps(price,pivot_time,touched_time,timeframe,is_primary),ob_zones(top,bottom)')
-    .eq('instrument',instrument).gte('ob_start_time',new Date((evaluatedAt-2*86400)*1000).toISOString()).order('ob_start_time').limit(1000)) as any[];
+  const rows=await recentTradeSetupRows(client,instrument,evaluatedAt);
   const cached=rows.length?checked(await client.from('ls_reaction_verdicts').select('trade_setup_id,status,witness').eq('version',LS_REACTION_VERSION)
     .in('trade_setup_id',rows.map(r=>r.id)).limit(1000)) as any[]:[];
   // witness = bestandene LS-Reaktion-Quelle (LS des POI); {} = bestanden ohne eigene Quelle. Ein passed ohne witness stammt von vor der
@@ -128,6 +132,25 @@ async function lsSelectionCache(client:any,instrument:string,evaluatedAt:number,
     }};
 }
 
+// Kopplung v3: Kandidaten mit TS1.1-Urteil je (Richtung, OB1-Start) in dob_ls_selections (eigene Version, dieselbe jsonb-Spalte). Gespeichert
+// erst 2 h nach OB1-Start: das Urteil eines Kandidaten sieht M5 bis 70 min nach seinem Umkehr-OB (lsReactionVerdict), der liegt vor OB1.
+const COUPLING_CACHE_VERSION=`${LIQUIDITY_SWEEP_SELECTION_VERSION}+v3-${LS_REACTION_VERSION}`,COUPLING_SETTLE_SECONDS=7200;
+async function couplingCache(client:any,instrument:string,evaluatedAt:number){
+  const read=await client.from('dob_ls_selections').select('dir,before_time,result').eq('instrument',instrument)
+    .eq('version',COUPLING_CACHE_VERSION).gte('before_time',new Date((evaluatedAt-2*86400)*1000).toISOString()).order('before_time').limit(1000);
+  if(read.error)console.error('dob_ls_selections (v3) lesen fehlgeschlagen',instrument,read.error.message);
+  const map=new Map<string,unknown>(((read.data??[]) as any[]).map(r=>[`${r.dir}:${Date.parse(r.before_time)/1000}`,r.result]));
+  const fresh:string[]=[];
+  return {cached:map.size,fresh,lookup:(dir:number,before:number)=>map.get(`${dir}:${before}`) as any,
+    put(key:string,list:unknown){map.set(key,list);fresh.push(key);},
+    async save(){
+      const settled=fresh.map(k=>k.split(':').map(Number)).filter(([,before])=>before<=evaluatedAt-COUPLING_SETTLE_SECONDS);
+      if(settled.length)checked(await client.from('dob_ls_selections').upsert(settled.map(([dir,before])=>({instrument,version:COUPLING_CACHE_VERSION,
+        dir,before_time:new Date(before*1000).toISOString(),result:map.get(`${dir}:${before}`)})),{onConflict:'instrument,version,dir,before_time',ignoreDuplicates:true}));
+      return settled.length;
+    }};
+}
+
 async function writeState(client:any,instrument:string,state:Record<string,unknown>){
   checked(await client.from('dob_watcher_state').upsert({instrument,last_run_at:new Date().toISOString(),updated_at:new Date().toISOString(),...state}));
 }
@@ -147,33 +170,53 @@ async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dr
   const [m1,m5,h1,h4]=await Promise.all(['1m','5m','1h','4h'].map(bar=>closedCandles(client,instrument,bar,evaluatedAt)));
   const mark=(rows:any[])=>markIgnoredCandles(rows,sessions,offset);
   const m1Marked=mark(m1),m5Marked=mark(m5);
-  const lq=poiTypes.some(p=>p.poiType==='lq_sweep');
+  const lq=poiTypes.some(p=>p.poiType==='lq_sweep'),v3=lq&&DOB_LQ_LIVE_COUPLING[instrument as keyof typeof DOB_LQ_LIVE_COUPLING]==='v3';
+  if(v3)for(const p of poiTypes as any[])if(p.poiType==='lq_sweep')p.poiOptions=DOB_LQ_V3_POI_OPTIONS;
   // POI wie Lauf v2: Geometrie über die LS-Reaktion-Zeilen, der LS kausal aus dem LQ-Algo (M5 bis zur Kontext-Obergrenze, reicht für
   // den D1-Anker; D1 für die Anker). Ohne bestandene LS-Reaktion findet die Geometrie keinen POI und fragt den LS nie ab: dann
   // weder 15000 M5 laden noch den LQ-Algo bauen (Edge-CPU).
-  const lsReaction=lq?await lsReactionSetups(client,instrument,evaluatedAt,h1,sessions,dry,budget):null,tradeSetups=lsReaction?.setups??[];
+  // v3 koppelt selbst (TS1.1-Urteil je Kandidat); die LS-Reaktion-Zeilen braucht es dort nur für die TS1.1-ID im Alarm.
+  const lsReaction=lq&&!v3?await lsReactionSetups(client,instrument,evaluatedAt,h1,sessions,dry,budget):null,tradeSetups=lsReaction?.setups??[];
+  const tradeSetupRows=v3?await recentTradeSetupRows(client,instrument,evaluatedAt):undefined;
   const lsM5=tradeSetups.length?await closedCandles(client,instrument,'5m',evaluatedAt,LS_REACTION_CONTEXT.maxM5):[];
   const lsD1=tradeSetups.length?await closedCandles(client,instrument,'1D',evaluatedAt,LS_REACTION_CONTEXT.d1):[];
   const lsSelection=tradeSetups.length?await lsSelectionCache(client,instrument,evaluatedAt,
     ()=>createLiquiditySweepSelector({instrument,sessionConfigs:sessions,h1Candles:h1,m5Candles:lsM5,d1Candles:lsD1})):null;
-  const liquiditySweepSelector=lsSelection?(q:{dir:number,before:number})=>lsSelection.select(q):undefined;
+  const coupling=v3?await couplingCache(client,instrument,evaluatedAt):null,m5Clean=m5Marked.filter((c:any)=>!c.ignored);
+  const couplingSelector=()=>cachedCouplingSelector({lookup:coupling!.lookup,m5Clean});
+  let v3Selector=coupling?couplingSelector():null;
+  const liquiditySweepSelector=v3Selector??(lsSelection?(q:{dir:number,before:number})=>lsSelection.select(q):undefined);
   // Erkennung zum Datenstand (letzte M1, Feed-Verzug ≤ 3 min), Herzschlag, Stale-Alarm und Alarmfenster zur Uhrzeit.
   const asOf=dobDataAsOf(m1Marked,evaluatedAt);
   const htfCandles={'1h':htfObCandles(mark(h1),sessions,offset),'4h':htfObCandles(mark(h4),sessions,offset)};
   // SL-Algo wie der Lauf (scripts/dobTradeSetupsFill.mjs): alle M5, nicht der Live-Schnitt, und dieselbe H1-ATR-Serie.
   const input={...dobLiveWindowInput({instrument:instrument,evaluatedAt:asOf,m1Candles:m1Marked,m5Candles:m5Marked,htfCandles}),
     counterDobGate:createDobCounterDobGate({m5Candles:m5Marked,m1Candles:m1Marked,instrument:instrument}),
-    swingStopGate:createDobSwingStopGate({m5Candles:m5Marked,instrument,atr:dobH1AtrSeries(htfCandles['1h'])}),tradeSetups,liquiditySweepSelector};
+    swingStopGate:createDobSwingStopGate({m5Candles:m5Marked,instrument,atr:dobH1AtrSeries(htfCandles['1h'])}),tradeSetups,
+    ...(tradeSetupRows?{tradeSetupRows}:{}),liquiditySweepSelector};
   // Je aktive POI-Art ein Durchlauf mit deren Konfig; Ereignisse tragen ihre POI-Art (eigene IDs, eigene Historie).
-  const calcStart=performance.now(),runs:any[]=dobPoiTypeAlarmRuns({poiTypes,input,evaluatedAt:asOf,check:checkDobTradeSetup}),calcMs=Math.round(performance.now()-calcStart);
+  const calcStart=performance.now();
+  let runs:any[]=dobPoiTypeAlarmRuns({poiTypes,input,evaluatedAt:asOf,check:checkDobTradeSetup});
+  // v3: fehlen Kandidatenlisten (neues OB1), einmal den LQ-Algo bauen, sie rechnen und neu prüfen; sonst weder 15000 M5 noch LQ-Algo.
+  const couplingBuilt=!!v3Selector?.missing.size;
+  if(couplingBuilt){
+    const [lsM5,lsD1]=await Promise.all([closedCandles(client,instrument,'5m',evaluatedAt,LS_REACTION_CONTEXT.maxM5),closedCandles(client,instrument,'1D',evaluatedAt,LS_REACTION_CONTEXT.d1)]);
+    const full=createLiquiditySweepSelector({instrument,sessionConfigs:sessions,h1Candles:h1,m5Candles:lsM5,d1Candles:lsD1});
+    for(const key of v3Selector!.missing){const [dir,before]=key.split(':').map(Number);coupling!.put(key,slimCouplingCandidates(full,{dir,before}));}
+    v3Selector=couplingSelector();
+    runs=dobPoiTypeAlarmRuns({poiTypes,input:{...input,liquiditySweepSelector:v3Selector},evaluatedAt:asOf,check:checkDobTradeSetup});
+  }
+  const calcMs=Math.round(performance.now()-calcStart);
   // Ein Speicherfehler kostet nur CPU im nächsten Aufruf, nie einen Alarm.
-  const lsSaved=!dry&&lsSelection?await lsSelection.save().catch(error=>{console.error('dob_ls_selections speichern fehlgeschlagen',instrument,error);return 0;}):0;
+  const cacheStore=lsSelection??coupling;
+  const lsSaved=!dry&&cacheStore?await cacheStore.save().catch(error=>{console.error('dob_ls_selections speichern fehlgeschlagen',instrument,error);return 0;}):0;
+  const couplingInfo=coupling&&{mode:'v3',cached:coupling.cached,built:couplingBuilt,fresh:coupling.fresh.length};
   const stale=dobStaleAlarm({instrument:instrument,lastM1Time:m1.at(-1)?.time,evaluatedAt});
   const events=[...runs.flatMap(r=>r.events.map((event:any)=>({event,run:r}))),...(stale?[{event:stale,run:null}]:[])];
   const count=(key:'setups'|'rejected')=>runs.reduce((n,r)=>n+r.result[key].length,0);
   const policy=await alarmPolicy(client,instrument),blocked=policy.decide(evaluatedAt);
   if(dry)return {dry:true,evaluatedAt,asOf,alarmEnabled:policy.enabled,alarmWindows:policy.windows,blocked,
-    alarmWindowProbes:Object.fromEntries(probes.map(p=>[`${berlinDateStrFor(p)} ${formatBerlinTime(p)}`,policy.decide(p)??'senden'])),runtimeMs:Math.round(performance.now()-started),calcMs,lsReaction:lsReaction&&{rows:lsReaction.rows,evaluated:lsReaction.evaluated,pending:lsReaction.pending,passed:lsReaction.setups.length},lsSelection:lsSelection&&{cached:lsSelection.cached,built:lsSelection.built},bars:{m1:m1.length,m5:m5.length,h1:h1.length,h4:h4.length,
+    alarmWindowProbes:Object.fromEntries(probes.map(p=>[`${berlinDateStrFor(p)} ${formatBerlinTime(p)}`,policy.decide(p)??'senden'])),runtimeMs:Math.round(performance.now()-started),calcMs,lsReaction:lsReaction&&{rows:lsReaction.rows,evaluated:lsReaction.evaluated,pending:lsReaction.pending,passed:lsReaction.setups.length},lsSelection:lsSelection&&{cached:lsSelection.cached,built:lsSelection.built},coupling:couplingInfo,bars:{m1:m1.length,m5:m5.length,h1:h1.length,h4:h4.length,
     liveM1:input.m1Candles.length,liveM5:input.m5Candles.length},lastM1:m1.at(-1)?.time??null,
     poiTypes:Object.fromEntries(poiTypes.map(({poiType,guardrails})=>{const r=runs.find(x=>x.poiType===poiType);
       return [poiType,{guardrails,entryRuleNow:dobEntryRule(guardrails,evaluatedAt),setups:r?.result.setups.length??null,rejected:r?.result.rejected.length??null,
@@ -197,7 +240,7 @@ async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dr
     runtime_ms:Math.round(performance.now()-started),calc_ms:calcMs,setups:count('setups'),rejected:count('rejected'),skipped:null,error:null,
     // Heutige Kandidaten fürs DOB-Watcher-Panel; außerhalb 02–22 Uhr bleibt der letzte Stand stehen.
     candidates:dobWatcherCandidates(runs,asOf,instrument)});
-  return {evaluatedAt,calcMs,lsSelection:lsSelection&&{cached:lsSelection.cached,built:lsSelection.built,saved:lsSaved},poiTypes:runs.map(r=>r.poiType),setups:count('setups'),events:events.length,delivered};
+  return {evaluatedAt,calcMs,lsSelection:lsSelection&&{cached:lsSelection.cached,built:lsSelection.built,saved:lsSaved},coupling:couplingInfo&&{...couplingInfo,saved:lsSaved},poiTypes:runs.map(r=>r.poiType),setups:count('setups'),events:events.length,delivered};
 }
 
 // Fehler im Lauf: Herzschlag mit Fehler und ein Hinweis je Stunde, statt still zu schweigen.
