@@ -32,7 +32,7 @@ function rulesFor(cand,pair,dir,holdEnd,{tick,atrBefore,maxOb1Seconds,maxR3Atr})
  // R3 nur Messung: LS-Extrem bis zur nächsten Kante von OB2, in M5-ATR(14) vor der Sweep-Kerze.
  const distance=Number.isFinite(extreme)?Math.max(0,dir===1?extreme-ob2.top:ob2.bottom-extreme):null,atr=atrBefore(touch);
  const multiple=distance!=null&&atr?Math.round(distance/atr*100)/100:null;
- // R3 als Filter nur mit Laufoption (v3c: 4 ATR, Philip zu XAU 14.10. 5,5 ATR „ich würde da im Leben nimmer shorten“); ohne ATR kein Urteil.
+ // R3 als Filter nur mit Laufoption (v3c: 4 ATR, Philip zu XAU Short 16.10. 19:03, 5,5 ATR „ich würde da im Leben nimmer shorten“); ohne ATR kein Urteil.
  const r3={distance:distance==null?null:Math.round(distance/tick)*tick,atr,multiple,passed:!Number.isFinite(maxR3Atr)||multiple==null||multiple<=maxR3Atr};
  const ref=cand.reaction.reactionOb,r4side=[sideOf(ob1,ref,dir,tick),sideOf(ob2,ref,dir,tick)];
  const r4={passed:!r4side.includes('against'),ob1:r4side[0],ob2:r4side[1]};
