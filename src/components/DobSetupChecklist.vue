@@ -15,7 +15,7 @@ const props = defineProps({
 });
 defineEmits(["close"]);
 const { element: scrollElement, rememberScroll } = usePreservedScroll();
-const { pair, config, blockStats, status } = useDobTradePair(toRef(props, "dobTrade"));
+const { pair, m5, config, blockStats, status } = useDobTradePair(toRef(props, "dobTrade"));
 
 const statuses = {
   found: { label: "Gegenargument gefunden", symbol: "×" },
@@ -30,7 +30,7 @@ const pairStates = {
   error: { label: "Nachrechnen fehlgeschlagen", symbol: "!" },
 };
 const checks = computed(() => props.dobTrade
-  ? dobSetupChecklistSections({ row: props.dobTrade, pair: pair.value, config: config.value, blockStats: blockStats.value })
+  ? dobSetupChecklistSections({ row: props.dobTrade, pair: pair.value, m5: m5.value, config: config.value, blockStats: blockStats.value })
     .map(check => ({ ...check, ...statuses[check.status] }))
   : []);
 const heading = computed(() => props.dobTrade

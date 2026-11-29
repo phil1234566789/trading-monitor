@@ -15,12 +15,14 @@ it('POI kompakt: alle Level ältestes zuerst mit Alter bis zur Sweep-Kerze, daru
  const long={...row,direction:'long',features:{...row.features,poi_ls_price:3719.76,poi_ls_touched_time:1795056900,poi_ls_count:3,
   poi_ls_levels:[{price:3719.76,pivotTime:1795030500,sourceKind:'liquidity'},{price:3722.88,pivotTime:1795038600,sourceKind:'liquidity'},
    {price:3719.87,pivotTime:1795032000,sourceKind:'orderBlock'}],poi_coupling:{r1:{extreme:3693.43}}}};
- const {poi}=byKey(dobSetupChecklistSections({row:long}));
+ const m5=[{time:1795056900,high:3724.24,low:3704.56},{time:1795057800,high:3704.35,low:3693.43}];
+ const {poi}=byKey(dobSetupChecklistSections({row:long,m5}));
  expect(poi.grid).toEqual([
   ['LQ-Level','3.719,76','M5-Pivot','2026-11-18 20:35','(Alter 7,3 h)'],
   ['LQ-Level','3.719,87','OB-Kante','2026-11-18 21:00','(Alter 6,9 h)'],
   ['LQ-Level','3.722,88','M5-Pivot','2026-11-18 22:50','(Alter 5,1 h)'],
-  ['LS-Level','3.693,43','','2026-11-19 03:55','']]);
+  ['LS-Level','3.693,43','','04:10','']]);
+ expect(byKey(dobSetupChecklistSections({row:long})).poi.grid.at(-1)[3]).toBe('');
  expect(poi.lines).toEqual([]);
  expect(poi.frames.map(f=>f.label)).toEqual(['Umkehr-OB nach dem Sweep (13:10)']);
 });

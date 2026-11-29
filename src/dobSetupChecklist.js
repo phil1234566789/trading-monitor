@@ -14,17 +14,23 @@ const COUNTER_DOB={none:'Kein Gegen-DOB seit dem POI-Retest.',dead:'Toter Gegen-
 const hours=sec=>`${(sec/3600).toLocaleString('de-DE',{maximumFractionDigits:1})} h`;
 const frame=(ob,dir,label)=>({ob:{dir,top:ob.top,bottom:ob.bottom,startTime:ob.startTime},label});
 
-function poiSection(row,dir){
+// Erste M5-Kerze ab der Sweep-Kerze, deren Docht das Sweep-Extrem bildet (dir -1 = Short-OBs, also Hoch; 1 = Long, Tief).
+function extremeTime(m5,touch,extreme,dir){
+ const c=m5?.find(c=>c.time>=touch&&Math.abs((dir===-1?c.high:c.low)-extreme)<1e-9);
+ return c?formatBerlinTime(c.time):null;
+}
+
+function poiSection(row,dir,m5){
  const f=row.features??{},price=v=>dobPrice(v,row.instrument);
  const zone=Number.isFinite(row.poi_zone_top)?{top:row.poi_zone_top,bottom:row.poi_zone_bottom,startTime:row.poi_zone_start}:null;
  // Lauf v3: der LS, dessen Sweep den DOB erzeugt hat (dobLqSweepCoupling.js), keine LS-Reaktion-Zeile. Kompakt als Tabelle (Philip:
  // „zu viel Text“): alle Level der Sweep-Kerze, ältestes zuerst, Alter bis zur Sweep-Kerze; darunter das LS-Level = Sweep-Extrem (R1)
- // mit der Zeit der Sweep-Kerze. grid-Zeilen haben gleich viele Zellen, damit die Spalten bündig stehen.
+ // mit der Zeit der M5-Kerze, die es bildet (m5 aus useDobTradePair; bis dahin leer). grid-Zeilen haben gleich viele Zellen, damit die Spalten bündig stehen.
  if(row.poi_kind==='ts11'&&f.poi_trade_setup_id==null&&Number.isFinite(f.poi_ls_price)){
   const touch=f.poi_ls_touched_time,extreme=f.poi_coupling?.r1?.extreme;
   const levels=[...(f.poi_ls_levels??[{price:f.poi_ls_price,pivotTime:f.poi_ls_pivot_time,sourceKind:'liquidity'}])].sort((a,b)=>a.pivotTime-b.pivotTime);
   return {status:'passed',lines:[],grid:[...levels.map(l=>['LQ-Level',price(l.price),SOURCE_KIND[l.sourceKind]??l.sourceKind,formatDatedTime(l.pivotTime),
-    `(Alter ${hours(touch-l.pivotTime)})`]),...(Number.isFinite(extreme)?[['LS-Level',price(extreme),'',formatDatedTime(touch),'']]:[])],
+    `(Alter ${hours(touch-l.pivotTime)})`]),...(Number.isFinite(extreme)?[['LS-Level',price(extreme),'',extremeTime(m5,touch,extreme,dir)??'','']]:[])],
    frames:zone?[frame(zone,dir,`Umkehr-OB nach dem Sweep (${formatBerlinTime(zone.startTime)})`)]:[]};
  }
  return {status:row.poi_kind?'passed':'unknown',lines:[dobPoiLabel(row)],frames:zone?[frame(zone,dir,`POI-Zone (${formatBerlinTime(zone.startTime)})`)]:[]};
@@ -69,9 +75,9 @@ function entrySection(row,pair){
   `SL ${price(row.stop_price)}${stop}.`],frames:[]};
 }
 
-export function dobSetupChecklistSections({row,pair=null,config=null,blockStats=null}){
+export function dobSetupChecklistSections({row,pair=null,config=null,blockStats=null,m5=null}){
  const dir=row.direction==='short'?-1:1;
- return [['poi','POI',poiSection(row,dir)],['dob','DOB',dobSection(row,pair,dir)],['targets','Targets',targetSection(row,config,blockStats)],
+ return [['poi','POI',poiSection(row,dir,m5)],['dob','DOB',dobSection(row,pair,dir)],['targets','Targets',targetSection(row,config,blockStats)],
   ['antiConfluences','Anti-Confluences',antiSection(row,config)],['entry','Entry',entrySection(row,pair)]]
   .map(([key,title,s],i)=>({key,title,letter:String.fromCharCode(65+i),...s}));
 }
