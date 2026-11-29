@@ -89,7 +89,7 @@ try {
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles, htfObCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
     { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS },
     { dobLsReactionFromRow, dobLqMatchRank }, { fetchAllRows }, { lsReactionRowVerdicts, LS_REACTION_VERSION }, { createDobSwingStopGate }, { SL_ALGO_V1, SL_ALGO_POI_TYPES }, { dobIntradayOutcome },
-    { createLiquiditySweepSelector }, { dobCounterImpulse }, { dobCounterLs }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
+    { createLiquiditySweepSelector }, { createDobCounterImpulseGate }, { dobCounterLs }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
       '/src/doubleOrderBlockOutcome.js', '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
       '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js'].map(load));
   const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js'].map(load));
@@ -154,10 +154,9 @@ try {
 
   // v3d-Merkmale (Gegenimpuls, Gegen-LS), Schlüssel in src/dobTradeFeatures.js. Gegenimpuls: M5 ab 3 Tagen vor OB2 (≥ 1 Tag Vorlauf auch
   // über das Wochenende), H1-ATR wie R3 aus dem LQ-Algo.
-  const m5Times = m5Marked.map(c => c.time), m5From = sec => { let lo = 0, hi = m5Times.length; while (lo < hi) { const m = (lo + hi) >> 1; if (m5Times[m] < sec) lo = m + 1; else hi = m; } return lo; };
+  let counterImpulseGate;
   const counterFeatures = t => dobCounterFeatures({
-    counterImpulse: dobCounterImpulse({ m5: m5Marked.slice(m5From(t.chart.secondOrderBlockStart - 3 * 86400), m5From(t.entryTime)), direction: t.direction,
-      ob2Start: t.chart.secondOrderBlockStart, entryTime: t.entryTime, entryPrice: t.entryPrice, h1Atr: liquiditySweepSelector.h1AtrBefore(t.entryTime) }),
+    counterImpulse: (counterImpulseGate ??= createDobCounterImpulseGate({ m5Marked, h1AtrBefore: liquiditySweepSelector.h1AtrBefore }))({ ...t, ob2Start: t.chart.secondOrderBlockStart }),
     counterLs: dobCounterLs({ select: liquiditySweepSelector, direction: t.direction,
       ob1: { startTime: t.chart.firstOrderBlockStart, recognizedAt: t.chart.firstOrderBlockKnown, ...t.chart.firstOrderBlock } }) });
   const rows = unique.map(t => ({ id: `${RUN_ID}:${t.id}`, run_id: RUN_ID, instrument: SYMBOL,

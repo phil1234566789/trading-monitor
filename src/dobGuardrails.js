@@ -23,7 +23,7 @@ export const DOB_COUNTER_DOB_DEFAULT_MODE='live_block_dead_5r';
 // 3of5 = mind. 3 der letzten 5; off = aus (Default, damit ohne Konfig nichts wegfällt).
 export const DOB_COUNTER_CANDLES_MODES=['off','3of3','3of5'];
 // counterImpulse (Gegenimpuls vor dem Entry, src/dobCounterImpulse.js): sperrt ab atr H1-ATR Gegenbewegung, mit noPivot nur ohne
-// Zwischen-P5. enabled:false behält die Schwelle. Merkmal gibt es erst ab v3d und (noch) nicht im Watcher: dort sperrt es nicht.
+// Zwischen-P5. enabled:false behält die Schwelle. Merkmal ab Lauf v3d und im Watcher (createDobCounterImpulseGate).
 export const DOB_COUNTER_IMPULSE_DEFAULT=Object.freeze({enabled:false,atr:2,noPivot:true});
 // poiMatchMode (nur POI-Art LQ-Sweep): schwächste Verbindung LS-Reaktion ↔ DOB, die noch zählt; edge = gleiche Kante (Philips Regel),
 // overlap/adjacent zeigen in der Statistik, ob auch Überlappung bzw. knapp daneben trägt. alarmEnabled: Alarme dieser POI-Art

@@ -3,6 +3,7 @@
 // den Entry, von dort bis zum Entry-Preis. Philip: „Longen wir, obwohl der letzte Pivot total weit oben ist … keine Struktur,
 // sondern impulsiv“ → Kandidaten (A) lastP5H1Atr ≥ 2, (B) distH1Atr ≥ 2 ohne Zwischen-P5. Messung: analysis/dob-setup/lab-counter-move-2026.json.
 import { detectLiquidityLevels } from './liquidityDetection.js';
+import { closedHourAtrResolver, candlesInWindow } from './atr.js';
 
 // m5: nach Zeit sortiert, mit markIgnoredCandles markiert; ignored-Kerzen zählen wie bei den Fraktalen nicht (Spread-Hour-Dochte).
 // Die Reihe sollte ≥ 1 Tag vor OB2 beginnen, damit das letzte P5-Gegen-Pivot auch vor OB2 liegen darf.
@@ -30,4 +31,13 @@ export function dobCounterImpulse({ m5, direction, ob2Start, entryTime, entryPri
     lastP5H1Atr: lastP5 ? (long ? lastP5.price - entryPrice : entryPrice - lastP5.price) / h1Atr : null,
     er: path ? dist / path : 1,
   };
+}
+
+// Gate für Lauf und Watcher (setup → Merkmal): M5 ab 3 Tagen vor OB2 (Vorlauf fürs letzte P5, auch übers Wochenende) bis zum Entry.
+// h1AtrBefore: der Lauf reicht den LQ-Algo-Resolver durch (wie R3); ohne ihn H1-ATR aus denselben M5 ohne ignored. Der Watcher hat
+// nur ~3 Tage M5: Wilder-Vorlauf ~60 H1, Abweichung zum Jahreslauf ~1 %. ponytail: reicht für eine Schwelle in 0,1er Schritten.
+export function createDobCounterImpulseGate({ m5Marked, h1AtrBefore }) {
+  const atrBefore = h1AtrBefore ?? closedHourAtrResolver(m5Marked.filter(c => !c.ignored), 14);
+  return setup => setup.entryTime == null ? null : dobCounterImpulse({ m5: candlesInWindow(m5Marked, setup.ob2Start - 3 * 86400, setup.entryTime),
+    direction: setup.direction, ob2Start: setup.ob2Start, entryTime: setup.entryTime, entryPrice: setup.entryPrice, h1Atr: atrBefore(setup.entryTime) });
 }

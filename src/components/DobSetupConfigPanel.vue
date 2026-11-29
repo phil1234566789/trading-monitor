@@ -144,7 +144,6 @@ const ruleImpacts=computed(()=>{
         <input type="number" min="0.1" step="0.1" class="atr" :value="draft.counterImpulse.atr" aria-label="Gegenimpuls-Schwelle in H1-ATR" @change="e=>{const v=Number(e.target.value);if(v>0)draft.counterImpulse.atr=v;else e.target.value=draft.counterImpulse.atr;}"> H1-ATR
         <label><input type="checkbox" v-model="draft.counterImpulse.noPivot"> nur ohne Zwischen-Pivot (M5 P5)</label>
         <span v-for="(s,i) in impulseImpacts" :key="i" class="impact" :title="`Erlaubte Trades nach Konfig ${i?'mit':'ohne'} dieser Sperre`">{{ i?'an':'aus' }}: WR {{ dobPct(s.winrate) }} · Max-DD {{ s.maxDd }} R · {{ dobSignedR(s.sumR) }} R · n {{ s.success+s.loss }}</span>
-        <p class="note">Wirkt in Statistik und Vorschau; der Watcher rechnet den Gegenimpuls noch nicht.</p>
       </fieldset>
       <fieldset v-if="partialLevels.length"><legend>Teilprofit (Rest bis zum Konfig-TP; TP ≤ Stufe: alles beim TP)</legend>
         <label v-for="(atR,i) in partialOptions" :key="String(atR)"><input type="radio" name="partialAtR" :value="atR" v-model="draft.partialAtR">

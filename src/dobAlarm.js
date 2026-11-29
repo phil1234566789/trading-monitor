@@ -17,14 +17,14 @@ export const DOB_ALARM_FRESH_SECONDS=15*60;
 export const DOB_STALE_SECONDS=5*60;
 const ENTERED=new Set(['entry','win','loss','ambiguous','unknown']);
 // Sperren aus dob_guardrails: gesperrte Fälle kommen ins Protokoll (dob_alarm_events.guardrail), aber nicht als normaler Alarm.
-const GUARDRAILS=new Set(['blockedMonth','blockedZoneAge','blockedEntryHour','counterDob','counterCandles']);
+const GUARDRAILS=new Set(['blockedMonth','blockedZoneAge','blockedEntryHour','counterDob','counterCandles','counterImpulse']);
 // Q23 (Philip): jede Konfig-Sperre beim Entry als ⛔ mit Grund und Statistik der Sperre, damit er dort nicht von Hand tradet.
 // 'warn' = ⛔-Alarm „kein Trade“, 'none' = nur Protokoll.
 export const DOB_BLOCKED_ENTRY_ALARM='warn';
 // v3: Entry trotz Gegen-DOB seit POI-Retest → 'warn' = „⛔ Gegen-DOB seit Retest, kein Trade“, 'none' = nur Protokoll.
 export const DOB_COUNTER_DOB_ALARM='warn';
 export const DOB_COUNTER_CANDLES_ALARM='warn';
-const WARN_TEXT={blockedEntryHour:'Entry in Sperrzeit',counterDob:'Gegen-DOB seit Retest, Entry',counterCandles:'3 Gegenkerzen vor Entry',
+const WARN_TEXT={blockedEntryHour:'Entry in Sperrzeit',counterDob:'Gegen-DOB seit Retest, Entry',counterCandles:'3 Gegenkerzen vor Entry',counterImpulse:'Gegenimpuls vor Entry',
  blockedMonth:'Monat gesperrt, Entry',blockedZoneAge:'POI-Zone jünger als das Mindestalter, Entry'};
 const clock=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 // Sperrzeit mit Fenster („Entry in Sperrzeit 10:30–12:00“), sonst der feste Text.
@@ -99,7 +99,7 @@ export function dobAlarmEvents(result,evaluatedAt,{blockedEntryAlarm=DOB_BLOCKED
    // Ein Entry = ein Alarm (dobEntryKey, ohne SL): von mehreren Paaren mit demselben Entry gewinnt das erlaubte, unter gleich erlaubten der
    // hintere OB2 (dobBackOb2), wie im Lauf.
    const id=key(`entry:${instrument}:${dobEntryKey(s)}`),prev=events.get(id);
-   const warn=({blockedEntryHour:blockedEntryAlarm,blockedMonth:blockedEntryAlarm,blockedZoneAge:blockedEntryAlarm,counterDob:counterDobAlarm,counterCandles:counterCandlesAlarm})[guardrail]==='warn';
+   const warn=({blockedEntryHour:blockedEntryAlarm,blockedMonth:blockedEntryAlarm,blockedZoneAge:blockedEntryAlarm,counterDob:counterDobAlarm,counterCandles:counterCandlesAlarm,counterImpulse:counterCandlesAlarm})[guardrail]==='warn';
    const kept=entryCarrier.get(id);
    if(!prev||(!prev.guardrail===!guardrail&&kept.stopPrice!==s.stopPrice&&dobBackOb2(kept,s)===s)){entryCarrier.set(id,s);events.set(id,{id,poiType,phase:'entry',setupId:s.id,instrument,direction:s.direction,signalAt:s.entryTime,guardrail,suppressed:!!guardrail&&!warn,
     text:[warn?`⛔ DOB ${instrument} ${side(s.direction)} · ${dobWarnText(guardrail,guardrails,s.entryTime)} ${formatBerlinTime(s.entryTime)}, kein Trade${guardrails?dobBlockStatsText(blockStats,dobBlockKey(guardrails,guardrail,s.entryTime)):''}`

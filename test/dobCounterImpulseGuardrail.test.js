@@ -27,3 +27,19 @@ describe('dobMaxDrawdown',()=>{
  it('Peak bis Tal in Entry-Reihenfolge, Start bei 0',()=>
   expect(dobMaxDrawdown([{time:3,r:-1},{time:1,r:2},{time:2,r:-1},{time:4,r:-1},{time:5,r:2}])).toBe(3));
 });
+
+import {createDobCounterImpulseGate,dobCounterImpulse} from '../src/dobCounterImpulse.js';
+import {closedHourAtrResolver} from '../src/atr.js';
+describe('createDobCounterImpulseGate',()=>{
+ // Short nach Abverkauf: Tief bei 90 nach OB2, Entry bei 100 → Gegenbewegung 10.
+ const m5=Array.from({length:600},(_,i)=>{const time=1e6+i*300,p=i<300?100:i<400?100-(i-300)*0.1:90+(i-400)*0.05;
+  return {time,open:p,high:p+0.5,low:p-0.5,close:p};});
+ const setup={direction:'short',entryTime:1e6+600*300,entryPrice:100,ob2Start:1e6+290*300};
+ it('gleich dem direkten Aufruf, ATR aus denselben M5 ohne ignored',()=>{
+  const direct=dobCounterImpulse({m5:m5.filter(c=>c.time>=setup.ob2Start-3*86400&&c.time<setup.entryTime),direction:'short',ob2Start:setup.ob2Start,
+   entryTime:setup.entryTime,entryPrice:100,h1Atr:closedHourAtrResolver(m5,14)(setup.entryTime)});
+  expect(createDobCounterImpulseGate({m5Marked:m5})(setup)).toEqual(direct);
+  expect(direct.distH1Atr).toBeGreaterThan(0);
+ });
+ it('ohne Entry kein Merkmal',()=>expect(createDobCounterImpulseGate({m5Marked:m5})({...setup,entryTime:null})).toBeNull());
+});
