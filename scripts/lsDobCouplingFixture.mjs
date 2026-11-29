@@ -1,5 +1,5 @@
 // Baut test/fixtures/ls-sweep-selection/ls-dob-coupling.json für die Spec der LS-DOB-Kopplung v3 (Pin 843, Prüffälle XAU 19.11. und
-// GBP 20.11. aus dem Pseudochart-Tab „POI ↔ DOB Kopplung“). Kerzen aus dem Lauf-Cache (.debug/dob-setup), OB-Geometrie aus detectSetupObs.
+// GBP 20.11. aus dem Pseudochart-Tab „POI ↔ DOB Kopplung“, Pin 844). Kerzen aus dem Lauf-Cache (.debug/dob-setup), OB-Geometrie aus detectSetupObs.
 import {readFileSync,writeFileSync} from 'node:fs';
 import {detectSetupObs} from '../src/tradeSetup.js';
 import {obMinimum} from '../src/instrumentConfig.js';
@@ -11,6 +11,8 @@ const CASES=[
  {key:'pin843',instrument:'XAUUSD',dir:1,ob1:1794841500,ob2:1794842400,entryTime:1794849720},
  {key:'xau1911',instrument:'XAUUSD',dir:1,ob1:1795056000,ob2:1795068000,entryTime:1795069440},
  {key:'gbp2011',instrument:'GBPUSD',dir:1,ob1:1795161300,ob2:1795168200,entryTime:1795174440},
+ // Pin 844: Long 19.11. am TS1.1 #55608 (LS-Reaktion unknown/innerTrendUnknown), darf kein LQ-Sweep-DOB werden.
+ {key:'pin844',instrument:'XAUUSD',dir:-1,ob1:1795060800,ob2:1795064700,entryTime:1795080780},
 ];
 const row=c=>[c.time,c.open,c.high,c.low,c.close],sessions={},cases=[];
 for(const c of CASES){

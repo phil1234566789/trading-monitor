@@ -24,7 +24,7 @@ describe('LS-DOB-Kopplung kausal (v3)',()=>{
  it('Pin 843 (XAU Short 16.11.): DOB gehört zum LS 3.887,65, Sweep 15:45',()=>{
   const {poi,reason}=couple('pin843');
   expect(reason).toBeNull();
-  expect(poi).toMatchObject({kind:'ts11',lsSource:'causal',lsPrice:3887.65});
+  expect(poi).toMatchObject({kind:'ts11',lsSource:'causal',lsPrice:3887.65,lsReaction:{status:'passed'}});
   expect(berlin(poi.lsTouchedTime)).toBe('16.11., 15:45');
   // R2: OB1 16:05 liegt 20 min nach der Sweep-Kerze 15:45.
   expect(poi.coupling).toMatchObject({r1:{passed:true,extreme:3888.89},r2:{passed:true,minutes:20},r5:{passed:true},r4:{passed:true,ob1:'same'}});
@@ -34,6 +34,12 @@ describe('LS-DOB-Kopplung kausal (v3)',()=>{
   const {poi,reason}=couple('xau1911');
   expect(poi).toBeNull();
   expect(reason).toBe('noCausalSweep');
+ });
+ it('Pin 844 (XAU Long 19.11., TS1.1 #55608): LS-Reaktion nicht „passed“, also kein LQ-Sweep-DOB OB1 05:00 / OB2 06:05',()=>{
+  const {poi,reason,lsReaction}=couple('pin844');
+  expect(poi).toBeNull();
+  expect(reason).toBe('lsReactionNotPassed');
+  expect(lsReaction).toEqual({status:'unknown',reason:'innerTrendUnknown'});
  });
  it('GBP 20.11. (OB1 08:55, OB2 10:50): hängt nicht an LS 1,31084, kein DOB-OB über dem Umkehr-OB',()=>{
   const {poi}=couple('gbp2011');
@@ -46,5 +52,22 @@ describe('LS-DOB-Kopplung kausal (v3)',()=>{
    .toBe('LS 3.870,80 · Sweep 12:45 · 6 Level gesweept');
   expect(dobLsReactionLabel({tradeSetupId:null,instrument:'XAUUSD',lsPrice:3887.65,lsTouchedTime:1794840300,lsCount:1})).toBe('LS 3.887,65 · Sweep 15:45');
   expect(dobLsReactionLabel({tradeSetupId:50327,match:'edge',lsCount:2})).toBe('LS-Reaktion #50327 · Kante · 2 Level gesweept');
+ });
+});
+
+// Invariante (Philip: „DOB-Setup = TS1.1 + DOB, TS1.1 hat LS-Reaktion im Bauch“): kein LQ-Sweep-DOB ohne LS-Reaktion „passed“; jeder
+// gekoppelte POI trägt sein Urteil. Kandidat und Paar sind konstruiert, damit R1–R5 bestehen und nur das Urteil entscheidet.
+describe('Invariante TS1.1 + DOB',()=>{
+ const touch=1794840300,reaction={status:'in',reactionOb:{top:10,bottom:9,startTime:touch+1200},extreme:{price:11},extremeBrokenAt:null};
+ const cand={dir:1,touchTime:touch,reaction,levels:[{price:10.5,pivotTime:touch-7200}],primary:{price:10.5,pivotTime:touch-7200},lsCount:1,pivotLevels:[]};
+ const pair={direction:'short',firstOrderBlock:{startTime:touch+1200,top:10,bottom:9},secondOrderBlock:{startTime:touch+2100,top:9.5,bottom:8.8,recognizedAt:touch+2700},recognizedAt:touch+5000};
+ const selector=status=>Object.assign(()=>null,{candidates:function*(){yield cand;},m5AtrBefore:()=>1,
+  lsReactionVerdict:()=>({status,reason:status==='passed'?'currentTrendDirection':'innerTrendUnknown',sourceKnownAt:touch+1800})});
+ const couple=status=>lqSweepPoi({instrument:'XAUUSD',poiOptions:{coupling:'causal'},liquiditySweepSelector:selector(status)})(pair,{entryTime:touch+5000});
+ it.each(['unknown','unmet'])('LS-Reaktion %s koppelt nicht',status=>{
+  expect(couple(status)).toMatchObject({poi:null,reason:'lsReactionNotPassed'});
+ });
+ it('nur „passed“ koppelt, und der POI trägt das Urteil',()=>{
+  expect(couple('passed').poi).toMatchObject({kind:'ts11',lsReaction:{status:'passed'}});
  });
 });
