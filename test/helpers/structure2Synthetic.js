@@ -37,16 +37,3 @@ export const mirrorPts = pts => pts.map(([x, y, ...r]) => [x, 100 - y, ...r]);
 export const mirrorExtra = extra => extra.map(([x, o, h, l, c]) => [x, 100 - o, 100 - l, 100 - h, 100 - c]);
 const MIRROR = { up: 'down', down: 'up' };
 export const mirrorPhase = p => MIRROR[p] ?? p;
-
-// H1 aus M5 aggregieren, damit beide Ebenen dieselben Kerzen sehen (wie im echten Chart).
-export function aggregate(candles, barSec) {
-  const out = [];
-  for (const c of candles) {
-    const t = Math.floor(c.time / barSec) * barSec;
-    const last = out.at(-1);
-    if (last?.time === t) {
-      last.high = Math.max(last.high, c.high); last.low = Math.min(last.low, c.low); last.close = c.close;
-    } else out.push({ time: t, open: c.open, high: c.high, low: c.low, close: c.close });
-  }
-  return out;
-}

@@ -3,11 +3,11 @@
 // Sonst sähe Replay/DOB rückwirkende Umfärbungen aus der Zukunft. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, phaseAt, structureContext } from '../src/structure2/index.js';
+import { analyzeChain, phaseAt, structureContext } from '../src/structure2/structure2.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-10-16.json', import.meta.url)));
 const B = s => Date.parse(s) / 1000;
-const BAR_SEC = { '1D': 86400, '4h': 14400, '1h': 3600, '5m': 300 };
+const BAR_SEC = { '1D': 86400, '4h': 14400, '1h': 3600, '15m': 900, '5m': 300 };
 
 // Ein D1-Pivot (Fraktal 2/2) steht erst nach Schluss der zweiten D1-Kerze danach fest.
 function pivotKnownAt(p) {
@@ -16,7 +16,7 @@ function pivotKnownAt(p) {
 }
 
 function truncate(t) {
-  const out = { pivots1D: d.pivots1D.filter(p => pivotKnownAt(p) <= t) };
+  const out = { instrument: d.instrument, pivots1D: d.pivots1D.filter(p => pivotKnownAt(p) <= t) };
   for (const [bar, sec] of Object.entries(BAR_SEC)) out[bar] = d[bar].filter(c => c.time + sec <= t);
   return out;
 }

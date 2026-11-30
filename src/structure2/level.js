@@ -1,0 +1,195 @@
+// Struktur 2.0: eine Ebene (D1, 4H, 1H, M15 oder M5) nach marktstruktur.md, CHoCH-Abschnitt.
+// Ergebnis ist eine Liste von Phasen-Einträgen mit knownAt: Ein rückwirkender Eintrag färbt ältere
+// Zeit um, ohne den früheren Stand zu löschen. So bleibt jede Abfrage as-of (Replay, DOB).
+import { BAR_SEC, findFractals, pivotsFromTable } from './pivots.js';
+import { wilderAtrValues } from '../atr.js';
+
+export const NAME = { 1: 'up', [-1]: 'down' };
+export const DIR = { up: 1, down: -1 };
+const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
+const typOf = d => (d > 0 ? 'high' : 'low');
+
+export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {}) {
+  const sec = BAR_SEC[tf];
+  const atr = wilderAtrValues(candles);
+  // D1-Tabelle = Williams-Periode 4, also erst 4 Kerzen später bekannt.
+  const pivots = table ? pivotsFromTable(table, candles, sec, 4) : findFractals(candles, sec, 2);
+  const queue = [...pivots].filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit);
+  const records = [], events = [], seq = [], konsolIntervals = [];
+  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity };
+  let T = 0;
+
+  const lastOf = typ => { for (let i = seq.length - 1; i >= 0; i--) if (seq[i].typ === typ) return seq[i]; return null; };
+  const pv = p => (p ? { zeit: p.zeit, preis: p.preis } : null);
+  const rec = (von, phase, richtung, status) => records.push({
+    von, phase, richtung, status, knownAt: T, protected: pv(s.prot),
+    choch: phase === 'unbestaetigt' && s.choch ? { zeit: s.choch.zeit, extZeit: s.choch.ext.zeit } : null,
+  });
+  const emit = (von, phase, status = 'bestaetigt') => rec(von, phase, s.trend ? NAME[s.trend] : null, status);
+  // Rückwirkend umfärben; Konsolidierungen ab dem Ursprung bleiben stehen (D1 Juli: Korrektur erst ab ihrem Ende).
+  const retro = (segs, richtung) => {
+    for (const [von, phase] of segs) rec(von, phase, richtung, 'rueckwirkend');
+    const phaseAtT = t => segs.filter(([v]) => v <= t).at(-1)?.[1];
+    for (const k of konsolIntervals) {
+      if (k.bis !== undefined && k.bis <= segs[0][0]) continue;
+      rec(Math.max(k.von, segs[0][0]), 'konsolidierung', richtung, 'rueckwirkend');
+      if (k.bis !== undefined) rec(k.bis, phaseAtT(k.bis), richtung, 'rueckwirkend');
+    }
+  };
+  const event = (typ, zeit, preis, richtung, extra = {}) => events.push({ typ, zeit, preis, richtung, knownAt: T, ...extra });
+
+  function setExt(p) {
+    if (!s.trend || p.typ !== typOf(s.trend)) return;
+    if (!s.ext || s.ext.broken || beyond(p.preis, s.ext.preis, s.trend)) s.ext = { ...p, broken: false };
+  }
+
+  function addPivot(p) {
+    const last = seq.at(-1);
+    if (last && last.typ === p.typ) {
+      // Zwei gleichartige Pivots hintereinander: nur das extremere zählt.
+      if (!beyond(p.preis, last.preis, p.typ === 'high' ? 1 : -1)) return;
+      seq[seq.length - 1] = p;
+    } else seq.push(p);
+    setExt(p);
+    // Protected = das Gegen-Pivot, aus dem der letzte BOS kam; es steht oft erst nach dem BOS fest.
+    if (s.trend && s.phase !== 'unbestaetigt' && p.typ === typOf(-s.trend) && p.zeit < s.bosZeit
+      && (!s.prot || p.zeit > s.prot.zeit)) {
+      s.prot = p;
+      if (!s.konsol) emit(T - sec, s.phase);
+    }
+
+    if (s.konsol) {
+      s.konsol.hi = Math.max(s.konsol.hi, p.typ === 'high' ? p.preis : -Infinity);
+      s.konsol.lo = Math.min(s.konsol.lo, p.typ === 'low' ? p.preis : Infinity);
+    } else if (s.phase !== 'unbestaetigt') {
+      const prev = seq.length >= 3 ? seq[seq.length - 3] : null;
+      // „Gleich“ = innerhalb 0,25 × ATR der eigenen Ebene (Regler).
+      if (prev && Math.abs(p.preis - prev.preis) <= toleranz * (atr[p.idx] ?? 0)) {
+        const inside = seq.slice(seq.length - 3);
+        s.konsol = {
+          von: prev.zeit,
+          hi: Math.max(...inside.filter(x => x.typ === 'high').map(x => x.preis)),
+          lo: Math.min(...inside.filter(x => x.typ === 'low').map(x => x.preis)),
+        };
+        s.phase = 'konsolidierung';
+        emit(prev.zeit, 'konsolidierung', 'rueckwirkend');
+      }
+    }
+
+    if (s.phase === 'unbestaetigt') {
+      const d = s.trend, ch = s.choch;
+      // Schenkel-Extrem des CHoCH: Gegen-Pivots jenseits des gebrochenen Protected Pivots.
+      if (p.typ === typOf(-d) && p.zeit > ch.ext.zeit && beyond(p.preis, ch.level, -d)
+        && (!ch.leg || beyond(p.preis, ch.leg.preis, -d))) { ch.leg = p; ch.rueck = null; }
+      if (p.typ === typOf(d) && ch.leg && p.zeit > ch.leg.zeit) ch.rueck = p;
+    }
+  }
+
+  function bos(c, d) {
+    s.ext.broken = true; s.bosZeit = c.time;
+    s.prot = lastOf(typOf(-d));
+    s.phase = NAME[d];
+    event('bos', c.time, c.close, NAME[d]);
+    emit(c.time, NAME[d]);
+  }
+
+  function choch(c) {
+    const d = s.trend;
+    const ext = s.ext ?? lastOf(typOf(d));
+    s.choch = { zeit: c.time, ext, level: s.prot.preis, leg: null, rueck: null };
+    for (const p of seq) {
+      if (p.typ === typOf(-d) && p.zeit > ext.zeit && beyond(p.preis, s.prot.preis, -d)
+        && (!s.choch.leg || beyond(p.preis, s.choch.leg.preis, -d))) s.choch.leg = p;
+    }
+    s.phase = 'unbestaetigt';
+    event('choch', c.time, s.prot.preis, NAME[-d], { ext: pv(ext) });
+    emit(c.time, 'unbestaetigt');
+  }
+
+  function onClose(c) {
+    const x = c.close;
+    if (s.konsol) {
+      const b = x > s.konsol.hi ? 1 : x < s.konsol.lo ? -1 : 0;
+      if (!b) return;
+      // Rückwirkend endet die Konsolidierung am letzten Pivot darin, aus dem der Ausbruch startet.
+      const start = lastOf(typOf(-b));
+      konsolIntervals.push({ von: s.konsol.von, bis: start && start.zeit > s.konsol.von ? start.zeit : c.time });
+      s.konsol = null;
+      if (!s.trend) {
+        s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(lastOf(typOf(b)) ?? {}), broken: true }; s.bosZeit = c.time;
+        s.phase = NAME[b]; event('bos', c.time, x, NAME[b]); emit(c.time, NAME[b]);
+      } else if (b === s.trend) {
+        if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, b)) bos(c, b);
+        else { s.phase = NAME[b]; emit(c.time, NAME[b]); }
+      } else if (s.prot && beyond(x, s.prot.preis, b)) choch(c);
+      else { s.phase = 'korrektur'; emit(c.time, 'korrektur'); }
+      return;
+    }
+
+    if (!s.trend) {
+      const h = lastOf('high'), l = lastOf('low');
+      if (!h || !l) return;
+      const b = x > h.preis ? 1 : x < l.preis ? -1 : 0;
+      if (!b) return;
+      // Start: Ursprung ist das extremste Gegen-Pivot davor.
+      const origin = seq.filter(p => p.typ === typOf(-b)).reduce((a, p) => (beyond(a.preis, p.preis, b) ? p : a));
+      s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
+      event('bos', c.time, x, NAME[b]);
+      retro([[origin.zeit, NAME[b]]], NAME[b]);
+      return;
+    }
+
+    const d = s.trend;
+    if (s.phase === 'unbestaetigt') {
+      const ch = s.choch;
+      if (ch.leg && beyond(x, ch.leg.preis, -d)) {
+        // BOS hinter dem Extrem des CHoCH-Schenkels: Wechsel bestätigt, rückwirkend ab dem alten Extrem.
+        s.trend = -d; s.prot = ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
+        s.phase = NAME[-d]; s.choch = null;
+        event('bos', c.time, x, NAME[-d]);
+        retro([[ch.ext.zeit, NAME[-d]]], NAME[-d]);
+      } else if ((ch.rueck && beyond(x, ch.rueck.preis, d)) || beyond(x, ch.ext.preis, d)) {
+        // Rücklauf-Pivot bricht statt des Extrems: der Gegenschenkel war eine Korrektur, keine Fake-Phase.
+        const legZeit = ch.leg ? ch.leg.zeit : c.time;
+        s.prot = ch.leg ?? s.prot; s.phase = NAME[d]; s.choch = null;
+        retro([[ch.ext.zeit, 'korrektur'], [legZeit, NAME[d]]], NAME[d]);
+        if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, d)) bos(c, d);
+      }
+      return;
+    }
+
+    if (s.prot && beyond(x, s.prot.preis, -d)) return choch(c);
+    if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, d)) return bos(c, d);
+    if (s.phase === NAME[d]) {
+      // Korrektur: Schluss hinter dem letzten Gegenpivot des jüngsten Teilschenkels (nicht dem Protected).
+      const k = lastOf(typOf(-d));
+      if (k && s.prot && k.zeit > s.prot.zeit && beyond(x, k.preis, -d)) { s.phase = 'korrektur'; emit(c.time, 'korrektur'); }
+    }
+    // LQ-Sweep: Docht hinter dem letzten Pivot, Schluss davor. Ereignis, keine Phase.
+    const h = lastOf('high'), l = lastOf('low');
+    if (h && c.high > h.preis && x <= h.preis) event('sweep', c.time, h.preis, 'down');
+    if (l && c.low < l.preis && x >= l.preis) event('sweep', c.time, l.preis, 'up');
+  }
+
+  let qi = 0;
+  for (const c of candles) {
+    T = c.time + sec;
+    while (qi < queue.length && queue[qi].knownAt <= T) addPivot(queue[qi++]);
+    onClose(c);
+  }
+  return { tf, sec, candles, atr, pivots, segments: records, events };
+}
+
+// Phase einer Ebene allein (ohne Kind-Ebene): jüngster bekannter Eintrag, der t abdeckt.
+export function ownPhaseAt(level, t, asOf = Infinity) {
+  const r = level.segments;
+  let best = null;
+  for (let i = r.length - 1; i >= 0; i--) {
+    const x = r[i];
+    if (x.knownAt > asOf) continue;
+    if (best && x.knownAt < best.knownAt) break;
+    if (x.von <= t && (!best || x.von > best.von)) best = x;
+  }
+  if (!best) return { phase: null, richtung: null, status: null, quelle: level.tf, protected: null };
+  return { phase: best.phase, richtung: best.richtung, status: best.status, quelle: level.tf, protected: best.protected, choch: best.choch };
+}

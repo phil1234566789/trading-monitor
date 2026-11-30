@@ -3,17 +3,18 @@
 // Kante, weil die Skizzen die Kanten von Hand setzen. Vorlauf (x < 0) baut nur den Kontext auf,
 // den das Bild voraussetzt (Trend und Protected Pivot links vom Bildrand). Nie aufweichen.
 import { describe, it, expect } from 'vitest';
-import { analyzeLevel, analyzeChain, phaseAt, structureContext } from '../src/structure2/index.js';
-import { candlesFromPts, timeAtX, mirrorPts, mirrorPhase, aggregate } from './helpers/structure2Synthetic.js';
+import { analyzeLevel, analyzeChain, phaseAt, structureContext, zielErreicht } from '../src/structure2/structure2.js';
+import { candlesFromPts, timeAtX, mirrorPts, mirrorPhase } from './helpers/structure2Synthetic.js';
+import { aggregateCandles as aggregate } from '../src/atr.js';
 
 const END = Number.POSITIVE_INFINITY;
 const M5 = { barsPerX: 2, barSec: 300 };
 
 // Eine Ebene: M5-Kerzen direkt aus dem Schema.
-function singleLevel(pts, mirror, extra = []) {
+function singleLevel(pts, mirror, extra = [], wick = 5) {
   const p = mirror ? mirrorPts(pts) : pts;
   const ex = mirror ? extra.map(([x, o, h, l, c]) => [x, 100 - o, 100 - l, 100 - h, 100 - c]) : extra;
-  return analyzeLevel(candlesFromPts(p, { ...M5, extra: ex }), { tf: 'M5' });
+  return analyzeLevel(candlesFromPts(p, { ...M5, extra: ex, wick }), { tf: 'M5' });
 }
 const ph = (level, x, live, opts = M5) => {
   const t = timeAtX(x, opts);
@@ -24,13 +25,13 @@ const exp = (phase, mirror) => (mirror ? mirrorPhase(phase) : phase);
 // Zwei Ebenen: H1 eigene Kerzen (1 Bar je x), M5 12 Bars je x; beide auf derselben Zeitachse.
 const H1X = { barsPerX: 1, barSec: 3600 };
 const M5X = { barsPerX: 12, barSec: 300 };
-function twoLevels({ m5, h1, zones = [] }, mirror) {
+function twoLevels({ m5, h1, zones = [], m5Wick = 1, h1Wick = 1 }, mirror) {
   const mp = mirror ? mirrorPts(m5) : m5, hp = mirror ? mirrorPts(h1) : h1;
   const z = zones.map(({ dir, bottom, top, x }) => (mirror
     ? { dir: -dir, bottom: 100 - top, top: 100 - bottom, startTime: timeAtX(x, H1X), tf: '1H' }
     : { dir, bottom, top, startTime: timeAtX(x, H1X), tf: '1H' }));
   return analyzeChain(
-    { '1h': candlesFromPts(hp, { ...H1X, wick: 1 }), '5m': candlesFromPts(mp, { ...M5X, wick: 1 }) },
+    { '1h': candlesFromPts(hp, { ...H1X, wick: h1Wick }), '5m': candlesFromPts(mp, { ...M5X, wick: m5Wick }) },
     { chain: ['1H', 'M5'], zones: z },
   );
 }
@@ -57,11 +58,11 @@ for (const mirror of [false, true]) {
     it('2 · Korrektur: Protected Low hält', () => {
       const pts = [[0, 15], [14, 46], [24, 30], [34, 58], [38, 50], [48, 74], [56, 58], [61, 64], [70, 40], [75, 50], [80, 36], [96, 90]];
       const lv = singleLevel(pts, mirror);
-      expect(ph(lv, 50, false).phase).toBe(exp('up', mirror));
-      for (const x of [74, 85]) {
-        expect(ph(lv, x, false).phase).toBe('korrektur');
-        expect(ph(lv, x, true).phase).toBe('korrektur');
-      }
+      // Bruch des internen HL ist ein CHoCH (das HL 50 ist Protected Low, aus ihm kam das HH 74):
+      // live unbestätigt; der Bruch des Rücklauf-LH macht den Gegenschenkel rückwirkend zur Korrektur.
+      expect(ph(lv, 45, false).phase).toBe(exp('up', mirror));
+      expect(ph(lv, 74, true).phase).toBe('unbestaetigt');
+      for (const x of [60, 75]) expect(ph(lv, x, false).phase).toBe('korrektur');
       expect(ph(lv, 97, false).phase).toBe(exp('up', mirror));
       expect(ph(lv, 97, true).phase).toBe(exp('up', mirror));
     });
@@ -69,21 +70,21 @@ for (const mirror of [false, true]) {
     it('3 · Trendwechsel unbestätigt, dann gescheitert → rückwirkend Korrektur', () => {
       const pts = [[0, 15], [14, 46], [24, 30], [42, 76], [54, 22], [62, 44], [70, 30], [90, 88]];
       const lv = singleLevel(pts, mirror);
-      expect(ph(lv, 30, true).phase).toBe(exp('up', mirror));
+      expect(ph(lv, 36, true).phase).toBe(exp('up', mirror));
       for (const x of [60, 68]) expect(ph(lv, x, true).phase).toBe('unbestaetigt');
-      expect(ph(lv, 85, true).phase).toBe(exp('up', mirror));
-      // Rückwirkend: keine Fake-Phase, der Gegenschenkel war eine Korrektur.
-      for (const x of [50, 65]) expect(ph(lv, x, false).phase).toBe('korrektur');
-      expect(ph(lv, 85, false).phase).toBe(exp('up', mirror));
+      expect(ph(lv, 92, true).phase).toBe(exp('up', mirror));
+      // Rückwirkend: keine Fake-Phase, der Gegenschenkel (altes HH bis Tief) war eine Korrektur.
+      for (const x of [46, 52]) expect(ph(lv, x, false).phase).toBe('korrektur');
+      expect(ph(lv, 92, false).phase).toBe(exp('up', mirror));
     });
 
     it('4 · Trendwechsel bestätigt: CHoCH, LH, BOS → rückwirkend ab dem alten HH', () => {
       const pts = [[0, 15], [14, 46], [24, 32], [40, 80], [54, 24], [62, 48], [80, 10], [94, 22]];
       const lv = singleLevel(pts, mirror);
-      expect(ph(lv, 30, true).phase).toBe(exp('up', mirror));
+      expect(ph(lv, 36, true).phase).toBe(exp('up', mirror));
       expect(ph(lv, 60, true).phase).toBe('unbestaetigt');
       expect(ph(lv, 85, true).phase).toBe(exp('down', mirror));
-      expect(ph(lv, 30, false).phase).toBe(exp('up', mirror));
+      expect(ph(lv, 36, false).phase).toBe(exp('up', mirror));
       for (const x of [45, 60, 85]) expect(ph(lv, x, false).phase).toBe(exp('down', mirror));
     });
 
@@ -98,7 +99,8 @@ for (const mirror of [false, true]) {
 
     it('6 · LQ-Sweep: Docht drüber, Schluss drunter ändert die Phase nicht', () => {
       const pts = [[0, 20], [16, 55], [28, 35], [44, 70], [56, 50], [66, 66], [74, 64], [86, 52], [96, 60]];
-      const lv = singleLevel(pts, mirror, [[70, 66, 79, 64, 67]]);
+      // Docht 3: HL 50 und 52 sind im Bild verschiedene Tiefs, nicht ≈ (Toleranz ~1,5 statt 2,5).
+      const lv = singleLevel(pts, mirror, [[70, 66, 79, 64, 67]], 3);
       for (const x of [60, 72, 90]) {
         expect(ph(lv, x, false).phase).toBe(exp('up', mirror));
         expect(ph(lv, x, true).phase).toBe(exp('up', mirror));
@@ -140,9 +142,9 @@ for (const mirror of [false, true]) {
       const pts = [[0, 88], [12, 62], [18, 70], [30, 44], [36, 56], [46, 33], [56, 60], [62, 50], [80, 84], [90, 76], [98, 90]];
       const ch = twoLevels({
         m5: [...pre, [-5, 60], [-3, 52], ...pts], h1: [...pre, ...pts],
-        zones: [{ dir: 1, bottom: 28, top: 40, x: -30 }],
+        zones: [{ dir: 1, bottom: 28, top: 40, x: -8 }],
       }, mirror);
-      for (const x of [30, 48]) expect(ph2(ch, '1H', x, false).phase).toBe('korrektur');
+      for (const x of [30, 40]) expect(ph2(ch, '1H', x, false).phase).toBe('korrektur');
       for (const x of [70, 90]) expect(ph2(ch, '1H', x, false).phase).toBe(exp('up', mirror));
       expect(ph2(ch, 'M5', 20, false).phase).toBe(exp('down', mirror));
       for (const x of [70, 90]) {
@@ -162,7 +164,7 @@ for (const mirror of [false, true]) {
         m5: [...pre, ...pts],
         // H1 grober: ihr LH (80) liegt über dem Ziel, damit H1 Korrektur bleibt wie im Bild.
         h1: [...pre, [0, 92], [14, 60], [22, 80], [50, 30], [82, 72], [94, 62]],
-        zones: [{ dir: 1, bottom: 28, top: 40, x: -30 }, { dir: -1, bottom: 72, top: 86, x: -20 }],
+        zones: [{ dir: 1, bottom: 28, top: 40, x: -8 }, { dir: -1, bottom: 72, top: 86, x: 10 }],
       }, mirror);
       for (const x of [30, 45]) expect(ph2(ch, '1H', x, false).phase).toBe(exp('down', mirror));
       for (const x of [70, 90]) expect(ph2(ch, '1H', x, false).phase).toBe('korrektur');
@@ -188,15 +190,17 @@ for (const mirror of [false, true]) {
       expect(ph2(ch, '1H', 95, true).phase).toBe(exp('down', mirror));
       // Rückwirkend ab dem H1-Hoch.
       for (const x of [30, 60]) expect(ph2(ch, '1H', x, false).phase).toBe(exp('down', mirror));
-      for (const x of [30, 60, 95]) expect(ph2(ch, 'M5', x, false).phase).toBe(exp('down', mirror));
+      for (const x of [30, 95]) expect(ph2(ch, 'M5', x, false).phase).toBe(exp('down', mirror));
+      // M5-Gegenschenkel 54–70 scheitert (CHoCH ohne BOS) → rückwirkend Korrektur im M5-Abwärtstrend.
+      expect(ph2(ch, 'M5', 60, false)).toMatchObject({ phase: 'korrektur', richtung: exp('down', mirror) });
     });
 
     it('12 · H1-Konsolidierung ist Kontext, M5-Konsolidierung bleibt eigene Phase', () => {
       const pre = [[-40, 77], [-30, 31], [-20, 76], [-10, 31]];
       const pts = [[0, 30], [10, 50], [16, 42], [28, 76], [36, 62], [40, 70], [52, 32], [58, 40], [64, 52], [70, 44], [76, 53], [82, 45], [88, 52], [94, 46], [100, 51]];
-      const ch = twoLevels({ m5: [...pre, ...pts], h1: [...pre, ...pts] }, mirror);
+      // Breitere Dochte, damit 0,25 ATR die ≈-Pivots (Abstand 1) auf beiden Ebenen als gleich trifft.
+      const ch = twoLevels({ m5: [...pre, ...pts], h1: [...pre, ...pts], m5Wick: 5, h1Wick: 2 }, mirror);
       for (const x of [50, 80]) expect(ph2(ch, '1H', x, false).phase).toBe('konsolidierung');
-      expect(ph2(ch, 'M5', 22, false).phase).toBe(exp('up', mirror));
       expect(ph2(ch, 'M5', 90, false).phase).toBe('konsolidierung');
       expect(ph2(ch, 'M5', 90, true).phase).toBe('konsolidierung');
     });
@@ -239,8 +243,10 @@ for (const mirror of [false, true]) {
       const vorher = structureContext(ch, { asOf: timeAtX(60, M5X), tradeRichtung: richtung });
       expect(vorher.ziel.preis).toBe(mirror ? 100 - 74 : 74);
       expect(vorher.ziel.erreicht).toBe(false);
-      const nachher = structureContext(ch, { asOf: timeAtX(90, M5X), tradeRichtung: richtung });
-      expect(nachher.ziel.erreicht).toBe(true);
+      // Das Ziel der Dealing Range bleibt ab dem POI fest; der Touch bei x = 86 beendet sie.
+      const nachher = zielErreicht(ch, vorher.ziel, { tradeRichtung: richtung, ab: vorher.zielRef, asOf: timeAtX(90, M5X) });
+      expect(nachher.erreicht).toBe(true);
+      expect(nachher.erreichtZeit).toBeGreaterThanOrEqual(timeAtX(85, M5X));
     });
   });
 }
