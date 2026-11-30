@@ -1,0 +1,156 @@
+// Spezifikationstests Struktur 2.0 an Philips echten Beispielen (Spec §6, Task-Abnahme 2).
+// Kerzen aus fxcm_candles, D1-Pivots aus daily_structure_pivots (test/fixtures/structure2/).
+// Zeiten Berlin: Oktober MESZ (+02:00), November MEZ (+01:00). Eine Kerze heißt nach ihrer
+// Öffnungszeit; asOf = Zeitpunkt, bis zu dem Kerzen abgeschlossen sein müssen. Nie aufweichen.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import { analyzeLevel, analyzeChain, phaseAt, structureContext } from '../src/structure2/index.js';
+
+const fx = name => JSON.parse(fs.readFileSync(new URL(`./fixtures/structure2/${name}.json`, import.meta.url)));
+const B = s => Date.parse(s) / 1000;
+const END = Number.POSITIVE_INFINITY;
+const chainOf = d => analyzeChain(d, { pivots1D: d.pivots1D });
+const phase = (ch, tf, t, asOf = END) => phaseAt(ch.levels[tf], t, { asOf }).phase;
+
+describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
+  const d = fx('xauusd-2026-10-16');
+  const ch = chainOf(d);
+
+  it('1H rückwirkend: ↓, ↑, ⇄, ↑, Korrektur, ↑', () => {
+    expect(phase(ch, '1H', B('2026-10-14T16:00+02:00'))).toBe('down');
+    for (const t of ['2026-10-14T23:00+02:00', '2026-10-15T03:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('up');
+    // Hoch 11:00 4.160,48 und Tief 14:00 4.129,97 liegen im Toleranzband der Pivots davor.
+    for (const t of ['2026-10-15T09:00+02:00', '2026-10-15T13:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('konsolidierung');
+    for (const t of ['2026-10-15T20:00+02:00', '2026-10-16T09:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('up');
+    for (const t of ['2026-10-16T13:00+02:00', '2026-10-16T15:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('korrektur');
+    expect(phase(ch, '1H', B('2026-10-16T16:45+02:00'))).toBe('up');
+  });
+
+  it('1H live: Live-Kante liest M5, Korrektur ab der Drehung 11:30', () => {
+    expect(phase(ch, '1H', B('2026-10-16T11:05+02:00'), B('2026-10-16T11:10+02:00'))).toBe('up');
+    const live = phaseAt(ch.levels['1H'], B('2026-10-16T11:40+02:00'), { asOf: B('2026-10-16T11:40+02:00') });
+    expect(live.phase).toBe('korrektur');
+    expect(live.richtung).toBe('up');
+    expect(live.status).toBe('live');
+    // Erster M5-Schluss über 4.192,21 ist die Kerze 16:20 (Schluss 4.194,82) → wieder aufwärts.
+    expect(phase(ch, '1H', B('2026-10-16T16:25+02:00'), B('2026-10-16T16:25+02:00'))).toBe('up');
+  });
+
+  it('M5: Drehung bestätigt 11:30 (Schluss 4.180,79 unter dem Tief 10:35, 4.181,34), danach ↓', () => {
+    const asOf = B('2026-10-16T14:38+02:00');
+    for (const t of ['2026-10-16T12:30+02:00', '2026-10-16T14:00+02:00']) expect(phase(ch, 'M5', B(t), asOf)).toBe('down');
+    expect(phase(ch, 'M5', B('2026-10-16T10:30+02:00'))).toBe('up');
+  });
+
+  it('Kontext beim Entry 14:38: Countertrend, BOS Pflicht und da, Ziel nähere Kante bullischer 1h-OB 04:00', () => {
+    const ctx = structureContext(ch, { asOf: B('2026-10-16T14:38+02:00'), tradeRichtung: 'short' });
+    expect(ctx.kette).toEqual(['D1', '4H', '1H', 'M5']);
+    expect(ctx.klasse).toBe('countertrend');
+    expect(ctx.bosPflicht).toBe(true);
+    expect(ctx.bosDa).toBe(true);
+    expect(ctx.bosZeit).toBe(B('2026-10-16T11:30+02:00'));
+    expect(ctx.drehung.zeit).toBe(B('2026-10-16T11:30+02:00'));
+    expect(ctx.zielTyp).toBe('htf_ob');
+    expect(ctx.ziel.preis).toBeCloseTo(4160.71, 2);
+    expect(ctx.ziel.zone).toMatchObject({ tf: '1H', startTime: B('2026-10-16T04:00+02:00') });
+    expect(ctx.ziel.zone.bottom).toBeCloseTo(4152.52, 2);
+    expect(ctx.ziel.erreicht).toBe(false);
+    expect(ctx.ebenen.find(e => e.tf === 'D1').richtung).toBe('down');
+  });
+
+  it('Ziel erreicht: erste M5-Kerze an der Kante ist 15:15 (Tief 4.158,72), bekannt 15:20', () => {
+    const ctx = structureContext(ch, { asOf: B('2026-10-16T15:20+02:00'), tradeRichtung: 'short' });
+    expect(ctx.ziel.erreicht).toBe(true);
+    expect(ctx.ziel.erreichtZeit).toBe(B('2026-10-16T15:15+02:00'));
+  });
+});
+
+describe('§6.2 XAU D1 2026 (Pivots aus daily_structure_pivots, Start 02.02.)', () => {
+  const d = fx('xauusd-d1-2026');
+  const start = B('2026-02-01T00:00Z');
+  const lv = analyzeLevel(d['1D'].filter(c => c.time >= start), { tf: 'D1', pivots: d.pivots.filter(p => p.time >= start) });
+  const p = s => phaseAt(lv, B(`${s}T12:00+01:00`), { asOf: END }).phase;
+
+  it('Phasen rückwirkend; August-Ausbruch ist Korrektur, keine Fake-Phase', () => {
+    expect(p('2026-02-20')).toBe('up');
+    expect(p('2026-03-12')).toBe('down');
+    expect(p('2026-04-05')).toBe('korrektur');
+    for (const s of ['2026-05-15', '2026-06-05']) expect(p(s)).toBe('down');
+    expect(p('2026-07-15')).toBe('konsolidierung');
+    for (const s of ['2026-08-05', '2026-08-20']) expect(p(s)).toBe('korrektur');
+    for (const s of ['2026-09-20', '2026-10-15', '2026-11-05']) expect(p(s)).toBe('down');
+  });
+
+  it('es gibt keine Phase außerhalb der fünf erlaubten', () => {
+    const erlaubt = new Set(['up', 'down', 'korrektur', 'konsolidierung', 'unbestaetigt']);
+    for (const s of lv.segments) expect(erlaubt.has(s.phase)).toBe(true);
+  });
+});
+
+describe('§6.3 EUR Short 20.11.2026 am OB 10:50: Korrektur statt Trendwechsel', () => {
+  const d = fx('eurusd-2026-11-20');
+  const ch = chainOf(d);
+
+  it('1H ↓ ab 19.11. 11:45, Korrektur 03:05–08:45, M5 darin ↑', () => {
+    for (const t of ['2026-11-19T20:00+01:00', '2026-11-20T02:00+01:00']) expect(phase(ch, '1H', B(t))).toBe('down');
+    for (const t of ['2026-11-20T05:00+01:00', '2026-11-20T08:00+01:00']) expect(phase(ch, '1H', B(t))).toBe('korrektur');
+    expect(phase(ch, 'M5', B('2026-11-20T06:00+01:00'), B('2026-11-20T08:50+01:00'))).toBe('up');
+  });
+
+  it('Kontext beim Entry 10:50: Trend-Trade, Drehung vor 10:50', () => {
+    const asOf = B('2026-11-20T10:50+01:00');
+    const ctx = structureContext(ch, { asOf, tradeRichtung: 'short' });
+    expect(ctx.klasse).toBe('trend');
+    expect(ctx.bosPflicht).toBe(false);
+    expect(ctx.drehung).not.toBeNull();
+    expect(ctx.drehung.zeit).toBeGreaterThan(B('2026-11-20T08:45+01:00'));
+    expect(ctx.drehung.zeit).toBeLessThan(asOf);
+    const h1 = ctx.ebenen.find(e => e.tf === '1H');
+    expect(h1.richtung).toBe('down');
+    expect(h1.phase).toBe('down');
+    expect(ctx.ebenen.find(e => e.tf === 'M5').richtung).toBe('down');
+  });
+});
+
+describe('§6.4 XAU Short 22.10.2026, Entries 05:03 und 10:52: Trend', () => {
+  const d = fx('xauusd-2026-10-22');
+  const ch = chainOf(d);
+
+  for (const entry of ['2026-10-22T05:03+02:00', '2026-10-22T10:52+02:00']) {
+    it(`Kontext ${entry.slice(11, 16)}: D1, 1H und M5 abwärts → Trend`, () => {
+      const ctx = structureContext(ch, { asOf: B(entry), tradeRichtung: 'short' });
+      expect(ctx.klasse).toBe('trend');
+      expect(ctx.bosPflicht).toBe(false);
+      for (const tf of ['D1', '1H', 'M5']) expect(ctx.ebenen.find(e => e.tf === tf).richtung).toBe('down');
+    });
+  }
+
+  it('Ziele 10:52: TP1 = M5-Range-Low 07:45 (4.066,67), TP2 = LQ-Cluster NY.low 14.10. / London.low 07.10.', () => {
+    const ctx = structureContext(ch, { asOf: B('2026-10-22T10:52+02:00'), tradeRichtung: 'short' });
+    expect(ctx.ziele[0]).toMatchObject({ tf: 'M5', zeit: B('2026-10-22T07:45+02:00') });
+    expect(ctx.ziele[0].preis).toBeCloseTo(4066.67, 2);
+    // Cluster: NY.low 14.10. 18:00 = 4.073,42, London.low 07.10. 14:50 = 4.066,33.
+    expect(ctx.ziele[1].preis).toBeGreaterThanOrEqual(4066.33);
+    expect(ctx.ziele[1].preis).toBeLessThanOrEqual(4073.42);
+  });
+});
+
+describe('§6.4 GBP Short 19.11.2026, Entry 15:24: Trend, BOS nicht Pflicht', () => {
+  const d = fx('gbpusd-2026-11-19');
+  const ch = chainOf(d);
+
+  it('Kontext 15:24: 1H ↓, M5 ↑ ist nur Korrektur → Trend, BOS noch nicht da', () => {
+    const ctx = structureContext(ch, { asOf: B('2026-11-19T15:24+01:00'), tradeRichtung: 'short' });
+    expect(ctx.klasse).toBe('trend');
+    expect(ctx.bosPflicht).toBe(false);
+    expect(ctx.bosDa).toBe(false);
+    expect(ctx.ebenen.find(e => e.tf === '1H').richtung).toBe('down');
+    expect(ctx.ebenen.find(e => e.tf === 'M5').phase).toBe('up');
+  });
+
+  it('BOS 15:45: Schluss 1,31418 unter das HL 10:55 (1,31441)', () => {
+    const ctx = structureContext(ch, { asOf: B('2026-11-19T15:50+01:00'), tradeRichtung: 'short' });
+    expect(ctx.bosDa).toBe(true);
+    expect(ctx.bosZeit).toBe(B('2026-11-19T15:45+01:00'));
+  });
+});
