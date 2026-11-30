@@ -1,0 +1,4190 @@
+{
+ "measurement": "dob-lab-opposing-m1-fvg-v1",
+ "git": "e5e8c642",
+ "methodology": [
+  "Merkmal je Trade: preislich nächste Gegen-FVG (M1) vor der Entry-Nase der OB2-Reaktion, gebildet seit der M5-OB bis zur Reaktion (orderBlockReaction.js opposingFvgs nearest) – dieselbe FVG, die heute Route a ablehnt.",
+  "Am Entry bekannt: offen bei Reaktion; offen am Entry (erste volle Füllung ≤ Entry-Zeit, eine Füllung danach zählt nicht; Lücke/Spread-Hour davor = unbekannt); Größe (XAU USD, Forex Pips), Größe in H1-ATR(14) der letzten geschlossenen Stunde (LQ-Algo-Resolver wie R3), Abstand Entry → nahe Kante, Alter.",
+  "Route a mit offener FVG bei der Reaktion gibt es per Definition nicht (Route a wird dann abgelehnt); „offen bei Reaktion“ trifft also nur b-Entries.",
+  "WR = success/(success+loss), Win = Ziel-R aus target_price, Loss = −1; Max-DD in R nach Entry-Reihenfolge; ΣR danach. H1/H2 = Jan–Jun/Jul–Dez.",
+  "Sessions als feste Berlin-Bänder der Entry-Zeit: Asia 00–07, London 07–10:30, MMM 10:30–13, NY 14–22, sonst Rest.",
+  "Sperr-Simulation: dobCounterFvgBlocked mit when reaction/entry und minSize 0/1/2/4 (Einheit USD bzw. Pips); erlaubt vs. gesperrt."
+ ],
+ "instruments": {
+  "XAUUSD": {
+   "run": "dob-lq-sweep-v3d",
+   "trades": 443,
+   "alle": {
+    "wr": 37.8,
+    "maxDd": 21,
+    "sumR": 59,
+    "n": 443,
+    "win": 166,
+    "loss": 273,
+    "halves": {
+     "Jan–Jun": {
+      "wr": 34.8,
+      "n": 205
+     },
+     "Jul–Dez": {
+      "wr": 40.4,
+      "n": 238
+     }
+    }
+   },
+   "route": {
+    "a": {
+     "wr": 40.5,
+     "maxDd": 14,
+     "sumR": 74,
+     "n": 349,
+     "win": 140,
+     "loss": 206,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 38.7,
+       "n": 169
+      },
+      "Jul–Dez": {
+       "wr": 42.1,
+       "n": 180
+      }
+     }
+    },
+    "b": {
+     "wr": 28,
+     "maxDd": 30,
+     "sumR": -15,
+     "n": 94,
+     "win": 26,
+     "loss": 67,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 16.7,
+       "n": 36
+      },
+      "Jul–Dez": {
+       "wr": 35.1,
+       "n": 58
+      }
+     }
+    }
+   },
+   "gegenFvg": {
+    "vorhanden": {
+     "wr": 38.7,
+     "maxDd": 17,
+     "sumR": 48,
+     "n": 298,
+     "win": 115,
+     "loss": 182,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 31.4,
+       "n": 140
+      },
+      "Jul–Dez": {
+       "wr": 45.2,
+       "n": 158
+      }
+     }
+    },
+    "keine": {
+     "wr": 35.9,
+     "maxDd": 16,
+     "sumR": 11,
+     "n": 145,
+     "win": 51,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 42.2,
+       "n": 65
+      },
+      "Jul–Dez": {
+       "wr": 30.8,
+       "n": 80
+      }
+     }
+    }
+   },
+   "offenBeiReaktion": {
+    "offen": {
+     "wr": 28,
+     "maxDd": 30,
+     "sumR": -15,
+     "n": 94,
+     "win": 26,
+     "loss": 67,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 16.7,
+       "n": 36
+      },
+      "Jul–Dez": {
+       "wr": 35.1,
+       "n": 58
+      }
+     }
+    },
+    "gefüllt": {
+     "wr": 43.6,
+     "maxDd": 9,
+     "sumR": 63,
+     "n": 204,
+     "win": 89,
+     "loss": 115,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36.5,
+       "n": 104
+      },
+      "Jul–Dez": {
+       "wr": 51,
+       "n": 100
+      }
+     }
+    },
+    "keine": {
+     "wr": 35.9,
+     "maxDd": 16,
+     "sumR": 11,
+     "n": 145,
+     "win": 51,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 42.2,
+       "n": 65
+      },
+      "Jul–Dez": {
+       "wr": 30.8,
+       "n": 80
+      }
+     }
+    }
+   },
+   "offenAmEntry": {
+    "offen": {
+     "wr": 28.9,
+     "maxDd": 13,
+     "sumR": -6,
+     "n": 45,
+     "win": 13,
+     "loss": 32,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 11.1,
+       "n": 18
+      },
+      "Jul–Dez": {
+       "wr": 40.7,
+       "n": 27
+      }
+     }
+    },
+    "gefüllt": {
+     "wr": 40.5,
+     "maxDd": 12,
+     "sumR": 54,
+     "n": 253,
+     "win": 102,
+     "loss": 150,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 34.4,
+       "n": 122
+      },
+      "Jul–Dez": {
+       "wr": 46.2,
+       "n": 131
+      }
+     }
+    },
+    "keine": {
+     "wr": 35.9,
+     "maxDd": 16,
+     "sumR": 11,
+     "n": 145,
+     "win": 51,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 42.2,
+       "n": 65
+      },
+      "Jul–Dez": {
+       "wr": 30.8,
+       "n": 80
+      }
+     }
+    }
+   },
+   "reaktionAmEntry": {
+    "gefüllt → gefüllt": {
+     "wr": 43.6,
+     "maxDd": 9,
+     "sumR": 63,
+     "n": 204,
+     "win": 89,
+     "loss": 115,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36.5,
+       "n": 104
+      },
+      "Jul–Dez": {
+       "wr": 51,
+       "n": 100
+      }
+     }
+    },
+    "offen → gefüllt": {
+     "wr": 27.1,
+     "maxDd": 19,
+     "sumR": -9,
+     "n": 49,
+     "win": 13,
+     "loss": 35,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 22.2,
+       "n": 18
+      },
+      "Jul–Dez": {
+       "wr": 30,
+       "n": 31
+      }
+     }
+    },
+    "offen → offen": {
+     "wr": 28.9,
+     "maxDd": 13,
+     "sumR": -6,
+     "n": 45,
+     "win": 13,
+     "loss": 32,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 11.1,
+       "n": 18
+      },
+      "Jul–Dez": {
+       "wr": 40.7,
+       "n": 27
+      }
+     }
+    }
+   },
+   "routeXReaktion": {
+    "a · gefüllt": {
+     "wr": 43.6,
+     "maxDd": 9,
+     "sumR": 63,
+     "n": 204,
+     "win": 89,
+     "loss": 115,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36.5,
+       "n": 104
+      },
+      "Jul–Dez": {
+       "wr": 51,
+       "n": 100
+      }
+     }
+    },
+    "a · keine": {
+     "wr": 35.9,
+     "maxDd": 16,
+     "sumR": 11,
+     "n": 145,
+     "win": 51,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 42.2,
+       "n": 65
+      },
+      "Jul–Dez": {
+       "wr": 30.8,
+       "n": 80
+      }
+     }
+    },
+    "b · offen": {
+     "wr": 28,
+     "maxDd": 30,
+     "sumR": -15,
+     "n": 94,
+     "win": 26,
+     "loss": 67,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 16.7,
+       "n": 36
+      },
+      "Jul–Dez": {
+       "wr": 35.1,
+       "n": 58
+      }
+     }
+    }
+   },
+   "routeXEntry": {
+    "a · gefüllt": {
+     "wr": 43.6,
+     "maxDd": 9,
+     "sumR": 63,
+     "n": 204,
+     "win": 89,
+     "loss": 115,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36.5,
+       "n": 104
+      },
+      "Jul–Dez": {
+       "wr": 51,
+       "n": 100
+      }
+     }
+    },
+    "a · keine": {
+     "wr": 35.9,
+     "maxDd": 16,
+     "sumR": 11,
+     "n": 145,
+     "win": 51,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 42.2,
+       "n": 65
+      },
+      "Jul–Dez": {
+       "wr": 30.8,
+       "n": 80
+      }
+     }
+    },
+    "b · gefüllt": {
+     "wr": 27.1,
+     "maxDd": 19,
+     "sumR": -9,
+     "n": 49,
+     "win": 13,
+     "loss": 35,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 22.2,
+       "n": 18
+      },
+      "Jul–Dez": {
+       "wr": 30,
+       "n": 31
+      }
+     }
+    },
+    "b · offen": {
+     "wr": 28.9,
+     "maxDd": 13,
+     "sumR": -6,
+     "n": 45,
+     "win": 13,
+     "loss": 32,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 11.1,
+       "n": 18
+      },
+      "Jul–Dez": {
+       "wr": 40.7,
+       "n": 27
+      }
+     }
+    }
+   },
+   "groesseOffenBeiReaktion": {
+    "<1": {
+     "wr": 13.2,
+     "maxDd": 27,
+     "sumR": -23,
+     "n": 38,
+     "win": 5,
+     "loss": 33,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 6.3,
+       "n": 16
+      },
+      "Jul–Dez": {
+       "wr": 18.2,
+       "n": 22
+      }
+     }
+    },
+    "1–2": {
+     "wr": 40,
+     "maxDd": 7,
+     "sumR": 5,
+     "n": 25,
+     "win": 10,
+     "loss": 15,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 14.3,
+       "n": 7
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 18
+      }
+     }
+    },
+    "2–4": {
+     "wr": 37.5,
+     "maxDd": 4,
+     "sumR": 3,
+     "n": 25,
+     "win": 9,
+     "loss": 15,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 22.2,
+       "n": 9
+      },
+      "Jul–Dez": {
+       "wr": 46.7,
+       "n": 16
+      }
+     }
+    },
+    "≥4": {
+     "wr": 33.3,
+     "maxDd": 3,
+     "sumR": 0,
+     "n": 6,
+     "win": 2,
+     "loss": 4,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 50,
+       "n": 4
+      },
+      "Jul–Dez": {
+       "wr": 0,
+       "n": 2
+      }
+     }
+    }
+   },
+   "groesseOffenAmEntry": {
+    "<1": {
+     "wr": 15.4,
+     "maxDd": 9,
+     "sumR": -7,
+     "n": 13,
+     "win": 2,
+     "loss": 11,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 6
+      },
+      "Jul–Dez": {
+       "wr": 28.6,
+       "n": 7
+      }
+     }
+    },
+    "1–2": {
+     "wr": 41.7,
+     "maxDd": 4,
+     "sumR": 3,
+     "n": 12,
+     "win": 5,
+     "loss": 7,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 4
+      },
+      "Jul–Dez": {
+       "wr": 62.5,
+       "n": 8
+      }
+     }
+    },
+    "2–4": {
+     "wr": 31.3,
+     "maxDd": 4,
+     "sumR": -1,
+     "n": 16,
+     "win": 5,
+     "loss": 11,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 16.7,
+       "n": 6
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 10
+      }
+     }
+    },
+    "≥4": {
+     "wr": 25,
+     "maxDd": 3,
+     "sumR": -1,
+     "n": 4,
+     "win": 1,
+     "loss": 3,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 50,
+       "n": 2
+      },
+      "Jul–Dez": {
+       "wr": 0,
+       "n": 2
+      }
+     }
+    }
+   },
+   "atrOffenBeiReaktion": {
+    "<0.05": {
+     "wr": 14.7,
+     "maxDd": 23,
+     "sumR": -19,
+     "n": 34,
+     "win": 5,
+     "loss": 29,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 5.9,
+       "n": 17
+      },
+      "Jul–Dez": {
+       "wr": 23.5,
+       "n": 17
+      }
+     }
+    },
+    "0.05–0.1": {
+     "wr": 42.3,
+     "maxDd": 10,
+     "sumR": 7,
+     "n": 26,
+     "win": 11,
+     "loss": 15,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 20,
+       "n": 10
+      },
+      "Jul–Dez": {
+       "wr": 56.3,
+       "n": 16
+      }
+     }
+    },
+    "0.1–0.2": {
+     "wr": 32,
+     "maxDd": 6,
+     "sumR": -1,
+     "n": 26,
+     "win": 8,
+     "loss": 17,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 6
+      },
+      "Jul–Dez": {
+       "wr": 31.6,
+       "n": 20
+      }
+     }
+    },
+    "≥0.2": {
+     "wr": 25,
+     "maxDd": 4,
+     "sumR": -2,
+     "n": 8,
+     "win": 2,
+     "loss": 6,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 3
+      },
+      "Jul–Dez": {
+       "wr": 20,
+       "n": 5
+      }
+     }
+    }
+   },
+   "atrOffenAmEntry": {
+    "<0.05": {
+     "wr": 15.4,
+     "maxDd": 9,
+     "sumR": -7,
+     "n": 13,
+     "win": 2,
+     "loss": 11,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 7
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 6
+      }
+     }
+    },
+    "0.05–0.1": {
+     "wr": 50,
+     "maxDd": 3,
+     "sumR": 6,
+     "n": 12,
+     "win": 6,
+     "loss": 6,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 20,
+       "n": 5
+      },
+      "Jul–Dez": {
+       "wr": 71.4,
+       "n": 7
+      }
+     }
+    },
+    "0.1–0.2": {
+     "wr": 26.7,
+     "maxDd": 5,
+     "sumR": -3,
+     "n": 15,
+     "win": 4,
+     "loss": 11,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 4
+      },
+      "Jul–Dez": {
+       "wr": 36.4,
+       "n": 11
+      }
+     }
+    },
+    "≥0.2": {
+     "wr": 20,
+     "maxDd": 4,
+     "sumR": -2,
+     "n": 5,
+     "win": 1,
+     "loss": 4,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 50,
+       "n": 2
+      },
+      "Jul–Dez": {
+       "wr": 0,
+       "n": 3
+      }
+     }
+    }
+   },
+   "sessionXReaktion": {
+    "Asia · nicht offen": {
+     "wr": 46,
+     "maxDd": 7,
+     "sumR": 24,
+     "n": 63,
+     "win": 29,
+     "loss": 34,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 46.2,
+       "n": 26
+      },
+      "Jul–Dez": {
+       "wr": 45.9,
+       "n": 37
+      }
+     }
+    },
+    "Asia · offen": {
+     "wr": 23.1,
+     "maxDd": 8,
+     "sumR": -4,
+     "n": 13,
+     "win": 3,
+     "loss": 10,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 6
+      },
+      "Jul–Dez": {
+       "wr": 42.9,
+       "n": 7
+      }
+     }
+    },
+    "London · nicht offen": {
+     "wr": 39.6,
+     "maxDd": 9,
+     "sumR": 10,
+     "n": 54,
+     "win": 21,
+     "loss": 32,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 34.8,
+       "n": 23
+      },
+      "Jul–Dez": {
+       "wr": 43.3,
+       "n": 31
+      }
+     }
+    },
+    "London · offen": {
+     "wr": 36.4,
+     "maxDd": 7,
+     "sumR": 2,
+     "n": 22,
+     "win": 8,
+     "loss": 14,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 25,
+       "n": 8
+      },
+      "Jul–Dez": {
+       "wr": 42.9,
+       "n": 14
+      }
+     }
+    },
+    "MMM · nicht offen": {
+     "wr": 36,
+     "maxDd": 6,
+     "sumR": 4,
+     "n": 50,
+     "win": 18,
+     "loss": 32,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 30.4,
+       "n": 23
+      },
+      "Jul–Dez": {
+       "wr": 40.7,
+       "n": 27
+      }
+     }
+    },
+    "MMM · offen": {
+     "wr": 14.3,
+     "maxDd": 8,
+     "sumR": -8,
+     "n": 14,
+     "win": 2,
+     "loss": 12,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 5
+      },
+      "Jul–Dez": {
+       "wr": 22.2,
+       "n": 9
+      }
+     }
+    },
+    "NY · nicht offen": {
+     "wr": 39.7,
+     "maxDd": 11,
+     "sumR": 30,
+     "n": 157,
+     "win": 62,
+     "loss": 94,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 40.5,
+       "n": 85
+      },
+      "Jul–Dez": {
+       "wr": 38.9,
+       "n": 72
+      }
+     }
+    },
+    "NY · offen": {
+     "wr": 28.6,
+     "maxDd": 12,
+     "sumR": -5,
+     "n": 35,
+     "win": 10,
+     "loss": 25,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 21.4,
+       "n": 14
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 21
+      }
+     }
+    },
+    "sonst · nicht offen": {
+     "wr": 41.7,
+     "maxDd": 6,
+     "sumR": 6,
+     "n": 25,
+     "win": 10,
+     "loss": 14,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 12
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 13
+      }
+     }
+    },
+    "sonst · offen": {
+     "wr": 33.3,
+     "maxDd": 3,
+     "sumR": 0,
+     "n": 10,
+     "win": 3,
+     "loss": 6,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 3
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 7
+      }
+     }
+    }
+   },
+   "sessionXEntry": {
+    "Asia · nicht offen": {
+     "wr": 44.3,
+     "maxDd": 8,
+     "sumR": 23,
+     "n": 70,
+     "win": 31,
+     "loss": 39,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 41.4,
+       "n": 29
+      },
+      "Jul–Dez": {
+       "wr": 46.3,
+       "n": 41
+      }
+     }
+    },
+    "Asia · offen": {
+     "wr": 16.7,
+     "maxDd": 5,
+     "sumR": -3,
+     "n": 6,
+     "win": 1,
+     "loss": 5,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 3
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 3
+      }
+     }
+    },
+    "London · nicht offen": {
+     "wr": 38.8,
+     "maxDd": 11,
+     "sumR": 11,
+     "n": 68,
+     "win": 26,
+     "loss": 41,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 32.1,
+       "n": 28
+      },
+      "Jul–Dez": {
+       "wr": 43.6,
+       "n": 40
+      }
+     }
+    },
+    "London · offen": {
+     "wr": 37.5,
+     "maxDd": 3,
+     "sumR": 1,
+     "n": 8,
+     "win": 3,
+     "loss": 5,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 3
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 5
+      }
+     }
+    },
+    "MMM · nicht offen": {
+     "wr": 32.7,
+     "maxDd": 6,
+     "sumR": -1,
+     "n": 55,
+     "win": 18,
+     "loss": 37,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 29.2,
+       "n": 24
+      },
+      "Jul–Dez": {
+       "wr": 35.5,
+       "n": 31
+      }
+     }
+    },
+    "MMM · offen": {
+     "wr": 22.2,
+     "maxDd": 5,
+     "sumR": -3,
+     "n": 9,
+     "win": 2,
+     "loss": 7,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 4
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 5
+      }
+     }
+    },
+    "NY · nicht offen": {
+     "wr": 37.9,
+     "maxDd": 13,
+     "sumR": 24,
+     "n": 175,
+     "win": 66,
+     "loss": 108,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.6,
+       "n": 92
+      },
+      "Jul–Dez": {
+       "wr": 36.1,
+       "n": 83
+      }
+     }
+    },
+    "NY · offen": {
+     "wr": 35.3,
+     "maxDd": 5,
+     "sumR": 1,
+     "n": 17,
+     "win": 6,
+     "loss": 11,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 14.3,
+       "n": 7
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 10
+      }
+     }
+    },
+    "sonst · nicht offen": {
+     "wr": 42.9,
+     "maxDd": 5,
+     "sumR": 8,
+     "n": 30,
+     "win": 12,
+     "loss": 16,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 35.7,
+       "n": 14
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 16
+      }
+     }
+    },
+    "sonst · offen": {
+     "wr": 20,
+     "maxDd": 2,
+     "sumR": -2,
+     "n": 5,
+     "win": 1,
+     "loss": 4,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 1
+      },
+      "Jul–Dez": {
+       "wr": 25,
+       "n": 4
+      }
+     }
+    }
+   },
+   "verteilung": {
+    "sizeUnits": {
+     "p10": 0.12,
+     "p25": 0.35,
+     "p50": 0.86,
+     "p75": 1.58,
+     "p90": 2.63
+    },
+    "sizeH1Atr": {
+     "p10": 0.01,
+     "p25": 0.02,
+     "p50": 0.04,
+     "p75": 0.08,
+     "p90": 0.15
+    },
+    "distUnits": {
+     "p10": -1.42,
+     "p25": -0.58,
+     "p50": 0.06,
+     "p75": 0.81,
+     "p90": 2.34
+    },
+    "ageMin": {
+     "p10": 4,
+     "p25": 6,
+     "p50": 12,
+     "p75": 22,
+     "p90": 45
+    }
+   },
+   "sperrSimulation": {
+    "reaction ≥0": {
+     "erlaubt": {
+      "wr": 40.5,
+      "maxDd": 14,
+      "sumR": 74,
+      "n": 349,
+      "win": 140,
+      "loss": 206,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 38.7,
+        "n": 169
+       },
+       "Jul–Dez": {
+        "wr": 42.1,
+        "n": 180
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 28,
+      "maxDd": 30,
+      "sumR": -15,
+      "n": 94,
+      "win": 26,
+      "loss": 67,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 16.7,
+        "n": 36
+       },
+       "Jul–Dez": {
+        "wr": 35.1,
+        "n": 58
+       }
+      }
+     }
+    },
+    "reaction ≥1": {
+     "erlaubt": {
+      "wr": 37.8,
+      "maxDd": 20,
+      "sumR": 51,
+      "n": 387,
+      "win": 145,
+      "loss": 239,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 35.9,
+        "n": 185
+       },
+       "Jul–Dez": {
+        "wr": 39.5,
+        "n": 202
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 38.2,
+      "maxDd": 8,
+      "sumR": 8,
+      "n": 56,
+      "win": 21,
+      "loss": 34,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 25,
+        "n": 20
+       },
+       "Jul–Dez": {
+        "wr": 45.7,
+        "n": 36
+       }
+      }
+     }
+    },
+    "reaction ≥2": {
+     "erlaubt": {
+      "wr": 37.9,
+      "maxDd": 21,
+      "sumR": 56,
+      "n": 412,
+      "win": 155,
+      "loss": 254,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 35.1,
+        "n": 192
+       },
+       "Jul–Dez": {
+        "wr": 40.4,
+        "n": 220
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 36.7,
+      "maxDd": 6,
+      "sumR": 3,
+      "n": 31,
+      "win": 11,
+      "loss": 19,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 30.8,
+        "n": 13
+       },
+       "Jul–Dez": {
+        "wr": 41.2,
+        "n": 18
+       }
+      }
+     }
+    },
+    "reaction ≥4": {
+     "erlaubt": {
+      "wr": 37.9,
+      "maxDd": 21,
+      "sumR": 59,
+      "n": 437,
+      "win": 164,
+      "loss": 269,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 34.5,
+        "n": 201
+       },
+       "Jul–Dez": {
+        "wr": 40.8,
+        "n": 236
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 33.3,
+      "maxDd": 3,
+      "sumR": 0,
+      "n": 6,
+      "win": 2,
+      "loss": 4,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 50,
+        "n": 4
+       },
+       "Jul–Dez": {
+        "wr": 0,
+        "n": 2
+       }
+      }
+     }
+    },
+    "entry ≥0": {
+     "erlaubt": {
+      "wr": 38.8,
+      "maxDd": 21,
+      "sumR": 65,
+      "n": 398,
+      "win": 153,
+      "loss": 241,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 37.1,
+        "n": 187
+       },
+       "Jul–Dez": {
+        "wr": 40.4,
+        "n": 211
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 28.9,
+      "maxDd": 13,
+      "sumR": -6,
+      "n": 45,
+      "win": 13,
+      "loss": 32,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 11.1,
+        "n": 18
+       },
+       "Jul–Dez": {
+        "wr": 40.7,
+        "n": 27
+       }
+      }
+     }
+    },
+    "entry ≥1": {
+     "erlaubt": {
+      "wr": 38.1,
+      "maxDd": 20,
+      "sumR": 58,
+      "n": 411,
+      "win": 155,
+      "loss": 252,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 35.9,
+        "n": 193
+       },
+       "Jul–Dez": {
+        "wr": 40,
+        "n": 218
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 34.4,
+      "maxDd": 6,
+      "sumR": 1,
+      "n": 32,
+      "win": 11,
+      "loss": 21,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 16.7,
+        "n": 12
+       },
+       "Jul–Dez": {
+        "wr": 45,
+        "n": 20
+       }
+      }
+     }
+    },
+    "entry ≥2": {
+     "erlaubt": {
+      "wr": 38.2,
+      "maxDd": 21,
+      "sumR": 61,
+      "n": 423,
+      "win": 160,
+      "loss": 259,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 35.2,
+        "n": 197
+       },
+       "Jul–Dez": {
+        "wr": 40.8,
+        "n": 226
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 30,
+      "maxDd": 5,
+      "sumR": -2,
+      "n": 20,
+      "win": 6,
+      "loss": 14,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 25,
+        "n": 8
+       },
+       "Jul–Dez": {
+        "wr": 33.3,
+        "n": 12
+       }
+      }
+     }
+    },
+    "entry ≥4": {
+     "erlaubt": {
+      "wr": 37.9,
+      "maxDd": 21,
+      "sumR": 60,
+      "n": 439,
+      "win": 165,
+      "loss": 270,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 34.7,
+        "n": 203
+       },
+       "Jul–Dez": {
+        "wr": 40.8,
+        "n": 236
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 25,
+      "maxDd": 3,
+      "sumR": -1,
+      "n": 4,
+      "win": 1,
+      "loss": 3,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 50,
+        "n": 2
+       },
+       "Jul–Dez": {
+        "wr": 0,
+        "n": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "GBPUSD": {
+   "run": "dob-lq-sweep-gbpusd-v3d",
+   "trades": 693,
+   "alle": {
+    "wr": 33.2,
+    "maxDd": 38,
+    "sumR": -2,
+    "n": 693,
+    "win": 227,
+    "loss": 456,
+    "halves": {
+     "Jan–Jun": {
+      "wr": 34,
+      "n": 393
+     },
+     "Jul–Dez": {
+      "wr": 32.2,
+      "n": 300
+     }
+    }
+   },
+   "route": {
+    "a": {
+     "wr": 31.5,
+     "maxDd": 64,
+     "sumR": -27,
+     "n": 488,
+     "win": 152,
+     "loss": 331,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.1,
+       "n": 267
+      },
+      "Jul–Dez": {
+       "wr": 29.5,
+       "n": 221
+      }
+     }
+    },
+    "b": {
+     "wr": 37.5,
+     "maxDd": 20,
+     "sumR": 25,
+     "n": 205,
+     "win": 75,
+     "loss": 125,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36,
+       "n": 126
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 79
+      }
+     }
+    }
+   },
+   "gegenFvg": {
+    "vorhanden": {
+     "wr": 33.2,
+     "maxDd": 39,
+     "sumR": -2,
+     "n": 532,
+     "win": 174,
+     "loss": 350,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 32.9,
+       "n": 303
+      },
+      "Jul–Dez": {
+       "wr": 33.6,
+       "n": 229
+      }
+     }
+    },
+    "keine": {
+     "wr": 33.3,
+     "maxDd": 20,
+     "sumR": 0,
+     "n": 161,
+     "win": 53,
+     "loss": 106,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37.8,
+       "n": 90
+      },
+      "Jul–Dez": {
+       "wr": 27.5,
+       "n": 71
+      }
+     }
+    }
+   },
+   "offenBeiReaktion": {
+    "offen": {
+     "wr": 37.5,
+     "maxDd": 20,
+     "sumR": 25,
+     "n": 205,
+     "win": 75,
+     "loss": 125,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36,
+       "n": 126
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 79
+      }
+     }
+    },
+    "gefüllt": {
+     "wr": 30.6,
+     "maxDd": 52,
+     "sumR": -27,
+     "n": 327,
+     "win": 99,
+     "loss": 225,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 30.7,
+       "n": 177
+      },
+      "Jul–Dez": {
+       "wr": 30.4,
+       "n": 150
+      }
+     }
+    },
+    "keine": {
+     "wr": 33.3,
+     "maxDd": 20,
+     "sumR": 0,
+     "n": 161,
+     "win": 53,
+     "loss": 106,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37.8,
+       "n": 90
+      },
+      "Jul–Dez": {
+       "wr": 27.5,
+       "n": 71
+      }
+     }
+    }
+   },
+   "offenAmEntry": {
+    "offen": {
+     "wr": 26.3,
+     "maxDd": 23,
+     "sumR": -17,
+     "n": 81,
+     "win": 21,
+     "loss": 59,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 21.8,
+       "n": 55
+      },
+      "Jul–Dez": {
+       "wr": 36,
+       "n": 26
+      }
+     }
+    },
+    "gefüllt": {
+     "wr": 34.5,
+     "maxDd": 26,
+     "sumR": 15,
+     "n": 451,
+     "win": 153,
+     "loss": 291,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 35.4,
+       "n": 248
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 203
+      }
+     }
+    },
+    "keine": {
+     "wr": 33.3,
+     "maxDd": 20,
+     "sumR": 0,
+     "n": 161,
+     "win": 53,
+     "loss": 106,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37.8,
+       "n": 90
+      },
+      "Jul–Dez": {
+       "wr": 27.5,
+       "n": 71
+      }
+     }
+    }
+   },
+   "reaktionAmEntry": {
+    "gefüllt → gefüllt": {
+     "wr": 30.6,
+     "maxDd": 52,
+     "sumR": -27,
+     "n": 327,
+     "win": 99,
+     "loss": 225,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 30.7,
+       "n": 177
+      },
+      "Jul–Dez": {
+       "wr": 30.4,
+       "n": 150
+      }
+     }
+    },
+    "offen → gefüllt": {
+     "wr": 45,
+     "maxDd": 11,
+     "sumR": 42,
+     "n": 124,
+     "win": 54,
+     "loss": 66,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 47.1,
+       "n": 71
+      },
+      "Jul–Dez": {
+       "wr": 42,
+       "n": 53
+      }
+     }
+    },
+    "offen → offen": {
+     "wr": 26.3,
+     "maxDd": 23,
+     "sumR": -17,
+     "n": 81,
+     "win": 21,
+     "loss": 59,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 21.8,
+       "n": 55
+      },
+      "Jul–Dez": {
+       "wr": 36,
+       "n": 26
+      }
+     }
+    }
+   },
+   "routeXReaktion": {
+    "a · gefüllt": {
+     "wr": 30.6,
+     "maxDd": 52,
+     "sumR": -27,
+     "n": 327,
+     "win": 99,
+     "loss": 225,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 30.7,
+       "n": 177
+      },
+      "Jul–Dez": {
+       "wr": 30.4,
+       "n": 150
+      }
+     }
+    },
+    "a · keine": {
+     "wr": 33.3,
+     "maxDd": 20,
+     "sumR": 0,
+     "n": 161,
+     "win": 53,
+     "loss": 106,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37.8,
+       "n": 90
+      },
+      "Jul–Dez": {
+       "wr": 27.5,
+       "n": 71
+      }
+     }
+    },
+    "b · offen": {
+     "wr": 37.5,
+     "maxDd": 20,
+     "sumR": 25,
+     "n": 205,
+     "win": 75,
+     "loss": 125,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36,
+       "n": 126
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 79
+      }
+     }
+    }
+   },
+   "routeXEntry": {
+    "a · gefüllt": {
+     "wr": 30.6,
+     "maxDd": 52,
+     "sumR": -27,
+     "n": 327,
+     "win": 99,
+     "loss": 225,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 30.7,
+       "n": 177
+      },
+      "Jul–Dez": {
+       "wr": 30.4,
+       "n": 150
+      }
+     }
+    },
+    "a · keine": {
+     "wr": 33.3,
+     "maxDd": 20,
+     "sumR": 0,
+     "n": 161,
+     "win": 53,
+     "loss": 106,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37.8,
+       "n": 90
+      },
+      "Jul–Dez": {
+       "wr": 27.5,
+       "n": 71
+      }
+     }
+    },
+    "b · gefüllt": {
+     "wr": 45,
+     "maxDd": 11,
+     "sumR": 42,
+     "n": 124,
+     "win": 54,
+     "loss": 66,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 47.1,
+       "n": 71
+      },
+      "Jul–Dez": {
+       "wr": 42,
+       "n": 53
+      }
+     }
+    },
+    "b · offen": {
+     "wr": 26.3,
+     "maxDd": 23,
+     "sumR": -17,
+     "n": 81,
+     "win": 21,
+     "loss": 59,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 21.8,
+       "n": 55
+      },
+      "Jul–Dez": {
+       "wr": 36,
+       "n": 26
+      }
+     }
+    }
+   },
+   "groesseOffenBeiReaktion": {
+    "<1": {
+     "wr": 34.6,
+     "maxDd": 10,
+     "sumR": 3,
+     "n": 80,
+     "win": 27,
+     "loss": 51,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 34.2,
+       "n": 38
+      },
+      "Jul–Dez": {
+       "wr": 35,
+       "n": 42
+      }
+     }
+    },
+    "1–2": {
+     "wr": 34.4,
+     "maxDd": 14,
+     "sumR": 2,
+     "n": 62,
+     "win": 21,
+     "loss": 40,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 31.6,
+       "n": 38
+      },
+      "Jul–Dez": {
+       "wr": 39.1,
+       "n": 24
+      }
+     }
+    },
+    "2–4": {
+     "wr": 46.8,
+     "maxDd": 9,
+     "sumR": 19,
+     "n": 49,
+     "win": 22,
+     "loss": 25,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 43.2,
+       "n": 38
+      },
+      "Jul–Dez": {
+       "wr": 60,
+       "n": 11
+      }
+     }
+    },
+    "≥4": {
+     "wr": 35.7,
+     "maxDd": 4,
+     "sumR": 1,
+     "n": 14,
+     "win": 5,
+     "loss": 9,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 12
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 2
+      }
+     }
+    }
+   },
+   "groesseOffenAmEntry": {
+    "<1": {
+     "wr": 14.3,
+     "maxDd": 14,
+     "sumR": -12,
+     "n": 22,
+     "win": 3,
+     "loss": 18,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 11
+      },
+      "Jul–Dez": {
+       "wr": 30,
+       "n": 11
+      }
+     }
+    },
+    "1–2": {
+     "wr": 12.5,
+     "maxDd": 19,
+     "sumR": -15,
+     "n": 24,
+     "win": 3,
+     "loss": 21,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 6.7,
+       "n": 15
+      },
+      "Jul–Dez": {
+       "wr": 22.2,
+       "n": 9
+      }
+     }
+    },
+    "2–4": {
+     "wr": 48,
+     "maxDd": 4,
+     "sumR": 11,
+     "n": 25,
+     "win": 12,
+     "loss": 13,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 42.9,
+       "n": 21
+      },
+      "Jul–Dez": {
+       "wr": 75,
+       "n": 4
+      }
+     }
+    },
+    "≥4": {
+     "wr": 30,
+     "maxDd": 5,
+     "sumR": -1,
+     "n": 10,
+     "win": 3,
+     "loss": 7,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 25,
+       "n": 8
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 2
+      }
+     }
+    }
+   },
+   "atrOffenBeiReaktion": {
+    "<0.05": {
+     "wr": 37,
+     "maxDd": 7,
+     "sumR": 6,
+     "n": 55,
+     "win": 20,
+     "loss": 34,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37.9,
+       "n": 29
+      },
+      "Jul–Dez": {
+       "wr": 36,
+       "n": 26
+      }
+     }
+    },
+    "0.05–0.1": {
+     "wr": 28.6,
+     "maxDd": 16,
+     "sumR": -9,
+     "n": 65,
+     "win": 18,
+     "loss": 45,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 25.6,
+       "n": 39
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 26
+      }
+     }
+    },
+    "0.1–0.2": {
+     "wr": 43.8,
+     "maxDd": 5,
+     "sumR": 20,
+     "n": 66,
+     "win": 28,
+     "loss": 36,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 44.4,
+       "n": 46
+      },
+      "Jul–Dez": {
+       "wr": 42.1,
+       "n": 20
+      }
+     }
+    },
+    "≥0.2": {
+     "wr": 47.4,
+     "maxDd": 6,
+     "sumR": 8,
+     "n": 19,
+     "win": 9,
+     "loss": 10,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 12
+      },
+      "Jul–Dez": {
+       "wr": 71.4,
+       "n": 7
+      }
+     }
+    }
+   },
+   "atrOffenAmEntry": {
+    "<0.05": {
+     "wr": 8.3,
+     "maxDd": 11,
+     "sumR": -9,
+     "n": 13,
+     "win": 1,
+     "loss": 11,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 6
+      },
+      "Jul–Dez": {
+       "wr": 16.7,
+       "n": 7
+      }
+     }
+    },
+    "0.05–0.1": {
+     "wr": 22.7,
+     "maxDd": 10,
+     "sumR": -7,
+     "n": 22,
+     "win": 5,
+     "loss": 17,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 12.5,
+       "n": 16
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 6
+      }
+     }
+    },
+    "0.1–0.2": {
+     "wr": 29.4,
+     "maxDd": 11,
+     "sumR": -4,
+     "n": 34,
+     "win": 10,
+     "loss": 24,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 30.8,
+       "n": 26
+      },
+      "Jul–Dez": {
+       "wr": 25,
+       "n": 8
+      }
+     }
+    },
+    "≥0.2": {
+     "wr": 41.7,
+     "maxDd": 5,
+     "sumR": 3,
+     "n": 12,
+     "win": 5,
+     "loss": 7,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 28.6,
+       "n": 7
+      },
+      "Jul–Dez": {
+       "wr": 60,
+       "n": 5
+      }
+     }
+    }
+   },
+   "sessionXReaktion": {
+    "Asia · nicht offen": {
+     "wr": 23.6,
+     "maxDd": 18,
+     "sumR": -16,
+     "n": 55,
+     "win": 13,
+     "loss": 42,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 23.1,
+       "n": 39
+      },
+      "Jul–Dez": {
+       "wr": 25,
+       "n": 16
+      }
+     }
+    },
+    "Asia · offen": {
+     "wr": 26.7,
+     "maxDd": 5,
+     "sumR": -3,
+     "n": 15,
+     "win": 4,
+     "loss": 11,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 20,
+       "n": 10
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 5
+      }
+     }
+    },
+    "London · nicht offen": {
+     "wr": 31.8,
+     "maxDd": 18,
+     "sumR": -3,
+     "n": 66,
+     "win": 21,
+     "loss": 45,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 27.9,
+       "n": 43
+      },
+      "Jul–Dez": {
+       "wr": 39.1,
+       "n": 23
+      }
+     }
+    },
+    "London · offen": {
+     "wr": 52.6,
+     "maxDd": 4,
+     "sumR": 11,
+     "n": 19,
+     "win": 10,
+     "loss": 9,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 53.8,
+       "n": 13
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 6
+      }
+     }
+    },
+    "MMM · nicht offen": {
+     "wr": 28,
+     "maxDd": 21,
+     "sumR": -8,
+     "n": 50,
+     "win": 14,
+     "loss": 36,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 24.1,
+       "n": 29
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 21
+      }
+     }
+    },
+    "MMM · offen": {
+     "wr": 45.2,
+     "maxDd": 6,
+     "sumR": 11,
+     "n": 31,
+     "win": 14,
+     "loss": 17,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 47.4,
+       "n": 19
+      },
+      "Jul–Dez": {
+       "wr": 41.7,
+       "n": 12
+      }
+     }
+    },
+    "NY · nicht offen": {
+     "wr": 33.8,
+     "maxDd": 42,
+     "sumR": 4,
+     "n": 281,
+     "win": 94,
+     "loss": 184,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 38.4,
+       "n": 138
+      },
+      "Jul–Dez": {
+       "wr": 29.3,
+       "n": 143
+      }
+     }
+    },
+    "NY · offen": {
+     "wr": 33.6,
+     "maxDd": 16,
+     "sumR": 1,
+     "n": 130,
+     "win": 42,
+     "loss": 83,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 32.1,
+       "n": 79
+      },
+      "Jul–Dez": {
+       "wr": 36.2,
+       "n": 51
+      }
+     }
+    },
+    "sonst · nicht offen": {
+     "wr": 29.4,
+     "maxDd": 9,
+     "sumR": -4,
+     "n": 36,
+     "win": 10,
+     "loss": 24,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 41.2,
+       "n": 18
+      },
+      "Jul–Dez": {
+       "wr": 17.6,
+       "n": 18
+      }
+     }
+    },
+    "sonst · offen": {
+     "wr": 50,
+     "maxDd": 3,
+     "sumR": 5,
+     "n": 10,
+     "win": 5,
+     "loss": 5,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 40,
+       "n": 5
+      },
+      "Jul–Dez": {
+       "wr": 60,
+       "n": 5
+      }
+     }
+    }
+   },
+   "sessionXEntry": {
+    "Asia · nicht offen": {
+     "wr": 25,
+     "maxDd": 18,
+     "sumR": -16,
+     "n": 64,
+     "win": 16,
+     "loss": 48,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 23.3,
+       "n": 43
+      },
+      "Jul–Dez": {
+       "wr": 28.6,
+       "n": 21
+      }
+     }
+    },
+    "Asia · offen": {
+     "wr": 16.7,
+     "maxDd": 4,
+     "sumR": -3,
+     "n": 6,
+     "win": 1,
+     "loss": 5,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 16.7,
+       "n": 6
+      },
+      "Jul–Dez": {
+       "wr": null,
+       "n": 0
+      }
+     }
+    },
+    "London · nicht offen": {
+     "wr": 35.5,
+     "maxDd": 17,
+     "sumR": 5,
+     "n": 76,
+     "win": 27,
+     "loss": 49,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 32.7,
+       "n": 49
+      },
+      "Jul–Dez": {
+       "wr": 40.7,
+       "n": 27
+      }
+     }
+    },
+    "London · offen": {
+     "wr": 44.4,
+     "maxDd": 4,
+     "sumR": 3,
+     "n": 9,
+     "win": 4,
+     "loss": 5,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 42.9,
+       "n": 7
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 2
+      }
+     }
+    },
+    "MMM · nicht offen": {
+     "wr": 35.7,
+     "maxDd": 17,
+     "sumR": 5,
+     "n": 70,
+     "win": 25,
+     "loss": 45,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 35.7,
+       "n": 42
+      },
+      "Jul–Dez": {
+       "wr": 35.7,
+       "n": 28
+      }
+     }
+    },
+    "MMM · offen": {
+     "wr": 27.3,
+     "maxDd": 4,
+     "sumR": -2,
+     "n": 11,
+     "win": 3,
+     "loss": 8,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 16.7,
+       "n": 6
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 5
+      }
+     }
+    },
+    "NY · nicht offen": {
+     "wr": 35.6,
+     "maxDd": 39,
+     "sumR": 24,
+     "n": 361,
+     "win": 126,
+     "loss": 228,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.6,
+       "n": 183
+      },
+      "Jul–Dez": {
+       "wr": 31.4,
+       "n": 178
+      }
+     }
+    },
+    "NY · offen": {
+     "wr": 20.4,
+     "maxDd": 25,
+     "sumR": -19,
+     "n": 50,
+     "win": 10,
+     "loss": 39,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 17.6,
+       "n": 34
+      },
+      "Jul–Dez": {
+       "wr": 26.7,
+       "n": 16
+      }
+     }
+    },
+    "sonst · nicht offen": {
+     "wr": 30.8,
+     "maxDd": 9,
+     "sumR": -3,
+     "n": 41,
+     "win": 12,
+     "loss": 27,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 40,
+       "n": 21
+      },
+      "Jul–Dez": {
+       "wr": 21.1,
+       "n": 20
+      }
+     }
+    },
+    "sonst · offen": {
+     "wr": 60,
+     "maxDd": 1,
+     "sumR": 4,
+     "n": 5,
+     "win": 3,
+     "loss": 2,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 50,
+       "n": 2
+      },
+      "Jul–Dez": {
+       "wr": 66.7,
+       "n": 3
+      }
+     }
+    }
+   },
+   "verteilung": {
+    "sizeUnits": {
+     "p10": 0.2,
+     "p25": 0.5,
+     "p50": 0.9,
+     "p75": 1.6,
+     "p90": 2.7
+    },
+    "sizeH1Atr": {
+     "p10": 0.02,
+     "p25": 0.03,
+     "p50": 0.06,
+     "p75": 0.11,
+     "p90": 0.17
+    },
+    "distUnits": {
+     "p10": -1.4,
+     "p25": -0.6,
+     "p50": 0,
+     "p75": 1,
+     "p90": 2.3
+    },
+    "ageMin": {
+     "p10": 4,
+     "p25": 7,
+     "p50": 13,
+     "p75": 26,
+     "p90": 57
+    }
+   },
+   "sperrSimulation": {
+    "reaction ≥0": {
+     "erlaubt": {
+      "wr": 31.5,
+      "maxDd": 64,
+      "sumR": -27,
+      "n": 488,
+      "win": 152,
+      "loss": 331,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 33.1,
+        "n": 267
+       },
+       "Jul–Dez": {
+        "wr": 29.5,
+        "n": 221
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 37.5,
+      "maxDd": 20,
+      "sumR": 25,
+      "n": 205,
+      "win": 75,
+      "loss": 125,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 36,
+        "n": 126
+       },
+       "Jul–Dez": {
+        "wr": 40,
+        "n": 79
+       }
+      }
+     }
+    },
+    "reaction ≥1": {
+     "erlaubt": {
+      "wr": 31.9,
+      "maxDd": 49,
+      "sumR": -24,
+      "n": 568,
+      "win": 179,
+      "loss": 382,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 33.2,
+        "n": 305
+       },
+       "Jul–Dez": {
+        "wr": 30.4,
+        "n": 263
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 39.3,
+      "maxDd": 16,
+      "sumR": 22,
+      "n": 125,
+      "win": 48,
+      "loss": 74,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 36.8,
+        "n": 88
+       },
+       "Jul–Dez": {
+        "wr": 45.7,
+        "n": 37
+       }
+      }
+     }
+    },
+    "reaction ≥2": {
+     "erlaubt": {
+      "wr": 32.2,
+      "maxDd": 43,
+      "sumR": -22,
+      "n": 630,
+      "win": 200,
+      "loss": 422,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 33,
+        "n": 343
+       },
+       "Jul–Dez": {
+        "wr": 31.1,
+        "n": 287
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 44.3,
+      "maxDd": 13,
+      "sumR": 20,
+      "n": 63,
+      "win": 27,
+      "loss": 34,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 40.8,
+        "n": 50
+       },
+       "Jul–Dez": {
+        "wr": 58.3,
+        "n": 13
+       }
+      }
+     }
+    },
+    "reaction ≥4": {
+     "erlaubt": {
+      "wr": 33.2,
+      "maxDd": 38,
+      "sumR": -3,
+      "n": 679,
+      "win": 222,
+      "loss": 447,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 34,
+        "n": 381
+       },
+       "Jul–Dez": {
+        "wr": 32.1,
+        "n": 298
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 35.7,
+      "maxDd": 4,
+      "sumR": 1,
+      "n": 14,
+      "win": 5,
+      "loss": 9,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 33.3,
+        "n": 12
+       },
+       "Jul–Dez": {
+        "wr": 50,
+        "n": 2
+       }
+      }
+     }
+    },
+    "entry ≥0": {
+     "erlaubt": {
+      "wr": 34.2,
+      "maxDd": 36,
+      "sumR": 15,
+      "n": 612,
+      "win": 206,
+      "loss": 397,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 36,
+        "n": 338
+       },
+       "Jul–Dez": {
+        "wr": 31.8,
+        "n": 274
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 26.3,
+      "maxDd": 23,
+      "sumR": -17,
+      "n": 81,
+      "win": 21,
+      "loss": 59,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 21.8,
+        "n": 55
+       },
+       "Jul–Dez": {
+        "wr": 36,
+        "n": 26
+       }
+      }
+     }
+    },
+    "entry ≥1": {
+     "erlaubt": {
+      "wr": 33.5,
+      "maxDd": 35,
+      "sumR": 3,
+      "n": 634,
+      "win": 209,
+      "loss": 415,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 34.9,
+        "n": 349
+       },
+       "Jul–Dez": {
+        "wr": 31.8,
+        "n": 285
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 30.5,
+      "maxDd": 15,
+      "sumR": -5,
+      "n": 59,
+      "win": 18,
+      "loss": 41,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 27.3,
+        "n": 44
+       },
+       "Jul–Dez": {
+        "wr": 40,
+        "n": 15
+       }
+      }
+     }
+    },
+    "entry ≥2": {
+     "erlaubt": {
+      "wr": 32.7,
+      "maxDd": 41,
+      "sumR": -12,
+      "n": 658,
+      "win": 212,
+      "loss": 436,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 33.7,
+        "n": 364
+       },
+       "Jul–Dez": {
+        "wr": 31.5,
+        "n": 294
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 42.9,
+      "maxDd": 9,
+      "sumR": 10,
+      "n": 35,
+      "win": 15,
+      "loss": 20,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 37.9,
+        "n": 29
+       },
+       "Jul–Dez": {
+        "wr": 66.7,
+        "n": 6
+       }
+      }
+     }
+    },
+    "entry ≥4": {
+     "erlaubt": {
+      "wr": 33.3,
+      "maxDd": 38,
+      "sumR": -1,
+      "n": 683,
+      "win": 224,
+      "loss": 449,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 34.2,
+        "n": 385
+       },
+       "Jul–Dez": {
+        "wr": 32.1,
+        "n": 298
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 30,
+      "maxDd": 5,
+      "sumR": -1,
+      "n": 10,
+      "win": 3,
+      "loss": 7,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 25,
+        "n": 8
+       },
+       "Jul–Dez": {
+        "wr": 50,
+        "n": 2
+       }
+      }
+     }
+    }
+   }
+  },
+  "EURUSD": {
+   "run": "dob-lq-sweep-eurusd-v3d",
+   "trades": 726,
+   "alle": {
+    "wr": 34.9,
+    "maxDd": 28,
+    "sumR": 33,
+    "n": 726,
+    "win": 243,
+    "loss": 453,
+    "halves": {
+     "Jan–Jun": {
+      "wr": 34.6,
+      "n": 360
+     },
+     "Jul–Dez": {
+      "wr": 35.3,
+      "n": 366
+     }
+    }
+   },
+   "route": {
+    "a": {
+     "wr": 35.3,
+     "maxDd": 21,
+     "sumR": 29,
+     "n": 521,
+     "win": 175,
+     "loss": 321,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 35.5,
+       "n": 271
+      },
+      "Jul–Dez": {
+       "wr": 35.1,
+       "n": 250
+      }
+     }
+    },
+    "b": {
+     "wr": 34,
+     "maxDd": 15,
+     "sumR": 4,
+     "n": 205,
+     "win": 68,
+     "loss": 132,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 31.8,
+       "n": 89
+      },
+      "Jul–Dez": {
+       "wr": 35.7,
+       "n": 116
+      }
+     }
+    }
+   },
+   "gegenFvg": {
+    "vorhanden": {
+     "wr": 33.5,
+     "maxDd": 24,
+     "sumR": 2,
+     "n": 566,
+     "win": 182,
+     "loss": 362,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.1,
+       "n": 273
+      },
+      "Jul–Dez": {
+       "wr": 33.8,
+       "n": 293
+      }
+     }
+    },
+    "keine": {
+     "wr": 40.1,
+     "maxDd": 10,
+     "sumR": 31,
+     "n": 160,
+     "win": 61,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.3,
+       "n": 87
+      },
+      "Jul–Dez": {
+       "wr": 41.2,
+       "n": 73
+      }
+     }
+    }
+   },
+   "offenBeiReaktion": {
+    "offen": {
+     "wr": 34,
+     "maxDd": 15,
+     "sumR": 4,
+     "n": 205,
+     "win": 68,
+     "loss": 132,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 31.8,
+       "n": 89
+      },
+      "Jul–Dez": {
+       "wr": 35.7,
+       "n": 116
+      }
+     }
+    },
+    "gefüllt": {
+     "wr": 33.1,
+     "maxDd": 21,
+     "sumR": -2,
+     "n": 361,
+     "win": 114,
+     "loss": 230,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.7,
+       "n": 184
+      },
+      "Jul–Dez": {
+       "wr": 32.5,
+       "n": 177
+      }
+     }
+    },
+    "keine": {
+     "wr": 40.1,
+     "maxDd": 10,
+     "sumR": 31,
+     "n": 160,
+     "win": 61,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.3,
+       "n": 87
+      },
+      "Jul–Dez": {
+       "wr": 41.2,
+       "n": 73
+      }
+     }
+    }
+   },
+   "offenAmEntry": {
+    "offen": {
+     "wr": 28,
+     "maxDd": 21,
+     "sumR": -13,
+     "n": 85,
+     "win": 23,
+     "loss": 59,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 22.5,
+       "n": 41
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 44
+      }
+     }
+    },
+    "gefüllt": {
+     "wr": 34.4,
+     "maxDd": 18,
+     "sumR": 15,
+     "n": 481,
+     "win": 159,
+     "loss": 303,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 34.9,
+       "n": 232
+      },
+      "Jul–Dez": {
+       "wr": 33.9,
+       "n": 249
+      }
+     }
+    },
+    "keine": {
+     "wr": 40.1,
+     "maxDd": 10,
+     "sumR": 31,
+     "n": 160,
+     "win": 61,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.3,
+       "n": 87
+      },
+      "Jul–Dez": {
+       "wr": 41.2,
+       "n": 73
+      }
+     }
+    }
+   },
+   "reaktionAmEntry": {
+    "gefüllt → gefüllt": {
+     "wr": 33.1,
+     "maxDd": 21,
+     "sumR": -2,
+     "n": 361,
+     "win": 114,
+     "loss": 230,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.7,
+       "n": 184
+      },
+      "Jul–Dez": {
+       "wr": 32.5,
+       "n": 177
+      }
+     }
+    },
+    "offen → gefüllt": {
+     "wr": 38.1,
+     "maxDd": 9,
+     "sumR": 17,
+     "n": 120,
+     "win": 45,
+     "loss": 73,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.6,
+       "n": 48
+      },
+      "Jul–Dez": {
+       "wr": 37.1,
+       "n": 72
+      }
+     }
+    },
+    "offen → offen": {
+     "wr": 28,
+     "maxDd": 21,
+     "sumR": -13,
+     "n": 85,
+     "win": 23,
+     "loss": 59,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 22.5,
+       "n": 41
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 44
+      }
+     }
+    }
+   },
+   "routeXReaktion": {
+    "a · gefüllt": {
+     "wr": 33.1,
+     "maxDd": 21,
+     "sumR": -2,
+     "n": 361,
+     "win": 114,
+     "loss": 230,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.7,
+       "n": 184
+      },
+      "Jul–Dez": {
+       "wr": 32.5,
+       "n": 177
+      }
+     }
+    },
+    "a · keine": {
+     "wr": 40.1,
+     "maxDd": 10,
+     "sumR": 31,
+     "n": 160,
+     "win": 61,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.3,
+       "n": 87
+      },
+      "Jul–Dez": {
+       "wr": 41.2,
+       "n": 73
+      }
+     }
+    },
+    "b · offen": {
+     "wr": 34,
+     "maxDd": 15,
+     "sumR": 4,
+     "n": 205,
+     "win": 68,
+     "loss": 132,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 31.8,
+       "n": 89
+      },
+      "Jul–Dez": {
+       "wr": 35.7,
+       "n": 116
+      }
+     }
+    }
+   },
+   "routeXEntry": {
+    "a · gefüllt": {
+     "wr": 33.1,
+     "maxDd": 21,
+     "sumR": -2,
+     "n": 361,
+     "win": 114,
+     "loss": 230,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.7,
+       "n": 184
+      },
+      "Jul–Dez": {
+       "wr": 32.5,
+       "n": 177
+      }
+     }
+    },
+    "a · keine": {
+     "wr": 40.1,
+     "maxDd": 10,
+     "sumR": 31,
+     "n": 160,
+     "win": 61,
+     "loss": 91,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.3,
+       "n": 87
+      },
+      "Jul–Dez": {
+       "wr": 41.2,
+       "n": 73
+      }
+     }
+    },
+    "b · gefüllt": {
+     "wr": 38.1,
+     "maxDd": 9,
+     "sumR": 17,
+     "n": 120,
+     "win": 45,
+     "loss": 73,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 39.6,
+       "n": 48
+      },
+      "Jul–Dez": {
+       "wr": 37.1,
+       "n": 72
+      }
+     }
+    },
+    "b · offen": {
+     "wr": 28,
+     "maxDd": 21,
+     "sumR": -13,
+     "n": 85,
+     "win": 23,
+     "loss": 59,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 22.5,
+       "n": 41
+      },
+      "Jul–Dez": {
+       "wr": 33.3,
+       "n": 44
+      }
+     }
+    }
+   },
+   "groesseOffenBeiReaktion": {
+    "<1": {
+     "wr": 30.4,
+     "maxDd": 16,
+     "sumR": -9,
+     "n": 105,
+     "win": 31,
+     "loss": 71,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 30.6,
+       "n": 36
+      },
+      "Jul–Dez": {
+       "wr": 30.3,
+       "n": 69
+      }
+     }
+    },
+    "1–2": {
+     "wr": 45.8,
+     "maxDd": 7,
+     "sumR": 22,
+     "n": 60,
+     "win": 27,
+     "loss": 32,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36.7,
+       "n": 31
+      },
+      "Jul–Dez": {
+       "wr": 55.2,
+       "n": 29
+      }
+     }
+    },
+    "2–4": {
+     "wr": 28.6,
+     "maxDd": 14,
+     "sumR": -5,
+     "n": 36,
+     "win": 10,
+     "loss": 25,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 30,
+       "n": 20
+      },
+      "Jul–Dez": {
+       "wr": 26.7,
+       "n": 16
+      }
+     }
+    },
+    "≥4": {
+     "wr": 0,
+     "maxDd": 4,
+     "sumR": -4,
+     "n": 4,
+     "win": 0,
+     "loss": 4,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 2
+      },
+      "Jul–Dez": {
+       "wr": 0,
+       "n": 2
+      }
+     }
+    }
+   },
+   "groesseOffenAmEntry": {
+    "<1": {
+     "wr": 24.4,
+     "maxDd": 14,
+     "sumR": -11,
+     "n": 43,
+     "win": 10,
+     "loss": 31,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 23.1,
+       "n": 13
+      },
+      "Jul–Dez": {
+       "wr": 25,
+       "n": 30
+      }
+     }
+    },
+    "1–2": {
+     "wr": 43.5,
+     "maxDd": 7,
+     "sumR": 7,
+     "n": 24,
+     "win": 10,
+     "loss": 13,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 28.6,
+       "n": 15
+      },
+      "Jul–Dez": {
+       "wr": 66.7,
+       "n": 9
+      }
+     }
+    },
+    "2–4": {
+     "wr": 17.6,
+     "maxDd": 11,
+     "sumR": -8,
+     "n": 17,
+     "win": 3,
+     "loss": 14,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 16.7,
+       "n": 12
+      },
+      "Jul–Dez": {
+       "wr": 20,
+       "n": 5
+      }
+     }
+    },
+    "≥4": {
+     "wr": 0,
+     "maxDd": 1,
+     "sumR": -1,
+     "n": 1,
+     "win": 0,
+     "loss": 1,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 1
+      },
+      "Jul–Dez": {
+       "wr": null,
+       "n": 0
+      }
+     }
+    }
+   },
+   "atrOffenBeiReaktion": {
+    "<0.05": {
+     "wr": 34.1,
+     "maxDd": 10,
+     "sumR": 1,
+     "n": 46,
+     "win": 15,
+     "loss": 29,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 24
+      },
+      "Jul–Dez": {
+       "wr": 35,
+       "n": 22
+      }
+     }
+    },
+    "0.05–0.1": {
+     "wr": 31.9,
+     "maxDd": 9,
+     "sumR": -3,
+     "n": 73,
+     "win": 23,
+     "loss": 49,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 25,
+       "n": 24
+      },
+      "Jul–Dez": {
+       "wr": 35.4,
+       "n": 49
+      }
+     }
+    },
+    "0.1–0.2": {
+     "wr": 41.3,
+     "maxDd": 8,
+     "sumR": 15,
+     "n": 65,
+     "win": 26,
+     "loss": 37,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 40,
+       "n": 31
+      },
+      "Jul–Dez": {
+       "wr": 42.4,
+       "n": 34
+      }
+     }
+    },
+    "≥0.2": {
+     "wr": 19,
+     "maxDd": 14,
+     "sumR": -9,
+     "n": 21,
+     "win": 4,
+     "loss": 17,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 20,
+       "n": 10
+      },
+      "Jul–Dez": {
+       "wr": 18.2,
+       "n": 11
+      }
+     }
+    }
+   },
+   "atrOffenAmEntry": {
+    "<0.05": {
+     "wr": 40,
+     "maxDd": 4,
+     "sumR": 3,
+     "n": 17,
+     "win": 6,
+     "loss": 9,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37.5,
+       "n": 8
+      },
+      "Jul–Dez": {
+       "wr": 42.9,
+       "n": 9
+      }
+     }
+    },
+    "0.05–0.1": {
+     "wr": 28.1,
+     "maxDd": 9,
+     "sumR": -5,
+     "n": 32,
+     "win": 9,
+     "loss": 23,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 20,
+       "n": 10
+      },
+      "Jul–Dez": {
+       "wr": 31.8,
+       "n": 22
+      }
+     }
+    },
+    "0.1–0.2": {
+     "wr": 30.4,
+     "maxDd": 8,
+     "sumR": -2,
+     "n": 24,
+     "win": 7,
+     "loss": 16,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 21.4,
+       "n": 15
+      },
+      "Jul–Dez": {
+       "wr": 44.4,
+       "n": 9
+      }
+     }
+    },
+    "≥0.2": {
+     "wr": 8.3,
+     "maxDd": 11,
+     "sumR": -9,
+     "n": 12,
+     "win": 1,
+     "loss": 11,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 12.5,
+       "n": 8
+      },
+      "Jul–Dez": {
+       "wr": 0,
+       "n": 4
+      }
+     }
+    }
+   },
+   "sessionXReaktion": {
+    "Asia · nicht offen": {
+     "wr": 41.5,
+     "maxDd": 8,
+     "sumR": 13,
+     "n": 54,
+     "win": 22,
+     "loss": 31,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 43.3,
+       "n": 31
+      },
+      "Jul–Dez": {
+       "wr": 39.1,
+       "n": 23
+      }
+     }
+    },
+    "Asia · offen": {
+     "wr": 36.4,
+     "maxDd": 5,
+     "sumR": 2,
+     "n": 22,
+     "win": 8,
+     "loss": 14,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 33.3,
+       "n": 12
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 10
+      }
+     }
+    },
+    "London · nicht offen": {
+     "wr": 37.6,
+     "maxDd": 8,
+     "sumR": 12,
+     "n": 93,
+     "win": 35,
+     "loss": 58,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 32.6,
+       "n": 43
+      },
+      "Jul–Dez": {
+       "wr": 42,
+       "n": 50
+      }
+     }
+    },
+    "London · offen": {
+     "wr": 28,
+     "maxDd": 11,
+     "sumR": -4,
+     "n": 25,
+     "win": 7,
+     "loss": 18,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 27.3,
+       "n": 11
+      },
+      "Jul–Dez": {
+       "wr": 28.6,
+       "n": 14
+      }
+     }
+    },
+    "MMM · nicht offen": {
+     "wr": 33,
+     "maxDd": 14,
+     "sumR": -1,
+     "n": 97,
+     "win": 32,
+     "loss": 65,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37.5,
+       "n": 56
+      },
+      "Jul–Dez": {
+       "wr": 26.8,
+       "n": 41
+      }
+     }
+    },
+    "MMM · offen": {
+     "wr": 28.1,
+     "maxDd": 16,
+     "sumR": -5,
+     "n": 32,
+     "win": 9,
+     "loss": 23,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 7.7,
+       "n": 13
+      },
+      "Jul–Dez": {
+       "wr": 42.1,
+       "n": 19
+      }
+     }
+    },
+    "NY · nicht offen": {
+     "wr": 35.4,
+     "maxDd": 24,
+     "sumR": 14,
+     "n": 253,
+     "win": 81,
+     "loss": 148,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 34.4,
+       "n": 130
+      },
+      "Jul–Dez": {
+       "wr": 36.5,
+       "n": 123
+      }
+     }
+    },
+    "NY · offen": {
+     "wr": 34.3,
+     "maxDd": 17,
+     "sumR": 3,
+     "n": 113,
+     "win": 37,
+     "loss": 71,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 37,
+       "n": 47
+      },
+      "Jul–Dez": {
+       "wr": 32.3,
+       "n": 66
+      }
+     }
+    },
+    "sonst · nicht offen": {
+     "wr": 20.8,
+     "maxDd": 9,
+     "sumR": -9,
+     "n": 24,
+     "win": 5,
+     "loss": 19,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 27.3,
+       "n": 11
+      },
+      "Jul–Dez": {
+       "wr": 15.4,
+       "n": 13
+      }
+     }
+    },
+    "sonst · offen": {
+     "wr": 53.8,
+     "maxDd": 2,
+     "sumR": 8,
+     "n": 13,
+     "win": 7,
+     "loss": 6,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 50,
+       "n": 6
+      },
+      "Jul–Dez": {
+       "wr": 57.1,
+       "n": 7
+      }
+     }
+    }
+   },
+   "sessionXEntry": {
+    "Asia · nicht offen": {
+     "wr": 43.9,
+     "maxDd": 10,
+     "sumR": 21,
+     "n": 67,
+     "win": 29,
+     "loss": 37,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 42.1,
+       "n": 39
+      },
+      "Jul–Dez": {
+       "wr": 46.4,
+       "n": 28
+      }
+     }
+    },
+    "Asia · offen": {
+     "wr": 11.1,
+     "maxDd": 6,
+     "sumR": -6,
+     "n": 9,
+     "win": 1,
+     "loss": 8,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 25,
+       "n": 4
+      },
+      "Jul–Dez": {
+       "wr": 0,
+       "n": 5
+      }
+     }
+    },
+    "London · nicht offen": {
+     "wr": 36.7,
+     "maxDd": 6,
+     "sumR": 11,
+     "n": 109,
+     "win": 40,
+     "loss": 69,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 34,
+       "n": 50
+      },
+      "Jul–Dez": {
+       "wr": 39,
+       "n": 59
+      }
+     }
+    },
+    "London · offen": {
+     "wr": 22.2,
+     "maxDd": 7,
+     "sumR": -3,
+     "n": 9,
+     "win": 2,
+     "loss": 7,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 4
+      },
+      "Jul–Dez": {
+       "wr": 40,
+       "n": 5
+      }
+     }
+    },
+    "MMM · nicht offen": {
+     "wr": 35.1,
+     "maxDd": 16,
+     "sumR": 6,
+     "n": 114,
+     "win": 40,
+     "loss": 74,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36.1,
+       "n": 61
+      },
+      "Jul–Dez": {
+       "wr": 34,
+       "n": 53
+      }
+     }
+    },
+    "MMM · offen": {
+     "wr": 6.7,
+     "maxDd": 13,
+     "sumR": -12,
+     "n": 15,
+     "win": 1,
+     "loss": 14,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 0,
+       "n": 8
+      },
+      "Jul–Dez": {
+       "wr": 14.3,
+       "n": 7
+      }
+     }
+    },
+    "NY · nicht offen": {
+     "wr": 34.9,
+     "maxDd": 27,
+     "sumR": 14,
+     "n": 321,
+     "win": 103,
+     "loss": 192,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 36,
+       "n": 155
+      },
+      "Jul–Dez": {
+       "wr": 33.8,
+       "n": 166
+      }
+     }
+    },
+    "NY · offen": {
+     "wr": 35.7,
+     "maxDd": 8,
+     "sumR": 3,
+     "n": 45,
+     "win": 15,
+     "loss": 27,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 28.6,
+       "n": 22
+      },
+      "Jul–Dez": {
+       "wr": 42.9,
+       "n": 23
+      }
+     }
+    },
+    "sonst · nicht offen": {
+     "wr": 26.7,
+     "maxDd": 8,
+     "sumR": -6,
+     "n": 30,
+     "win": 8,
+     "loss": 22,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 28.6,
+       "n": 14
+      },
+      "Jul–Dez": {
+       "wr": 25,
+       "n": 16
+      }
+     }
+    },
+    "sonst · offen": {
+     "wr": 57.1,
+     "maxDd": 1,
+     "sumR": 5,
+     "n": 7,
+     "win": 4,
+     "loss": 3,
+     "halves": {
+      "Jan–Jun": {
+       "wr": 66.7,
+       "n": 3
+      },
+      "Jul–Dez": {
+       "wr": 50,
+       "n": 4
+      }
+     }
+    }
+   },
+   "verteilung": {
+    "sizeUnits": {
+     "p10": 0.2,
+     "p25": 0.4,
+     "p50": 0.7,
+     "p75": 1.2,
+     "p90": 2
+    },
+    "sizeH1Atr": {
+     "p10": 0.02,
+     "p25": 0.03,
+     "p50": 0.06,
+     "p75": 0.1,
+     "p90": 0.15
+    },
+    "distUnits": {
+     "p10": -1,
+     "p25": -0.4,
+     "p50": 0,
+     "p75": 0.7,
+     "p90": 1.7
+    },
+    "ageMin": {
+     "p10": 4,
+     "p25": 7,
+     "p50": 13,
+     "p75": 27,
+     "p90": 65
+    }
+   },
+   "sperrSimulation": {
+    "reaction ≥0": {
+     "erlaubt": {
+      "wr": 35.3,
+      "maxDd": 21,
+      "sumR": 29,
+      "n": 521,
+      "win": 175,
+      "loss": 321,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 35.5,
+        "n": 271
+       },
+       "Jul–Dez": {
+        "wr": 35.1,
+        "n": 250
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 34,
+      "maxDd": 15,
+      "sumR": 4,
+      "n": 205,
+      "win": 68,
+      "loss": 132,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 31.8,
+        "n": 89
+       },
+       "Jul–Dez": {
+        "wr": 35.7,
+        "n": 116
+       }
+      }
+     }
+    },
+    "reaction ≥1": {
+     "erlaubt": {
+      "wr": 34.4,
+      "maxDd": 30,
+      "sumR": 20,
+      "n": 626,
+      "win": 206,
+      "loss": 392,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 34.9,
+        "n": 307
+       },
+       "Jul–Dez": {
+        "wr": 34,
+        "n": 319
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 37.8,
+      "maxDd": 12,
+      "sumR": 13,
+      "n": 100,
+      "win": 37,
+      "loss": 61,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 32.7,
+        "n": 53
+       },
+       "Jul–Dez": {
+        "wr": 43.5,
+        "n": 47
+       }
+      }
+     }
+    },
+    "reaction ≥2": {
+     "erlaubt": {
+      "wr": 35.5,
+      "maxDd": 26,
+      "sumR": 42,
+      "n": 686,
+      "win": 233,
+      "loss": 424,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 35,
+        "n": 338
+       },
+       "Jul–Dez": {
+        "wr": 35.9,
+        "n": 348
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 25.6,
+      "maxDd": 17,
+      "sumR": -9,
+      "n": 40,
+      "win": 10,
+      "loss": 29,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 27.3,
+        "n": 22
+       },
+       "Jul–Dez": {
+        "wr": 23.5,
+        "n": 18
+       }
+      }
+     }
+    },
+    "reaction ≥4": {
+     "erlaubt": {
+      "wr": 35.1,
+      "maxDd": 28,
+      "sumR": 37,
+      "n": 722,
+      "win": 243,
+      "loss": 449,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 34.8,
+        "n": 358
+       },
+       "Jul–Dez": {
+        "wr": 35.5,
+        "n": 364
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 0,
+      "maxDd": 4,
+      "sumR": -4,
+      "n": 4,
+      "win": 0,
+      "loss": 4,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 0,
+        "n": 2
+       },
+       "Jul–Dez": {
+        "wr": 0,
+        "n": 2
+       }
+      }
+     }
+    },
+    "entry ≥0": {
+     "erlaubt": {
+      "wr": 35.8,
+      "maxDd": 20,
+      "sumR": 46,
+      "n": 641,
+      "win": 220,
+      "loss": 394,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 36.1,
+        "n": 319
+       },
+       "Jul–Dez": {
+        "wr": 35.5,
+        "n": 322
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 28,
+      "maxDd": 21,
+      "sumR": -13,
+      "n": 85,
+      "win": 23,
+      "loss": 59,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 22.5,
+        "n": 41
+       },
+       "Jul–Dez": {
+        "wr": 33.3,
+        "n": 44
+       }
+      }
+     }
+    },
+    "entry ≥1": {
+     "erlaubt": {
+      "wr": 35.1,
+      "maxDd": 26,
+      "sumR": 35,
+      "n": 684,
+      "win": 230,
+      "loss": 425,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 35.6,
+        "n": 332
+       },
+       "Jul–Dez": {
+        "wr": 34.7,
+        "n": 352
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 31.7,
+      "maxDd": 16,
+      "sumR": -2,
+      "n": 42,
+      "win": 13,
+      "loss": 28,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 22.2,
+        "n": 28
+       },
+       "Jul–Dez": {
+        "wr": 50,
+        "n": 14
+       }
+      }
+     }
+    },
+    "entry ≥2": {
+     "erlaubt": {
+      "wr": 35.4,
+      "maxDd": 26,
+      "sumR": 42,
+      "n": 708,
+      "win": 240,
+      "loss": 438,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 35.3,
+        "n": 347
+       },
+       "Jul–Dez": {
+        "wr": 35.5,
+        "n": 361
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 16.7,
+      "maxDd": 11,
+      "sumR": -9,
+      "n": 18,
+      "win": 3,
+      "loss": 15,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 15.4,
+        "n": 13
+       },
+       "Jul–Dez": {
+        "wr": 20,
+        "n": 5
+       }
+      }
+     }
+    },
+    "entry ≥4": {
+     "erlaubt": {
+      "wr": 35,
+      "maxDd": 28,
+      "sumR": 34,
+      "n": 725,
+      "win": 243,
+      "loss": 452,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 34.7,
+        "n": 359
+       },
+       "Jul–Dez": {
+        "wr": 35.3,
+        "n": 366
+       }
+      }
+     },
+     "gesperrt": {
+      "wr": 0,
+      "maxDd": 1,
+      "sumR": -1,
+      "n": 1,
+      "win": 0,
+      "loss": 1,
+      "halves": {
+       "Jan–Jun": {
+        "wr": 0,
+        "n": 1
+       },
+       "Jul–Dez": {
+        "wr": null,
+        "n": 0
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
