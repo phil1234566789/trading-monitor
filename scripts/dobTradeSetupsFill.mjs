@@ -87,7 +87,7 @@ try {
   const load = p => server.ssrLoadModule(p);
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput },
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles, htfObCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
-    { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS },
+    { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS, DOB_OPPOSING_M1_FVG_KEY },
     { dobLsReactionFromRow, dobLqMatchRank }, { fetchAllRows }, { lsReactionRowVerdicts, LS_REACTION_VERSION }, { createDobSwingStopGate }, { SL_ALGO_V1, SL_ALGO_POI_TYPES }, { dobIntradayOutcome },
     { createLiquiditySweepSelector }, { createDobCounterImpulseGate }, { dobCounterLs }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
       '/src/doubleOrderBlockOutcome.js', '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
@@ -138,7 +138,7 @@ try {
   // SL-Algo 1.0 (Struktur-P2) gemessen für jede POI-Familie ab v1 (mit POI); ob er wirkt, entscheidet erst sl_algo.poiTypes der Konfig.
   // ATR aus demselben POI-Kontext wie der Watcher (dobH1AtrSeries).
   const swingStopGate = RUNS[RUN_ID].version !== 'dob-setup-v0' ? createDobSwingStopGate({ m5Candles: m5Marked, instrument: SYMBOL, atr: poiContext.atr }) : undefined;
-  const runSetups = live => ({ setups: RUNS[RUN_ID].pick(checkDobTradeSetup({ ...live, poiType: RUNS[RUN_ID].poiType, poiContext, poiOptions: RUNS[RUN_ID].poiOptions, counterDobGate, swingStopGate, slAlgo: { ...SL_ALGO_V1, poiTypes: SL_ALGO_POI_TYPES }, tradeSetups, ...(COUPLED ? { tradeSetupRows } : {}), liquiditySweepSelector })) });
+  const runSetups = live => ({ setups: RUNS[RUN_ID].pick(checkDobTradeSetup({ ...live, poiType: RUNS[RUN_ID].poiType, poiContext, poiOptions: RUNS[RUN_ID].poiOptions, counterDobGate, swingStopGate, slAlgo: { ...SL_ALGO_V1, poiTypes: SL_ALGO_POI_TYPES }, h1AtrBefore: liquiditySweepSelector?.h1AtrBefore, tradeSetups, ...(COUPLED ? { tradeSetupRows } : {}), liquiditySweepSelector })) });
   const trades = dobGridTrades(collectDobSetups(grid, { startSec, dataEnd, checkDobTradeSetup: runSetups, dobLiveWindowInput,
     keep: DAYS && (at => DAYS.includes(berlinDateStrFor(at - 1))) }).setups,
     grid, dataEnd, evaluateDoubleOrderBlockOutcome);
@@ -180,7 +180,9 @@ try {
     // Teilprofit mit SL auf Entry: Rest-Verlauf je gespeicherter Stufe (DOB_BREAKEVEN_AT_R_LEVELS), gerechnet in src/dobPartialProfit.js.
     features: { ...dobTradeFeatures({ m5Candles: m5Marked, entryTime: t.entryTime, direction: t.direction }),
       ...Object.assign({}, ...DOB_BREAKEVEN_AT_R_LEVELS.map(atR => dobBreakevenFeatures(atR, dobMaxR(t, { candles: m1Marked, dataEnd, instrument: SYMBOL, breakevenAtR: atR })))),
-      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}) },
+      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}),
+      // Gegen-FVG M1: dasselbe Merkmal wie im Watcher, aus checkDobTradeSetup (Setup der letzten Sichtung).
+      ...(RUNS[RUN_ID].counterFeatures ? { [DOB_OPPOSING_M1_FVG_KEY]: t.features?.[DOB_OPPOSING_M1_FVG_KEY] ?? null } : {}) },
     first_ob_start: t.chart.firstOrderBlockStart, second_ob_start: t.chart.secondOrderBlockStart,
     // poi_kind 'ts11': Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt (Altzeilen/Links/Toggles), Baustein heißt LS-Reaktion.
     ...(LQ ? (poi => ({ poi_kind: 'ts11', poi_distance_usd: poi.gapUsd, poi_zone_top: poi.zone.top, poi_zone_bottom: poi.zone.bottom,

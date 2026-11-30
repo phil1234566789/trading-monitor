@@ -1,4 +1,4 @@
-import {dobEntryRule,dobMonthBlocked,dobZoneAgeBlocked,dobCounterDobBlocked,dobCounterCandlesBlocked,dobCounterImpulseBlocked,dobPoiMatchBlocked,dobCounterDobTpR,dobRowGuardrailReason,dobPartialPlan,dobConfigTpR} from './dobGuardrails.js';
+import {dobEntryRule,dobMonthBlocked,dobZoneAgeBlocked,dobCounterDobBlocked,dobCounterCandlesBlocked,dobCounterImpulseBlocked,dobCounterFvgBlocked,dobPoiMatchBlocked,dobCounterDobTpR,dobRowGuardrailReason,dobPartialPlan,dobConfigTpR} from './dobGuardrails.js';
 import {dobRowConfigScore} from './dobPartialProfit.js';
 import {dobTargetOutcome} from './dobTargetOutcome.js';
 import {dobFeaturesOf} from './dobTradeFeatures.js';
@@ -16,7 +16,7 @@ const stats3=list=>list.reduce((s,r)=>{const o=dobTargetOutcome(r,3);if(o==='suc
 export function dobBlockKey(config,reason,entryTime){
  if(reason==='blockedEntryHour'){const w=dobEntryRule(config,entryTime).window;return w?windowKey(w):null;}
  if(reason==='blockedMonth')return `month:${monthOf(entryTime)}`;
- return ['blockedZoneAge','counterDob','counterCandles','counterImpulse'].includes(reason)?reason:null;
+ return ['blockedZoneAge','counterDob','counterCandles','counterImpulse','counterFvg'].includes(reason)?reason:null;
 }
 
 export function dobBlockStats(config,rows){
@@ -30,6 +30,7 @@ export function dobBlockStats(config,rows){
   if(dobCounterDobBlocked(config,r.counter_dob_status))add('counterDob',r);
   if(dobCounterCandlesBlocked(config,dobFeaturesOf(r)))add('counterCandles',r);
   if(dobCounterImpulseBlocked(config,dobFeaturesOf(r)))add('counterImpulse',r);
+  if(dobCounterFvgBlocked(config,dobFeaturesOf(r)))add('counterFvg',r);
  }
  const years=[...new Set(pool.map(r=>berlinDateStrFor(r.entry_time).slice(0,4)))].sort();
  // WR je TP-Fall (Entry-Alarm): erlaubte Trades wie die Konfig-Spalte der Statistikseite (dobRowConfigScore inkl. Teilprofit).

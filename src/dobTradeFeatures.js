@@ -49,3 +49,5 @@ export const dobFeature=(features,key)=>Number.isFinite(features?.[DOB_FEATURE_K
 // v3d (nur Merkmal, keine Sperre): Gegenimpuls (src/dobCounterImpulse.js) und Gegen-LS mit Bezug OB1 (src/dobCounterLs.js); null = keiner.
 export const DOB_COUNTER_FEATURE_KEYS=Object.freeze({counterImpulse:'counter_impulse',counterLs:'counter_ls'});
 export const dobCounterFeatures=values=>Object.fromEntries(Object.entries(DOB_COUNTER_FEATURE_KEYS).map(([field,key])=>[key,values[field]??null]));
+// Gegen-FVG (M1) der OB2-Reaktion am Entry (src/dobOpposingM1Fvg.js), gerechnet in checkDobTradeSetup; null = keine.
+export const DOB_OPPOSING_M1_FVG_KEY='opposing_m1_fvg';

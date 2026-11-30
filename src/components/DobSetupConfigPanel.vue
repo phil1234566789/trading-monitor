@@ -1,11 +1,12 @@
 <script setup>
 import {computed,ref,watch} from 'vue';
 import {supabase} from '../supabaseClient.js';
-import {dobGuardrailsToRow,dobGuardrailsFromRow,dobRowGuardrailReason,dobRuleActive,dobPartialText,dobEntryWindowOverlaps,dobSortEntryWindows,DOB_COUNTER_DOB_MODES,DOB_COUNTER_DOB_MODE_LABELS,DOB_COUNTER_CANDLES_MODES,DOB_COUNTER_CANDLES_MODE_LABELS,DOB_POI_MATCH_MODE_LABELS,dobRowConfigTpR,dobCounterImpulseText} from '../dobGuardrails.js';
+import {dobGuardrailsToRow,dobGuardrailsFromRow,dobRowGuardrailReason,dobRuleActive,dobPartialText,dobEntryWindowOverlaps,dobSortEntryWindows,DOB_COUNTER_DOB_MODES,DOB_COUNTER_DOB_MODE_LABELS,DOB_COUNTER_CANDLES_MODES,DOB_COUNTER_CANDLES_MODE_LABELS,DOB_POI_MATCH_MODE_LABELS,dobRowConfigTpR,dobCounterImpulseText,DOB_COUNTER_FVG_WHEN,DOB_COUNTER_FVG_WHEN_LABELS} from '../dobGuardrails.js';
+import {dobPriceUnitLabel} from '../dobOpposingM1Fvg.js';
 import {SL_ALGO_DEFAULT,SL_ALGO_V1,SL_ALGO_POI_TYPES,slAlgoText} from '../slAlgo.js';
 import {dobIntradayWinrate} from '../dobIntraday.js';
 import {DOB_LQ_MATCH_LEVELS} from '../dobLqSweepPoi.js';
-import {dobFeaturesOf,dobFeature,dobPoiFeature,DOB_BREAKEVEN_AT_R_LEVELS} from '../dobTradeFeatures.js';
+import {dobFeaturesOf,dobFeature,dobPoiFeature,DOB_BREAKEVEN_AT_R_LEVELS,DOB_OPPOSING_M1_FVG_KEY} from '../dobTradeFeatures.js';
 import {dobRowConfigScore,dobHasPartialData} from '../dobPartialProfit.js';
 import {dobSignedR,dobPct,dobHasSwingStopVariant} from '../dobTradeStatistics.js';
 import {dobTotalStats,DOB_ZONE_AGE_BUCKETS,DOB_HALVES,dobTradeHalf,dobTradesPerWeek,dobPerWeekText} from '../dobTradeStatistics.js';
@@ -53,7 +54,7 @@ async function save(){
  emit('saved',clone(draft.value));
 }
 
-const REASONS={blockedMonth:'gesperrt: Monat',blockedZoneAge:'gesperrt: Zonenalter',blockedEntryHour:'gesperrt: Uhrzeit',counterDob:'gesperrt: Gegen-DOB',counterCandles:'gesperrt: Gegenkerzen',counterImpulse:'gesperrt: Gegenimpuls',poiMatch:'gesperrt: POI-Verbindung'};
+const REASONS={blockedMonth:'gesperrt: Monat',blockedZoneAge:'gesperrt: Zonenalter',blockedEntryHour:'gesperrt: Uhrzeit',counterDob:'gesperrt: Gegen-DOB',counterCandles:'gesperrt: Gegenkerzen',counterImpulse:'gesperrt: Gegenimpuls',counterFvg:'gesperrt: Gegen-FVG M1',poiMatch:'gesperrt: POI-Verbindung'};
 const configTp=row=>dobRowConfigScore(draft.value,row);
 // Erlaubt und je Sperrgrund getrennt, jeweils Jan–Jun / Jul–Dez, alle Routen, feste Ziele und TP nach Konfig.
 const robustness=computed(()=>{
@@ -87,6 +88,9 @@ const slAlgoImpacts=computed(()=>SL_ALGOS.map(algo=>{const slAlgo=algo.method===
 const hasCounterImpulse=computed(()=>props.rows.some(r=>dobFeaturesOf(r).counter_impulse!==undefined));
 const configStats=cfg=>dobTotalStats(props.rows.filter(r=>!dobRowGuardrailReason(cfg,r)),r=>dobRowConfigScore(cfg,r));
 const impulseImpacts=computed(()=>[false,true].map(enabled=>configStats({...draft.value,counterImpulse:{...draft.value.counterImpulse,enabled}})));
+// Gegen-FVG M1 (Merkmal ab Backfill v3d): Wirkung wie beim Gegenimpuls.
+const hasCounterFvg=computed(()=>props.rows.some(r=>dobFeaturesOf(r)[DOB_OPPOSING_M1_FVG_KEY]!==undefined));
+const fvgImpacts=computed(()=>[false,true].map(enabled=>configStats({...draft.value,counterFvg:{...draft.value.counterFvg,enabled}})));
 const candleImpacts=computed(()=>Object.fromEntries(DOB_COUNTER_CANDLES_MODES.map(m=>[m,configSumR({...draft.value,counterCandlesMode:m})])));
 // Teilprofit: nur Stufen, deren Rest-Verlauf (SL auf Entry) der Lauf gespeichert hat; ohne SL-auf-Entry reicht max_r für jede Stufe.
 const partialLevels=computed(()=>DOB_BREAKEVEN_AT_R_LEVELS.filter(r=>dobHasPartialData(props.rows,r)));
@@ -144,6 +148,12 @@ const ruleImpacts=computed(()=>{
         <input type="number" min="0.1" step="0.1" class="atr" :value="draft.counterImpulse.atr" aria-label="Gegenimpuls-Schwelle in H1-ATR" @change="e=>{const v=Number(e.target.value);if(v>0)draft.counterImpulse.atr=v;else e.target.value=draft.counterImpulse.atr;}"> H1-ATR
         <label><input type="checkbox" v-model="draft.counterImpulse.noPivot"> nur ohne Zwischen-Pivot (M5 P5)</label>
         <span v-for="(s,i) in impulseImpacts" :key="i" class="impact" :title="`Erlaubte Trades nach Konfig ${i?'mit':'ohne'} dieser Sperre`">{{ i?'an':'aus' }}: WR {{ dobPct(s.winrate) }} · Max-DD {{ s.maxDd }} R · {{ dobSignedR(s.sumR) }} R · n {{ s.success+s.loss }}</span>
+      </fieldset>
+      <fieldset v-if="hasCounterFvg"><legend>Gegen-FVG M1 vor Entry (nächste Gegen-FVG vor der Entry-Nase der OB2-Reaktion)</legend>
+        <label><input type="checkbox" v-model="draft.counterFvg.enabled"> sperrt, wenn</label>
+        <label v-for="w in DOB_COUNTER_FVG_WHEN" :key="w"><input type="radio" name="counterFvgWhen" :value="w" v-model="draft.counterFvg.when"> {{ DOB_COUNTER_FVG_WHEN_LABELS[w] }}</label>
+        ab <input type="number" min="0" step="0.1" class="atr" :value="draft.counterFvg.minSize" aria-label="Mindestgröße der Gegen-FVG" @change="e=>{const v=Number(e.target.value);if(e.target.value!==''&&v>=0)draft.counterFvg.minSize=v;else e.target.value=draft.counterFvg.minSize;}"> {{ dobPriceUnitLabel(instrument) }}
+        <span v-for="(s,i) in fvgImpacts" :key="i" class="impact" :title="`Erlaubte Trades nach Konfig ${i?'mit':'ohne'} dieser Sperre`">{{ i?'an':'aus' }}: WR {{ dobPct(s.winrate) }} · Max-DD {{ s.maxDd }} R · {{ dobSignedR(s.sumR) }} R · n {{ s.success+s.loss }}</span>
       </fieldset>
       <fieldset v-if="partialLevels.length"><legend>Teilprofit (Rest bis zum Konfig-TP; TP ≤ Stufe: alles beim TP)</legend>
         <label v-for="(atR,i) in partialOptions" :key="String(atR)"><input type="radio" name="partialAtR" :value="atR" v-model="draft.partialAtR">

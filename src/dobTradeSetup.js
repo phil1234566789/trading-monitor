@@ -2,8 +2,9 @@ import {detectDoubleOrderBlocks} from './doubleOrderBlocks.js';
 import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
 import {m1GapCovered} from './goldWeekendGap.js';
 import {dobPoiContext,nearestHtfPoi,poiPassed,poiMaxDistanceAtr,dobPoiZoneAgeSeconds} from './dobHtfObPoi.js';
-import {dobZoneAgeBlocked,dobEntryRule,dobCounterDobBlocked,dobCounterDobTpR,dobCounterCandlesBlocked,dobCounterImpulseBlocked,dobPartialPlan,DOB_DEFAULT_TP_R,dobMonthBlocked} from './dobGuardrails.js';
-import {dobTradeFeatures,dobPoiFeatures,dobCounterFeatures} from './dobTradeFeatures.js';
+import {dobZoneAgeBlocked,dobEntryRule,dobCounterDobBlocked,dobCounterDobTpR,dobCounterCandlesBlocked,dobCounterImpulseBlocked,dobCounterFvgBlocked,dobPartialPlan,DOB_DEFAULT_TP_R,dobMonthBlocked} from './dobGuardrails.js';
+import {dobTradeFeatures,dobPoiFeatures,dobCounterFeatures,DOB_OPPOSING_M1_FVG_KEY} from './dobTradeFeatures.js';
+import {dobOpposingM1Fvg} from './dobOpposingM1Fvg.js';
 import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
 import {dobPoiTypeOf} from './dobPoiType.js';
 import {lqSweepPoi} from './dobLqSweepPoi.js';
@@ -120,6 +121,9 @@ export function checkDobTradeSetup(input){
   // Gegenimpuls (input.counterImpulseGate, src/dobCounterImpulse.js): Merkmal wie im Lauf, Sperre nach guardrails.counterImpulse.
   if(input.counterImpulseGate&&setup.features)setup.features={...setup.features,...dobCounterFeatures({counterImpulse:input.counterImpulseGate({...setup,ob2Start:pair.secondOrderBlock.startTime})})};
   if(guardrails&&setup.features&&dobCounterImpulseBlocked(guardrails,setup.features)){rejected.push({...setup,poi,reason:'counterImpulse'});continue;}
+  // Gegen-FVG M1 der OB2-Reaktion (src/dobOpposingM1Fvg.js), Größe in H1-ATR über input.h1AtrBefore (Lauf: LQ-Algo, Watcher: M5).
+  if(setup.features)setup.features={...setup.features,[DOB_OPPOSING_M1_FVG_KEY]:dobOpposingM1Fvg({...setup,fvg:pair.secondOpposingFvg,h1Atr:input.h1AtrBefore?.(setup.entryTime)})};
+  if(guardrails&&setup.features&&dobCounterFvgBlocked(guardrails,setup.features)){rejected.push({...setup,poi,reason:'counterFvg'});continue;}
   const deadTpR=guardrails&&counterDob?dobCounterDobTpR(guardrails,counterDob.status):null;
   if(rule)Object.assign(setup,withTarget(pair,setup,deadTpR?{tpR:deadTpR,window:null,source:'deadCounterDob'}:rule,input));
   // Teilprofit nur für den Alarmtext (TP1/TP2); Ziel und Ausgang des Setups bleiben beim Konfig-TP.
