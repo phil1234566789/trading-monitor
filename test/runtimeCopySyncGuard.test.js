@@ -58,6 +58,8 @@ const TEILPORTS = [
   "trades",
   // liquidityDetection: Backend reicht den Frontend-Kern nur typisiert weiter (siehe Extra-Test unten).
   "liquidityDetection",
+  // structure2: Backend reicht src/structure2/ nur typisiert weiter (_shared/structure2.ts importiert den Kern).
+  "structure2",
   // Browser-Seite baut nur Snapshot/Label/Hit-Test und importiert die Validierung direkt aus der
   // Deno-Datei — kein Duplikat, sondern Wrapper um die eine Quelle.
   "doubleOrderBlockPin",

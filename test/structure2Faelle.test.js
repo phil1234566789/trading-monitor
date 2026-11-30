@@ -4,7 +4,7 @@
 // Öffnungszeit; asOf = Zeitpunkt, bis zu dem Kerzen abgeschlossen sein müssen. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, phaseAt, structureContext } from '../src/structure2/structure2.js';
+import { analyzeChain, phaseAt, structureContext, messFelder } from '../src/structure2/structure2.js';
 
 const fx = name => JSON.parse(fs.readFileSync(new URL(`./fixtures/structure2/${name}.json`, import.meta.url)));
 const B = s => Date.parse(s) / 1000;
@@ -63,6 +63,12 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
     expect(ctx.ziel.zone.bottom).toBeCloseTo(4153.28, 2);
     expect(ctx.ziel.erreicht).toBe(false);
     expect(ctx.ebenen.find(e => e.tf === 'D1').richtung).toBe('down');
+  });
+
+  it('Messfelder 14:38: Countertrend, mit D1 (↓), BOS da, Ziel OB', () => {
+    expect(messFelder(ch, { asOf: B('2026-10-16T14:38+02:00'), tradeRichtung: 'short' })).toMatchObject({
+      kette: 'D1>4H>1H>M5', klasse: 'countertrend', d1: 'mit', bosDa: true, drehung: true, zielTyp: 'htf_ob', phaseM5: 'down',
+    });
   });
 
   it('Ziel erreicht: erste M5-Kerze an der Kante 4.157,67 ist 15:20 (Tief 4.154,68), bekannt 15:25', () => {
@@ -144,8 +150,18 @@ describe('§6.4 XAU Short 22.10.2026, Entries 05:03 und 10:52: Trend', () => {
     });
   }
 
-  // M5 um 05:03 offen (gemeldet): Die Kerze 04:30 schließt bei 4.121,57 über dem LS 4.118,36,
-  // M5 ist nach Regel aufwärts; die Spec nennt „innen ↓“.
+  // Koordinator 30.11.: M5 ↑ gilt nur, wenn 04:30 kein CHoCH gegen ein M5-↓ ist. M5 läuft seit dem
+  // CHoCH 21.10. 12:40 / BOS 12:45 aufwärts (Korrektur des H1-↓ in den POI); 04:30 schließt aus einer
+  // Konsolidierung darin heraus (4.121,57 über dem LS 4.118,36). Die Klasse bleibt Trend (H1 ↓).
+  it('M5 05:03 aufwärts aus laufendem Schenkel, kein CHoCH um 04:30', () => {
+    const asOf = B('2026-10-22T05:03+02:00');
+    const ctx = structureContext(ch, { asOf, tradeRichtung: 'short' });
+    expect(ctx.ebenen.find(e => e.tf === 'M5')).toMatchObject({ phase: 'up', richtung: 'up' });
+    const chochs = ch.levels.M5.events.filter(e => e.typ === 'choch' && e.zeit >= B('2026-10-21T21:00+02:00') && e.knownAt <= asOf);
+    expect(chochs).toEqual([]);
+    expect(ctx.klasse).toBe('trend');
+  });
+
   it('M5 10:52 abwärts', () => {
     const ctx = structureContext(ch, { asOf: B('2026-10-22T10:52+02:00'), tradeRichtung: 'short' });
     expect(ctx.ebenen.find(e => e.tf === 'M5').richtung).toBe('down');

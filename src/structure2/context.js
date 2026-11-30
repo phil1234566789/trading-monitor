@@ -111,3 +111,25 @@ export function structureContext(ch, { asOf, tradeRichtung }) {
     ranges: ebenen.map(e => ({ tf: e.tf, protected: e.protected })),
   };
 }
+
+// Flache Felder je Trade für die Messung (AK 5): Klasse über der Ebene vor M5, D1 als großer Trend,
+// BOS im Countertrend. Kein Gate, nur Beschreibung des Kontexts zum Entry.
+export function messFelder(ch, { asOf, tradeRichtung }) {
+  const ctx = structureContext(ch, { asOf, tradeRichtung });
+  const name = tradeRichtung === 'long' ? 'up' : 'down';
+  const ebene = tf => ctx.ebenen.find(e => e.tf === tf) ?? {};
+  // Messplan Schnitt 1: „ohne“ großen Trend = D1 in Konsolidierung oder unbestätigt (früher Fake-Verdacht).
+  const d1e = ebene(ctx.kette[0]);
+  const d1 = ['konsolidierung', 'unbestaetigt'].includes(d1e.phase) ? null : d1e.richtung;
+  return {
+    kette: ctx.kette.join('>'),
+    klasse: ctx.klasse,
+    d1: d1 ? (d1 === name ? 'mit' : 'gegen') : 'ohne',
+    bosDa: ctx.bosDa,
+    bosZeit: ctx.bosZeit,
+    drehung: !!ctx.drehung,
+    zielTyp: ctx.zielTyp,
+    zielPreis: ctx.ziel?.preis ?? null,
+    ...Object.fromEntries(ctx.ebenen.map(e => [`phase${e.tf}`, e.phase])),
+  };
+}

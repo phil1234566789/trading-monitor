@@ -93,7 +93,7 @@ function normZone(x) {
 export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, pivots1D, zones, instrument = bars.instrument } = {}) {
   const levels = {};
   for (const tf of chain) {
-    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, periode: perioden[tf] ?? 2, pivots: tf === 'D1' ? pivots1D : undefined });
+    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, periode: { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2, pivots: tf === 'D1' ? pivots1D : undefined });
   }
   // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
   // fiele XAU still auf die Forex-Pip-Schwelle zurück.
