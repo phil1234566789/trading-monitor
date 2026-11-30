@@ -1849,6 +1849,16 @@ function refreshEmaInternal() {
 
 function refreshRsiInternal() {
   priceChartRsi.refreshRsi(clipReplay(allCandles), props.showRsi);
+  updateLowerPanesPx();
+}
+
+// Höhe aller Panes unter dem Kerzen-Pane (+1 px Trennlinie je Pane) für Overlays, die am Kerzen-Pane
+// hängen sollen (LS-Reaktion-Legende). Erst nach dem Layout bekannt, deshalb im nächsten Frame.
+const lowerPanesPx = ref(0);
+function updateLowerPanesPx() {
+  requestAnimationFrame(() => {
+    if (chart) lowerPanesPx.value = chart.panes().slice(1).reduce((sum, p) => sum + p.getHeight() + 1, 0);
+  });
 }
 
 function refreshStructure2Internal() {
@@ -1857,6 +1867,7 @@ function refreshStructure2Internal() {
     show: props.showStructure2, symbol: props.symbol, candles: clipReplay(allCandles),
     barSeconds: barSecondsFor(props.currentBar), asOf: props.replayUntil ?? Math.floor(Date.now() / 1000),
   });
+  updateLowerPanesPx();
 }
 
 function refreshRsiDivergenceInternal() {
@@ -2820,7 +2831,7 @@ defineExpose({
     <TradeSetup2Controls v-if="showTradeSetup2" :positions="setup2Positions" :selected="setup2Selected" :loading="setup2Loading"
       :status="setup2Status" :error="setup2Error" :snapshot-view="snapshotView" :m1-status="setup2.snapshotM1.value.message" :indicator-status="setup2.snapshotIndicators.value.message" @select="setup2.select" @close="closeTradeSetup2Selection" @refresh="setup2.refresh" />
     <M5CandleClock v-if="m5ClockEnabled()" :state="m5Clock" @retry="retryM5Clock" />
-    <ChartIndicatorStatusStack>
+    <ChartIndicatorStatusStack :lower-panes-px="lowerPanesPx">
       <M1StructureStatus v-if="showM1Structure && !snapshotView" :status="m1StructureStatus" :symbol="symbol" />
       <DoubleOrderBlockStatus v-if="(showDoubleOrderBlocks || pinnedDoubleOrderBlocks.length) && dobStatus" :status="dobStatus" :details="dobDetails" />
       <DoubleOrderBlockStatus v-if="dobPositionsStatus" :status="dobPositionsStatus" />

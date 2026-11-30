@@ -14,6 +14,8 @@ const PHASE_COLOR = {
 };
 export const PHASE_LABEL = { up: "Aufwärts", down: "Abwärts", korrektur: "Korrektur", konsolidierung: "Konsolidierung", unbestaetigt: "unbestätigt" };
 const FONT = '-apple-system, "Segoe UI", Roboto, sans-serif';
+// Beschriftungsstreifen oben je Zeile; das Zickzack liegt darunter und wird nie überschrieben.
+const LABEL_H = 13;
 
 // Zeit → x. Außerhalb der geladenen Chartkerzen linear über den Kerzenabstand weitergerechnet (Wochenenden
 // ungenau, liegt aber außerhalb des Bildes): D1-/4H-Pivots vor dem Ausschnitt geben so trotzdem die
@@ -58,8 +60,8 @@ class Structure2Renderer {
           if (xb - xa > 70) {
             ctx.fillStyle = color;
             ctx.font = `${10 * vr}px ${FONT}`;
-            ctx.textBaseline = 'bottom';
-            ctx.fillText(PHASE_LABEL[iv.phase], (xa + 34) * hr, (top + rowH - 2) * vr);
+            ctx.textBaseline = 'top';
+            ctx.fillText(PHASE_LABEL[iv.phase], (xa + 34) * hr, (top + 2) * vr);
           }
         }
         this._zigzag(ctx, row, top, rowH, x, W, hr, vr);
@@ -83,8 +85,8 @@ class Structure2Renderer {
     if (firstVis < 0 || lastVis < 0) return;
     const vis = pts.slice(Math.max(0, firstVis - 1), lastVis + 2);
     const lo = Math.min(...vis.map(p => p.preis)), hi = Math.max(...vis.map(p => p.preis));
-    const pad = rowH * 0.18;
-    const y = v => top + pad + (hi === lo ? 0.5 : (hi - v) / (hi - lo)) * (rowH - 2 * pad);
+    const y0 = top + LABEL_H + 3, h = rowH - LABEL_H - 7;
+    const y = v => y0 + (hi === lo ? 0.5 : (hi - v) / (hi - lo)) * h;
     ctx.lineWidth = 1.6 * hr;
     for (let k = 1; k < vis.length; k++) {
       const a = vis[k - 1], b = vis[k], mid = (a.zeit + b.zeit) / 2;

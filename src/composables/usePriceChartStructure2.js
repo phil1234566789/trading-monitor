@@ -36,8 +36,10 @@ export function usePriceChartStructure2() {
       // stürzt lightweight-charts beim Layout ab (ensureNotNull in adjustSizeImpl).
       priceFormat: { type: "custom", formatter: () => "" },
     }, chart.panes().length);
-    // Vier Zeilen brauchen feste Mindesthöhe (~40 px je Zeile); ein Stretch-Faktor wie beim RSI ließ sie zu flach.
-    series.getPane().setHeight(170);
+    // ~55 px je Zeile (Beschriftung + Zickzack). Als Stretch-Faktor relativ zum Kerzen-Pane statt setHeight:
+    // setHeight nimmt die Höhe dem Nachbar-Pane weg und drückte das RSI-Pane auf wenige Pixel.
+    const main = chart.panes()[0];
+    series.getPane().setStretchFactor(4 * 55 * main.getStretchFactor() / Math.max(200, main.getHeight() - 4 * 55));
     primitive = new Structure2PanePrimitive();
     series.attachPrimitive(primitive);
   }
