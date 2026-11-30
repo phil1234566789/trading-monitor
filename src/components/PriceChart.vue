@@ -65,6 +65,7 @@ import { summarizeMarketStructureState } from "../marketStructureAnalysis";
 import { computeTrendChain } from "../tradeSetupCockpit";
 import { DivergenceLinePrimitive } from "../rsiRendering.js";
 import { usePriceChartRsi } from "../composables/usePriceChartRsi.js";
+import { usePriceChartStructure2 } from "../composables/usePriceChartStructure2.js";
 import { usePriceChartCockpit } from "../composables/usePriceChartCockpit.js";
 import { chartColors, cssColor, cssColorScaled } from "../chartColors.js";
 import { tintFvgCandles, tintM1FvgCandle } from "../fvgCandleTint.js";
@@ -297,6 +298,8 @@ const props = defineProps({
   // RSI bewusst dem gerade gewählten Chart-Timeframe (allCandles), wie ein klassisches
   // Oszillator-Panel unter dem Candlestick-Chart, siehe refreshRsiInternal.
   showRsi: { type: Boolean, default: false },
+  // Struktur 2.0 Phasen-Pane (D1/4H/1H/M5), siehe usePriceChartStructure2.js.
+  showStructure2: { type: Boolean, default: false },
   // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — nur wirksam,
   // wenn showRsi auch an ist (siehe refreshRsiDivergenceInternal), da ohne RSI-Pane kein RSI-Bein
   // zum Zeichnen existiert.
@@ -460,6 +463,7 @@ const { refreshSessions, refreshNewsMarkers } = usePriceChartSessionsAndNews();
 // priceChartRsi.create(chart, candleSeries) wird in onMounted aufgerufen, priceChartRsi.dispose()
 // in onUnmounted.
 const priceChartRsi = usePriceChartRsi();
+const priceChartStructure2 = usePriceChartStructure2();
 // TSC-Zustandsberechnung (siehe usePriceChartCockpit.js, Phase 6c) — die TSC-Karte selbst liest
 // das seit Chat 2026-08-28 (Umzug in eine eigene Dashboard.vue-Sidebar-Spalte) nicht mehr, cockpitState
 // bleibt aber Quelle fürs Debug-Metadaten-Panel (cockpitMetadata unten) — deshalb weiterhin berechnet.
@@ -1847,6 +1851,14 @@ function refreshRsiInternal() {
   priceChartRsi.refreshRsi(clipReplay(allCandles), props.showRsi);
 }
 
+function refreshStructure2Internal() {
+  if (!chart) return;
+  priceChartStructure2.refresh({
+    show: props.showStructure2, symbol: props.symbol, candles: clipReplay(allCandles),
+    barSeconds: barSecondsFor(props.currentBar), asOf: props.replayUntil ?? Math.floor(Date.now() / 1000),
+  });
+}
+
 function refreshRsiDivergenceInternal() {
   const drawing = setup2.selected.value
     ? {...props, showRsiDivergence:false, showRsiDivergenceHistory:false, showRsiDivergenceStats:false, pinnedRsiDivergences:[]} : props;
@@ -2025,6 +2037,7 @@ function refreshChart({ structure = true } = {}) {
   refreshEmaInternal();
   refreshRsiInternal();
   refreshRsiDivergenceInternal();
+  refreshStructure2Internal();
   activeMetadataSnapshot.value = buildActiveMetadataSnapshotInternal();
 }
 
@@ -2151,6 +2164,7 @@ onMounted(() => {
   // EMA-Serien + RSI-Panel-Lifecycle leben in usePriceChartRsi.js (Phase 6b) — legt hier die
   // EMA-Serien an (RSI-Series+Pane erst bei Bedarf, siehe refreshRsiInternal/priceChartRsi.refreshRsi).
   priceChartRsi.create(chart, candleSeries);
+  priceChartStructure2.create(chart, refreshStructure2Internal);
   createDrawings(chart, candleSeries,chartContainerRef.value);
   targetDrawing.create(chart,candleSeries,chartContainerRef.value);
   brokerPositionDrawing.create(candleSeries);
@@ -2398,6 +2412,7 @@ onUnmounted(() => {
   lsReactionLevels.clear();
   candleSeries = null;
   priceChartRsi.dispose();
+  priceChartStructure2.dispose();
 });
 
 watch(() => props.currentBar, () => {
@@ -2582,6 +2597,7 @@ watch(() => props.showRsi, () => {
   refreshRsiDivergenceInternal(); // showRsi aus -> rsiSeries verschwindet, Divergenz-Linien müssen mit
 });
 watch(() => props.showRsiDivergence, refreshRsiDivergenceInternal);
+watch(() => props.showStructure2, refreshStructure2Internal);
 watch(() => props.showRsiDivergenceHistory, refreshRsiDivergenceInternal);
 watch(() => props.rsiDivergenceHistoryCount, refreshRsiDivergenceInternal);
 watch(() => props.showRsiDivergenceOutcomeDebug, refreshRsiDivergenceInternal);

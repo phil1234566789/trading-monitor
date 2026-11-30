@@ -25,9 +25,8 @@ import { fmtPrice, pricePrecisionForInstrument } from "../format.js";
 const EMA_PERIOD_FAST = 50;
 const EMA_PERIOD_SLOW = 200;
 
-// RSI(14)-Panel (Chat 2026-08-11) — eigene Pane unterhalb des Candlestick-Charts, direkt Pane 1
-// (Pane 0 ist die Candlestick-Pane selbst).
-const RSI_PANE_INDEX = 1;
+// RSI(14)-Panel (Chat 2026-08-11) — eigene Pane unterhalb des Candlestick-Charts. Index nicht fest
+// (früher 1): mit dem Struktur-2.0-Pane kann schon eine Pane hängen, sonst landeten beide in derselben.
 
 // lightweight-charts' native LineSeries-Option lineWidth erwartet eine kleine Ganzzahl (1-4), anders
 // als die Linienstärke unserer eigenen Primitives (liquidity.js/marketStructureAnalysis.ts/...), die
@@ -122,8 +121,9 @@ export function usePriceChartRsi() {
     if (!showRsi) {
       if (rsiSeries) {
         snapshotRsiPrimitives.length = 0;
+        const paneIndex = rsiSeries.getPane().paneIndex();
         chart.removeSeries(rsiSeries);
-        chart.removePane(RSI_PANE_INDEX);
+        chart.removePane(paneIndex);
         rsiSeries = null;
         rsiOverboughtLine = null;
         rsiOversoldLine = null;
@@ -147,13 +147,13 @@ export function usePriceChartRsi() {
             priceRange: { minValue: 0, maxValue: 100 },
           }),
         },
-        RSI_PANE_INDEX,
+        chart.panes().length,
       );
       // Default-Scale-Margins (10% oben/unten) würden die 0-100-Skala zusätzlich aufblähen (Achse
       // zeigte 0-120 statt 0-100) — hier eng gehalten, RSI-Linie darf ruhig nah an den Panerand.
       rsiSeries.priceScale().applyOptions({ scaleMargins: { top: 0.05, bottom: 0.05 } });
       // Stretch-Factor statt fixer Pixel-Höhe für die RSI-Pane relativ zur Candlestick-Pane.
-      chart.panes()[RSI_PANE_INDEX]?.setStretchFactor(0.25);
+      rsiSeries.getPane().setStretchFactor(0.25);
       rsiOverboughtLine = rsiSeries.createPriceLine({ price: 70, color: cssColor("rsi"), lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "70" });
       rsiOversoldLine = rsiSeries.createPriceLine({ price: 30, color: cssColor("rsi"), lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: "30" });
     }

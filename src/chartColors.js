@@ -35,6 +35,13 @@ export const DEFAULT_CHART_COLORS = {
   // mitverschieben).
   divergenceBearish: { hex: "#ef5350", alpha: 0.85 },
   divergenceBullish: { hex: "#26a69a", alpha: 0.85 },
+  // Struktur 2.0 Phasen-Pane (je Ebene D1/4H/1H/M5): Aufwärts/Abwärts in der Kerzen-Semantik, Korrektur und
+  // unbestätigt eigene Töne, Konsolidierung grau wie im Struktur-Katalog des Pseudocharts.
+  structurePhaseUp: { hex: "#26a69a", alpha: 0.9 },
+  structurePhaseDown: { hex: "#ef5350", alpha: 0.9 },
+  structurePhaseKorrektur: { hex: "#42a5f5", alpha: 0.9 },
+  structurePhaseKonsolidierung: { hex: "#9e9e9e", alpha: 0.9 },
+  structurePhaseUnbestaetigt: { hex: "#ab47bc", alpha: 0.9 },
   // Aufgeteilt in M5/1H/4H (Chat 2026-08-23, Philip: "konsistent mit den Order-Blöcken" — siehe
   // dortige Begründung direkt darunter, dieselbe Logik) — der Timeframe kommt vom jeweiligen
   // Level selbst (liquidityLevelStyleTimeframe in liquidity.js), nicht vom gerade angezeigten

@@ -1,0 +1,91 @@
+// Phasen-Pane Struktur 2.0 (Task struktur-2-0-bauen…, AK 6): eigene Pane unter dem Chart wie der RSI,
+// je Ebene D1/4H/1H/M5 eine Zeile. Lädt die Kerzen aller Ebenen selbst (unabhängig vom angezeigten
+// Timeframe) und rechnet die Kette as-of: im Replay nur, was zur Replay-Zeit bekannt war.
+import { LineSeries } from "lightweight-charts";
+import { fetchCandlesCached } from "../candleCache.js";
+import { fetchInitialCandles } from "../forexCandles.js";
+import { fetchDailyStructurePivots } from "../dailyPivots.js";
+import { analyzeChain } from "../structure2/structure2.js";
+import { phaseIntervals, zigzag } from "../structure2/timeline.js";
+import { Structure2PanePrimitive } from "../structure2Rendering.js";
+
+// Kerzen je Ebene: D1 ~1,5 Jahre, 4H ~4 Monate, 1H ~6 Wochen, M15/M5 ~1 Woche (M15 nur für Ziel-/POI-OBs).
+const LOAD = [["1D", 400], ["4h", 700], ["1h", 1000], ["15m", 700], ["5m", 2500]];
+const ROWS = ["D1", "4H", "1H", "M5"];
+
+export function usePriceChartStructure2() {
+  let chart = null, series = null, primitive = null;
+  let chainKey = null, chain = null, loading = null, onLoaded = null;
+
+  function create(chartInstance, rerender) { chart = chartInstance; onLoaded = rerender; }
+  function dispose() { chart = null; series = null; primitive = null; }
+
+  function removePane() {
+    if (!series) return;
+    // Pane-Index über die Serie, nicht fest: RSI und Struktur-Pane können in beliebiger Reihenfolge an sein.
+    chart.removePane(series.getPane().paneIndex());
+    series = null; primitive = null;
+  }
+
+  function ensurePane() {
+    if (series) return;
+    series = chart.addSeries(LineSeries, {
+      lineVisible: false, pointMarkersVisible: false, priceLineVisible: false, lastValueVisible: false,
+      crosshairMarkerVisible: false, autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 1 } }),
+      // Leere Achsbeschriftung statt ausgeblendeter Skala: ohne rechtes Achsen-Widget in der Pane
+      // stürzt lightweight-charts beim Layout ab (ensureNotNull in adjustSizeImpl).
+      priceFormat: { type: "custom", formatter: () => "" },
+    }, chart.panes().length);
+    // Vier Zeilen brauchen feste Mindesthöhe (~40 px je Zeile); ein Stretch-Faktor wie beim RSI ließ sie zu flach.
+    series.getPane().setHeight(170);
+    primitive = new Structure2PanePrimitive();
+    series.attachPrimitive(primitive);
+  }
+
+  async function load(symbol, toSec) {
+    const key = `${symbol}:${toSec}`;
+    if (key === chainKey || loading?.key === key) return;
+    const job = { key };
+    loading = job;
+    try {
+      const [bars, pivots] = await Promise.all([
+        Promise.all(LOAD.map(([bar, n]) => fetchCandlesCached(fetchInitialCandles, symbol, bar, n, toSec * 1000, 0))),
+        fetchDailyStructurePivots(),
+      ]);
+      if (loading !== job) return;
+      const input = { instrument: symbol, ...Object.fromEntries(LOAD.map(([bar], i) => [bar, bars[i]])) };
+      const pivots1D = pivots.filter(p => p.instrument === symbol)
+        .map(p => ({ direction: p.dir > 0 ? "high" : "low", price: Number(p.price), time: p.pivotTime }));
+      chain = analyzeChain(input, { pivots1D });
+      chainKey = key;
+      onLoaded?.();
+    } catch (err) {
+      console.error("Struktur 2.0: Kerzen laden fehlgeschlagen", err);
+    } finally {
+      if (loading === job) loading = null;
+    }
+  }
+
+  // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
+  function refresh({ show, symbol, candles, barSeconds, asOf }) {
+    if (!chart) return;
+    if (!show) { removePane(); return; }
+    ensurePane();
+    // Live auf 5 Minuten gerundet nachladen (neue M5-Kerze), im Replay genau bis zur Replay-Zeit.
+    const toSec = Math.ceil(asOf / 300) * 300;
+    load(symbol, toSec);
+    if (!chain || !chainKey?.startsWith(`${symbol}:`) || !candles.length) { primitive.setData(null); return; }
+    const from = candles[0].time;
+    primitive.setData({
+      candles, barSeconds,
+      rows: ROWS.map(tf => ({
+        tf,
+        intervals: phaseIntervals(chain.levels[tf], { asOf, from, to: asOf }),
+        zigzag: zigzag(chain.levels[tf], { asOf }),
+        live: { zeit: candles.at(-1).time, preis: candles.at(-1).close },
+      })),
+    });
+  }
+
+  return { create, dispose, refresh };
+}

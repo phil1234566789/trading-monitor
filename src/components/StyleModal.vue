@@ -41,6 +41,16 @@ const GROUPS = [
     ],
   },
   {
+    title: "Struktur 2.0",
+    fields: [
+      { key: "structurePhaseUp", label: "Aufwärts" },
+      { key: "structurePhaseDown", label: "Abwärts" },
+      { key: "structurePhaseKorrektur", label: "Korrektur" },
+      { key: "structurePhaseKonsolidierung", label: "Konsolidierung" },
+      { key: "structurePhaseUnbestaetigt", label: "unbestätigt" },
+    ],
+  },
+  {
     title: "Liquidität — M5",
     fields: [
       { key: "liquidityHighM5", label: "High-Level" },
