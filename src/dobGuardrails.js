@@ -1,6 +1,6 @@
 import {berlinOffsetMinutes,berlinDateStrFor,berlinWeekday} from './berlinTime.js';
 import {daysOrAll} from './sessionOccurrences.js';
-import {dobFeaturesOf,dobFeature,dobPoiFeature,DOB_COUNTER_FEATURE_KEYS,DOB_OPPOSING_M1_FVG_KEY} from './dobTradeFeatures.js';
+import {dobFeaturesOf,dobFeature,dobPoiFeature,DOB_COUNTER_FEATURE_KEYS,DOB_OPPOSING_M1_FVG_KEY,DOB_COUNTER_PA_KEY,DOB_COUNTER_PA_WINDOW} from './dobTradeFeatures.js';
 import {DOB_LQ_MATCH_LEVELS} from './dobLqSweepPoi.js';
 import {dobPoiTypeOf} from './dobPoiType.js';
 import {SL_ALGO_DEFAULT,slAlgoFromJson,slAlgoText} from './slAlgo.js';
@@ -29,6 +29,10 @@ export const DOB_COUNTER_IMPULSE_DEFAULT=Object.freeze({enabled:false,atr:2,noPi
 // bzw. am Entry noch offen ist (entry) und mindestens minSize groß ist (XAU USD, Forex Pips). Sperrt auf die FVG, nicht auf Route a/b.
 export const DOB_COUNTER_FVG_WHEN=['reaction','entry'];
 export const DOB_COUNTER_FVG_DEFAULT=Object.freeze({enabled:false,when:'reaction',minSize:0});
+// counterPa (Gegen-Price-Action, src/candlePatterns.js): sperrt, wenn in den letzten window M5 vor dem Entry ein Mustertyp gegen den
+// Trade mindestens min[typ]-mal vorkommt (0 = Typ zählt nicht). Neue Mustertypen: hier und in dobCounterPa ergänzen.
+export const DOB_COUNTER_PA_PATTERNS=[{type:'hammer',label:'Hammer',multi:true},{type:'star',label:'Morning/Evening Star',multi:false}];
+export const DOB_COUNTER_PA_DEFAULT=Object.freeze({enabled:false,window:3,min:Object.freeze({hammer:1,star:1})});
 // poiMatchMode (nur POI-Art LQ-Sweep): schwächste Verbindung LS-Reaktion ↔ DOB, die noch zählt; edge = gleiche Kante (Philips Regel),
 // overlap/adjacent zeigen in der Statistik, ob auch Überlappung bzw. knapp daneben trägt. alarmEnabled: Alarme dieser POI-Art
 // werden gesendet (aus = nur Protokoll, LQ-Sweep startet aus bis zu Philips Go).
@@ -36,12 +40,15 @@ export const DOB_COUNTER_FVG_DEFAULT=Object.freeze({enabled:false,when:'reaction
 export const DOB_POI_MATCH_MODE_LABELS={edge:'gleiche Kante',overlap:'Kante oder Überlappung',adjacent:'Kante, Überlappung oder knapp daneben (XAU ≤ 1 USD, Forex ≤ 3 Pips)'};
 export const DOB_GUARDRAILS_DEFAULT=Object.freeze({entryWindows:[],defaultTpR:DOB_DEFAULT_TP_R,blockedMonths:[],minZoneAgeSeconds:null,
  minZoneAgeSavedSeconds:null,counterDobMode:DOB_COUNTER_DOB_DEFAULT_MODE,counterCandlesMode:'off',partialAtR:null,partialPct:50,partialBe:true,
- poiMatchMode:'edge',alarmEnabled:true,slAlgo:SL_ALGO_DEFAULT,counterImpulse:DOB_COUNTER_IMPULSE_DEFAULT,counterFvg:DOB_COUNTER_FVG_DEFAULT});
+ poiMatchMode:'edge',alarmEnabled:true,slAlgo:SL_ALGO_DEFAULT,counterImpulse:DOB_COUNTER_IMPULSE_DEFAULT,counterFvg:DOB_COUNTER_FVG_DEFAULT,
+ counterPa:DOB_COUNTER_PA_DEFAULT});
 
 export const dobRuleActive=w=>w.enabled!==false;
 const counterImpulseFromJson=j=>({enabled:j?.enabled===true,atr:Number.isFinite(j?.atr)&&j.atr>0?j.atr:DOB_COUNTER_IMPULSE_DEFAULT.atr,noPivot:j?.noPivot!==false});
 const counterFvgFromJson=j=>({enabled:j?.enabled===true,when:DOB_COUNTER_FVG_WHEN.includes(j?.when)?j.when:DOB_COUNTER_FVG_DEFAULT.when,
  minSize:Number.isFinite(j?.minSize)&&j.minSize>=0?j.minSize:DOB_COUNTER_FVG_DEFAULT.minSize});
+const counterPaFromJson=j=>({enabled:j?.enabled===true,window:Number.isInteger(j?.window)&&j.window>=1&&j.window<=DOB_COUNTER_PA_WINDOW?j.window:DOB_COUNTER_PA_DEFAULT.window,
+ min:Object.fromEntries(DOB_COUNTER_PA_PATTERNS.map(({type})=>[type,Number.isInteger(j?.min?.[type])&&j.min[type]>=0?j.min[type]:DOB_COUNTER_PA_DEFAULT.min[type]]))});
 export function dobGuardrailsFromRow(row){
  if(!row)return DOB_GUARDRAILS_DEFAULT;
  return {entryWindows:Array.isArray(row.entry_windows)?row.entry_windows.map(w=>({...w})):[],
@@ -55,7 +62,7 @@ export function dobGuardrailsFromRow(row){
   partialAtR:Number.isFinite(row.partial_at_r)?row.partial_at_r:null,partialPct:Number.isFinite(row.partial_pct)?row.partial_pct:50,
   partialBe:row.partial_be!==false,poiMatchMode:DOB_LQ_MATCH_LEVELS.includes(row.poi_match_mode)?row.poi_match_mode:'edge',
   alarmEnabled:row.alarm_enabled!==false,slAlgo:slAlgoFromJson(row.sl_algo),counterImpulse:counterImpulseFromJson(row.counter_impulse),
-  counterFvg:counterFvgFromJson(row.counter_fvg)};
+  counterFvg:counterFvgFromJson(row.counter_fvg),counterPa:counterPaFromJson(row.counter_pa)};
 }
 // Eine Leseform für alle Leser (Seite, Panel, Chart, Watcher, Labore): Konfig je Instrument UND POI-Art; ohne POI-Art
 // träfe die Abfrage seit der LQ-Sweep-Zeile zwei Zeilen.
@@ -66,7 +73,7 @@ export const dobGuardrailsToRow=(instrument,config,poiType)=>({instrument,poi_ty
  min_zone_age_saved_seconds:config.minZoneAgeSavedSeconds??config.minZoneAgeSeconds,counter_dob_mode:config.counterDobMode??DOB_COUNTER_DOB_DEFAULT_MODE,
  counter_candles_mode:config.counterCandlesMode??'off',partial_at_r:config.partialAtR??null,partial_pct:config.partialPct??50,
  partial_be:config.partialBe!==false,poi_match_mode:config.poiMatchMode??'edge',alarm_enabled:config.alarmEnabled!==false,sl_algo:config.slAlgo??SL_ALGO_DEFAULT,counter_impulse:config.counterImpulse??DOB_COUNTER_IMPULSE_DEFAULT,
- counter_fvg:config.counterFvg??DOB_COUNTER_FVG_DEFAULT});
+ counter_fvg:config.counterFvg??DOB_COUNTER_FVG_DEFAULT,counter_pa:config.counterPa??DOB_COUNTER_PA_DEFAULT});
 
 // Monat in Berlin (1–12). Der Watcher prüft ihn als Erstes und rechnet in gesperrten Monaten gar nicht.
 export const dobMonthBlocked=(config,atSec)=>config.blockedMonths.includes(Number(berlinDateStrFor(atSec).slice(5,7)));
@@ -112,6 +119,11 @@ export function dobCounterFvgBlocked(config,features){
  const c=config.counterFvg,f=features?.[DOB_OPPOSING_M1_FVG_KEY];
  return !!(c?.enabled&&f&&(c.when==='entry'?f.openAtEntry:f.openAtReaction)===true&&f.sizeUnits>=c.minSize);
 }
+// Fehlendes Merkmal (Läufe vor dem Nachtrag) sperrt nicht.
+export function dobCounterPaBlocked(config,features){
+ const c=config.counterPa,f=features?.[DOB_COUNTER_PA_KEY];
+ return !!(c?.enabled&&f&&DOB_COUNTER_PA_PATTERNS.some(({type})=>c.min[type]>0&&(f[type]?.[c.window-1]??0)>=c.min[type]));
+}
 // TP für einen Entry nach Konfig; gesperrte Fenster bekommen den Default (Statistik rechnet auch gesperrte Trades zur Gegenprobe).
 // Nur tote Gegen-DOBs im Modus live_block_dead_5r gewinnen vor der Fensterregel.
 export const dobConfigTpR=(config,entryTimeSec,counterDobStatus=null)=>{
@@ -132,6 +144,7 @@ export function dobGuardrailReason(config,{entryTime,zoneAgeSeconds,counterDobSt
  if(dobEntryTimeBlocked(config,entryTime))return 'blockedEntryHour';
  if(dobCounterDobBlocked(config,counterDobStatus))return 'counterDob';
  if(dobCounterCandlesBlocked(config,features))return 'counterCandles';
+ if(dobCounterPaBlocked(config,features))return 'counterPa';
  if(dobCounterImpulseBlocked(config,features))return 'counterImpulse';
  if(dobCounterFvgBlocked(config,features))return 'counterFvg';
  if(dobPoiMatchBlocked(config,features))return 'poiMatch';
@@ -159,6 +172,8 @@ export const DOB_COUNTER_CANDLES_MODE_LABELS={off:'Gegenkerzen aus','3of3':'3 vo
 export const dobCounterImpulseText=c=>`Gegenimpuls ≥ ${c.atr.toLocaleString('de-DE')} H1-ATR${c.noPivot?' ohne Zwischen-Pivot':''} sperrt`;
 export const DOB_COUNTER_FVG_WHEN_LABELS={reaction:'offen bei Reaktion',entry:'noch offen am Entry'};
 export const dobCounterFvgText=c=>`Gegen-FVG M1 ${DOB_COUNTER_FVG_WHEN_LABELS[c.when]}${c.minSize>0?` ab ${c.minSize.toLocaleString('de-DE')} USD/Pips`:''} sperrt`;
+export const dobCounterPaText=c=>{const on=DOB_COUNTER_PA_PATTERNS.filter(({type})=>c.min[type]>0);
+ return on.length?`Gegen-PA in ${c.window} M5 (${on.map(p=>p.multi?`${c.min[p.type]}× ${p.label}`:p.label).join(' oder ')}) sperrt`:null;};
 export function dobGuardrailsSummary(config){
  const active=config.entryWindows.filter(dobRuleActive),span=w=>`${clock(w.from)}–${clock(w.to)}`;
  const blocks=active.filter(w=>w.action==='block').map(span);
@@ -170,6 +185,7 @@ export function dobGuardrailsSummary(config){
   // Der Default-Modus bleibt still (gilt nur im v3-Lauf, das Panel zeigt den Schalter dort); Abweichungen stehen im Kopf.
   (config.counterDobMode??DOB_COUNTER_DOB_DEFAULT_MODE)!==DOB_COUNTER_DOB_DEFAULT_MODE?DOB_COUNTER_DOB_MODE_LABELS[config.counterDobMode]:null,
   (config.counterCandlesMode??'off')!=='off'?DOB_COUNTER_CANDLES_MODE_LABELS[config.counterCandlesMode]:null,
+  config.counterPa?.enabled?dobCounterPaText(config.counterPa):null,
   config.counterImpulse?.enabled?dobCounterImpulseText(config.counterImpulse):null,
   config.counterFvg?.enabled?dobCounterFvgText(config.counterFvg):null,
   (config.poiMatchMode??'edge')!=='edge'?`POI: ${DOB_POI_MATCH_MODE_LABELS[config.poiMatchMode]}`:null,

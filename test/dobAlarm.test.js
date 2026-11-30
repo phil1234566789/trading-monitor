@@ -95,7 +95,7 @@ describe('DOB: Gegenkerzen vor Entry im Alarm',()=>{
  const fixture=load('2026-11-12');
  const at=berlin('2026-11-12','14:11'),result=run(fixture,at),done=result.setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
  it('Setup trägt die Merkmale; im Fixture nur 0 von 3 Gegenkerzen, also auch mit 3of3 kein Sperrgrund',()=>{
-  expect(done.features).toEqual({counter_candles_3:0,counter_candles_5:2,opposing_m1_fvg:null});
+  expect(done.features).toEqual({counter_candles_3:0,counter_candles_5:2,counter_pa:{hammer:[0,0,0,0,0],star:[0,0,0,0,0]},opposing_m1_fvg:null});
   const gated=run(fixture,at,true,undefined,{guardrails:{...DOB_GUARDRAILS_DEFAULT,counterCandlesMode:'3of3'}});
   expect(gated.setups.some(s=>s.entryTime===done.entryTime)).toBe(true);
  });

@@ -46,7 +46,7 @@ function dobSection(row,pair,dir){
 }
 
 // Sperren der Konfig: Gegen-DOB und Gegenkerzen sind Anti-Confluences, alles andere (Monat, Sperrzeit, Zonenalter) betrifft den Entry selbst.
-const ANTI_REASONS=new Set(['counterDob','counterCandles','counterImpulse','counterFvg']);
+const ANTI_REASONS=new Set(['counterDob','counterCandles','counterPa','counterImpulse','counterFvg']);
 const blockReason=(row,config)=>config?dobRowGuardrailReason(config,row):null;
 
 function targetSection(row,config,blockStats){

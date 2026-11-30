@@ -1,23 +1,38 @@
-import {candleDirection} from './candlePatterns.js';
+import {candleDirection,candlePatternsIn} from './candlePatterns.js';
 
 // Konfig-Merkmale je DOB-Trade (Philip): eine jsonb-Spalte features in dob_trade_setups statt einer Spalte je Merkmal. Schreiben
 // (Fill, Setup im Watcher) und Lesen (dobGuardrails, Statistikseite) laufen nur über diese Datei, die Schlüsselnamen stehen hier.
 // Deno-tauglich (Watcher-Bundle): nur relative Importe mit Dateiendung.
 export const DOB_FEATURE_KEYS=Object.freeze({counterCandles3:'counter_candles_3',counterCandles5:'counter_candles_5'});
+// Gegen-Price-Action (src/candlePatterns.js): je Mustertyp die Zahl der Muster gegen den Trade in den letzten k=1..5 geschlossenen M5.
+export const DOB_COUNTER_PA_KEY='counter_pa',DOB_COUNTER_PA_WINDOW=5;
 const M5=300;
 
 // Gegenkerzen (DOB-PA, Labor lab-reeval): Kerzen mit Farbe gegen die Trade-Richtung unter den letzten n M5, die vor dem Entry
 // geschlossen sind. Session-ignorierte Kerzen zählen mit (echte Preise). m5Candles aufsteigend.
-export function dobCounterCandles(m5Candles,entryTime,direction,n){
+function lastClosedM5(m5Candles,entryTime,n){
  let hi=m5Candles.length,lo=0;
  while(lo<hi){const m=(lo+hi)>>1;if(m5Candles[m].time+M5<=entryTime)lo=m+1;else hi=m;}
- const against=direction==='short'?'bull':'bear';
- return m5Candles.slice(Math.max(0,lo-n),lo).filter(c=>candleDirection(c)===against).length;
+ return m5Candles.slice(Math.max(0,lo-n),lo);
+}
+const againstSide=direction=>direction==='short'?'bull':'bear';
+export function dobCounterCandles(m5Candles,entryTime,direction,n){
+ return lastClosedM5(m5Candles,entryTime,n).filter(c=>candleDirection(c)===againstSide(direction)).length;
+}
+// Star zählt nur, wenn alle drei Kerzen im Fenster liegen (candlePatternsIn), deshalb je k neu suchen statt kumulieren.
+export function dobCounterPa(m5Candles,entryTime,direction){
+ const last=lastClosedM5(m5Candles,entryTime,DOB_COUNTER_PA_WINDOW),out={hammer:[],star:[]};
+ for(let k=1;k<=DOB_COUNTER_PA_WINDOW;k++){
+  const found=candlePatternsIn(last.slice(-k)).filter(p=>p.side===againstSide(direction));
+  for(const type of Object.keys(out))out[type].push(found.filter(p=>p.type===type).length);
+ }
+ return out;
 }
 
 export function dobTradeFeatures({m5Candles,entryTime,direction}){
  return {[DOB_FEATURE_KEYS.counterCandles3]:dobCounterCandles(m5Candles,entryTime,direction,3),
-  [DOB_FEATURE_KEYS.counterCandles5]:dobCounterCandles(m5Candles,entryTime,direction,5)};
+  [DOB_FEATURE_KEYS.counterCandles5]:dobCounterCandles(m5Candles,entryTime,direction,5),
+  [DOB_COUNTER_PA_KEY]:dobCounterPa(m5Candles,entryTime,direction)};
 }
 
 // Teilprofit mit SL auf Entry ab atR (Konfig partialAtR/partialBe): Rest-Verlauf aus dobMaxR(..., {breakevenAtR}) je gespeicherter
