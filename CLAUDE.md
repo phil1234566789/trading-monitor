@@ -215,6 +215,9 @@ applies when explicitly invoked, not to every session in this repo.
 - **„Wird X nach dem Entry noch geholt?“ misst bis zum TP, nie bis Tagesende/NY-Close.** Ein langes
   Fenster misst nur, dass der Kurs im Tag hin und her läuft. Losses laufen mechanisch durch alles
   zwischen Entry und SL, deshalb die Aussage aus den Wins (vor TP) ziehen, Losses nur daneben.
+- **Trades, Pins, DRs und Mustertrades Philip gegenüber nie als Nummer nennen** (`Pin 634`, `#140`, `DR #145`),
+  auch nicht, wenn eine Spec oder ein Artifact sie so führt — die UI zeigt keine Nummern. Immer Asset + Richtung + Datum +
+  Entry-Zeit (Berlin) + Chart-Link; fehlt die ID, per SQL aus `pin_context`/`dob_trade_setups` holen. Gilt für Tabellen und Briefs.
 - Prefer small, targeted edits with a comment explaining the non-obvious reasoning over
   refactoring for its own sake — this is a solo hobby project with a lot of hard-won bugfix
   history encoded in comments; don't erase that context while "cleaning up."
