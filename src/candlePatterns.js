@@ -19,12 +19,14 @@ export function candleHammer(c){
 }
 
 // Morning Star (bull): bärische Kerze, kleine Kerze, bullische Kerze mit Schluss über der Mitte des ersten Körpers. Evening Star gespiegelt.
-// Gold handelt durchgehend, deshalb keine Gap-Bedingung.
+// Gold handelt durchgehend, deshalb statt Gap: Körper der Mitte liegt jenseits des Schlusses der ersten (Berühren reicht), und ihr Docht
+// gegen das Muster ist nicht länger als der dafür. Eine kleine Kerze im Körper der ersten bzw. mit Käufer-Docht im Evening Star ist nur
+// eine Pause im Rücklauf (Gegenbeispiel XAU 24.11. 11:55–12:05, test/candlePatterns.test.js).
 export function candleStar(c1,c2,c3){
  if(!(body(c1)>0)||body(c2)>STAR_MAX_MIDDLE_BODY*body(c1))return null;
- const mid=(c1.open+c1.close)/2;
- if(candleDirection(c1)==='bear'&&candleDirection(c3)==='bull'&&c3.close>mid)return 'bull';
- if(candleDirection(c1)==='bull'&&candleDirection(c3)==='bear'&&c3.close<mid)return 'bear';
+ const mid=(c1.open+c1.close)/2,top=Math.max(c2.open,c2.close),bottom=Math.min(c2.open,c2.close),upper=c2.high-top,lower=bottom-c2.low;
+ if(candleDirection(c1)==='bear'&&candleDirection(c3)==='bull'&&c3.close>mid&&top<=c1.close&&upper<=lower)return 'bull';
+ if(candleDirection(c1)==='bull'&&candleDirection(c3)==='bear'&&c3.close<mid&&bottom>=c1.close&&lower<=upper)return 'bear';
  return null;
 }
 

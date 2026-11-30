@@ -7,7 +7,7 @@ const c=(time,open,high,low,close)=>({time,open,high,low,close});
 const m5=[
  c(0,10,10.2,9.8,10.1),c(300,10.1,10.3,9.9,10.2),
  c(600,10,10.1,9,9.1),     // bärisch, großer Körper
- c(900,9.2,9.3,8.5,9.25),  // kleiner Körper, langer unterer Docht: bullischer Hammer + Star-Mitte
+ c(900,9.1,9.15,8.5,9.05), // kleiner Körper am Schluss der ersten, langer unterer Docht: bullischer Hammer + Star-Mitte
  c(1200,9.2,10,9.15,9.9),  // bullisch, Schluss über der Mitte der ersten Kerze
  c(1500,9.9,10,9.8,9.85),  // erst nach dem Entry geschlossen, zählt nicht
 ];
