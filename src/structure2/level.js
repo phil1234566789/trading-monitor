@@ -9,14 +9,16 @@ export const DIR = { up: 1, down: -1 };
 const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
 const typOf = d => (d > 0 ? 'high' : 'low');
 
-export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {}) {
+export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz = 0.25 } = {}) {
   const sec = BAR_SEC[tf];
+  if (!sec) throw new Error(`structure2: unbekannte Zeitebene ${tf}`);
   const atr = wilderAtrValues(candles);
-  // D1-Tabelle = Williams-Periode 4, also erst 4 Kerzen später bekannt.
-  const pivots = table ? pivotsFromTable(table, candles, sec, 4) : findFractals(candles, sec, 2);
+  // Periode = Kerzen je Seite des Fraktals; ein Pivot steht erst so viele Kerzen später fest (auch bei Tabellen-Pivots).
+  const pivots = table ? pivotsFromTable(table, candles, sec, periode) : findFractals(candles, sec, periode);
   const queue = [...pivots].filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit);
   const records = [], events = [], seq = [], konsolIntervals = [];
-  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity };
+  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null };
+  const swept = new Set();
   let T = 0;
 
   const lastOf = typ => { for (let i = seq.length - 1; i >= 0; i--) if (seq[i].typ === typ) return seq[i]; return null; };
@@ -27,20 +29,22 @@ export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {
   });
   const emit = (von, phase, status = 'bestaetigt') => rec(von, phase, s.trend ? NAME[s.trend] : null, status);
   // Rückwirkend umfärben; Konsolidierungen ab dem Ursprung bleiben stehen (D1 Juli: Korrektur erst ab ihrem Ende).
+  // Ein Stapel wird nach von sortiert geschrieben: ownPhaseAt nimmt den zuletzt geschriebenen Eintrag.
   const retro = (segs, richtung) => {
-    for (const [von, phase] of segs) rec(von, phase, richtung, 'rueckwirkend');
     const phaseAtT = t => segs.filter(([v]) => v <= t).at(-1)?.[1];
+    const out = [...segs];
     for (const k of konsolIntervals) {
-      if (k.bis !== undefined && k.bis <= segs[0][0]) continue;
-      rec(Math.max(k.von, segs[0][0]), 'konsolidierung', richtung, 'rueckwirkend');
-      if (k.bis !== undefined) rec(k.bis, phaseAtT(k.bis), richtung, 'rueckwirkend');
+      if (k.bis <= segs[0][0]) continue;
+      out.push([Math.max(k.von, segs[0][0]), 'konsolidierung'], [k.bis, phaseAtT(k.bis)]);
     }
+    out.sort((a, b) => a[0] - b[0]);
+    for (const [von, phase] of out) rec(von, phase, richtung, 'rueckwirkend');
   };
   const event = (typ, zeit, preis, richtung, extra = {}) => events.push({ typ, zeit, preis, richtung, knownAt: T, ...extra });
 
   function setExt(p) {
     if (!s.trend || p.typ !== typOf(s.trend)) return;
-    if (!s.ext || s.ext.broken || beyond(p.preis, s.ext.preis, s.trend)) s.ext = { ...p, broken: false };
+    if (!s.ext || s.ext.broken || beyond(p.preis, s.ext.preis, s.trend)) { s.ext = { ...p, broken: false }; s.runExt = null; }
   }
 
   function addPivot(p) {
@@ -51,12 +55,6 @@ export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {
       seq[seq.length - 1] = p;
     } else seq.push(p);
     setExt(p);
-    // Protected = das Gegen-Pivot, aus dem der letzte BOS kam; es steht oft erst nach dem BOS fest.
-    if (s.trend && s.phase !== 'unbestaetigt' && p.typ === typOf(-s.trend) && p.zeit < s.bosZeit
-      && (!s.prot || p.zeit > s.prot.zeit)) {
-      s.prot = p;
-      if (!s.konsol) emit(T - sec, s.phase);
-    }
 
     if (s.konsol) {
       s.konsol.hi = Math.max(s.konsol.hi, p.typ === 'high' ? p.preis : -Infinity);
@@ -75,6 +73,12 @@ export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {
         emit(prev.zeit, 'konsolidierung', 'rueckwirkend');
       }
     }
+    // Protected = das Gegen-Pivot, aus dem der letzte BOS kam; es steht oft erst nach dem BOS fest.
+    if (s.trend && s.phase !== 'unbestaetigt' && p.typ === typOf(-s.trend) && p.zeit < s.bosZeit
+      && (!s.prot || p.zeit > s.prot.zeit)) {
+      s.prot = p;
+      if (!s.konsol) emit(T - sec, s.phase);
+    }
 
     if (s.phase === 'unbestaetigt') {
       const d = s.trend, ch = s.choch;
@@ -86,7 +90,7 @@ export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {
   }
 
   function bos(c, d) {
-    s.ext.broken = true; s.bosZeit = c.time;
+    s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.prot = lastOf(typOf(-d));
     s.phase = NAME[d];
     event('bos', c.time, c.close, NAME[d]);
@@ -95,7 +99,7 @@ export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {
 
   function choch(c) {
     const d = s.trend;
-    const ext = s.ext ?? lastOf(typOf(d));
+    const ext = (s.ext?.broken && s.runExt) || s.ext || lastOf(typOf(d));
     s.choch = { zeit: c.time, ext, level: s.prot.preis, leg: null, rueck: null };
     for (const p of seq) {
       if (p.typ === typOf(-d) && p.zeit > ext.zeit && beyond(p.preis, s.prot.preis, -d)
@@ -106,8 +110,16 @@ export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {
     emit(c.time, 'unbestaetigt');
   }
 
+  // Laufendes Extrem seit dem letzten BOS, solange dafür noch kein Pivot feststeht.
+  function track(c) {
+    if (!s.trend || !s.ext?.broken) return;
+    const v = s.trend > 0 ? c.high : c.low;
+    if (!s.runExt || beyond(v, s.runExt.preis, s.trend)) s.runExt = { zeit: c.time, preis: v };
+  }
+
   function onClose(c) {
     const x = c.close;
+    track(c);
     if (s.konsol) {
       const b = x > s.konsol.hi ? 1 : x < s.konsol.lo ? -1 : 0;
       if (!b) return;
@@ -167,8 +179,10 @@ export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {
     }
     // LQ-Sweep: Docht hinter dem letzten Pivot, Schluss davor. Ereignis, keine Phase.
     const h = lastOf('high'), l = lastOf('low');
-    if (h && c.high > h.preis && x <= h.preis) event('sweep', c.time, h.preis, 'down');
-    if (l && c.low < l.preis && x >= l.preis) event('sweep', c.time, l.preis, 'up');
+    // Je Pivot nur der erste Sweep, sonst meldet jede weitere Docht-Kerze dasselbe Ereignis.
+    for (const [p, hit, r] of [[h, h && c.high > h.preis && x <= h.preis, 'down'], [l, l && c.low < l.preis && x >= l.preis, 'up']]) {
+      if (hit && !swept.has(p)) { swept.add(p); event('sweep', c.time, p.preis, r); }
+    }
   }
 
   let qi = 0;
@@ -180,16 +194,13 @@ export function analyzeLevel(candles, { tf, pivots: table, toleranz = 0.25 } = {
   return { tf, sec, candles, atr, pivots, segments: records, events };
 }
 
-// Phase einer Ebene allein (ohne Kind-Ebene): jüngster bekannter Eintrag, der t abdeckt.
+// Phase einer Ebene allein (ohne Kind-Ebene): der zuletzt geschriebene bekannte Eintrag, der t abdeckt.
+// Zuletzt geschrieben statt größtes von: gleichzeitige Einträge (gleiches knownAt) sollen sich in
+// Schreibreihenfolge überlagern, sonst verdeckte ein Protected-Update eine rückwirkende Konsolidierung.
 export function ownPhaseAt(level, t, asOf = Infinity) {
   const r = level.segments;
   let best = null;
-  for (let i = r.length - 1; i >= 0; i--) {
-    const x = r[i];
-    if (x.knownAt > asOf) continue;
-    if (best && x.knownAt < best.knownAt) break;
-    if (x.von <= t && (!best || x.von > best.von)) best = x;
-  }
+  for (let i = r.length - 1; i >= 0 && !best; i--) if (r[i].knownAt <= asOf && r[i].von <= t) best = r[i];
   if (!best) return { phase: null, richtung: null, status: null, quelle: level.tf, protected: null };
   return { phase: best.phase, richtung: best.richtung, status: best.status, quelle: level.tf, protected: best.protected, choch: best.choch };
 }

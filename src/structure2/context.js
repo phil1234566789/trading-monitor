@@ -3,26 +3,22 @@
 // nähere Kante des ersten unberührten Gegen-OB (15m/1h), im Trend das vorige Extrem der Ebene darüber,
 // erweitert um nah beieinanderliegende Level (Cluster, target-findung.md) bis zur ferneren Kante.
 import { phaseAt } from './chain.js';
-import { DIR } from './level.js';
+import { firstAfter } from './pivots.js';
 
 const ZIEL_ZONE_TFS = new Set(['1H', 'M15']);
 // ponytail: Cluster-Abstand 0,5 × ATR der Ebene darüber ist ein Regler, im Handbuch nicht beziffert.
 const CLUSTER_ATR = 0.5;
 
-const lastClose = (candles, sec, t) => {
-  let c = null;
-  for (const k of candles) { if (k.time + sec <= t) c = k; else break; }
-  return c;
-};
+const lastClose = (candles, sec, t) => candles[firstAfter(candles, t - sec) - 1] ?? null;
 
 // Berührt eine Kerze zwischen from und to den Preis? Feinste Ebene zuerst, gröbere nur davor.
 function touched(levels, from, to, hit) {
   let covered = Infinity;
   for (let i = levels.length - 1; i >= 0; i--) {
     const L = levels[i];
-    for (const c of L.candles) {
-      if (c.time < from || c.time >= covered) continue;
-      if (c.time + L.sec > to) break;
+    for (let i = firstAfter(L.candles, from - 1); i < L.candles.length; i++) {
+      const c = L.candles[i];
+      if (c.time >= covered || c.time + L.sec > to) break;
       if (hit(c)) return true;
     }
     if (L.candles.length) covered = Math.min(covered, L.candles[0].time);
@@ -31,8 +27,8 @@ function touched(levels, from, to, hit) {
 }
 
 function erreicht(fine, ziel, d, ref, asOf) {
-  for (const c of fine.candles) {
-    if (c.time + fine.sec <= ref) continue;
+  for (let i = firstAfter(fine.candles, ref - fine.sec); i < fine.candles.length; i++) {
+    const c = fine.candles[i];
     if (c.time + fine.sec > asOf) break;
     if (d < 0 ? c.low <= ziel.preis : c.high >= ziel.preis) {
       return { ...ziel, erreicht: true, erreichtZeit: c.time, erreichtKnownAt: c.time + fine.sec };
@@ -63,7 +59,11 @@ function extremZiel(levels, d, ref, price) {
   const tol = CLUSTER_ATR * ((pc && parent.atr[parent.candles.indexOf(pc)]) ?? 0);
   // Cluster = alle unberührten Level im Abstand ≤ tol um die Primärmarke; keine Kettenbildung,
   // sonst wandert das Ziel über eine Treppe kleiner M5-Tiefs beliebig weit.
-  const cluster = [...oben, ...cand(levels.at(-1))].filter(p => Math.abs(p.preis - primary.preis) <= tol)
+  // Erst nach Abstand filtern, dann auf Berührung prüfen: alle M5-Pivots zu prüfen kostete Pivots × Kerzen.
+  const near = p => Math.abs(p.preis - primary.preis) <= tol;
+  const fineLevel = levels.at(-1);
+  const fein = fineLevel.pivots.filter(p => p.typ === typ && near(p) && untouched(fineLevel, p)).map(p => ({ tf: fineLevel.tf, zeit: p.zeit, preis: p.preis }));
+  const cluster = [...oben.filter(near), ...fein]
     .sort((a, b) => (b.preis - a.preis) * -d);
   const far = cluster.reduce((a, b) => (d < 0 ? (b.preis < a.preis ? b : a) : (b.preis > a.preis ? b : a)));
   return { preis: far.preis, tf: far.tf, zeit: far.zeit, cluster };
@@ -76,6 +76,7 @@ export function zielErreicht(ch, ziel, { tradeRichtung, ab, asOf }) {
 }
 
 export function structureContext(ch, { asOf, tradeRichtung }) {
+  if (!Number.isFinite(asOf)) throw new Error('structure2: structureContext braucht asOf (Sekunden)');
   const levels = ch.kette.map(tf => ch.levels[tf]);
   const fine = levels.at(-1), parent = levels.at(-2);
   const d = tradeRichtung === 'long' ? 1 : -1;

@@ -77,6 +77,9 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
 
 describe('§6.2 XAU D1 2026 (Pivots aus daily_structure_pivots, Start 02.02., 4H als Kind-Ebene)', () => {
   const d = fx('xauusd-d1-2026');
+  // Start 02.02.: Philips D1-Lesart beginnt am Tief 4.401,05; mit Januar wäre 5.419 (02.03.) ein LH unter 5.597.
+  // D1-Pivots = daily_structure_pivots (Williams-Periode 4, DEFAULT_PERIODEN.D1): daraus liest Philip „August hält
+  // nicht“. Mit 2/2-Fraktalen käme das Hoch 13.08. 4.449,69 dazu, der BOS 19.08. bestätigte den Aufwärtstrend.
   const start = B('2026-02-01T00:00Z');
   const ch = analyzeChain(
     { instrument: 'XAUUSD', '1D': d['1D'].filter(c => c.time >= start), '4h': d['4h'].filter(c => c.time >= start) },
@@ -179,11 +182,11 @@ describe('§6.4 GBP Short 19.11.2026, Entry 15:24: Trend, BOS nicht Pflicht', ()
     const h1 = ctx.ebenen.find(e => e.tf === '1H');
     expect(h1.richtung).toBe('down');
     expect(h1.phase).toBe('unbestaetigt');
-    // M5: CHoCH ↑ 11:25 scheitert (Rücklauf-HL bricht) → Korrektur im M5-Abwärtstrend, Philips „innen ↑ = nur Korrektur“.
-    expect(ctx.ebenen.find(e => e.tf === 'M5')).toMatchObject({ phase: 'korrektur', richtung: 'down' });
+    // M5 ↑ seit dem Tief 04:10 (CHoCH 07:30, BOS 08:00); 15:24 im Rücksetzer, Richtung bleibt ↑.
+    expect(ctx.ebenen.find(e => e.tf === 'M5').richtung).toBe('up');
   });
 
-  it('BOS 15:45: Schluss 1,31418 unter das HL 10:55 (1,31441)', () => {
+  it('BOS 15:45: Schluss 1,31418 unter das HL 10:55 (1,31441), M5-CHoCH ↓', () => {
     const ctx = structureContext(ch, { asOf: B('2026-11-19T15:50+01:00'), tradeRichtung: 'short' });
     expect(ctx.bosDa).toBe(true);
     expect(ctx.bosZeit).toBe(B('2026-11-19T15:45+01:00'));

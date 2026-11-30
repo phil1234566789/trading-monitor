@@ -4,9 +4,13 @@
 import { detectOrderBlocks } from '../orderBlockDetection.js';
 import { obMinimum } from '../instrumentConfig.js';
 import { analyzeLevel, ownPhaseAt, DIR } from './level.js';
-import { BAR_SEC, BAR_KEY } from './pivots.js';
+import { BAR_SEC, BAR_KEY, firstAfter } from './pivots.js';
 
 export const DEFAULT_CHAIN = ['D1', '4H', '1H', 'M5'];
+// Fraktal-Periode je Ebene (Regler für die Messung). D1 = 4, weil Philip seine D1-Struktur (Pseudochart
+// „D1-Struktur“, August hält nicht) aus daily_structure_pivots (Williams-Periode 4) liest; mit 2/2 käme
+// das Hoch 13.08. 4.449,69 dazu und der August würde zum bestätigten Aufwärtstrend.
+export const DEFAULT_PERIODEN = { D1: 4, '4H': 2, '1H': 2, M15: 2, M5: 2 };
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
@@ -44,7 +48,6 @@ function rangeTable(values, pick) {
     return pick(t[k][a], t[k][b - (1 << k) + 1]);
   };
 }
-const firstAfter = (candles, t) => { let lo = 0, hi = candles.length; while (lo < hi) { const m = (lo + hi) >> 1; if (candles[m].time <= t) lo = m + 1; else hi = m; } return lo; };
 
 function findDrehungen(level, parent, zones) {
   const out = [];
@@ -80,12 +83,21 @@ function findDrehungen(level, parent, zones) {
   return out;
 }
 
-export function analyzeChain(bars, { chain = DEFAULT_CHAIN, pivots1D, zones, instrument = bars.instrument } = {}) {
+const TF_ALIAS = { '15M': 'M15', '15m': 'M15', '1h': '1H', '4h': '4H', '1d': 'D1', '1D': 'D1' };
+function normZone(x) {
+  const tf = TF_ALIAS[x.tf] ?? x.tf;
+  if (!BAR_SEC[tf]) throw new Error(`structure2: Zone mit unbekannter Zeitebene ${x.tf}`);
+  return { knownAt: x.startTime + 2 * BAR_SEC[tf], ...x, tf };
+}
+
+export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, pivots1D, zones, instrument = bars.instrument } = {}) {
   const levels = {};
   for (const tf of chain) {
-    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, pivots: tf === 'D1' ? pivots1D : undefined });
+    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, periode: perioden[tf] ?? 2, pivots: tf === 'D1' ? pivots1D : undefined });
   }
-  const z = zones?.map(x => ({ knownAt: x.startTime + 4 * BAR_SEC[x.tf], ...x })) ?? detectZones(bars, instrument);
+  // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
+  // fiele XAU still auf die Forex-Pip-Schwelle zurück.
+  const z = zones ? zones.map(normZone) : instrument ? detectZones(bars, instrument) : [];
   chain.forEach((tf, i) => {
     const parent = levels[chain[i - 1]] ?? null;
     levels[tf].child = levels[chain[i + 1]] ?? null;
