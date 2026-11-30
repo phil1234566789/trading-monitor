@@ -9,6 +9,7 @@ import DobStatsTable from '../components/DobStatsTable.vue';
 import DobStatCell from '../components/DobStatCell.vue';
 import DobAccountTile from '../components/DobAccountTile.vue';
 import DobSetupConfigPanel from '../components/DobSetupConfigPanel.vue';
+import {DOB_GUARDRAIL_REASON_LABELS} from '../dobAlarmLog.js';
 import {DOB_GUARDRAILS_DEFAULT,dobGuardrailsFromRow,dobRowGuardrailReason,dobGuardrailsSummary,dobGuardrailsQuery} from '../dobGuardrails.js';
 import {DOB_POI_TYPES,DOB_DEFAULT_POI_TYPE} from '../dobPoiType.js';
 import {dobRowConfigScore} from '../dobPartialProfit.js';
@@ -149,15 +150,21 @@ const hasRetest=computed(()=>inYear.value.some(r=>r.poi_retest_kind));
 const hasMaxR=computed(()=>inYear.value.some(r=>r.max_r!=null));
 const maxRShares=computed(()=>dobMaxRShares(inYear.value));
 const cycleMaxRSort=()=>{maxRSort.value={'':'desc',desc:'asc',asc:''}[maxRSort.value];};
+// Liste „gesperrt“ (Philip): was die Konfig im Entwurf wegnimmt, mit Grund und Bilanz; gut ist, wenn sie weitgehend rot ist.
+const listMode=ref('allowed'),blockedReason=ref('');
+const blockedRows=computed(()=>yearRows.value.filter(blockedOf));
+const blockedReasons=computed(()=>[...new Set(blockedRows.value.map(blockedOf))]);
+const listBase=computed(()=>listMode.value!=='blocked'?inYear.value:blockedReason.value?blockedRows.value.filter(r=>blockedOf(r)===blockedReason.value):blockedRows.value);
+const listStats=computed(()=>dobTotalStats(listBase.value,configTp));
 const listed=computed(()=>{
- let list=onlyModel.value?inYear.value.filter(t=>pinOf(t)?.pinType==='model'):onlyPinned.value?inYear.value.filter(pinOf):inYear.value;
+ let list=onlyModel.value?listBase.value.filter(t=>pinOf(t)?.pinType==='model'):onlyPinned.value?listBase.value.filter(pinOf):listBase.value;
  if(maxRFilter.value.length)list=list.filter(r=>maxRFilter.value.includes(dobMaxRBucket(r)));
  if(retestFilter.value.length)list=list.filter(r=>retestFilter.value.includes(r.poi_retest_kind));
  if(!maxRSort.value)return list;
  const dir=maxRSort.value==='desc'?-1:1;
  return [...list].sort((a,b)=>(a.max_r??-1)===(b.max_r??-1)?b.entry_time-a.entry_time:dir*((a.max_r??-1)-(b.max_r??-1)));
 });
-watch([maxRFilter,maxRSort,retestFilter],()=>{shown.value=PAGE;});
+watch([maxRFilter,maxRSort,retestFilter,listMode,blockedReason],()=>{shown.value=PAGE;});
 const totals=computed(()=>Object.fromEntries(targets.value.map(t=>[t.name,dobRouteStats(inYear.value,t.k)])));
 // Tabellen zeigen zusätzlich „Konfig“ (TP je Entry-Fenster), solange die Sperren angewendet werden; die Kacheln haben dafür ihre eigene.
 const tableTargets=computed(()=>applyGuardrails.value?[...targets.value,{name:'config',label:'Konfig',k:configTp}]:targets.value);
@@ -281,6 +288,10 @@ const monthLabel=key=>MONTHS[Number(key.slice(5))-1];
 
       <section>
         <h2>Trades ({{ listed.length }})</h2>
+        <p class="controls"><label><input v-model="listMode" type="radio" value="allowed"> {{ applyGuardrails?'erlaubt':'alle' }}</label>
+          <label><input v-model="listMode" type="radio" value="blocked"> von der Konfig gesperrt ({{ blockedRows.length }})</label>
+          <label v-if="listMode==='blocked'">Grund <select v-model="blockedReason"><option value="">alle</option><option v-for="r in blockedReasons" :key="r" :value="r">{{ DOB_GUARDRAIL_REASON_LABELS[r]??r }} ({{ blockedRows.filter(x=>blockedOf(x)===r).length }})</option></select></label>
+          {{ listStats.success }} W / {{ listStats.loss }} L · WR {{ pct(listStats.winrate) }} · Max-DD {{ listStats.maxDd }} R · <span :class="pnlClass(listStats.sumR)">{{ dobSignedR(listStats.sumR) }} R</span> (TP nach Konfig)</p>
         <p class="note">Rechtsklick oder ⚑-Knopf pinnt einen Trade mit Kommentar. <label><input v-model="onlyPinned" type="checkbox"> nur gepinnte ({{ pins.length }})</label>
           <label><input v-model="onlyModel" type="checkbox"> nur Mustertrades ({{ pins.filter(p=>p.pinType==='model').length }})</label>
           · gesehen {{ inYear.filter(t=>seenKeys.has(dobTradePinKey(t))).length }} von {{ inYear.length }}
@@ -294,9 +305,9 @@ const monthLabel=key=>MONTHS[Number(key.slice(5))-1];
         </fieldset>
         <p v-if="pinError&&!pinTarget" role="alert" class="error">{{ pinError }}</p>
         <div class="scroll"><table>
-          <thead><tr><th scope="col">Entry</th><th scope="col">Richtung</th><th scope="col">Route</th><th scope="col">Ausgang</th><th scope="col">R (Konfig)</th><th scope="col">Session</th><th scope="col">POI</th><th scope="col" :aria-sort="maxRSort==='desc'?'descending':maxRSort==='asc'?'ascending':'none'"><button type="button" class="sort" @click="cycleMaxRSort">Max R {{ maxRSort==='desc'?'▼':maxRSort==='asc'?'▲':'↕' }}</button></th><th scope="col">Chart</th><th scope="col">Pin</th></tr></thead>
+          <thead><tr><th scope="col">Entry</th><th v-if="listMode==='blocked'" scope="col">Sperre</th><th scope="col">Richtung</th><th scope="col">Route</th><th scope="col">Ausgang</th><th scope="col">R (Konfig)</th><th scope="col">Session</th><th scope="col">POI</th><th scope="col" :aria-sort="maxRSort==='desc'?'descending':maxRSort==='asc'?'ascending':'none'"><button type="button" class="sort" @click="cycleMaxRSort">Max R {{ maxRSort==='desc'?'▼':maxRSort==='asc'?'▲':'↕' }}</button></th><th scope="col">Chart</th><th scope="col">Pin</th></tr></thead>
           <tbody><tr v-for="t in listed.slice(0,shown)" :key="t.id" :class="{'last-opened':isLast(t)}" @contextmenu.prevent="openPin(t)">
-            <td><SimulationPinFlag v-if="pinOf(t)" :note="pinOf(t).note||undefined" />{{ formatDatedTime(t.entry_time) }}</td><td>{{ t.direction==='long'?'Long':'Short' }}</td><td>{{ t.route }}</td>
+            <td><SimulationPinFlag v-if="pinOf(t)" :note="pinOf(t).note||undefined" />{{ formatDatedTime(t.entry_time) }}</td><td v-if="listMode==='blocked'">{{ DOB_GUARDRAIL_REASON_LABELS[blockedOf(t)]??blockedOf(t) }}</td><td>{{ t.direction==='long'?'Long':'Short' }}</td><td>{{ t.route }}</td>
             <td>{{ DOB_OUTCOME_LABELS[t.outcome]??t.outcome }}<template v-if="t.exit_time"> · {{ formatDatedTime(t.exit_time) }}</template></td>
             <td :class="pnlClass(configTp(t).r)" :title="`TP nach Konfig ${configTp(t).target}R`">{{ configTp(t).r==null?'–':fmtR(configTp(t).r) }}<template v-if="configTp(t).label"> ({{ configTp(t).label }})</template></td><td>{{ sessionsOf(t).join(', ') }}</td><td>{{ dobPoiLabel(t) }}</td>
             <td class="max-r"><span class="bar" :title="`Max R ${dobMaxRLabel(t.max_r)}`"><i :style="{width:`${Math.min(t.max_r??0,5)/5*100}%`}" :class="{hit:(t.max_r??0)>=2}"></i></span> {{ dobMaxRLabel(t.max_r) }}</td>

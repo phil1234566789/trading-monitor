@@ -3,8 +3,11 @@ import {dobPoiTypeLabel} from './dobPoiType.js';
 // dob_alarm_events als Protokollzeile (src/alarmLog.js). Preise und POI stehen nur im Alarmtext, deshalb liest die Zeile sie dort heraus;
 // der Chart-Link ist derselbe wie im Alarm. Testnachrichten fehlen, Datenlücke und Fehler erscheinen als Systemzeile.
 const PHASES={ob2Retest:'Retest',entry:'Entry'};
+// Sperrgründe auch für die Trade-Liste der Statistikseite (Filter „gesperrt“).
+export const DOB_GUARDRAIL_REASON_LABELS={blockedEntryHour:'Sperrzeit',blockedMonth:'Monat gesperrt',blockedZoneAge:'POI-Zone zu jung',counterDob:'Gegen-DOB',
+ counterCandles:'Gegenkerzen',counterPa:'Gegen-PA',counterImpulse:'Gegenimpuls',counterFvg:'Gegen-FVG M1',poiMatch:'POI-Verbindung'};
 const REASONS={outsideAlarmWindow:'außerhalb Alarmfenster',alarmDisabled:'Alarm aus',poiTypeAlarmOff:'Alarm der POI-Art aus',
- blockedEntryHour:'Sperrzeit',blockedMonth:'Monat gesperrt',blockedZoneAge:'POI-Zone zu jung',counterDob:'Gegen-DOB',counterCandles:'Gegenkerzen',counterPa:'Gegen-PA',counterImpulse:'Gegenimpuls',counterFvg:'Gegen-FVG M1'};
+ ...DOB_GUARDRAIL_REASON_LABELS};
 const SYSTEM={stale:'keine neuen M1-Kerzen',error:'Watcher-Fehler'};
 
 export function dobAlarmRow(event){
