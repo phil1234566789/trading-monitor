@@ -251,7 +251,10 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
         s.phase = NAME[-d]; s.choch = null; s.korrs = [];
         event('bos', c.time, x, NAME[-d]);
         retro([[ch.ext.zeit, NAME[-d]]], NAME[-d]);
-      } else if ((ch.rueck && beyond(x, ch.rueck.preis, d)) || beyond(x, ch.ext.preis, d)) {
+      // HTF: Das Protected ist der Ursprung des Trends; liegt der Kurs darunter, ist der Trend ganz zurückgelaufen.
+      // Ein Bruch des Rücklauf-Pivots macht daraus keine Korrektur mehr, nur ein Schluss hinter dem alten Extrem
+      // (XAU 4H: CHoCH 22.10. unter 07.10., Rücklauf 27.10. darüber, BOS 30.10. unter das Schenkel-Tief 23.10.).
+      } else if ((!protectedSchenkel && ch.rueck && beyond(x, ch.rueck.preis, d)) || beyond(x, ch.ext.preis, d)) {
         // Rücklauf-Pivot bricht statt des Extrems: der Gegenschenkel war eine Korrektur, keine Fake-Phase.
         const legZeit = ch.leg ? ch.leg.zeit : c.time;
         s.prot = ch.leg ?? s.prot; s.phase = NAME[d]; s.choch = null;
