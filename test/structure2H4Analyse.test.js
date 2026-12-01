@@ -12,11 +12,12 @@ const SEC = { '4h': 14400, '1h': 3600 };
 const chainAt = asOf => analyzeChain({ instrument: 'XAUUSD',
   ...Object.fromEntries(Object.entries(SEC).map(([bar, sec]) => [bar, d[bar].filter(c => c.time + sec <= asOf)])) });
 
+const phasen = (asOf, from) => buildPaneRows(chainAt(asOf), { asOf, from, rows: ['4H'] })[0].intervals
+  .map(v => [v.phase, v.von, v.bis]);
+
 describe('XAU 4H März 2026: Phasen as-of', () => {
   // Philips Skizzen 01.12.: Korrektur nur vom Range-Low aus; solange das Range-High 28.01. 23:00 hält, ist ein
   // Rücksetzer von einem höheren Tief (03.03. 15:00) Teil des Abwärtstrends.
-  const phasen = (asOf, from) => buildPaneRows(chainAt(asOf), { asOf, from, rows: ['4H'] })[0].intervals
-    .map(v => [v.phase, v.von, v.bis]);
 
   it('Replay 29.03. 12:00: Hoch 25.03. 02:00 ohne BOS danach, 4H bleibt seit dem LL 23.03. 06:00 Korrektur', () => {
     const asOf = B('2026-03-29T12:00+02:00');
@@ -36,16 +37,13 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     expect(phasen(asOf, B('2026-04-01T00:00+02:00'))).toEqual([['korrektur', B('2026-04-01T00:00+02:00'), B('2026-04-17T15:00+02:00')], ['down', B('2026-04-17T15:00+02:00'), asOf]]);
   });
 
-  // 0,382-Regel: Das Protected High beim BOS 07.10. ist 02.10. 11:00 (4.225,52), 06.10. 19:00 liegt unter 0,382 von
-  // 18.09. → 07.10. Der Anstieg bis 12.10. (4.217,31) bricht es nicht: Korrektur, danach Abwärts.
+  // 0,5-Regel (Philip 01.12.): Der Abwärtstrend ab 28.01. kippt 2026 nie; das Tief 07.10. ist kein neues Trend-Extrem
+  // (30.06. liegt tiefer), der Anstieg bis 12.10. bleibt Teil des Abwärtstrends.
   for (const replay of ['2026-10-29T12:00+01:00', '2026-11-02T12:00+01:00']) {
-    it(`Replay ${replay.slice(8, 10)}.${replay.slice(5, 7)}.: 07.–12.10. Korrektur, ab 12.10. 03:00 Abwärts`, () => {
+    it(`Replay ${replay.slice(8, 10)}.${replay.slice(5, 7)}.: Oktober Abwärts ab dem Hoch 24.08.`, () => {
       const asOf = B(replay);
-      const r = phasen(asOf, B('2026-10-07T11:00+02:00'));
-      expect(r.slice(0, 2)).toEqual([
-        ['korrektur', B('2026-10-07T11:00+02:00'), B('2026-10-12T03:00+02:00')],
-        ['down', B('2026-10-12T03:00+02:00'), B('2026-10-23T03:00+02:00')],
-      ]);
+      const r = phasen(asOf, B('2026-10-01T00:00+02:00'));
+      expect(r[0]).toEqual(['down', B('2026-10-01T00:00+02:00'), Math.min(asOf, B('2026-10-30T18:00+01:00'))]);
       expect(r.map(v => v[0])).not.toContain('unbestaetigt');
     });
   }
@@ -158,55 +156,34 @@ describe('H4 Analyse XAU 10.03.2026', () => {
   });
 });
 
-describe('H4 Analyse: Protected-Verlauf', () => {
-  it('Replay 01.08.: Protected High 28.01. → 02.03. → 17.04. → 17.06., bis dahin nie gebrochen', () => {
+describe('H4 Analyse: CHoCH-Level-Verlauf', () => {
+  // 0,5-Regel (Philip 01.12.): Beim BOS rückt das CHoCH-Level (Protected) auf das extremste Gegen-Pivot seit dem
+  // gebrochenen Extrem, wenn es mindestens 0,5 des Trends (Trendstart → Extrem) erreicht, sonst auf das jüngere davor,
+  // das es erreicht, sonst bleibt es. 17.06. (4.382) reicht nicht, das Level bleibt über den Sommerhochs.
+  it('Replay 01.08.: CHoCH-Level 28.01. → 02.03. → 17.04. → 20.04.', () => {
     const asOf = B('2026-08-01T00:00+02:00');
     const a = h4Analyse(chainAt(asOf), { asOf });
-    expect(a.protected.map(p => [p.typ, p.zeit, p.preis])).toEqual([
+    expect(a.choch.map(p => [p.typ, p.zeit, p.preis])).toEqual([
       ['high', B('2026-01-28T23:00+01:00'), 5597.04],
       ['high', B('2026-03-02T07:00+01:00'), 5419],
       ['high', B('2026-04-17T15:00+02:00'), 4890.67],
-      ['high', B('2026-06-17T19:00+02:00'), 4382.48],
+      ['high', B('2026-04-20T23:00+02:00'), 4833.46],
     ]);
-    expect(a.protected.at(-1).bis).toBe(asOf);
-    // 28.01. ist der Start des Abwärtstrends (Downtrend.high), die übrigen sind nachgerückte Protected Highs.
-    expect(a.protected.map(p => p.ursprung)).toEqual([true, false, false, false]);
+    expect(a.choch.at(-1).bis).toBe(asOf);
+    expect(a.choch.map(p => p.ursprung)).toEqual([true, false, false, false]);
   });
 
-  it('Replay 18.08.: nach der Wende 12.08. schützt 4H das Tief 30.06. 03:00, kein CHoCH am 13.08.', () => {
-    const asOf = B('2026-08-18T12:00+02:00');
-    const a = h4Analyse(chainAt(asOf), { asOf });
-    expect(a.protected.at(-1)).toMatchObject({ typ: 'low', zeit: B('2026-06-30T03:00+02:00'), preis: 3941.75, ursprung: true });
-    const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-08-12T15:00+02:00'), rows: ['4H'] })[0];
-    expect(r.intervals.map(v => v.phase)).not.toContain('unbestaetigt');
+  it('Replay 03.09.: Sommer 24.06.–24.08. ist eine Korrektur, danach Abwärts', () => {
+    const asOf = B('2026-09-03T12:00+02:00');
+    expect(phasen(asOf, B('2026-06-20T00:00+02:00')).slice(-2)).toEqual([
+      ['korrektur', B('2026-06-24T19:00+02:00'), B('2026-08-24T23:00+02:00')],
+      ['down', B('2026-08-24T23:00+02:00'), asOf],
+    ]);
   });
 
-  it('Replay 02.11.: Trend-Ranges Downtrend.high/.low und Uptrend.low/.high je Trend', () => {
+  it('Replay 02.11.: eine Trend-Range Downtrend.high 28.01. bis Downtrend.low 30.10.', () => {
     const asOf = B('2026-11-02T12:00+01:00');
     const r = h4Analyse(chainAt(asOf), { asOf }).ranges.map(t => [t.richtung, t.start.zeit, t.start.preis, t.ende?.zeit, t.ende?.preis]);
-    expect(r).toEqual([
-      ['down', B('2026-01-28T23:00+01:00'), 5597.04, B('2026-06-30T03:00+02:00'), 3941.75],
-      ['up', B('2026-06-30T03:00+02:00'), 3941.75, B('2026-08-24T23:00+02:00'), 4696.87],
-      ['down', B('2026-08-24T23:00+02:00'), 4696.87, B('2026-10-30T18:00+01:00'), 3870.03],
-    ]);
-  });
-
-  // 0,382-Regel (Philip 01.12.): Beim BOS rückt das Protected auf das extremste Gegen-Pivot seit dem gebrochenen Extrem,
-  // wenn es mindestens 0,382 des Schenkels (altes Protected → Extrem) erreicht, sonst auf das jüngere davor, das es erreicht.
-  it('Replay 10.10.: Protected High 02.10. 11:00, nicht 06.10. 19:00 (unter 0,382 von 18.09. → 07.10.)', () => {
-    const asOf = B('2026-10-10T12:00+02:00');
-    expect(h4Analyse(chainAt(asOf), { asOf }).protected.at(-1)).toMatchObject({ typ: 'high', zeit: B('2026-10-02T11:00+02:00'), preis: 4225.52 });
-  });
-
-  it('Replay 03.09.: Protected Low 19.08. 03:00, Schluss 01.09. 23:00 darunter ist der CHoCH', () => {
-    const asOf = B('2026-09-03T12:00+02:00');
-    const ch = chainAt(asOf);
-    expect(h4Analyse(ch, { asOf }).protected.at(-1)).toMatchObject({ typ: 'low', zeit: B('2026-08-19T03:00+02:00'), preis: 4324.41 });
-    const choch = ch.levels['4H'].events.filter(e => e.typ === 'choch').at(-1);
-    expect(choch).toMatchObject({ zeit: B('2026-09-01T23:00+02:00'), richtung: 'down' });
+    expect(r).toEqual([['down', B('2026-01-28T23:00+01:00'), 5597.04, B('2026-10-30T18:00+01:00'), 3870.03]]);
   });
 });
-
-
-
-

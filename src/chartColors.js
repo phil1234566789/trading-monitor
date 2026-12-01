@@ -50,7 +50,7 @@ export const DEFAULT_CHART_COLORS = {
   h4AnalyseOb: { hex: "#ff7043", alpha: 0.9 },
   h4AnalyseSweep: { hex: "#ffd54f", alpha: 0.95 },
   h4AnalyseZiel: { hex: "#66bb6a", alpha: 0.95 },
-  h4AnalyseProtected: { hex: "#ffa726", alpha: 0.95 },
+  h4AnalyseChoch: { hex: "#ffa726", alpha: 0.95 },
   // Aufgeteilt in M5/1H/4H (Chat 2026-08-23, Philip: "konsistent mit den Order-Blöcken" — siehe
   // dortige Begründung direkt darunter, dieselbe Logik) — der Timeframe kommt vom jeweiligen
   // Level selbst (liquidityLevelStyleTimeframe in liquidity.js), nicht vom gerade angezeigten

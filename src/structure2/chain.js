@@ -19,7 +19,10 @@ export const OHNE_KONSOLIDIERUNG = ['4H', '1H'];
 export const HTF_EBENEN = ['4H'];
 // Strukturstart je Asset (Philip, 01.12.): Die oberste Ebene rechnet erst ab diesem Pivot, davor bleibt das
 // Pane leer. Von Hand gepflegt; ohne Eintrag startet sie mit den geladenen Kerzen.
-export const STRUKTUR_START = { XAUUSD: Date.parse('2026-01-28T23:00+01:00') / 1000 };
+export const STRUKTUR_START = {
+  XAUUSD: Date.parse('2026-01-28T23:00+01:00') / 1000,
+  GBPUSD: Date.parse('2026-01-05T23:00+01:00') / 1000,
+};
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
