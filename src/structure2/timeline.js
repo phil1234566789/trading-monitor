@@ -53,6 +53,8 @@ export function chartPivots(level, { asOf = Infinity, candles = [] } = {}) {
 // im sichtbaren Bereich Kind-Daten hat; davor schraffiert „Kind-Daten fehlen“.
 export const PANE_LOAD = [["4h", 2400], ["1h", 9000], ["15m", 700], ["5m", 14000]];
 export const PANE_ROWS = ["4H", "1H", "M5"];
+// Die oberste Zeile rechnet auf 4H-Kerzen, liest aber den Tagestrend (Philip, 01.12.); 4H liefert nur das Timing.
+const ROW_LABEL = { "4H": "1D / 4H" };
 
 // Zeilen fürs Pane. ohneKindBis: bis dahin rechnet die Ebene ohne Kind-Daten (kein Top-down möglich);
 // das Pane kennzeichnet den Bereich, statt ihn „falsch sicher“ aussehen zu lassen.
@@ -62,6 +64,7 @@ export function buildPaneRows(chain, { asOf, from, rows = PANE_ROWS }) {
     const child = level.child;
     return {
       tf,
+      label: ROW_LABEL[tf] ?? tf,
       intervals: phaseIntervals(level, { asOf, from, to: asOf }),
       zigzag: zigzag(level, { asOf }),
       ohneKindBis: child ? (child.candles[0]?.time ?? Infinity) : null,

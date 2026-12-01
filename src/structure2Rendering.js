@@ -69,7 +69,7 @@ class Structure2Renderer {
         ctx.fillStyle = cssColor('structurePhaseKonsolidierung');
         ctx.font = `bold ${10 * vr}px ${FONT}`;
         ctx.textBaseline = 'top';
-        ctx.fillText(row.tf, 4 * hr, (top + 2) * vr);
+        ctx.fillText(row.label ?? row.tf, 4 * hr, (top + 2) * vr);
         if (i) {
           ctx.fillRect(0, top * vr, W * hr, Math.max(1, vr));
         }
