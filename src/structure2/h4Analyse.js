@@ -4,7 +4,7 @@
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
 import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
-import { firstAfter } from './pivots.js';
+import { firstAfter, schlussZurueck } from './pivots.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
 
@@ -50,7 +50,7 @@ export function h4Analyse(chain, { asOf }) {
       && (d < 0 ? k.high > p.preis : k.low < p.preis));
     if (pivots.length) {
       const grenze = d < 0 ? Math.max(...pivots.map(p => p.preis)) : Math.min(...pivots.map(p => p.preis));
-      const zurueck = c4.find(c => c.time >= k.time && (d < 0 ? c.close < grenze : c.close > grenze))?.time ?? null;
+      const zurueck = schlussZurueck(c4, k.time, grenze, -d);
       sweep = { tf: '4H', zeit: k.time, pivots, zurueck };
     }
     const L1 = chain.levels['1H'];

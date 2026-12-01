@@ -98,15 +98,19 @@ describe('§6.2 XAU 4H 2026 (oberste Ebene, 1H als Kind-Ebene)', () => {
   it('Phasen rückwirkend Februar–Juni', () => {
     // Korrektur-Regel 01.12.: Februar ist ein einziger Korrektur-Schenkel vom LL 02.02. bis zum HH 02.03.
     for (const s of ['2026-02-05T12:00+01:00', '2026-02-20T12:00+01:00']) expect(p(s)).toBe('korrektur');
-    for (const s of ['2026-03-03T12:00+01:00', '2026-03-10T12:00+01:00', '2026-03-16T12:00+01:00', '2026-03-20T12:00+01:00']) expect(p(s)).toBe('down');
+    // Korrektur-Regel 01.12.: Korrektur vom LL 03.03. 15:00 bis zum LH 04.03. 11:00; der Sweep 10.03. 14:00 verlängert sie nicht.
+    for (const s of ['2026-03-03T12:00+01:00', '2026-03-06T12:00+01:00', '2026-03-10T12:00+01:00', '2026-03-20T12:00+01:00']) expect(p(s)).toBe('down');
+    expect(p('2026-03-04T08:00+01:00')).toBe('korrektur');
+    // Korrektur-Regel 01.12.: 16.03. liegt im Rücklauf vom LL 15.03.
+    expect(p('2026-03-16T12:00+01:00')).toBe('korrektur');
     for (const s of ['2026-03-25T12:00+01:00', '2026-04-05T12:00+02:00', '2026-04-14T12:00+02:00']) expect(p(s)).toBe('up');
-    // Korrektur-Regel 01.12.: 10.04. liegt im Rücklauf vom Hoch 07.04.; der 01.05. im Aufwärts nach dem Gegen-Pivot.
-    expect(p('2026-04-10T12:00+02:00')).toBe('korrektur');
+    expect(p('2026-04-10T12:00+02:00')).toBe('up');
     expect(p('2026-04-20T12:00+02:00')).toBe('down');
-    expect(p('2026-05-01T12:00+02:00')).toBe('up');
+    expect(p('2026-05-01T12:00+02:00')).toBe('korrektur');
     expect(p('2026-05-05T12:00+02:00')).toBe('up');
-    for (const s of ['2026-05-15T12:00+02:00', '2026-06-05T12:00+02:00', '2026-06-20T12:00+02:00']) expect(p(s)).toBe('down');
-    expect(p('2026-06-15T12:00+02:00')).toBe('korrektur');
+    for (const s of ['2026-05-15T12:00+02:00', '2026-06-05T12:00+02:00']) expect(p(s)).toBe('down');
+    // Korrektur-Regel 01.12.: 20.06. liegt im Rücklauf vom LL 17.06.
+    for (const s of ['2026-06-15T12:00+02:00', '2026-06-20T12:00+02:00']) expect(p(s)).toBe('korrektur');
   });
 
   it('es gibt keine Phase außerhalb der fünf erlaubten', () => {

@@ -30,3 +30,12 @@ export function findFractals(candles, sec, lag = 2) {
   return out;
 }
 
+
+// Rückkehr nach einem Ausbruch über/unter preis (richtung +1 = nach oben): Zeit der ersten Kerze ab `ab`
+// (bis `bis`), die wieder dahinter schließt, sonst null. Ausbruch mit Rückkehr = Sweep (H4 Analyse, Korrektur).
+export function schlussZurueck(candles, ab, preis, richtung, bis = Infinity) {
+  for (let i = firstAfter(candles, ab - 1); i < candles.length && candles[i].time <= bis; i++) {
+    if (richtung > 0 ? candles[i].close < preis : candles[i].close > preis) return candles[i].time;
+  }
+  return null;
+}
