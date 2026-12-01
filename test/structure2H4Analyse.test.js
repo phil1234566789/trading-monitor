@@ -149,5 +149,14 @@ describe('H4 Analyse: Protected-Verlauf', () => {
     ]);
     expect(a.protected.at(-1).bis).toBe(asOf);
   });
+
+  it('Replay 18.08.: nach der Wende 12.08. schützt 4H das Tief 30.06. 03:00, kein CHoCH am 13.08.', () => {
+    const asOf = B('2026-08-18T12:00+02:00');
+    const a = h4Analyse(chainAt(asOf), { asOf });
+    expect(a.protected.at(-1)).toMatchObject({ typ: 'low', zeit: B('2026-06-30T03:00+02:00'), preis: 3941.75 });
+    const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-08-12T15:00+02:00'), rows: ['4H'] })[0];
+    expect(r.intervals.map(v => v.phase)).not.toContain('unbestaetigt');
+  });
 });
+
 

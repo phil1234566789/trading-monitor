@@ -244,7 +244,9 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const ch = s.choch;
       if (ch.leg && beyond(x, ch.leg.preis, -d)) {
         // BOS hinter dem Extrem des CHoCH-Schenkels: Wechsel bestätigt, rückwirkend ab dem alten Extrem.
-        s.trend = -d; s.prot = ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
+        // HTF schützt den Wendepunkt selbst (Ursprung des neuen Trends), wie beim Start; LTF das letzte Pivot davor.
+        // XAU 4H Wende 12.08.: Tief 30.06. 03:00 statt 11.08. 07:00.
+        s.trend = -d; s.prot = protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
         s.trendVon = ch.ext.zeit;
         s.phase = NAME[-d]; s.choch = null; s.korrs = [];
         event('bos', c.time, x, NAME[-d]);
