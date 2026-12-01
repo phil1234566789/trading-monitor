@@ -107,8 +107,12 @@ export function renderDailyPivotMarkers(series, pivots, existingPrimitives, cand
   for (const p of existingPrimitives) series.detachPrimitive(p);
   existingPrimitives.length = 0;
   if (!pivots || pivots.length === 0 || candles.length === 0) return;
+  // Pivots nach der letzten Chartkerze (im Replay: Zukunft) klemmte snapToBarTime an den rechten Rand.
+  const last = candles[candles.length - 1].time;
+  const shown = pivots.filter((p) => (p.structureStartTime ?? p.pivotTime) <= last);
+  if (!shown.length) return;
 
-  const primitive = new DailyPivotMarkerPrimitive(pivots, candles, style);
+  const primitive = new DailyPivotMarkerPrimitive(shown, candles, style);
   series.attachPrimitive(primitive);
   existingPrimitives.push(primitive);
 }
