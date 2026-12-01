@@ -6,10 +6,10 @@ import { phaseIntervals, zigzag } from '../src/structure2/timeline.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-10-16.json', import.meta.url)));
 const B = s => Date.parse(s) / 1000;
-const ch = analyzeChain(d, { pivots1D: d.pivots1D });
+const ch = analyzeChain(d);
 
 describe('Struktur 2.0 Timeline', () => {
-  for (const tf of ['D1', '4H', '1H', 'M5']) {
+  for (const tf of ['4H', '1H', 'M5']) {
     it(`${tf}: jedes Intervall trägt die Phase, die phaseAt mitten darin liefert`, () => {
       const asOf = B('2026-10-16T14:38+02:00');
       const iv = phaseIntervals(ch.levels[tf], { asOf, from: B('2026-10-14T00:00+02:00'), to: asOf });
@@ -38,65 +38,68 @@ describe('Struktur 2.0 Timeline', () => {
   });
 });
 
-// Regression (Philip, 01.12.): Pane zeigte XAU D1 März/April als Abwärts, weil 4H nur 700 Kerzen lud
-// (ab 18.06.) und D1 ohne Kind-Ebene die Korrektur nicht sehen konnte.
+// Pane-Ladeplan und Replay an XAU 2026, 4H als oberste Ebene mit 1H als Kind-Ebene. Die 4H-Erwartungen
+// stammen aus der 4H-Rechnung (Kette ohne D1, 01.12.) und warten noch auf Philips Abnahme am Chart.
 import { buildPaneRows, PANE_LOAD } from '../src/structure2/timeline.js';
-describe('Struktur 2.0 Pane-Ladeplan', () => {
-  const d1 = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-d1-2026.json', import.meta.url)));
-  const asOf = B('2026-11-27T00:00+01:00');
-  const bars = plan => ({ instrument: 'XAUUSD', ...Object.fromEntries(plan.map(([bar, n]) => [bar, (d1[bar] ?? []).slice(-n)])) });
-  const row = (plan, tf) => buildPaneRows(analyzeChain(bars(plan), { pivots1D: d1.pivots1D }), { asOf, from: B('2026-03-01T00:00+01:00') }).find(r => r.tf === tf);
-  const at = (r, s) => r.intervals.find(v => v.von <= B(s) && B(s) < v.bis)?.phase;
+const jahr = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026.json', import.meta.url)));
+const SEC = { '4h': 14400, '1h': 3600 };
+const jahrBars = (plan, asOf) => ({ instrument: 'XAUUSD',
+  ...Object.fromEntries(plan.map(([bar, n]) => [bar, (jahr[bar] ?? []).filter(c => c.time + (SEC[bar] ?? 0) <= asOf).slice(-n)])) });
+const segAt = (r, t) => r.intervals.find(v => v.von <= t && t < v.bis);
 
-  it('D1 05.04. ist Korrektur mit dem Ladeplan des Panes (4H ganzes Jahr)', () => {
-    const r = row(PANE_LOAD, 'D1');
-    expect(at(r, '2026-04-05T12:00+02:00')).toBe('korrektur');
+describe('Struktur 2.0 Pane-Ladeplan', () => {
+  const asOf = B('2026-11-27T00:00+01:00');
+  const row = (plan, tf) => buildPaneRows(analyzeChain(jahrBars(plan, asOf)), { asOf, from: B('2026-03-01T00:00+01:00') }).find(r => r.tf === tf);
+
+  it('4H 14.04. ist Aufwärts mit dem Ladeplan des Panes (1H ganzes Jahr)', () => {
+    const r = row(PANE_LOAD, '4H');
+    expect(segAt(r, B('2026-04-14T12:00+02:00')).phase).toBe('up');
     expect(r.ohneKindBis).toBeLessThanOrEqual(B('2026-03-01T00:00+01:00'));
   });
 
-  it('D1-Korrektur läuft vom LL 23.03. bis zum LH 17.04. (Befund 1, Regeln a–c)', () => {
-    const r = row(PANE_LOAD, 'D1');
-    const seg = r.intervals.find(v => v.von <= B('2026-04-05T12:00+02:00') && B('2026-04-05T12:00+02:00') < v.bis);
-    const tag = t => new Date(t * 1000).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
-    expect(seg.phase).toBe('korrektur');
-    expect(tag(seg.von)).toBe('23.3.2026');
-    expect(tag(seg.bis)).toBe('17.4.2026');
+  it('4H-Aufwärts beginnt am LL 23.03., der Abwärtstrend am LH 17.04.', () => {
+    const r = row(PANE_LOAD, '4H');
+    const piv = (typ, s) => r.zigzag.find(p => p.typ === typ && p.zeit === B(s));
+    const auf = segAt(r, B('2026-03-25T12:00+01:00')), ab = segAt(r, B('2026-04-20T12:00+02:00'));
+    expect(auf.phase).toBe('up');
+    expect(piv('low', '2026-03-23T06:00+01:00')).toBeTruthy();
+    expect(auf.von).toBe(B('2026-03-23T06:00+01:00'));
+    expect(ab.phase).toBe('down');
+    expect(piv('high', '2026-04-17T15:00+02:00')).toBeTruthy();
+    expect(ab.von).toBe(B('2026-04-17T15:00+02:00'));
   });
 
-  it('Gegenprobe alter Plan (4H 700 Kerzen): ohne Kind-Daten gekennzeichnet statt still Abwärts', () => {
-    const alt = PANE_LOAD.map(([bar, n]) => [bar, bar === '4h' ? 700 : n]);
-    const r = row(alt, 'D1');
-    expect(r.ohneKindBis).toBeGreaterThan(B('2026-04-05T12:00+02:00'));
+  it('Gegenprobe zu wenig 1H (700 Kerzen): ohne Kind-Daten gekennzeichnet statt still Korrektur', () => {
+    const alt = PANE_LOAD.map(([bar, n]) => [bar, bar === '1h' ? 700 : n]);
+    expect(row(alt, '4H').ohneKindBis).toBeGreaterThan(B('2026-04-14T12:00+02:00'));
   });
 
-  it('Ebene ganz ohne Kind-Kerzen ist über den ganzen Bereich gekennzeichnet', () => {
-    expect(row(PANE_LOAD, '4H').ohneKindBis).toBe(Infinity);
+  it('M5 als unterste Ebene hat keine Kind-Kennzeichnung', () => {
     expect(row(PANE_LOAD, 'M5').ohneKindBis).toBeNull();
   });
 });
 
-// Regression (Philip, 01.12.): Replay 06.03. 17:44 zeigte D1 „Korrektur“ von 22.02. 23:00 (Kind-Zeit einer
-// 4H-Korrektur) bis 04.03. 11:00. Soll: Korrektur ab dem HH 02.03. live bis zur Replay-Zeit.
-describe('Struktur 2.0 Pane XAU D1 Replay 06.03. 17:44', () => {
-  const d1 = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-d1-2026.json', import.meta.url)));
+describe('Struktur 2.0 Pane XAU 4H Replay 06.03. 17:44', () => {
   const asOf = B('2026-03-06T17:44+01:00');
-  const cut = { instrument: 'XAUUSD', '1D': d1['1D'].filter(c => c.time + 86400 <= asOf), '4h': d1['4h'].filter(c => c.time + 14400 <= asOf) };
-  const ch = analyzeChain(cut, { pivots1D: d1.pivots1D });
-  const d1Row = buildPaneRows(ch, { asOf, from: B('2026-02-01T00:00+01:00'), rows: ['D1'] })[0];
+  const ch = analyzeChain(jahrBars(PANE_LOAD, asOf));
+  const r = buildPaneRows(ch, { asOf, from: B('2026-02-15T00:00+01:00'), rows: ['4H'] })[0];
   const hh = ch.levels['4H'].pivots.find(p => p.typ === 'high' && p.preis === 5419);
 
-  it('D1 am 05.03. = Korrektur, Segment beginnt am HH 02.03. (5.419) und reicht bis zur Replay-Zeit', () => {
-    const seg = d1Row.intervals.find(v => v.von <= B('2026-03-05T12:00+01:00') && B('2026-03-05T12:00+01:00') < v.bis);
-    expect(seg.phase).toBe('korrektur');
-    expect(seg.von).toBe(hh.zeit);
+  it('4H am 03.03. = Abwärts, beginnt am HH 02.03. (5.419), zur Replay-Zeit Abwärts bis zur Kante', () => {
     expect(hh.zeit).toBe(B('2026-03-02T07:00+01:00'));
-    expect(seg.bis).toBeGreaterThanOrEqual(asOf);
+    const seg = segAt(r, B('2026-03-03T12:00+01:00'));
+    expect(seg.phase).toBe('down');
+    // Beginn = 1H-Kerze des Extrems innerhalb der 4H-Hochkerze.
+    expect(seg.von).toBeGreaterThanOrEqual(hh.zeit);
+    expect(seg.von).toBeLessThan(hh.zeit + 14400);
+    expect(ch.levels['1H'].pivots.some(p => p.typ === 'high' && p.zeit === seg.von && p.preis === 5419)).toBe(true);
+    expect(r.intervals.at(-1).phase).toBe('down');
+    expect(r.intervals.at(-1).bis).toBeGreaterThanOrEqual(asOf);
   });
 
-  it('kein D1-Segment beginnt an einer Kind-Zeit ohne Struktur (22.02. 23:00)', () => {
-    expect(d1Row.intervals.some(v => v.von === B('2026-02-22T23:00+01:00'))).toBe(false);
-    const auf = d1Row.intervals.find(v => v.von <= B('2026-02-24T12:00+01:00') && B('2026-02-24T12:00+01:00') < v.bis);
-    expect(auf.phase).toBe('up');
+  it('kein 4H-Segment beginnt an einer Kind-Zeit ohne Struktur', () => {
+    const t4 = new Set(ch.levels['4H'].candles.map(c => c.time)), p1 = new Set(ch.levels['1H'].pivots.map(p => p.zeit));
+    for (const v of r.intervals.slice(1)) expect(t4.has(v.von) || p1.has(v.von), `Start ${v.von}`).toBe(true);
   });
 });
 

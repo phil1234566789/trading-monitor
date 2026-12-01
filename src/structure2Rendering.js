@@ -1,6 +1,6 @@
-// Phasen-Pane Struktur 2.0: je Ebene (D1, 4H, 1H, M5) eine Zeile mit Phasen-Hintergrund, Beschriftung
+// Phasen-Pane Struktur 2.0: je Ebene (4H, 1H, M5) eine Zeile mit Phasen-Hintergrund, Beschriftung
 // und Zickzack der bestätigten Pivots, eingefärbt nach Phase. Zeichnet im Pixelraum der Pane, damit die
-// vier Zeilen unabhängig von Preisniveaus nebeneinander lesbar sind (eigene Y-Skalierung je Zeile).
+// Zeilen unabhängig von Preisniveaus nebeneinander lesbar sind (eigene Y-Skalierung je Zeile).
 import { cssColor } from "./chartColors.js";
 import { chartEventCoordinate } from "./chartEventCoordinate.js";
 
@@ -18,7 +18,7 @@ const FONT = '-apple-system, "Segoe UI", Roboto, sans-serif';
 const LABEL_H = 13;
 
 // Zeit → x. Außerhalb der geladenen Chartkerzen linear über den Kerzenabstand weitergerechnet (Wochenenden
-// ungenau, liegt aber außerhalb des Bildes): D1-/4H-Pivots vor dem Ausschnitt geben so trotzdem die
+// ungenau, liegt aber außerhalb des Bildes): 4H-Pivots vor dem Ausschnitt geben so trotzdem die
 // Richtung des Schenkels, der durch das Bild läuft.
 function xOf(timeScale, candles, barSeconds, t) {
   if (!candles.length) return null;
@@ -78,7 +78,7 @@ class Structure2Renderer {
   }
 
   // Ohne Kind-Daten kann die Ebene keine Korrektur von unten sehen: schraffiert + Hinweis statt still
-  // „falsch sicher“ (XAU D1 März/April zeigte so Abwärts statt Korrektur).
+  // „falsch sicher“ (sonst Trend statt Korrektur).
   _ohneKind(ctx, row, top, rowH, x, W, hr, vr) {
     if (row.ohneKindBis == null) return;
     const xb = Math.min(row.ohneKindBis === Infinity ? W : x(row.ohneKindBis) ?? W, W);
@@ -107,7 +107,7 @@ class Structure2Renderer {
     }
   }
 
-  // Y je Zeile aus den sichtbaren Pivots (plus je einem Nachbarn), sonst wäre D1 auf einem Intraday-
+  // Y je Zeile aus den sichtbaren Pivots (plus je einem Nachbarn), sonst wäre 4H auf einem Intraday-
   // Ausschnitt eine flache Linie.
   _zigzag(ctx, row, top, rowH, x, W, hr, vr) {
     // Offenes Bein: vom letzten bestätigten Pivot zum letzten Schlusskurs.

@@ -4,14 +4,13 @@ import type { Candle } from "./orderBlocks.ts";
 import * as core from "../../../src/structure2/structure2.js";
 
 export type Phase = "up" | "down" | "korrektur" | "konsolidierung" | "unbestaetigt";
-export type Zeitebene = "D1" | "4H" | "1H" | "M15" | "M5";
-export type StructureBars = Partial<Record<"1D" | "4h" | "1h" | "15m" | "5m", Candle[]>> & { instrument?: string };
-export interface D1Pivot { direction: "high" | "low"; price: number; time: number }
+export type Zeitebene = "4H" | "1H" | "M15" | "M5";
+export type StructureBars = Partial<Record<"4h" | "1h" | "15m" | "5m", Candle[]>> & { instrument?: string };
 
 export interface MessFelder {
   kette: string;
   klasse: "trend" | "countertrend" | null;
-  d1: "mit" | "gegen" | "ohne";
+  gross: "mit" | "gegen" | "ohne";
   bosDa: boolean;
   bosZeit: number | null;
   drehung: boolean;
@@ -23,7 +22,6 @@ export interface MessFelder {
 export interface ChainOptions {
   chain?: Zeitebene[];
   perioden?: Partial<Record<Zeitebene, number>>;
-  pivots1D?: D1Pivot[];
   instrument?: string;
 }
 

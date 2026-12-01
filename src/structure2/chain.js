@@ -6,11 +6,10 @@ import { obMinimum } from '../instrumentConfig.js';
 import { analyzeLevel, ownPhaseAt, DIR } from './level.js';
 import { BAR_SEC, BAR_KEY, firstAfter } from './pivots.js';
 
-export const DEFAULT_CHAIN = ['D1', '4H', '1H', 'M5'];
-// Fraktal-Periode je Ebene (Regler für die Messung). D1 = 4, weil Philip seine D1-Struktur (Pseudochart
-// „D1-Struktur“, August hält nicht) aus daily_structure_pivots (Williams-Periode 4) liest; mit 2/2 käme
-// das Hoch 13.08. 4.449,69 dazu und der August würde zum bestätigten Aufwärtstrend.
-export const DEFAULT_PERIODEN = { D1: 4, '4H': 2, '1H': 2, M15: 2, M5: 2 };
+// 4H ist die oberste Ebene (marktstruktur.md, Top-down): ohne Eltern, Start über die eigene Startregel.
+export const DEFAULT_CHAIN = ['4H', '1H', 'M5'];
+// Fraktal-Periode je Ebene (Regler für die Messung).
+export const DEFAULT_PERIODEN = { '4H': 2, '1H': 2, M15: 2, M5: 2 };
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
@@ -83,17 +82,17 @@ function findDrehungen(level, parent, zones) {
   return out;
 }
 
-const TF_ALIAS = { '15M': 'M15', '15m': 'M15', '1h': '1H', '4h': '4H', '1d': 'D1', '1D': 'D1' };
+const TF_ALIAS = { '15M': 'M15', '15m': 'M15', '1h': '1H', '4h': '4H' };
 function normZone(x) {
   const tf = TF_ALIAS[x.tf] ?? x.tf;
   if (!BAR_SEC[tf]) throw new Error(`structure2: Zone mit unbekannter Zeitebene ${x.tf}`);
   return { knownAt: x.startTime + 2 * BAR_SEC[tf], ...x, tf };
 }
 
-export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, pivots1D, zones, instrument = bars.instrument } = {}) {
+export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument } = {}) {
   const levels = {};
   for (const tf of chain) {
-    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, periode: { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2, pivots: tf === 'D1' ? pivots1D : undefined });
+    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, periode: { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2 });
   }
   // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
   // fiele XAU still auf die Forex-Pip-Schwelle zurück.
@@ -112,7 +111,7 @@ function childDir(C, t, asOf) {
   const own = ownPhaseAt(C, t, asOf);
   const dr = C.drehungen.filter(x => x.zeit <= t && x.knownAt <= asOf).at(-1);
   // Nur ein BESTÄTIGTER Trend des Kindes zählt (marktstruktur.md, Top-down). Korrektur, unbestätigt und
-  // Konsolidierung sind neutral (XAU 4H-Korrektur Feb. machte D1 sonst still zur Korrektur).
+  // Konsolidierung sind neutral (eine Kind-Korrektur machte die Eltern sonst still zur Korrektur).
   const base = own.phase === 'up' || own.phase === 'down' ? own.richtung : null;
   if (!dr) return base;
   const ownKnown = C.segments.filter(r => r.knownAt <= asOf && r.von <= t).reduce((m, r) => Math.max(m, r.knownAt), -Infinity);

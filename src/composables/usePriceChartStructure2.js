@@ -1,17 +1,16 @@
 // Phasen-Pane Struktur 2.0 (Task struktur-2-0-bauen…, AK 6): eigene Pane unter dem Chart wie der RSI,
-// je Ebene D1/4H/1H/M5 eine Zeile. Lädt die Kerzen aller Ebenen selbst (unabhängig vom angezeigten
+// je Ebene 4H/1H/M5 eine Zeile. Lädt die Kerzen aller Ebenen selbst (unabhängig vom angezeigten
 // Timeframe) und rechnet die Kette as-of: im Replay nur, was zur Replay-Zeit bekannt war.
 import { LineSeries } from "lightweight-charts";
 import { fetchCandlesCached } from "../candleCache.js";
 import { fetchInitialCandles } from "../forexCandles.js";
-import { fetchDailyStructurePivots } from "../dailyPivots.js";
 import { analyzeChain } from "../structure2/structure2.js";
-import { buildPaneRows, chartPivots, PANE_LOAD } from "../structure2/timeline.js";
+import { buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../structure2/timeline.js";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 
 // 4H-Pivots auf dem Hauptchart: kleiner als die 1D-Kreise und weiter vom Docht, damit beide am selben
-// Extrem nebeneinander lesbar bleiben. Ab 4H abwärts; auf D1 wäre die Ebene unter dem Chart-TF.
+// Extrem nebeneinander lesbar bleiben. Nur auf Chart-TF 4H und kleiner.
 const PIVOT_4H_STYLE = { radius: 4, gap: 22, high: "structurePivot4hHigh", low: "structurePivot4hLow" };
 const PIVOT_4H_MAX_BAR_SEC = 14400;
 
@@ -42,7 +41,7 @@ export function usePriceChartStructure2() {
     // ~55 px je Zeile (Beschriftung + Zickzack). Als Stretch-Faktor relativ zum Kerzen-Pane statt setHeight:
     // setHeight nimmt die Höhe dem Nachbar-Pane weg und drückte das RSI-Pane auf wenige Pixel.
     const main = chart.panes()[0];
-    series.getPane().setStretchFactor(4 * 55 * main.getStretchFactor() / Math.max(200, main.getHeight() - 4 * 55));
+    series.getPane().setStretchFactor(PANE_ROWS.length * 55 * main.getStretchFactor() / Math.max(200, main.getHeight() - PANE_ROWS.length * 55));
     primitive = new Structure2PanePrimitive();
     series.attachPrimitive(primitive);
   }
@@ -53,15 +52,10 @@ export function usePriceChartStructure2() {
     const job = { key };
     loading = job;
     try {
-      const [bars, pivots] = await Promise.all([
-        Promise.all(PANE_LOAD.map(([bar, n]) => fetchCandlesCached(fetchInitialCandles, symbol, bar, n, toSec * 1000, 0))),
-        fetchDailyStructurePivots(),
-      ]);
+      const bars = await Promise.all(PANE_LOAD.map(([bar, n]) => fetchCandlesCached(fetchInitialCandles, symbol, bar, n, toSec * 1000, 0)));
       if (loading !== job) return;
       const input = { instrument: symbol, ...Object.fromEntries(PANE_LOAD.map(([bar], i) => [bar, bars[i]])) };
-      const pivots1D = pivots.filter(p => p.instrument === symbol)
-        .map(p => ({ direction: p.dir > 0 ? "high" : "low", price: Number(p.price), time: p.pivotTime }));
-      chain = analyzeChain(input, { pivots1D });
+      chain = analyzeChain(input);
       chainKey = key;
       onLoaded?.();
     } catch (err) {

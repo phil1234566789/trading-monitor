@@ -223,12 +223,12 @@ for (const mirror of [false, true]) {
   });
 
   describe(`Struktur-Katalog · Kette und Dealing Range · ${seite}`, () => {
-    it('14 · Ebenenkette D1 → 4H → 1H → M5 ist Konfiguration', () => {
+    it('14 · Ebenenkette 4H → 1H → M5 ist Konfiguration', () => {
       const m5 = candlesFromPts([[0, 50], [50, 60], [100, 40]], { barsPerX: 288, barSec: 300, wick: 1 });
-      const bars = { '1D': aggregate(m5, 86400), '4h': aggregate(m5, 14400), '1h': aggregate(m5, 3600), '15m': aggregate(m5, 900), '5m': m5 };
-      expect(analyzeChain(bars).kette).toEqual(['D1', '4H', '1H', 'M5']);
-      expect(Object.keys(analyzeChain(bars).levels)).toEqual(['D1', '4H', '1H', 'M5']);
-      expect(analyzeChain(bars, { chain: ['D1', '4H', 'M15', 'M5'] }).kette).toEqual(['D1', '4H', 'M15', 'M5']);
+      const bars = { '4h': aggregate(m5, 14400), '1h': aggregate(m5, 3600), '15m': aggregate(m5, 900), '5m': m5 };
+      expect(analyzeChain(bars).kette).toEqual(['4H', '1H', 'M5']);
+      expect(Object.keys(analyzeChain(bars).levels)).toEqual(['4H', '1H', 'M5']);
+      expect(analyzeChain(bars, { chain: ['4H', 'M15', 'M5'] }).kette).toEqual(['4H', 'M15', 'M5']);
     });
 
     it('15 · Dealing Range: Ziel ist die nähere Kante des nächsten POI, Touch beendet sie', () => {

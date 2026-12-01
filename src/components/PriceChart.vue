@@ -298,7 +298,7 @@ const props = defineProps({
   // RSI bewusst dem gerade gewählten Chart-Timeframe (allCandles), wie ein klassisches
   // Oszillator-Panel unter dem Candlestick-Chart, siehe refreshRsiInternal.
   showRsi: { type: Boolean, default: false },
-  // Struktur 2.0 Phasen-Pane (D1/4H/1H/M5), siehe usePriceChartStructure2.js.
+  // Struktur 2.0 Phasen-Pane (4H/1H/M5), siehe usePriceChartStructure2.js.
   showStructure2: { type: Boolean, default: false },
   // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — nur wirksam,
   // wenn showRsi auch an ist (siehe refreshRsiDivergenceInternal), da ohne RSI-Pane kein RSI-Bein

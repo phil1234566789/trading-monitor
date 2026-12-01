@@ -1,5 +1,5 @@
 // Spezifikationstests Struktur 2.0 an Philips echten Beispielen (Spec §6, Task-Abnahme 2).
-// Kerzen aus fxcm_candles, D1-Pivots aus daily_structure_pivots (test/fixtures/structure2/).
+// Kerzen aus fxcm_candles (test/fixtures/structure2/).
 // Zeiten Berlin: Oktober MESZ (+02:00), November MEZ (+01:00). Eine Kerze heißt nach ihrer
 // Öffnungszeit; asOf = Zeitpunkt, bis zu dem Kerzen abgeschlossen sein müssen. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
@@ -9,7 +9,7 @@ import { analyzeChain, phaseAt, structureContext, messFelder } from '../src/stru
 const fx = name => JSON.parse(fs.readFileSync(new URL(`./fixtures/structure2/${name}.json`, import.meta.url)));
 const B = s => Date.parse(s) / 1000;
 const END = Number.POSITIVE_INFINITY;
-const chainOf = d => analyzeChain(d, { pivots1D: d.pivots1D });
+const chainOf = d => analyzeChain(d);
 const phase = (ch, tf, t, asOf = END) => phaseAt(ch.levels[tf], t, { asOf }).phase;
 
 describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
@@ -51,7 +51,7 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
   // Chart also nicht. Erster unberührter Gegen-OB ist der M15-OB 04:15 darin (4.153,28–4.157,67), gemeldet.
   it('Kontext beim Entry 14:38: Countertrend, BOS Pflicht und da, Ziel nähere Kante bullischer M15-OB 04:15', () => {
     const ctx = structureContext(ch, { asOf: B('2026-10-16T14:38+02:00'), tradeRichtung: 'short' });
-    expect(ctx.kette).toEqual(['D1', '4H', '1H', 'M5']);
+    expect(ctx.kette).toEqual(['4H', '1H', 'M5']);
     expect(ctx.klasse).toBe('countertrend');
     expect(ctx.bosPflicht).toBe(true);
     expect(ctx.bosDa).toBe(true);
@@ -62,12 +62,13 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
     expect(ctx.ziel.zone).toMatchObject({ tf: 'M15', startTime: B('2026-10-16T04:15+02:00') });
     expect(ctx.ziel.zone.bottom).toBeCloseTo(4153.28, 2);
     expect(ctx.ziel.erreicht).toBe(false);
-    expect(ctx.ebenen.find(e => e.tf === 'D1').richtung).toBe('down');
+    // 4H-Erwartung wartet auf Philips Abnahme (Fixture hat 4H erst ab 01.07.).
+    expect(ctx.ebenen.find(e => e.tf === '4H').richtung).toBe('up');
   });
 
-  it('Messfelder 14:38: Countertrend, mit D1 (↓), BOS da, Ziel OB', () => {
+  it('Messfelder 14:38: Countertrend, gegen 4H (↑), BOS da, Ziel OB', () => {
     expect(messFelder(ch, { asOf: B('2026-10-16T14:38+02:00'), tradeRichtung: 'short' })).toMatchObject({
-      kette: 'D1>4H>1H>M5', klasse: 'countertrend', d1: 'mit', bosDa: true, drehung: true, zielTyp: 'htf_ob', phaseM5: 'down',
+      kette: '4H>1H>M5', klasse: 'countertrend', gross: 'gegen', bosDa: true, drehung: true, zielTyp: 'htf_ob', phaseM5: 'down',
     });
   });
 
@@ -81,33 +82,29 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
   });
 });
 
-describe('§6.2 XAU D1 2026 (Pivots aus daily_structure_pivots, Start 02.02., 4H als Kind-Ebene)', () => {
-  const d = fx('xauusd-d1-2026');
-  // Start 02.02.: Philips D1-Lesart beginnt am Tief 4.401,05; mit Januar wäre 5.419 (02.03.) ein LH unter 5.597.
-  // D1-Pivots = daily_structure_pivots (Williams-Periode 4, DEFAULT_PERIODEN.D1): daraus liest Philip „August hält
-  // nicht“. Mit 2/2-Fraktalen käme das Hoch 13.08. 4.449,69 dazu, der BOS 19.08. bestätigte den Aufwärtstrend.
-  const start = B('2026-02-01T00:00Z');
-  const ch = analyzeChain(
-    { instrument: 'XAUUSD', '1D': d['1D'].filter(c => c.time >= start), '4h': d['4h'].filter(c => c.time >= start) },
-    { chain: ['D1', '4H'], pivots1D: d.pivots1D.filter(p => p.time >= start) },
-  );
-  const lv = ch.levels.D1;
-  const p = s => phaseAt(lv, B(`${s}T12:00+01:00`), { asOf: END }).phase;
+// 4H-Erwartungen aus der 4H-Rechnung (Kette ohne D1, 01.12.); warten noch auf Philips Abnahme am Chart,
+// danach bestätigt oder korrigiert.
+describe('§6.2 XAU 4H 2026 (oberste Ebene, 1H als Kind-Ebene)', () => {
+  const d = fx('xauusd-2026');
+  const ch = analyzeChain({ instrument: 'XAUUSD', '4h': d['4h'], '1h': d['1h'] }, { chain: ['4H', '1H'] });
+  const lv = ch.levels['4H'];
+  const p = s => phaseAt(lv, B(s), { asOf: END }).phase;
 
-  it('Phasen rückwirkend; August-Ausbruch ist Korrektur, keine Fake-Phase', () => {
-    expect(p('2026-02-20')).toBe('up');
-    expect(p('2026-03-12')).toBe('down');
-    expect(p('2026-04-05')).toBe('korrektur');
-    for (const s of ['2026-05-15', '2026-06-05']) expect(p(s)).toBe('down');
-    expect(p('2026-07-15')).toBe('konsolidierung');
-    for (const s of ['2026-08-05', '2026-08-20']) expect(p(s)).toBe('korrektur');
-    // 07.–21.10.: Tiefs 4.066,33 und 4.073,42 innerhalb 0,25 D1-ATR → nach Regel Konsolidierung (gemeldet).
-    for (const s of ['2026-09-20', '2026-10-01', '2026-10-28', '2026-11-05']) expect(p(s)).toBe('down');
+  it('Phasen rückwirkend März–Juni', () => {
+    for (const s of ['2026-03-03T12:00+01:00', '2026-03-10T12:00+01:00', '2026-03-20T12:00+01:00']) expect(p(s)).toBe('down');
+    expect(p('2026-03-16T12:00+01:00')).toBe('konsolidierung');
+    for (const s of ['2026-03-25T12:00+01:00', '2026-04-05T12:00+02:00', '2026-04-14T12:00+02:00']) expect(p(s)).toBe('up');
+    expect(p('2026-04-10T12:00+02:00')).toBe('konsolidierung');
+    expect(p('2026-04-20T12:00+02:00')).toBe('down');
+    expect(p('2026-05-01T12:00+02:00')).toBe('korrektur');
+    expect(p('2026-05-05T12:00+02:00')).toBe('up');
+    for (const s of ['2026-05-15T12:00+02:00', '2026-06-05T12:00+02:00', '2026-06-20T12:00+02:00']) expect(p(s)).toBe('down');
+    expect(p('2026-06-15T12:00+02:00')).toBe('korrektur');
   });
 
   it('es gibt keine Phase außerhalb der fünf erlaubten', () => {
     const erlaubt = new Set(['up', 'down', 'korrektur', 'konsolidierung', 'unbestaetigt']);
-    for (const s of lv.segments) expect(erlaubt.has(s.phase)).toBe(true);
+    for (const L of [lv, ch.levels['1H']]) for (const s of L.segments) expect(erlaubt.has(s.phase)).toBe(true);
   });
 });
 
@@ -142,11 +139,11 @@ describe('§6.4 XAU Short 22.10.2026, Entries 05:03 und 10:52: Trend', () => {
   const ch = chainOf(d);
 
   for (const entry of ['2026-10-22T05:03+02:00', '2026-10-22T10:52+02:00']) {
-    it(`Kontext ${entry.slice(11, 16)}: D1 und 1H abwärts → Trend`, () => {
+    it(`Kontext ${entry.slice(11, 16)}: 1H abwärts → Trend`, () => {
       const ctx = structureContext(ch, { asOf: B(entry), tradeRichtung: 'short' });
       expect(ctx.klasse).toBe('trend');
       expect(ctx.bosPflicht).toBe(false);
-      for (const tf of ['D1', '1H']) expect(ctx.ebenen.find(e => e.tf === tf).richtung).toBe('down');
+      expect(ctx.ebenen.find(e => e.tf === '1H').richtung).toBe('down');
     });
   }
 

@@ -1,7 +1,6 @@
-// Struktur 2.0: Pivots und ATR je Ebene. Pivot = Fraktal 2/2 (marktstruktur.md, Pivot Point);
-// D1 kommt aus daily_structure_pivots (Williams-Periode 4) und steht deshalb erst 4 Kerzen später fest.
-export const BAR_SEC = { D1: 86400, '4H': 14400, '1H': 3600, M15: 900, M5: 300 };
-export const BAR_KEY = { D1: '1D', '4H': '4h', '1H': '1h', M15: '15m', M5: '5m' };
+// Struktur 2.0: Pivots je Ebene. Pivot = Fraktal 2/2 (marktstruktur.md, Pivot Point).
+export const BAR_SEC = { '4H': 14400, '1H': 3600, M15: 900, M5: 300 };
+export const BAR_KEY = { '4H': '4h', '1H': '1h', M15: '15m', M5: '5m' };
 
 // Index der ersten Kerze mit time > t (Kerzen aufsteigend sortiert).
 export function firstAfter(candles, t) {
@@ -31,15 +30,3 @@ export function findFractals(candles, sec, lag = 2) {
   return out;
 }
 
-// Vorgegebene Pivots (D1-Tabelle) auf die Kerzen legen; ohne passende Kerze kein Pivot.
-export function pivotsFromTable(table, candles, sec, lag) {
-  const idxByTime = new Map(candles.map((c, i) => [c.time, i]));
-  const out = [];
-  for (const p of table) {
-    const i = idxByTime.get(p.time);
-    if (i === undefined) continue;
-    const typ = p.direction === 'high' ? 'high' : 'low';
-    out.push({ typ, zeit: p.time, preis: p.price, idx: i, knownAt: knownAtOf(candles, i, lag, sec) });
-  }
-  return out.filter(p => p.knownAt < Infinity).sort((a, b) => a.zeit - b.zeit);
-}

@@ -48,10 +48,10 @@ export function chartPivots(level, { asOf = Infinity, candles = [] } = {}) {
   });
 }
 
-// Ladeplan des Phasen-Panes: 4H und 1H mindestens ein Jahr, sonst sieht D1 bzw. 4H die Gegenbewegung
-// der Kind-Ebene nicht und zeigt eine Korrektur still als Trend (XAU D1 März/April). M5/M15 kürzer.
-export const PANE_LOAD = [["1D", 400], ["4h", 2400], ["1h", 9000], ["15m", 700], ["5m", 2500]];
-export const PANE_ROWS = ["D1", "4H", "1H", "M5"];
+// Ladeplan des Phasen-Panes: 4H und 1H mindestens ein Jahr, sonst sieht 4H die Gegenbewegung der
+// Kind-Ebene nicht und zeigt eine Korrektur still als Trend. M5/M15 kürzer.
+export const PANE_LOAD = [["4h", 2400], ["1h", 9000], ["15m", 700], ["5m", 2500]];
+export const PANE_ROWS = ["4H", "1H", "M5"];
 
 // Zeilen fürs Pane. ohneKindBis: bis dahin rechnet die Ebene ohne Kind-Daten (kein Top-down möglich);
 // das Pane kennzeichnet den Bereich, statt ihn „falsch sicher“ aussehen zu lassen.

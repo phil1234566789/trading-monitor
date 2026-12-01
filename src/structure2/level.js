@@ -1,7 +1,7 @@
-// Struktur 2.0: eine Ebene (D1, 4H, 1H, M15 oder M5) nach marktstruktur.md, CHoCH-Abschnitt.
+// Struktur 2.0: eine Ebene (4H, 1H, M15 oder M5) nach marktstruktur.md, CHoCH-Abschnitt.
 // Ergebnis ist eine Liste von Phasen-Einträgen mit knownAt: Ein rückwirkender Eintrag färbt ältere
 // Zeit um, ohne den früheren Stand zu löschen. So bleibt jede Abfrage as-of (Replay, DOB).
-import { BAR_SEC, findFractals, pivotsFromTable } from './pivots.js';
+import { BAR_SEC, findFractals } from './pivots.js';
 import { wilderAtrValues } from '../atr.js';
 
 export const NAME = { 1: 'up', [-1]: 'down' };
@@ -9,12 +9,12 @@ export const DIR = { up: 1, down: -1 };
 const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
 const typOf = d => (d > 0 ? 'high' : 'low');
 
-export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz = 0.25 } = {}) {
+export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25 } = {}) {
   const sec = BAR_SEC[tf];
   if (!sec) throw new Error(`structure2: unbekannte Zeitebene ${tf}`);
   const atr = wilderAtrValues(candles);
-  // Periode = Kerzen je Seite des Fraktals; ein Pivot steht erst so viele Kerzen später fest (auch bei Tabellen-Pivots).
-  const pivots = table ? pivotsFromTable(table, candles, sec, periode) : findFractals(candles, sec, periode);
+  // Periode = Kerzen je Seite des Fraktals; ein Pivot steht erst so viele Kerzen später fest.
+  const pivots = findFractals(candles, sec, periode);
   const queue = [...pivots].filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit);
   const records = [], events = [], seq = [], konsolIntervals = [];
   const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null };
@@ -30,7 +30,7 @@ export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz
     trendVon: s.trendVon ?? null,
   });
   const emit = (von, phase, status = 'bestaetigt') => rec(von, phase, s.trend ? NAME[s.trend] : null, status);
-  // Rückwirkend umfärben; Konsolidierungen ab dem Ursprung bleiben stehen (D1 Juli: Korrektur erst ab ihrem Ende).
+  // Rückwirkend umfärben; Konsolidierungen ab dem Ursprung bleiben stehen (Korrektur erst ab ihrem Ende).
   // Ein Stapel wird nach von sortiert geschrieben: ownPhaseAt nimmt den zuletzt geschriebenen Eintrag.
   const retro = (segs, richtung) => {
     const phaseAtT = t => segs.filter(([v]) => v <= t).at(-1)?.[1];
@@ -93,7 +93,7 @@ export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz
 
   function bos(c, d) {
     // Endet eine Korrektur mit dem BOS, beginnt der Trend rückwirkend an ihrem Extrem (Gegenstück zum
-    // gescheiterten CHoCH): sonst stand die Phase bis zum BOS noch auf Korrektur (XAU D1 HH 02.03.).
+    // gescheiterten CHoCH): sonst stand die Phase bis zum BOS noch auf Korrektur (XAU 4H HH 02.03.).
     const korrExt = s.phase === 'korrektur' && s.korrStart != null
       ? seq.filter(p => p.typ === typOf(-d) && p.zeit >= s.korrStart).reduce((a, p) => (!a || beyond(p.preis, a.preis, -d) ? p : a), null) : null;
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);

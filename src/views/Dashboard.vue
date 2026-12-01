@@ -301,7 +301,7 @@ const emaDisabled = computed(() => currentBar.value !== "5m");
 // RSI(14)-Panel (Chat 2026-08-11) — anders als EMA nicht auf M5 beschränkt (folgt dem gerade
 // gewählten Chart-Timeframe, siehe PriceChart.vue: refreshRsiInternal), daher kein *Disabled-Pendant.
 const showRsi = useLocalStorageRef("showRsi", false);
-// Struktur 2.0 Phasen-Pane (D1/4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
+// Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
 const showStructure2 = useLocalStorageRef("showStructure2", false);
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
 // RSI-Pane selbst, deshalb disabled statt wirkungslos anklickbar, wenn showRsi aus ist (Muster
