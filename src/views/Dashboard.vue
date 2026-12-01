@@ -89,6 +89,7 @@ import {
   liquidityLevelEntryNaturalKey,
   m5LiquidityEntryNaturalKey,
   rsiDivergenceEntryNaturalKey,
+  pinVisibleAt,
 } from "../pinContext.js";
 import { reportUiError } from "../composables/useHttpActivity.js";
 import {doubleOrderBlockPinLabel} from '../doubleOrderBlockPin.js';
@@ -1685,7 +1686,7 @@ const { data: pinContextEntries, refresh: refreshPinContext } = usePolledFetch((
 // der Trades-Tabelle stehen, egal ob der "📌 Pins"-Button an oder aus war — analog
 // zum bereits gefixten Trades-Toggle-Bug 2026-08-25 (siehe tradeLinkedLiquidityLevels oben). Eine
 // gemeinsame Quelle statt den Toggle in jedem der ~10 abgeleiteten Computeds einzeln zu prüfen.
-const visiblePinContextEntries = computed(() => (showPinHighlights.value ? pinContextEntries.value : []));
+const visiblePinContextEntries = computed(() => (showPinHighlights.value ? (pinContextEntries.value ?? []).filter((e) => pinVisibleAt(e, replayUntil.value)) : []));
 const pinnedDoubleOrderBlocks=computed(()=>visiblePinContextEntries.value.filter(e=>e.kind==='double_order_block'&&e.dobContext?.pair.instrument===currentSymbol.value).map(e=>e.dobContext));
 // DOB als Rollen-Objekt: sein Snapshot ist ein DOB-Pin-Kontext, gezeigt über den DOB-Renderer statt über eine Snapshot-Linie.
 const hoveredRoleDob=computed(()=>hoveredRoleChartObject.value?.type==='double_order_block'&&hoveredRoleChartObject.value.snapshot.pair?.instrument===currentSymbol.value?hoveredRoleChartObject.value.snapshot:null);

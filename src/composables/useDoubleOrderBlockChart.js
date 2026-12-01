@@ -20,8 +20,7 @@ export function useDoubleOrderBlockChart(context) {
   }
   function draw() {
     const c=context();clear();series=c.series;
-    // Im Replay nur Pins, deren Paar zur Auswertungszeit schon erkannt war; sonst stauen sie sich an der letzten Kerze.
-    const pins=(c.pinnedSnapshots??[]).filter(p=>!(p.pair.recognizedAt>c.evaluatedAt));
+    const pins=c.pinnedSnapshots??[];
     const combined=[...new Map([...pins.map(p=>p.pair),...pairs,...(c.hoveredPin?[c.hoveredPin.pair]:[])].map(p=>[p.id,p])).values()];
     if(!disposed&&series&&(c.enabled||pins.length||c.hoveredPin)&&!c.snapshot)items=renderDoubleOrderBlocks(series,combined,c.candles,c.evaluatedAt,
       {selectedPairId:c.hoveredPin?.pair.id??hoveredPairId,pinnedPairIds:new Set(pins.map(p=>p.pair.id)),pairEvaluatedAt:new Map(c.hoveredPin?[[c.hoveredPin.pair.id,Math.min(c.evaluatedAt,c.hoveredPin.evaluatedAt)]]:[])});
