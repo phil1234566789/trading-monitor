@@ -9,6 +9,7 @@ import { detectOrderBlocks, obZoneNaturalKey, orderBlockEndTime } from "./orderB
 import { PIP_SIZE } from "./pipConfig.js";
 import {isChartOrderBlockTimeframe} from './chartOrderBlockPin.js';
 import { obMinimum, strategyDistance } from './instrumentConfig.js';
+import { isGoldInstrument } from './goldChartPolicy.js';
 import { isWatchedObTimeframe } from '../supabase/functions/_shared/obTimeframes.js';
 
 // Historische Gold-Boxen enden beim ersten Touch, auch wenn eine spätere Invalidierung endTime ersetzt.
@@ -108,6 +109,10 @@ export function filterDbObZones(dbObZones, symbol, replayUntil, timeframe, price
 // ohnehin schon für andere Features geladen werden (m5Candles, bereits clipReplay-gefiltert vom
 // Aufrufer) — nur die tatsächlich referenzierte Teilmenge der M5-OBs wird persistiert (siehe
 // PLAN-chart-objekte-forex.md Abschnitt 5), das volle M5-Universum bleibt bewusst Live-Recompute.
+// XAU 4H/1H ohne Abstandsfilter (Philip, 01.12.): 200 Pips sind bei Gold ~200 $, damit fielen 4H-Ziele
+// wie die OBs vom 29.01. schon im März heraus.
+const filterPrice = (symbol, timeframe, price) => (isGoldInstrument(symbol) && (timeframe === '4H' || timeframe === '1H') ? null : price);
+
 export function collectObsZones({ showObsM1, m1Candles = [], showObs4h, showObs1h, showObs15m, showObsM5, dbObZones, symbol, replayUntil, price, m5Candles, m5MinGap = obMinimum(symbol, '5m') }) {
   const zones = [];
   if(showObsM1){
@@ -116,8 +121,8 @@ export function collectObsZones({ showObsM1, m1Candles = [], showObs4h, showObs1
     for(let i=1;i<m1Candles.length;i++)if(m1Candles[i].time!==m1Candles[i-1].time+60)start=i;
     zones.push(...detectOrderBlocks(m1Candles.slice(start),'1m',true).map(z=>({...z,timeframe:'1M'})));
   }
-  if (showObs4h) zones.push(...filterDbObZones(dbObZones, symbol, replayUntil, "4H", price));
-  if (showObs1h) zones.push(...filterDbObZones(dbObZones, symbol, replayUntil, "1H", price));
+  if (showObs4h) zones.push(...filterDbObZones(dbObZones, symbol, replayUntil, "4H", filterPrice(symbol, "4H", price)));
+  if (showObs1h) zones.push(...filterDbObZones(dbObZones, symbol, replayUntil, "1H", filterPrice(symbol, "1H", price)));
   if (showObs15m) zones.push(...filterDbObZones(dbObZones, symbol, replayUntil, "15M", price));
   if (showObsM5) {
     zones.push(
@@ -142,7 +147,7 @@ export function collectObsZones({ showObsM1, m1Candles = [], showObs4h, showObs1
 export function liveObZonesForTimeframe(timeframe, { m1Candles=[], m5Candles, dbObZones, symbol, replayUntil, price }) {
   if(timeframe==='1M')return collectObsZones({showObsM1:true,m1Candles});
   if (timeframe === "5M") return detectOrderBlocks(m5Candles, "5m", true, obMinimum(symbol, '5m'));
-  return filterDbObZones(dbObZones, symbol, replayUntil, timeframe, price);
+  return filterDbObZones(dbObZones, symbol, replayUntil, timeframe, filterPrice(symbol, timeframe, price));
 }
 
 export function liveObZoneState(item, ctx) {
