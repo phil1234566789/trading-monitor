@@ -24,6 +24,7 @@ import {useJournalDobEntryFinder} from '../composables/useJournalDobEntryFinder.
 import {formatDatedTime} from '../berlinTime.js';
 import {useJournalRoute} from '../composables/useJournalRoute.js';
 import {useDobChartRoute} from '../composables/useDobChartRoute.js';
+import {useChartLinkRoute} from '../composables/useChartLinkRoute.js';
 import {dobChartLink} from '../dobTradeStatistics.js';
 import TradingAccountSwitcher from "../components/TradingAccountSwitcher.vue";
 import MetadataPanel from "../components/MetadataPanel.vue";
@@ -1522,6 +1523,7 @@ useTradeSetup2Route(() => route.query, {
   currentSymbol, currentBar, replayTime, replayActive,
 }, SYMBOLS);
 const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, SYMBOLS);
+useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive}, SYMBOLS);
 const replayInputValue = useReplayInput(replayTime, toDatetimeLocal,
   () => [currentSymbol.value, currentBar.value, replayActive.value]);
 // "+1 Kerze"-Button: den Zeitpunkt der nächsten geladenen Kerze im aktuellen Timeframe holt
