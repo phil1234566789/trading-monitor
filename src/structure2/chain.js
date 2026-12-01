@@ -13,6 +13,9 @@ export const DEFAULT_PERIODEN = { '4H': 2, '1H': 2, M15: 2, M5: 2 };
 // Ohne Konsolidierung auf 4H/1H: Sie steht meist erst fest, wenn sie vorbei ist; gleiche Pivots zählen dort
 // als normale LH/LL bzw. HH/HL. M5 behält sie (Konsolidierungsschutz, marktstruktur.md), bis Philip entscheidet.
 export const OHNE_KONSOLIDIERUNG = ['4H', '1H'];
+// Strukturstart je Asset (Philip, 01.12.): Die oberste Ebene rechnet erst ab diesem Pivot, davor bleibt das
+// Pane leer. Von Hand gepflegt; ohne Eintrag startet sie mit den geladenen Kerzen.
+export const STRUKTUR_START = { XAUUSD: Date.parse('2026-01-28T23:00+01:00') / 1000 };
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
@@ -94,9 +97,14 @@ function normZone(x) {
 
 export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument } = {}) {
   const levels = {};
+  const start = STRUKTUR_START[instrument];
   for (const tf of chain) {
-    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, periode: { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2,
-      konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf) });
+    const periode = { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2;
+    let candles = bars[BAR_KEY[tf]] ?? [];
+    // periode Kerzen vor dem Start bleiben drin, sonst kann das Start-Pivot kein Fraktal werden.
+    if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
+    levels[tf] = analyzeLevel(candles, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf) });
+    if (start && tf === chain[0]) levels[tf].start = start;
   }
   // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
   // fiele XAU still auf die Forex-Pip-Schwelle zurück.
@@ -163,6 +171,8 @@ export function phaseAt(level, t, { asOf = Infinity } = {}) {
   const C = level.child;
   if (!C) return own;
   const live = r => ({ ...r, status: 'live', quelle: C.tf });
+  // Vor dem Strukturstart keine Phase, auch nicht von der Kind-Ebene geliehen.
+  if (t < level.start) return own;
   if (!own.phase) {
     const cp = phaseAt(C, t, { asOf });
     return cp.phase ? live(cp) : own;

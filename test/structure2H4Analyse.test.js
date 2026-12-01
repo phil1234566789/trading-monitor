@@ -18,6 +18,11 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
   const phasen = (asOf, from) => buildPaneRows(chainAt(asOf), { asOf, from, rows: ['4H'] })[0].intervals
     .map(v => [v.phase, v.von, v.bis]);
 
+  it('Strukturstart XAU 28.01. 23:00: davor bleibt die 4H-Zeile leer', () => {
+    const asOf = B('2026-02-05T23:00+01:00');
+    expect(phasen(asOf, B('2026-01-15T00:00+01:00'))[0]).toEqual(['down', B('2026-01-28T23:00+01:00'), B('2026-02-02T07:00+01:00')]);
+  });
+
   it('Replay 05.02. 23:00: Abwärts ab 28.01. 23:00, Korrektur 02.02. 07:00 – 04.02. 07:00, danach Abwärts', () => {
     const asOf = B('2026-02-05T23:00+01:00');
     expect(phasen(asOf, B('2026-01-28T23:00+01:00'))).toEqual([
