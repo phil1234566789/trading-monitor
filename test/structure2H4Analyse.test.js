@@ -50,6 +50,13 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     });
   }
 
+  // Das Gegen-Extrem einer Korrektur zählt ab dem Extrem, nicht erst ab der Bestätigung des Pivots (2 Kerzen später).
+  it('Replay 21.11.: Rücklauf vom Tief 19.11. 03:00 endet am Hoch 07:00, nicht 11:00', () => {
+    const asOf = B('2026-11-21T12:00+01:00');
+    const r = phasen(asOf, B('2026-11-19T00:00+01:00'));
+    expect(r.find(v => v[0] === 'korrektur')).toEqual(['korrektur', B('2026-11-19T03:00+01:00'), B('2026-11-19T07:00+01:00')]);
+  });
+
   it('Strukturstart XAU 28.01. 23:00: davor bleibt die 4H-Zeile leer', () => {
     const asOf = B('2026-02-05T23:00+01:00');
     expect(phasen(asOf, B('2026-01-15T00:00+01:00'))[0]).toEqual(['down', B('2026-01-28T23:00+01:00'), B('2026-02-02T07:00+01:00')]);

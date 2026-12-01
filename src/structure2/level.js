@@ -129,7 +129,14 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const frueher = seq.filter(q => q !== p && q.typ === p.typ && q.zeit >= ab && q.zeit < p.zeit);
       if (frueher.some(q => !beyond(p.preis, q.preis, d))) return;
       // Ein neues Trend-Extrem beendet alle früheren Korrekturen: Ein späterer Bruch öffnet nur noch diese.
-      s.korrs = [{ ext: p, gegen: null, max: null, zu: false }];
+      // max ab dem Extrem nachholen: Das Pivot steht erst Kerzen später fest, deren Gegen-Extrem zählt schon mit
+      // (XAU 4H Tief 19.11. 03:00: Hoch 07:00 bei 3.742,46, nicht erst die Kerzen ab der Bestätigung).
+      let max = null;
+      for (const c of candles) if (c.time > p.zeit && c.time + sec <= T) {
+        const v = d > 0 ? c.low : c.high;
+        if (!max || beyond(v, max.preis, -d)) max = { zeit: c.time, preis: v };
+      }
+      s.korrs = [{ ext: p, gegen: null, max, zu: false }];
       s.phase = 'korrektur';
       rec(p.zeit, 'korrektur', NAME[d], 'rueckwirkend');
       return;
