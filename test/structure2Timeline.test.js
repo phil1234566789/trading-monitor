@@ -65,3 +65,28 @@ describe('Struktur 2.0 Pane-Ladeplan', () => {
     expect(row(PANE_LOAD, 'M5').ohneKindBis).toBeNull();
   });
 });
+
+// Regression (Philip, 01.12.): Replay 06.03. 17:44 zeigte D1 „Korrektur“ von 22.02. 23:00 (Kind-Zeit einer
+// 4H-Korrektur) bis 04.03. 11:00. Soll: Korrektur ab dem HH 02.03. live bis zur Replay-Zeit.
+describe('Struktur 2.0 Pane XAU D1 Replay 06.03. 17:44', () => {
+  const d1 = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-d1-2026.json', import.meta.url)));
+  const asOf = B('2026-03-06T17:44+01:00');
+  const cut = { instrument: 'XAUUSD', '1D': d1['1D'].filter(c => c.time + 86400 <= asOf), '4h': d1['4h'].filter(c => c.time + 14400 <= asOf) };
+  const ch = analyzeChain(cut, { pivots1D: d1.pivots1D });
+  const d1Row = buildPaneRows(ch, { asOf, from: B('2026-02-01T00:00+01:00'), rows: ['D1'] })[0];
+  const hh = ch.levels['4H'].pivots.find(p => p.typ === 'high' && p.preis === 5419);
+
+  it('D1 am 05.03. = Korrektur, Segment beginnt am HH 02.03. (5.419) und reicht bis zur Replay-Zeit', () => {
+    const seg = d1Row.intervals.find(v => v.von <= B('2026-03-05T12:00+01:00') && B('2026-03-05T12:00+01:00') < v.bis);
+    expect(seg.phase).toBe('korrektur');
+    expect(seg.von).toBe(hh.zeit);
+    expect(hh.zeit).toBe(B('2026-03-02T07:00+01:00'));
+    expect(seg.bis).toBeGreaterThanOrEqual(asOf);
+  });
+
+  it('kein D1-Segment beginnt an einer Kind-Zeit ohne Struktur (22.02. 23:00)', () => {
+    expect(d1Row.intervals.some(v => v.von === B('2026-02-22T23:00+01:00'))).toBe(false);
+    const auf = d1Row.intervals.find(v => v.von <= B('2026-02-24T12:00+01:00') && B('2026-02-24T12:00+01:00') < v.bis);
+    expect(auf.phase).toBe('up');
+  });
+});

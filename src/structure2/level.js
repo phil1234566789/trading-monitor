@@ -90,11 +90,15 @@ export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz
   }
 
   function bos(c, d) {
+    // Endet eine Korrektur mit dem BOS, beginnt der Trend rückwirkend an ihrem Extrem (Gegenstück zum
+    // gescheiterten CHoCH): sonst stand die Phase bis zum BOS noch auf Korrektur (XAU D1 HH 02.03.).
+    const korrExt = s.phase === 'korrektur' && s.korrStart != null
+      ? seq.filter(p => p.typ === typOf(-d) && p.zeit >= s.korrStart).reduce((a, p) => (!a || beyond(p.preis, a.preis, -d) ? p : a), null) : null;
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.prot = lastOf(typOf(-d));
-    s.phase = NAME[d];
+    s.phase = NAME[d]; s.korrStart = null;
     event('bos', c.time, c.close, NAME[d]);
-    emit(c.time, NAME[d]);
+    if (korrExt) retro([[korrExt.zeit, NAME[d]]], NAME[d]); else emit(c.time, NAME[d]);
   }
 
   function choch(c) {
@@ -175,7 +179,16 @@ export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz
     if (s.phase === NAME[d]) {
       // Korrektur: Schluss hinter dem letzten Gegenpivot des jüngsten Teilschenkels (nicht dem Protected).
       const k = lastOf(typOf(-d));
-      if (k && s.prot && k.zeit > s.prot.zeit && beyond(x, k.preis, -d)) { s.phase = 'korrektur'; emit(c.time, 'korrektur'); }
+      if (k && s.prot && k.zeit > s.prot.zeit && beyond(x, k.preis, -d)) { s.phase = 'korrektur'; s.korrStart = k.zeit; emit(c.time, 'korrektur'); }
+    } else if (s.phase === 'korrektur' && s.korrStart != null) {
+      // Spec §3.2: Die Korrektur endet auch mit dem Schluss hinter dem letzten Gegenpivot ihrer eigenen
+      // Struktur (P557); der Trend gilt dann rückwirkend ab ihrem Extrem (XAU 4H: HH 02.03., Bruch 03.03.).
+      const korrExt = seq.filter(p => p.typ === typOf(-d) && p.zeit >= s.korrStart).reduce((a, p) => (!a || beyond(p.preis, a.preis, -d) ? p : a), null);
+      const hl = korrExt && seq.filter(p => p.typ === typOf(d) && p.zeit > s.korrStart && p.zeit < korrExt.zeit).at(-1);
+      if (hl && beyond(x, hl.preis, d)) {
+        s.phase = NAME[d]; s.korrStart = null;
+        retro([[korrExt.zeit, NAME[d]]], NAME[d]);
+      }
     }
     // LQ-Sweep: Docht hinter dem letzten Pivot, Schluss davor. Ereignis, keine Phase.
     const h = lastOf('high'), l = lastOf('low');
@@ -202,5 +215,5 @@ export function ownPhaseAt(level, t, asOf = Infinity) {
   let best = null;
   for (let i = r.length - 1; i >= 0 && !best; i--) if (r[i].knownAt <= asOf && r[i].von <= t) best = r[i];
   if (!best) return { phase: null, richtung: null, status: null, quelle: level.tf, protected: null };
-  return { phase: best.phase, richtung: best.richtung, status: best.status, quelle: level.tf, protected: best.protected, choch: best.choch };
+  return { phase: best.phase, richtung: best.richtung, status: best.status, quelle: level.tf, protected: best.protected, choch: best.choch, von: best.von };
 }

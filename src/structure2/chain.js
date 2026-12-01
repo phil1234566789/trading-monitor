@@ -111,7 +111,12 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
 function childDir(C, t, asOf) {
   const own = ownPhaseAt(C, t, asOf);
   const dr = C.drehungen.filter(x => x.zeit <= t && x.knownAt <= asOf).at(-1);
-  const base = own.phase === 'konsolidierung' ? null : own.richtung;
+  // Nur ein Kind im eigenen Trend zählt gegen die Eltern. Läuft das Kind in Korrektur, unbestätigt oder
+  // Konsolidierung, bewegt es sich nicht bestätigt gegen sie (XAU 4H-Korrektur Feb. machte D1 sonst still zur Korrektur).
+  // Eine Konsolidierung erbt die Richtung davor, wenn das Kind davor im Trend war (XAU 4H 04.–05.03.),
+  // sonst bleibt sie neutral (Konsolidierung nach Korrektur, XAU 4H Februar).
+  const vor = own.phase === 'konsolidierung' ? ownPhaseAt(C, own.von - 1, asOf) : own;
+  const base = vor.phase === 'up' || vor.phase === 'down' ? vor.richtung : null;
   if (!dr) return base;
   const ownKnown = C.segments.filter(r => r.knownAt <= asOf && r.von <= t).reduce((m, r) => Math.max(m, r.knownAt), -Infinity);
   return ownKnown > dr.knownAt ? base : dr.richtung;
