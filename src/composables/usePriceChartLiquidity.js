@@ -80,9 +80,8 @@ export function usePriceChartLiquidity() {
   // geklemmt statt einen Nachlade-Request auszulösen. Korrigiert sich von selbst, sobald aus einem
   // anderen Grund (normales Zurückscrollen) genug Kerzen geladen sind.
   //
-  // candles = bereits clipReplay-gefiltertes allCandles, allCandles = das ungefilterte Original
-  // (nur für currentPriceEstimate gebraucht, siehe computeHtfLiquidityLevels).
-  function refresh(candles, allCandles, ctx) {
+  // candles = bereits clipReplay-gefiltertes allCandles; daraus auch der Preis für die Pip-Eingrenzung.
+  function refresh(candles, ctx) {
     liquidity2.refresh(candleSeries, candles, { show: ctx.showLiquidity2, symbol: ctx.symbol, nowSec: ctx.replayUntil ?? Math.floor(Date.now() / 1000) });
     // OB Sweeps nur auf M5: die Quelle sind M5-OBs, genau wie in der Setup-Pipeline (setup1ObLiquidityLevels).
     const obSweeps = ctx.showLiquidity && ctx.showObSweeps && ctx.currentBar === "5m"
@@ -116,7 +115,7 @@ export function usePriceChartLiquidity() {
     const liveRelevant = showPivotSweeps
       ? [...highs, ...lows]
       : [...filterRelevantLevels(highs, LIQUIDITY_MAX_RELEVANT, true), ...filterRelevantLevels(lows, LIQUIDITY_MAX_RELEVANT, true)];
-    const htfLevels = computeHtfLiquidityLevels(candles, dbLiquidityLevelsHtf, symbol, replayUntil, currentPriceEstimate(allCandles), currentBar);
+    const htfLevels = computeHtfLiquidityLevels(candles, dbLiquidityLevelsHtf, symbol, replayUntil, currentPriceEstimate(candles), currentBar);
     const relevant = mergeDbLiquidityLevels(liveRelevant, htfLevels);
     const precision = pricePrecisionForInstrument(symbol);
     // Bug-Report Philip 2026-08-29: eine per Chart-Klick hinzugefügte Sweep-Bestätigung verlor den

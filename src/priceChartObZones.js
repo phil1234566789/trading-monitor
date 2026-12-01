@@ -60,10 +60,9 @@ export function firstCandleTouchRange(candles, sourceTime, rangeLow, rangeHigh) 
   return hit ? hit.time : null;
 }
 
-// PriceChart.vue: currentPriceEstimate — Grundlage für die Pip-Distanz-Eingrenzung unten
-// (filterDbObZones) UND für computeHtfLiquidityLevels (Liquidity-Level, siehe dort). Bewusst die
-// ROHE, ungeclippte Kerzenliste (allCandles, nicht clipReplay(allCandles)) — war schon vor diesem
-// Refactoring so, unverändert übernommen.
+// Grundlage für die Pip-Distanz-Eingrenzung (filterDbObZones, computeHtfLiquidityLevels). Immer mit
+// den bis zur Replay-Zeit geclippten Kerzen aufrufen: allCandles enthält im Replay Lookahead-Kerzen,
+// deren Schlusskurs Zonen ausblendete (XAU 4H-OB 03.03. 11:00, Replay 10.03.: Kurs 4.649 statt ~5.180).
 export function currentPriceEstimate(allCandles) {
   return allCandles.length > 0 ? allCandles[allCandles.length - 1].close : null;
 }

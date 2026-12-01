@@ -921,7 +921,7 @@ function obZoneCtx() {
     dbObZones: isGoldInstrument(props.symbol) ? goldNativeObZones.value : props.dbObZones,
     symbol: props.symbol,
     replayUntil: props.replayUntil,
-    price: currentPriceEstimate(allCandles),
+    price: currentPriceEstimate(clipReplay(allCandles)),
   };
 }
 
@@ -1476,7 +1476,7 @@ function onAntiConfluencePickerSelect(candidate) {
 // Dünner Wrapper um usePriceChartLiquidity's refresh() (siehe dort für die volle Bug-Historie zur
 // Erkennung/Zeichnung selbst) — übersetzt Props/lokale Refs in dessen ctx-Format.
 function refreshLiquidityInternal() {
-  refreshLiquidity(clipReplay(allCandles), allCandles, {
+  refreshLiquidity(clipReplay(allCandles), {
     showLiquidity: props.showLiquidity && !setup2.selected.value,
     pinnedLiquidityLevels: setup2.selected.value ? [] : props.pinnedLiquidityLevels,
     pinLiquidityLevelKeys: props.pinLiquidityLevelKeys,
