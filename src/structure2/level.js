@@ -94,11 +94,10 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   }
 
   // Korrektur (Philip, 01.12., marktstruktur.md › Konsolidierung vs. Korrektur): Gegenschenkel vom
-  // Trend-Extrem bis zum extremsten Gegen-Pivot danach. Gilt ab dem bestätigten Extrem-Pivot; steht das
-  // Gegen-Pivot fest, ist ab dort rückwirkend wieder Trend. Rücksetzer, die nicht am Extrem starten, bleiben
-  // Trend (XAU 4H 04.03. 19:00 → 05.03. 03:00). Beendet ist eine Korrektur mit dem Schluss hinter ihr
-  // letztes Pivot in Trendrichtung; das nächste Extrem zählt dann ab ihrem Gegen-Pivot (LL 03.03. 15:00).
-  // Überbietet ein späteres Gegen-Pivot das einer älteren Korrektur (Protected hält), verlängert es diese
+  // Trend-Extrem (tiefstes LL seit Trendbeginn = Range-Low) bis zum extremsten Gegen-Pivot danach. Gilt ab
+  // dem bestätigten Extrem-Pivot; steht das Gegen-Pivot fest, ist ab dort rückwirkend wieder Trend.
+  // Rücksetzer von einem weniger extremen Tief bleiben Trend, auch nach einer beendeten Korrektur
+  // (XAU 4H 03.03. 15:00 → 04.03. 11:00 ist Abwärts, das Range-Low 02.02. hält). Überbietet ein späteres Gegen-Pivot das einer älteren Korrektur (Protected hält), verlängert es diese
   // und schluckt die jüngeren (Februar 02.02. → 02.03. ein Schenkel). Schließt der Kurs bis zur Bestätigung
   // wieder hinter das überbotene Gegen-Pivot, war es ein Sweep und verlängert nichts (XAU 4H 10.03. 14:00
   // über das Hoch 04.03. 11:00, Schluss 18:00 wieder darunter: 04.03.–10.03. bleibt Abwärts).
@@ -107,7 +106,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     if (!d || s.konsol || s.phase === 'unbestaetigt') return;
     const ks = s.korrs, k = ks.at(-1);
     if (p.typ === typOf(d)) {
-      const ab = ks.findLast(x => x.zu)?.gegen.zeit ?? s.trendVon ?? -Infinity;
+      const ab = s.trendVon ?? -Infinity;
       const frueher = seq.filter(q => q !== p && q.typ === p.typ && q.zeit >= ab && q.zeit < p.zeit);
       if (frueher.some(q => !beyond(p.preis, q.preis, d))) return;
       if (k && !k.zu) ks.pop(); // die offene Korrektur hat noch kein Ende: das neue Extrem ersetzt sie

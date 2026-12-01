@@ -13,28 +13,32 @@ const chainAt = asOf => analyzeChain({ instrument: 'XAUUSD',
   ...Object.fromEntries(Object.entries(SEC).map(([bar, sec]) => [bar, d[bar].filter(c => c.time + sec <= asOf)])) });
 
 describe('XAU 4H März 2026: Phasen as-of', () => {
-  it('Replay 06.03. 17:44: Abwärts ab dem HH 02.03., Korrektur 03.03. 15:00 – 04.03. 11:00, danach Abwärts bis zur Replay-Zeit', () => {
-    const asOf = B('2026-03-06T17:44+01:00');
-    const ch = chainAt(asOf);
-    const r = buildPaneRows(ch, { asOf, from: B('2026-03-02T12:00+01:00'), rows: ['4H'] })[0];
-    expect(r.intervals.map(v => v.phase)).toEqual(['down', 'korrektur', 'down']);
-    expect([r.intervals[1].von, r.intervals[1].bis]).toEqual([B('2026-03-03T15:00+01:00'), B('2026-03-04T11:00+01:00')]);
-    expect(r.intervals[2].bis).toBeGreaterThanOrEqual(asOf);
-    const vorher = buildPaneRows(ch, { asOf, from: B('2026-02-27T00:00+01:00'), rows: ['4H'] })[0];
-    const ab = vorher.intervals.find(v => v.phase === 'down');
-    // Beginn = 1H-Extremkerze 08:00 in der 4H-Kerze des HH 02.03. 07:00 (5.419).
-    expect(ab.von).toBeGreaterThanOrEqual(B('2026-03-02T07:00+01:00'));
-    expect(ab.von).toBeLessThan(B('2026-03-02T11:00+01:00'));
-    // Korrektur-Regel 01.12.: das erste Abwärts-Stück endet am LL 03.03. 15:00 (alt: bis zur Replay-Zeit).
-    expect(ab.bis).toBe(B('2026-03-03T15:00+01:00'));
+  // Philips Skizzen 01.12.: Korrektur nur vom Range-Low aus; solange das Range-High 28.01. 23:00 hält, ist ein
+  // Rücksetzer von einem höheren Tief (03.03. 15:00) Teil des Abwärtstrends.
+  const phasen = (asOf, from) => buildPaneRows(chainAt(asOf), { asOf, from, rows: ['4H'] })[0].intervals
+    .map(v => [v.phase, v.von, v.bis]);
+
+  it('Replay 05.02. 23:00: Abwärts ab 28.01. 23:00, Korrektur 02.02. 07:00 – 04.02. 07:00, danach Abwärts', () => {
+    const asOf = B('2026-02-05T23:00+01:00');
+    expect(phasen(asOf, B('2026-01-28T23:00+01:00'))).toEqual([
+      ['down', B('2026-01-28T23:00+01:00'), B('2026-02-02T07:00+01:00')],
+      ['korrektur', B('2026-02-02T07:00+01:00'), B('2026-02-04T07:00+01:00')],
+      ['down', B('2026-02-04T07:00+01:00'), asOf],
+    ]);
   });
 
-  it('Replay 11.03. 12:00: der Sweep 10.03. 14:00 über das LH 04.03. 11:00 verlängert die Korrektur nicht', () => {
+  it('Replay 04.03. 12:00: Februar-Korrektur bis zum HH 02.03., danach Abwärts ohne Korrektur ab 03.03. 15:00', () => {
+    const asOf = B('2026-03-04T12:00+01:00');
+    const r = phasen(asOf, B('2026-02-02T07:00+01:00'));
+    expect(r.map(v => v[0])).toEqual(['korrektur', 'down']);
+    expect(r[1][1]).toBeGreaterThanOrEqual(B('2026-03-02T07:00+01:00'));
+    expect(r[1][1]).toBeLessThan(B('2026-03-02T11:00+01:00'));
+    expect(r[1][2]).toBe(asOf);
+  });
+
+  it('Replay 11.03. 12:00: 4H bleibt seit dem HH 02.03. Abwärts, auch über den Sweep 10.03. 14:00', () => {
     const asOf = B('2026-03-11T12:00+01:00');
-    const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-03-02T12:00+01:00'), rows: ['4H'] })[0];
-    expect(r.intervals.map(v => v.phase)).toEqual(['down', 'korrektur', 'down']);
-    expect([r.intervals[1].von, r.intervals[1].bis]).toEqual([B('2026-03-03T15:00+01:00'), B('2026-03-04T11:00+01:00')]);
-    expect(r.intervals[2].bis).toBeGreaterThanOrEqual(asOf);
+    expect(phasen(asOf, B('2026-03-02T12:00+01:00')).map(v => v[0])).toEqual(['down']);
   });
 
   it('Replay 10.03. 22:00: 1H korrigiert vom LL 03.03. 16:00 bis zum Hoch 10.03. 16:00, danach abwärts', () => {
