@@ -208,6 +208,8 @@ applies when explicitly invoked, not to every session in this repo.
   tool's own description, a step file in the `trading` repo, a `PreToolUse` hook, or server-side
   validation — whichever closes the root cause, not just the one symptom. A memory entry can
   still be written in addition (context/why), but never as a substitute for the durable fix.
+- **Eine Frage („warum ist X so?“) ist kein Auftrag.** Erst erklären; einen dabei gefundenen Bug benennen
+  und auf Philips Go warten, nicht selbst fixen, committen oder pushen.
 - **Lauf-/Baustein-Messungen nach Winrate bewerten, nicht nach Summe R.** Solange TPs per Hand
   bzw. unkoordiniert sind, ist ΣR kein Gegenargument (schwache R kommen von den TPs; RR/Targets
   kommen zum Schluss, Entry-Patterns holen RR über engeren SL zurück). Tabellen und Fazit mit WR

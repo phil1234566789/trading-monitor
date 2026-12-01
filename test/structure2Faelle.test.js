@@ -65,13 +65,13 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
     expect(ctx.ziel.zone).toMatchObject({ tf: 'M15', startTime: B('2026-10-16T04:15+02:00') });
     expect(ctx.ziel.zone.bottom).toBeCloseTo(4153.28, 2);
     expect(ctx.ziel.erreicht).toBe(false);
-    // 4H-Erwartung wartet auf Philips Abnahme (Fixture hat 4H erst ab 01.07.).
-    expect(ctx.ebenen.find(e => e.tf === '4H').richtung).toBe('up');
+    // 0,382-Regel (Philip 01.12.): 4H bleibt im Oktober abwärts, der Anstieg 07.–12.10. ist Korrektur.
+    expect(ctx.ebenen.find(e => e.tf === '4H').richtung).toBe('down');
   });
 
-  it('Messfelder 14:38: Countertrend, gegen 4H (↑), BOS da, Ziel OB', () => {
+  it('Messfelder 14:38: Countertrend, mit 4H (↓), BOS da, Ziel OB', () => {
     expect(messFelder(ch, { asOf: B('2026-10-16T14:38+02:00'), tradeRichtung: 'short' })).toMatchObject({
-      kette: '4H>1H>M5', klasse: 'countertrend', gross: 'gegen', bosDa: true, drehung: true, zielTyp: 'htf_ob',
+      kette: '4H>1H>M5', klasse: 'countertrend', gross: 'mit', bosDa: true, drehung: true, zielTyp: 'htf_ob',
       // Korrektur-Regel 01.12.: M5 steht um 14:38 im Rücklauf vom Tief 14:00.
       phaseM5: 'korrektur',
     });

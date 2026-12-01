@@ -76,7 +76,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       }
     }
     // Protected = das Gegen-Pivot, aus dem der letzte BOS kam; es steht oft erst nach dem BOS fest.
-    if (s.trend && s.phase !== 'unbestaetigt' && p.typ === typOf(-s.trend) && p.zeit < s.bosZeit
+    if (!protectedSchenkel && s.trend && s.phase !== 'unbestaetigt' && p.typ === typOf(-s.trend) && p.zeit < s.bosZeit
       && (!s.prot || p.zeit > s.prot.zeit)) {
       s.prot = p;
       if (!s.konsol) emit(T - sec, s.phase);
@@ -160,10 +160,20 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     const offen = s.phase === 'korrektur' && s.korrs.at(-1) && !s.korrs.at(-1).zu ? s.korrs.at(-1) : null;
     s.korrs = [];
     // HTF (protectedSchenkel): Protected = Ursprung des Bruchschenkels, das extremste Gegen-Pivot seit dem gebrochenen
-    // Extrem (XAU 4H BOS 22.03.: Hoch 02.03. 07:00; das letzte LH davor meldete die Wende schon am 08.04.).
-    // LTF nimmt das letzte Gegen-Pivot: dort soll ein früher Trendwechsel handelbar sein.
+    // Extrem (XAU 4H BOS 22.03.: Hoch 02.03. 07:00), aber nur ab 0,382 des Schenkels altes Protected → Extrem; sonst
+    // das jüngere Gegen-Pivot davor, das 0,382 erreicht, oder das alte bleibt (Philip 01.12.: unter 0,382 keine Wende;
+    // XAU 4H BOS 07.10.: 06.10. 19:00 zu flach, Protected 02.10. 11:00). LTF nimmt das letzte Gegen-Pivot.
     const seit = protectedSchenkel ? seq.filter(p => p.typ === typOf(-d) && p.zeit > s.ext.zeit) : [];
-    s.prot = seit.reduce((a, p) => (beyond(p.preis, a.preis, -d) ? p : a), seit[0] ?? lastOf(typOf(-d)));
+    const kand = seit.reduce((a, p) => (beyond(p.preis, a.preis, -d) ? p : a), seit[0] ?? lastOf(typOf(-d)));
+    const alt = s.prot;
+    if (protectedSchenkel && alt && kand) {
+      let extr = d > 0 ? c.high : c.low;
+      for (const k of candles) if (k.time > alt.zeit && k.time <= c.time) extr = d > 0 ? Math.max(extr, k.high) : Math.min(extr, k.low);
+      const lvl = extr + (alt.preis - extr) * 0.382;
+      const reicht = p => !beyond(lvl, p.preis, -d);
+      s.prot = reicht(kand) ? kand
+        : seq.filter(p => p.typ === typOf(-d) && p.zeit > alt.zeit && p.zeit < kand.zeit && reicht(p)).at(-1) ?? alt;
+    } else s.prot = kand;
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.phase = NAME[d];
     event('bos', c.time, c.close, NAME[d]);
