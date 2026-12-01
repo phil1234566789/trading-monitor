@@ -31,6 +31,11 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     });
   }
 
+  it('Replay 10.05. 12:00: nach der Korrektur bis zum LH 17.04. Abwärts, 1H aufwärts ab 04.05. ändert 4H nicht', () => {
+    const asOf = B('2026-05-10T12:00+02:00');
+    expect(phasen(asOf, B('2026-04-01T00:00+02:00'))).toEqual([['korrektur', B('2026-04-01T00:00+02:00'), B('2026-04-17T15:00+02:00')], ['down', B('2026-04-17T15:00+02:00'), asOf]]);
+  });
+
   it('Strukturstart XAU 28.01. 23:00: davor bleibt die 4H-Zeile leer', () => {
     const asOf = B('2026-02-05T23:00+01:00');
     expect(phasen(asOf, B('2026-01-15T00:00+01:00'))[0]).toEqual(['down', B('2026-01-28T23:00+01:00'), B('2026-02-02T07:00+01:00')]);

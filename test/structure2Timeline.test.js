@@ -90,10 +90,8 @@ describe('Struktur 2.0 Pane XAU 4H Replay 06.03. 17:44', () => {
     expect(hh.zeit).toBe(B('2026-03-02T07:00+01:00'));
     const seg = segAt(r, B('2026-03-03T12:00+01:00'));
     expect(seg.phase).toBe('down');
-    // Beginn = 1H-Kerze des Extrems innerhalb der 4H-Hochkerze.
-    expect(seg.von).toBeGreaterThanOrEqual(hh.zeit);
-    expect(seg.von).toBeLessThan(hh.zeit + 14400);
-    expect(ch.levels['1H'].pivots.some(p => p.typ === 'high' && p.zeit === seg.von && p.preis === 5419)).toBe(true);
+    // 4H liest nur die eigene Struktur (Philip 01.12.): Beginn ist die 4H-Kerze des HH, keine 1H-Verfeinerung.
+    expect(seg.von).toBe(hh.zeit);
     expect(r.intervals.at(-1).phase).toBe('down');
     expect(r.intervals.at(-1).bis).toBeGreaterThanOrEqual(asOf);
   });

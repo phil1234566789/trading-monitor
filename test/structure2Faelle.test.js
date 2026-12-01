@@ -104,9 +104,8 @@ describe('§6.2 XAU 4H 2026 (oberste Ebene, 1H als Kind-Ebene)', () => {
     // LL 23.03. ist Korrektur des Abwärtstrends bis zum LH 17.04.
     for (const s of ['2026-03-25T12:00+01:00', '2026-04-05T12:00+02:00', '2026-04-10T12:00+02:00', '2026-04-14T12:00+02:00']) expect(p(s)).toBe('korrektur');
     expect(p('2026-04-20T12:00+02:00')).toBe('down');
-    // Abwärts bis zum Tief 04.05.; danach bestätigt 1H Aufwärts, 4H zeigt Korrektur.
-    for (const s of ['2026-05-01T12:00+02:00', '2026-05-04T12:00+02:00']) expect(p(s)).toBe('down');
-    expect(p('2026-05-05T12:00+02:00')).toBe('korrektur');
+    // 4H liest nur die eigene Struktur: 1H aufwärts ab 04.05. macht hier keine Korrektur (Philip 01.12.).
+    for (const s of ['2026-05-01T12:00+02:00', '2026-05-04T12:00+02:00', '2026-05-05T12:00+02:00']) expect(p(s)).toBe('down');
     for (const s of ['2026-05-15T12:00+02:00', '2026-06-05T12:00+02:00']) expect(p(s)).toBe('down');
     // Korrektur vom LL 10.06. 23:00 bis zum LH 17.06. 19:00; 20.06. ist ein Rücksetzer von einem höheren Tief, also Abwärts.
     expect(p('2026-06-15T12:00+02:00')).toBe('korrektur');
