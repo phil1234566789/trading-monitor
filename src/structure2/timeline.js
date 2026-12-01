@@ -1,6 +1,7 @@
 // Struktur 2.0 fürs Phasen-Pane: Phasen-Intervalle und Zickzack je Ebene, so wie sie zum Zeitpunkt
 // asOf bekannt waren (Replay zeigt nie Umfärbungen aus der Zukunft).
 import { phaseAt } from './chain.js';
+import { firstAfter } from './pivots.js';
 
 // Intervalle gleicher Phase. Phasen ändern sich nur an Einträgen der Ebene selbst, ihrer Kind-Ebene
 // (Korrektur von oben) oder an Drehungen; dazwischen reicht eine Abfrage je Wechselstelle.
@@ -33,6 +34,18 @@ export function zigzag(level, { asOf = Infinity } = {}) {
     } else out.push(p);
   }
   return out.map(({ typ, zeit, preis }) => ({ typ, zeit, preis }));
+}
+
+// Pivots einer Ebene als Chart-Marker (Form von dailyPivotMarkers.js), nur bis asOf bestätigte. Auf
+// kleinerem Chart-TF sitzt der Marker auf der Kerze, die das Extrem innerhalb der Ebenen-Kerze bildet.
+export function chartPivots(level, { asOf = Infinity, candles = [] } = {}) {
+  return level.pivots.filter(p => p.knownAt <= asOf).map(p => {
+    let at = p.zeit;
+    for (let i = firstAfter(candles, p.zeit - 1); i < candles.length && candles[i].time < p.zeit + level.sec; i++) {
+      if (candles[i][p.typ] === p.preis) { at = candles[i].time; break; }
+    }
+    return { dir: p.typ === 'high' ? 1 : -1, price: p.preis, pivotTime: p.zeit, structureStartTime: at };
+  });
 }
 
 // Ladeplan des Phasen-Panes: 4H und 1H mindestens ein Jahr, sonst sieht D1 bzw. 4H die Gegenbewegung

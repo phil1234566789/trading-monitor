@@ -2175,7 +2175,7 @@ onMounted(() => {
   // EMA-Serien + RSI-Panel-Lifecycle leben in usePriceChartRsi.js (Phase 6b) — legt hier die
   // EMA-Serien an (RSI-Series+Pane erst bei Bedarf, siehe refreshRsiInternal/priceChartRsi.refreshRsi).
   priceChartRsi.create(chart, candleSeries);
-  priceChartStructure2.create(chart, refreshStructure2Internal);
+  priceChartStructure2.create(chart, refreshStructure2Internal, candleSeries);
   createDrawings(chart, candleSeries,chartContainerRef.value);
   targetDrawing.create(chart,candleSeries,chartContainerRef.value);
   brokerPositionDrawing.create(candleSeries);

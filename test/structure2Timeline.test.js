@@ -99,3 +99,30 @@ describe('Struktur 2.0 Pane XAU D1 Replay 06.03. 17:44', () => {
     expect(auf.phase).toBe('up');
   });
 });
+
+// 4H-Pivots auf dem Hauptchart (Philip, 01.12.): dieselben Pivots wie analyzeLevel, as-of, auf der Extrem-Kerze.
+import { chartPivots } from '../src/structure2/timeline.js';
+describe('Struktur 2.0 4H-Pivots fürs Chart', () => {
+  const lvl = ch.levels['4H'];
+  const asOf = B('2026-10-16T14:38+02:00');
+
+  it('genau die bis asOf bestätigten Pivots der Ebene', () => {
+    const m = chartPivots(lvl, { asOf });
+    expect(m.length).toBeGreaterThan(0);
+    expect(m.length).toBe(lvl.pivots.filter(p => p.knownAt <= asOf).length);
+    // Das letzte Pivot ist eine Sekunde vor seinem knownAt noch unbekannt.
+    const last = lvl.pivots.at(-1);
+    expect(chartPivots(lvl, { asOf: last.knownAt - 1 }).some(x => x.pivotTime === last.zeit && x.price === last.preis)).toBe(false);
+    expect(chartPivots(lvl, { asOf: last.knownAt }).some(x => x.pivotTime === last.zeit && x.price === last.preis)).toBe(true);
+  });
+
+  it('auf M5 sitzt der Marker auf der Kerze mit dem Extrem, nicht am 4H-Open', () => {
+    const m5 = d['5m'];
+    for (const m of chartPivots(lvl, { asOf, candles: m5 })) {
+      const c = m5.find(x => x.time === m.structureStartTime);
+      if (!c) continue; // Pivot vor dem M5-Fenster
+      expect(m.structureStartTime - m.pivotTime).toBeLessThan(14400);
+      expect(m.dir > 0 ? c.high : c.low).toBe(m.price);
+    }
+  });
+});

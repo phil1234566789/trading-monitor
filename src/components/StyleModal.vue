@@ -48,6 +48,8 @@ const GROUPS = [
       { key: "structurePhaseKorrektur", label: "Korrektur" },
       { key: "structurePhaseKonsolidierung", label: "Konsolidierung" },
       { key: "structurePhaseUnbestaetigt", label: "unbestätigt" },
+      { key: "structurePivot4hHigh", label: "4H-Pivot (High)" },
+      { key: "structurePivot4hLow", label: "4H-Pivot (Low)" },
     ],
   },
   {

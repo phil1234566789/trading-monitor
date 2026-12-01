@@ -6,16 +6,22 @@ import { fetchCandlesCached } from "../candleCache.js";
 import { fetchInitialCandles } from "../forexCandles.js";
 import { fetchDailyStructurePivots } from "../dailyPivots.js";
 import { analyzeChain } from "../structure2/structure2.js";
-import { buildPaneRows, PANE_LOAD } from "../structure2/timeline.js";
+import { buildPaneRows, chartPivots, PANE_LOAD } from "../structure2/timeline.js";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
+import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 
+// 4H-Pivots auf dem Hauptchart: kleiner als die 1D-Kreise und weiter vom Docht, damit beide am selben
+// Extrem nebeneinander lesbar bleiben. Ab 4H abwärts; auf D1 wäre die Ebene unter dem Chart-TF.
+const PIVOT_4H_STYLE = { radius: 4, gap: 22, high: "structurePivot4hHigh", low: "structurePivot4hLow" };
+const PIVOT_4H_MAX_BAR_SEC = 14400;
 
 export function usePriceChartStructure2() {
-  let chart = null, series = null, primitive = null;
+  let chart = null, candleSeries = null, series = null, primitive = null;
+  const pivotPrimitives = [];
   let chainKey = null, chain = null, loading = null, onLoaded = null;
 
-  function create(chartInstance, rerender) { chart = chartInstance; onLoaded = rerender; }
-  function dispose() { chart = null; series = null; primitive = null; }
+  function create(chartInstance, rerender, candleSeriesInstance) { chart = chartInstance; onLoaded = rerender; candleSeries = candleSeriesInstance; }
+  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; }
 
   function removePane() {
     if (!series) return;
@@ -68,12 +74,19 @@ export function usePriceChartStructure2() {
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
   function refresh({ show, symbol, candles, barSeconds, asOf }) {
     if (!chart) return;
-    if (!show) { removePane(); return; }
+    if (!show) { removePane(); renderDailyPivotMarkers(candleSeries, [], pivotPrimitives, candles); return; }
     ensurePane();
     // Live auf 5 Minuten gerundet nachladen (neue M5-Kerze), im Replay genau bis zur Replay-Zeit.
     const toSec = Math.ceil(asOf / 300) * 300;
     load(symbol, toSec);
-    if (!chain || !chainKey?.startsWith(`${symbol}:`) || !candles.length) { primitive.setData(null); return; }
+    if (!chain || !chainKey?.startsWith(`${symbol}:`) || !candles.length) {
+      primitive.setData(null);
+      renderDailyPivotMarkers(candleSeries, [], pivotPrimitives, candles);
+      return;
+    }
+    renderDailyPivotMarkers(candleSeries,
+      barSeconds <= PIVOT_4H_MAX_BAR_SEC ? chartPivots(chain.levels["4H"], { asOf, candles }) : [],
+      pivotPrimitives, candles, PIVOT_4H_STYLE);
     const from = candles[0].time;
     primitive.setData({
       candles, barSeconds,
