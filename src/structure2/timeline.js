@@ -49,8 +49,9 @@ export function chartPivots(level, { asOf = Infinity, candles = [] } = {}) {
 }
 
 // Ladeplan des Phasen-Panes: 4H und 1H mindestens ein Jahr, sonst sieht 4H die Gegenbewegung der
-// Kind-Ebene nicht und zeigt eine Korrektur still als Trend. M5/M15 kürzer.
-export const PANE_LOAD = [["4h", 2400], ["1h", 9000], ["15m", 700], ["5m", 2500]];
+// Kind-Ebene nicht und zeigt eine Korrektur still als Trend. M5 ~10 Wochen (cTrader-Maximum je Abruf), damit 1H
+// im sichtbaren Bereich Kind-Daten hat; davor schraffiert „Kind-Daten fehlen“.
+export const PANE_LOAD = [["4h", 2400], ["1h", 9000], ["15m", 700], ["5m", 14000]];
 export const PANE_ROWS = ["4H", "1H", "M5"];
 
 // Zeilen fürs Pane. ohneKindBis: bis dahin rechnet die Ebene ohne Kind-Daten (kein Top-down möglich);

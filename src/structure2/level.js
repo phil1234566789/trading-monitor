@@ -1,7 +1,7 @@
 // Struktur 2.0: eine Ebene (4H, 1H, M15 oder M5) nach marktstruktur.md, CHoCH-Abschnitt.
 // Ergebnis ist eine Liste von Phasen-Einträgen mit knownAt: Ein rückwirkender Eintrag färbt ältere
 // Zeit um, ohne den früheren Stand zu löschen. So bleibt jede Abfrage as-of (Replay, DOB).
-import { BAR_SEC, findFractals, schlussZurueck } from './pivots.js';
+import { BAR_SEC, findFractals } from './pivots.js';
 import { wilderAtrValues } from '../atr.js';
 
 export const NAME = { 1: 'up', [-1]: 'down' };
@@ -97,10 +97,8 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   // Trend-Extrem (tiefstes LL seit Trendbeginn = Range-Low) bis zum extremsten Gegen-Pivot danach. Gilt ab
   // dem bestätigten Extrem-Pivot; steht das Gegen-Pivot fest, ist ab dort rückwirkend wieder Trend.
   // Rücksetzer von einem weniger extremen Tief bleiben Trend, auch nach einer beendeten Korrektur
-  // (XAU 4H 03.03. 15:00 → 04.03. 11:00 ist Abwärts, das Range-Low 02.02. hält). Überbietet ein späteres Gegen-Pivot das einer älteren Korrektur (Protected hält), verlängert es diese
-  // und schluckt die jüngeren (Februar 02.02. → 02.03. ein Schenkel). Schließt der Kurs bis zur Bestätigung
-  // wieder hinter das überbotene Gegen-Pivot, war es ein Sweep und verlängert nichts (XAU 4H 10.03. 14:00
-  // über das Hoch 04.03. 11:00, Schluss 18:00 wieder darunter: 04.03.–10.03. bleibt Abwärts).
+  // (XAU 4H 03.03. 15:00 → 04.03. 11:00 ist Abwärts, das Range-Low 02.02. hält). Verlängert wird eine
+  // Korrektur nur per Schluss hinter ihr Gegen-Pivot (onClose), ein Docht ist ein Sweep (unten).
   function korrekturPivot(p) {
     const d = s.trend;
     if (!d || s.konsol || s.phase === 'unbestaetigt') return;
@@ -109,17 +107,25 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const ab = s.trendVon ?? -Infinity;
       const frueher = seq.filter(q => q !== p && q.typ === p.typ && q.zeit >= ab && q.zeit < p.zeit);
       if (frueher.some(q => !beyond(p.preis, q.preis, d))) return;
-      if (k && !k.zu) ks.pop(); // die offene Korrektur hat noch kein Ende: das neue Extrem ersetzt sie
-      ks.push({ ext: p, gegen: null, max: null, zu: false });
+      // Ein neues Trend-Extrem beendet alle früheren Korrekturen: Ein späterer Bruch öffnet nur noch diese.
+      s.korrs = [{ ext: p, gegen: null, max: null, zu: false }];
       s.phase = 'korrektur';
       rec(p.zeit, 'korrektur', NAME[d], 'rueckwirkend');
       return;
     }
-    const i = ks.findIndex(x => x.gegen && p.zeit > x.gegen.zeit && beyond(p.preis, x.gegen.preis, -d));
-    const ziel = i >= 0 ? ks[i] : k && p.zeit > k.ext.zeit && !k.gegen ? k : null;
+    // Docht hinter das Gegen-Pivot ohne Schluss dahinter (sonst wäre sie in onClose wieder offen): LQ-Sweep.
+    // Das Sweep-Pivot wird das sichtbare Ende, ab dort Trend; Bruch-Schwelle bleibt das alte Pivot
+    // (XAU 4H: LS 11.02. 11:00 über 04.02. 07:00, danach Abwärts, bis 20.02. 19:00 über 04.02. schließt).
+    if (k?.gegen && p.zeit > k.gegen.zeit && beyond(p.preis, k.gegen.preis, -d)) {
+      k.bruch ??= k.gegen;
+      k.gegen = p;
+      s.phase = NAME[d];
+      retro([[k.ext.zeit, 'korrektur'], [p.zeit, NAME[d]]], NAME[d]);
+      return;
+    }
+    // Eine wieder geöffnete Korrektur (onClose) endet erst an einem Gegen-Pivot jenseits des alten.
+    const ziel = k && !k.gegen && p.zeit > k.ext.zeit && (!k.alt || beyond(p.preis, k.alt.preis, -d)) ? k : null;
     if (!ziel) return;
-    if (ziel.gegen && schlussZurueck(candles, p.zeit, ziel.gegen.preis, -d, T - sec) != null) return;
-    ks.length = ks.indexOf(ziel) + 1;
     Object.assign(ziel, { gegen: p, zu: false });
     s.phase = NAME[d];
     retro([[ziel.ext.zeit, 'korrektur'], [p.zeit, NAME[d]]], NAME[d]);
@@ -159,6 +165,19 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   function onClose(c) {
     const x = c.close;
     track(c);
+    // Schluss hinter dem Gegen-Pivot einer Korrektur: sie war nicht zu Ende und läuft rückwirkend ab ihrem
+    // Extrem weiter; ältere überbotene Korrekturen schlucken die jüngeren. Ein Docht allein ist ein Sweep
+    // (XAU 4H: 11.02. 11:00 über das Hoch 04.02. 07:00 zählt nicht, Schluss 20.02. 19:00 darüber schon).
+    if (s.trend && !s.konsol && s.phase !== 'unbestaetigt') {
+      const i = s.korrs.findIndex(z => z.gegen && beyond(x, (z.bruch ?? z.gegen).preis, -s.trend));
+      if (i >= 0) {
+        const z = s.korrs[i];
+        s.korrs.length = i + 1;
+        Object.assign(z, { alt: z.gegen, bruch: null, gegen: null, max: { zeit: z.gegen.zeit, preis: z.gegen.preis }, zu: false });
+        s.phase = 'korrektur';
+        retro([[z.ext.zeit, 'korrektur']], NAME[s.trend]);
+      }
+    }
     const k = s.korrs.at(-1);
     if (k && !k.gegen && c.time > k.ext.zeit) {
       const v = s.trend > 0 ? c.low : c.high;

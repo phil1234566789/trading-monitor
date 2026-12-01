@@ -101,9 +101,12 @@ describe('§6.2 XAU 4H 2026 (oberste Ebene, 1H als Kind-Ebene)', () => {
     // Korrekturen starten nur am Range-Low (LL 02.02.): März bleibt durchgehend Abwärts bis zum CHoCH.
     for (const s of ['2026-03-03T12:00+01:00', '2026-03-04T08:00+01:00', '2026-03-06T12:00+01:00', '2026-03-10T12:00+01:00', '2026-03-16T12:00+01:00', '2026-03-20T12:00+01:00']) expect(p(s)).toBe('down');
     for (const s of ['2026-03-25T12:00+01:00', '2026-04-05T12:00+02:00', '2026-04-14T12:00+02:00']) expect(p(s)).toBe('up');
-    expect(p('2026-04-10T12:00+02:00')).toBe('up');
+    // Schluss 12.04. 23:00 unter das HL 08.04. 23:00: die Korrektur ab dem HH 07.04. 23:00 läuft bis zum Tief 12.04. 23:00 weiter.
+    expect(p('2026-04-10T12:00+02:00')).toBe('korrektur');
     expect(p('2026-04-20T12:00+02:00')).toBe('down');
-    expect(p('2026-05-01T12:00+02:00')).toBe('korrektur');
+    // Der Rücksetzer bis zum Tief 01.05. 11:00 ist vorbei; Korrektur erst ab dem neuen HH 01.05. 15:00 bis zum Tief 04.05.
+    expect(p('2026-05-01T12:00+02:00')).toBe('up');
+    expect(p('2026-05-04T12:00+02:00')).toBe('korrektur');
     expect(p('2026-05-05T12:00+02:00')).toBe('up');
     for (const s of ['2026-05-15T12:00+02:00', '2026-06-05T12:00+02:00']) expect(p(s)).toBe('down');
     // Korrektur vom LL 10.06. 23:00 bis zum LH 17.06. 19:00; 20.06. ist ein Rücksetzer von einem höheren Tief, also Abwärts.

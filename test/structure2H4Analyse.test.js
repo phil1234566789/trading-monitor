@@ -27,6 +27,21 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     ]);
   });
 
+  // Philip 01.12.: Erst ein Schluss über das Gegen-Pivot 04.02. 07:00 (5.091,71) zeigt, dass die Korrektur weiterläuft.
+  // Der Docht 11.02. 11:00 (5.118,80) ist ein LS: sichtbares Ende der Korrektur, danach Abwärts; Bruch erst 20.02. 19:00.
+  it('Replay 18.02. 12:00: Korrektur bis zum LS 11.02. 11:00, danach Abwärts', () => {
+    const asOf = B('2026-02-18T12:00+01:00');
+    expect(phasen(asOf, B('2026-02-02T07:00+01:00'))).toEqual([
+      ['korrektur', B('2026-02-02T07:00+01:00'), B('2026-02-11T11:00+01:00')],
+      ['down', B('2026-02-11T11:00+01:00'), asOf],
+    ]);
+  });
+
+  it('Replay 20.02. 23:00: Schluss 19:00 über 04.02. 07:00, die Korrektur läuft ab 02.02. 07:00 weiter', () => {
+    const asOf = B('2026-02-20T23:00+01:00');
+    expect(phasen(asOf, B('2026-02-02T07:00+01:00'))).toEqual([['korrektur', B('2026-02-02T07:00+01:00'), asOf]]);
+  });
+
   it('Replay 04.03. 12:00: Februar-Korrektur bis zum HH 02.03., danach Abwärts ohne Korrektur ab 03.03. 15:00', () => {
     const asOf = B('2026-03-04T12:00+01:00');
     const r = phasen(asOf, B('2026-02-02T07:00+01:00'));
