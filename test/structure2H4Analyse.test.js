@@ -18,6 +18,11 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
   const phasen = (asOf, from) => buildPaneRows(chainAt(asOf), { asOf, from, rows: ['4H'] })[0].intervals
     .map(v => [v.phase, v.von, v.bis]);
 
+  it('Replay 29.03. 12:00: Hoch 25.03. 02:00 ohne BOS danach, 4H bleibt seit dem LL 23.03. 06:00 Korrektur', () => {
+    const asOf = B('2026-03-29T12:00+02:00');
+    expect(phasen(asOf, B('2026-03-20T00:00+01:00')).slice(-1)).toEqual([['korrektur', B('2026-03-23T06:00+01:00'), asOf]]);
+  });
+
   it('Strukturstart XAU 28.01. 23:00: davor bleibt die 4H-Zeile leer', () => {
     const asOf = B('2026-02-05T23:00+01:00');
     expect(phasen(asOf, B('2026-01-15T00:00+01:00'))[0]).toEqual(['down', B('2026-01-28T23:00+01:00'), B('2026-02-02T07:00+01:00')]);
@@ -61,8 +66,9 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     expect(phasen(asOf, B('2026-03-02T12:00+01:00')).map(v => v[0])).toEqual(['down']);
   });
 
-  it('Replay 10.03. 22:00: 1H korrigiert vom LL 03.03. 16:00 bis zum Hoch 10.03. 16:00, danach abwärts', () => {
-    const asOf = B('2026-03-10T22:00+01:00');
+  // Abwärts erst nach dem BOS unter das letzte 1H-Tief vor dem Hoch 10.03. 16:00 (am 11./12.03.); bis dahin Korrektur.
+  it('Replay 12.03. 12:00: 1H korrigiert vom LL 03.03. 16:00 bis zum Hoch 10.03. 16:00, danach abwärts', () => {
+    const asOf = B('2026-03-12T12:00+01:00');
     const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-03-03T16:00+01:00'), rows: ['1H'] })[0];
     expect(r.intervals.map(v => v.phase)).toEqual(['korrektur', 'down']);
     expect([r.intervals[0].von, r.intervals[0].bis]).toEqual([B('2026-03-03T16:00+01:00'), B('2026-03-10T16:00+01:00')]);

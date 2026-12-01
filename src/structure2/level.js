@@ -99,6 +99,27 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   // Rücksetzer von einem weniger extremen Tief bleiben Trend, auch nach einer beendeten Korrektur
   // (XAU 4H 03.03. 15:00 → 04.03. 11:00 ist Abwärts, das Range-Low 02.02. hält). Verlängert wird eine
   // Korrektur nur per Schluss hinter ihr Gegen-Pivot (onClose), ein Docht ist ein Sweep (unten).
+  // Der Trend läuft erst nach einem BOS der Korrektur weiter: Schluss hinter ihr letztes Pivot in Trendrichtung
+  // (im Downtrend das letzte Tief vor dem Gegen-Pivot), dann rückwirkend ab dem Gegen-Pivot. Ein Schenkel ohne
+  // inneres Pivot hat keine Struktur zu brechen: dort läuft der Trend ab dem Gegen-Pivot sofort weiter.
+  // Ohne BOS bleibt es Korrektur (XAU 4H: Hoch 25.03. 02:00 bestätigt, aber kein Schluss unter das Tief davor).
+  function abschluss(k, x) {
+    if (!k?.gegen || k.zu) return;
+    const hl = seq.filter(q => q.typ === typOf(s.trend) && q.zeit > k.ext.zeit && q.zeit < k.gegen.zeit).at(-1);
+    if (hl && !beyond(x, hl.preis, s.trend)) return;
+    k.zu = true;
+    s.phase = NAME[s.trend];
+    retro([[k.ext.zeit, 'korrektur'], [k.gegen.zeit, NAME[s.trend]]], NAME[s.trend]);
+  }
+  // Gegen-Pivot steht erst Kerzen später fest: Schlüsse dazwischen zählen für den BOS mit.
+  function setzeGegen(k, p) {
+    Object.assign(k, { gegen: p, zu: false });
+    s.phase = 'korrektur';
+    retro([[k.ext.zeit, 'korrektur']], NAME[s.trend]);
+    for (const c of candles) if (c.time > p.zeit && c.time + sec <= T && !k.zu) abschluss(k, c.close);
+    if (!k.zu && !seq.some(q => q.typ === typOf(s.trend) && q.zeit > k.ext.zeit && q.zeit < p.zeit)) abschluss(k, NaN);
+  }
+
   function korrekturPivot(p) {
     const d = s.trend;
     if (!d || s.konsol || s.phase === 'unbestaetigt') return;
@@ -118,28 +139,25 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     // (XAU 4H: LS 11.02. 11:00 über 04.02. 07:00, danach Abwärts, bis 20.02. 19:00 über 04.02. schließt).
     if (k?.gegen && p.zeit > k.gegen.zeit && beyond(p.preis, k.gegen.preis, -d)) {
       k.bruch ??= k.gegen;
-      k.gegen = p;
-      s.phase = NAME[d];
-      retro([[k.ext.zeit, 'korrektur'], [p.zeit, NAME[d]]], NAME[d]);
+      setzeGegen(k, p);
       return;
     }
     // Eine wieder geöffnete Korrektur (onClose) endet erst an einem Gegen-Pivot jenseits des alten.
     const ziel = k && !k.gegen && p.zeit > k.ext.zeit && (!k.alt || beyond(p.preis, k.alt.preis, -d)) ? k : null;
     if (!ziel) return;
-    Object.assign(ziel, { gegen: p, zu: false });
-    s.phase = NAME[d];
-    retro([[ziel.ext.zeit, 'korrektur'], [p.zeit, NAME[d]]], NAME[d]);
+    setzeGegen(ziel, p);
   }
 
   function bos(c, d) {
     // BOS mitten in der Korrektur, bevor ihr Gegen-Pivot feststeht: sie endet am extremsten Kurs seit dem Extrem.
-    const offen = s.phase === 'korrektur' && s.korrs.at(-1) && !s.korrs.at(-1).gegen ? s.korrs.at(-1) : null;
+    const offen = s.phase === 'korrektur' && s.korrs.at(-1) && !s.korrs.at(-1).zu ? s.korrs.at(-1) : null;
     s.korrs = [];
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.prot = lastOf(typOf(-d));
     s.phase = NAME[d];
     event('bos', c.time, c.close, NAME[d]);
-    if (offen?.max) retro([[offen.ext.zeit, 'korrektur'], [offen.max.zeit, NAME[d]]], NAME[d]); else emit(c.time, NAME[d]);
+    const ende = offen?.gegen ?? offen?.max;
+    if (ende) retro([[offen.ext.zeit, 'korrektur'], [ende.zeit, NAME[d]]], NAME[d]); else emit(c.time, NAME[d]);
   }
 
   function choch(c) {
@@ -183,10 +201,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const v = s.trend > 0 ? c.low : c.high;
       if (!k.max || beyond(v, k.max.preis, -s.trend)) k.max = { zeit: c.time, preis: v };
     }
-    if (k?.gegen && !k.zu) {
-      const hl = seq.filter(p => p.typ === typOf(s.trend) && p.zeit > k.ext.zeit && p.zeit < k.gegen.zeit).at(-1) ?? k.ext;
-      if (beyond(x, hl.preis, s.trend)) k.zu = true;
-    }
+    abschluss(k, x);
     if (s.konsol) {
       const b = x > s.konsol.hi ? 1 : x < s.konsol.lo ? -1 : 0;
       if (!b) return;
