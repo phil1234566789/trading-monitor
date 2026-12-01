@@ -136,3 +136,18 @@ describe('H4 Analyse XAU 10.03.2026', () => {
     ]);
   });
 });
+
+describe('H4 Analyse: Protected-Verlauf', () => {
+  it('Replay 01.08.: Protected High 28.01. → 02.03. → 17.04. → 17.06., bis dahin nie gebrochen', () => {
+    const asOf = B('2026-08-01T00:00+02:00');
+    const a = h4Analyse(chainAt(asOf), { asOf });
+    expect(a.protected.map(p => [p.typ, p.zeit, p.preis])).toEqual([
+      ['high', B('2026-01-28T23:00+01:00'), 5597.04],
+      ['high', B('2026-03-02T07:00+01:00'), 5419],
+      ['high', B('2026-04-17T15:00+02:00'), 4890.67],
+      ['high', B('2026-06-17T19:00+02:00'), 4382.48],
+    ]);
+    expect(a.protected.at(-1).bis).toBe(asOf);
+  });
+});
+

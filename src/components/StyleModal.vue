@@ -53,6 +53,7 @@ const GROUPS = [
       { key: "h4AnalyseOb", label: "H4 Analyse: OB-Retest" },
       { key: "h4AnalyseSweep", label: "H4 Analyse: Sweep" },
       { key: "h4AnalyseZiel", label: "H4 Analyse: Ziel" },
+      { key: "h4AnalyseProtected", label: "H4 Analyse: Protected" },
     ],
   },
   {

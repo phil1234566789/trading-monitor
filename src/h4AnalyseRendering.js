@@ -1,5 +1,5 @@
 // Zeichnung „H4 Analyse“ (src/structure2/h4Analyse.js): retestete 4H-/1H-OBs als Box bis zum Retest,
-// gesweepte Pivots als LS-Strecke vom Pivot bis zur Sweep-Kerze, die zwei (ungetroffenen) Ziele vom Pivot bis jetzt. Ersetzt bei jedem Aufruf die vorige Zeichnung.
+// gesweepte Pivots als LS-Strecke vom Pivot bis zur Sweep-Kerze, die zwei (ungetroffenen) Ziele vom Pivot bis jetzt, jedes Protected Pivot bis es nachrückt. Ersetzt bei jedem Aufruf die vorige Zeichnung.
 import { OrderBlockPrimitive } from "./orderBlocks.js";
 import { LiquidityLinePrimitive } from "./liquidity.js";
 import { cssColor, cssColorScaled } from "./chartColors.js";
@@ -27,5 +27,6 @@ export function renderH4Analyse(series, analyse, state, candles) {
     state.primitives.push(ls);
   };
   for (const p of analyse.sweep?.pivots ?? []) strecke(p, analyse.sweep.zeit, cssColor("h4AnalyseSweep"), "4H-LS");
+  for (const p of analyse.protected ?? []) strecke(p, p.bis, cssColor("h4AnalyseProtected"), "Protected");
   analyse.ziele.forEach((p, i) => strecke(p, candles.at(-1).time, cssColor("h4AnalyseZiel"), `H4-Ziel ${i + 1}`));
 }

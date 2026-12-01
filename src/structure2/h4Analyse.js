@@ -30,11 +30,23 @@ function letzterRetest(zones, candles, dir, ab = -Infinity) {
 const ungetroffen = (p, candles, bis = Infinity) => !candles.some(c => c.time > p.zeit && c.time < bis
   && (p.typ === 'high' ? c.high > p.preis : c.low < p.preis));
 
+// Protected-Verlauf as-of: jedes Protected Pivot der Ebene bis es nachrückt, das letzte bis asOf.
+function protectedVerlauf(L, asOf) {
+  const out = [];
+  for (const r of L.segments) {
+    if (r.knownAt > asOf || !r.protected || out.at(-1)?.zeit === r.protected.zeit) continue;
+    if (out.length) out.at(-1).bis = r.knownAt;
+    out.push({ ...r.protected, typ: r.richtung === 'down' ? 'high' : 'low', bis: asOf });
+  }
+  return out;
+}
+
 export function h4Analyse(chain, { asOf }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: h4Analyse braucht asOf (Sekunden)');
   const L = chain.levels['4H'];
   const trend = phaseAt(L, asOf, { asOf }).richtung;
-  if (!trend) return { trend: null, ob4H: null, sweep: null, ob1H: null, ziele: [] };
+  const prot = protectedVerlauf(L, asOf);
+  if (!trend) return { trend: null, ob4H: null, sweep: null, ob1H: null, ziele: [], protected: prot };
   const d = trend === 'up' ? 1 : -1;
   const c4 = geschlossen(L, asOf);
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
@@ -60,5 +72,5 @@ export function h4Analyse(chain, { asOf }) {
   const kurs = c4.at(-1)?.close;
   const ziele = piv.filter(p => p.typ === (d < 0 ? 'low' : 'high') && (d < 0 ? p.preis < kurs : p.preis > kurs) && ungetroffen(p, c4))
     .sort((a, b) => (a.preis - b.preis) * d).slice(0, 2);
-  return { trend, ob4H, sweep, ob1H, ziele };
+  return { trend, ob4H, sweep, ob1H, ziele, protected: prot };
 }
