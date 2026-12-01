@@ -36,16 +36,19 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     expect(phasen(asOf, B('2026-04-01T00:00+02:00'))).toEqual([['korrektur', B('2026-04-01T00:00+02:00'), B('2026-04-17T15:00+02:00')], ['down', B('2026-04-17T15:00+02:00'), asOf]]);
   });
 
-  // CHoCH 22.10. unter den Wendepunkt 07.10. 11:00; der Rücklauf 27.10. über das LH macht auf 4H keine Korrektur,
-  // der BOS 30.10. unter das Schenkel-Tief 23.10. bestätigt Abwärts rückwirkend ab dem HH 12.10. 03:00.
-  it('Replay 02.11. 12:00: Aufwärtstrend 07.–12.10. komplett gebrochen, ab 12.10. 03:00 Abwärts', () => {
-    const asOf = B('2026-11-02T12:00+01:00');
-    const r = phasen(asOf, B('2026-10-07T11:00+02:00'));
-    expect(r.slice(0, 2)).toEqual([
-      ['up', B('2026-10-07T11:00+02:00'), B('2026-10-12T03:00+02:00')],
-      ['down', B('2026-10-12T03:00+02:00'), B('2026-10-30T18:00+01:00')],
-    ]);
-  });
+  // Schluss 22.10. 15:00 unter den Wendepunkt 07.10. 11:00 (Ursprung des Aufwärtstrends = Extrem des Abwärtstrends davor)
+  // ist dessen BOS: auf 4H sofort Abwärts, rückwirkend ab dem HH 12.10. 03:00, ohne Unbestätigt-Phase (Philip 01.12.).
+  for (const replay of ['2026-10-29T12:00+01:00', '2026-11-02T12:00+01:00']) {
+    it(`Replay ${replay.slice(8, 10)}.${replay.slice(5, 7)}.: Aufwärtstrend 07.–12.10. gebrochen, ab 12.10. 03:00 Abwärts`, () => {
+      const asOf = B(replay);
+      const r = phasen(asOf, B('2026-10-07T11:00+02:00'));
+      expect(r.slice(0, 2)).toEqual([
+        ['up', B('2026-10-07T11:00+02:00'), B('2026-10-12T03:00+02:00')],
+        ['down', B('2026-10-12T03:00+02:00'), B('2026-10-23T03:00+02:00')],
+      ]);
+      expect(r.map(v => v[0])).not.toContain('unbestaetigt');
+    });
+  }
 
   it('Strukturstart XAU 28.01. 23:00: davor bleibt die 4H-Zeile leer', () => {
     const asOf = B('2026-02-05T23:00+01:00');

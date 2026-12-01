@@ -167,6 +167,18 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   function choch(c) {
     const d = s.trend;
     const ext = (s.ext?.broken && s.runExt) || s.ext || lastOf(typOf(d));
+    if (protectedSchenkel && s.prot.zeit === s.trendVon) {
+      // HTF: Ist das Protected noch der Wendepunkt des Trends, ist es das Extrem des Trends davor. Ein Schluss dahinter
+      // ist dessen BOS, der Wechsel steht sofort, rückwirkend ab dem Extrem (XAU 4H 22.10. unter das Tief 07.10. 11:00).
+      // Ein nachgerücktes Protected braucht weiter CHoCH + BOS, sonst flippt 4H bei jedem kleinen Rücksetzer.
+      event('choch', c.time, s.prot.preis, NAME[-d], { ext: pv(ext) });
+      s.trend = -d; s.prot = ext; s.ext = { zeit: c.time, preis: d > 0 ? c.low : c.high, broken: true };
+      s.runExt = null; track(c);
+      s.bosZeit = c.time; s.trendVon = ext.zeit; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
+      event('bos', c.time, c.close, NAME[-d]);
+      retro([[ext.zeit, NAME[-d]]], NAME[-d]);
+      return;
+    }
     s.choch = { zeit: c.time, ext, level: s.prot.preis, leg: null, rueck: null };
     for (const p of seq) {
       if (p.typ === typOf(-d) && p.zeit > ext.zeit && beyond(p.preis, s.prot.preis, -d)
