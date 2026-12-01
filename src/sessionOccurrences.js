@@ -193,7 +193,12 @@ export function markIgnoredCandles(candles, sessionConfigs, tzOffsetMinutesFn) {
   const fenster = relevant.flatMap((s) =>
     sessionOccurrences(s.fromMinutes, s.toMinutes, candles[0].time, candles[candles.length - 1].time + 1, tzOffsetMinutesFn, s.days),
   );
-  return candles.map((c) => (fenster.some((o) => c.time >= o.startSec && c.time < o.endSec) ? { ...c, ignored: true } : c));
+  // Nur Kerzen, die ganz im Fenster liegen: Eine 4H-Kerze ab 23:00 läuft bis 03:00 und ist keine Spread-Hour-Kerze
+  // (sonst fiel XAU 4H 29.01. 23:00 als C1 aus und mit ihr der OB 30.01. 03:00).
+  let bar = Infinity;
+  for (let i = 1; i < Math.min(candles.length, 50); i++) bar = Math.min(bar, candles[i].time - candles[i - 1].time);
+  if (!Number.isFinite(bar)) bar = 0;
+  return candles.map((c) => (fenster.some((o) => c.time >= o.startSec && c.time + bar <= o.endSec) ? { ...c, ignored: true } : c));
 }
 
 function firstIndexAtOrAfter(candles, sec) {
