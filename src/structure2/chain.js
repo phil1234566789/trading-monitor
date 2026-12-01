@@ -175,6 +175,7 @@ export function phaseAt(level, t, { asOf = Infinity } = {}) {
   const anKante = t > lastPivotZeit(level, asOf);
   if (!cd) return anKante ? live(own) : own;
   if (cd !== own.richtung) return live({ ...own, phase: 'korrektur' });
-  const res = own.phase === 'korrektur' ? live({ ...own, phase: own.richtung }) : own;
-  return anKante ? live(res) : res;
+  // Ein bestätigtes Kind in Elternrichtung beendet keine Korrektur mehr: das Ende steht am Gegen-Pivot der
+  // Ebene selbst (Korrekturregel 01.12.), sonst färbte 1H ↓ die 4H-Korrektur 03.03. wieder auf Abwärts.
+  return anKante ? live(own) : own;
 }

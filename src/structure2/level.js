@@ -17,7 +17,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   const pivots = findFractals(candles, sec, periode);
   const queue = [...pivots].filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit);
   const records = [], events = [], seq = [], konsolIntervals = [];
-  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null };
+  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null, korrs: [] };
   const swept = new Set();
   let T = 0;
 
@@ -82,6 +82,8 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       if (!s.konsol) emit(T - sec, s.phase);
     }
 
+    korrekturPivot(p);
+
     if (s.phase === 'unbestaetigt') {
       const d = s.trend, ch = s.choch;
       // Schenkel-Extrem des CHoCH: Gegen-Pivots jenseits des gebrochenen Protected Pivots.
@@ -91,16 +93,45 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     }
   }
 
+  // Korrektur (Philip, 01.12., marktstruktur.md › Konsolidierung vs. Korrektur): Gegenschenkel vom
+  // Trend-Extrem bis zum extremsten Gegen-Pivot danach. Gilt ab dem bestätigten Extrem-Pivot; steht das
+  // Gegen-Pivot fest, ist ab dort rückwirkend wieder Trend. Rücksetzer, die nicht am Extrem starten, bleiben
+  // Trend (XAU 4H 04.03. 19:00 → 05.03. 03:00). Beendet ist eine Korrektur mit dem Schluss hinter ihr
+  // letztes Pivot in Trendrichtung; das nächste Extrem zählt dann ab ihrem Gegen-Pivot (LL 03.03. 15:00).
+  // Überbietet ein späteres Gegen-Pivot das einer älteren Korrektur (Protected hält), verlängert es diese
+  // und schluckt die jüngeren (Februar 02.02. → 02.03. ein Schenkel).
+  function korrekturPivot(p) {
+    const d = s.trend;
+    if (!d || s.konsol || s.phase === 'unbestaetigt') return;
+    const ks = s.korrs, k = ks.at(-1);
+    if (p.typ === typOf(d)) {
+      const ab = ks.findLast(x => x.zu)?.gegen.zeit ?? s.trendVon ?? -Infinity;
+      const frueher = seq.filter(q => q !== p && q.typ === p.typ && q.zeit >= ab && q.zeit < p.zeit);
+      if (frueher.some(q => !beyond(p.preis, q.preis, d))) return;
+      if (k && !k.zu) ks.pop(); // die offene Korrektur hat noch kein Ende: das neue Extrem ersetzt sie
+      ks.push({ ext: p, gegen: null, max: null, zu: false });
+      s.phase = 'korrektur';
+      rec(p.zeit, 'korrektur', NAME[d], 'rueckwirkend');
+      return;
+    }
+    const i = ks.findIndex(x => x.gegen && p.zeit > x.gegen.zeit && beyond(p.preis, x.gegen.preis, -d));
+    const ziel = i >= 0 ? ks[i] : k && p.zeit > k.ext.zeit && !k.gegen ? k : null;
+    if (!ziel) return;
+    ks.length = ks.indexOf(ziel) + 1;
+    Object.assign(ziel, { gegen: p, zu: false });
+    s.phase = NAME[d];
+    retro([[ziel.ext.zeit, 'korrektur'], [p.zeit, NAME[d]]], NAME[d]);
+  }
+
   function bos(c, d) {
-    // Endet eine Korrektur mit dem BOS, beginnt der Trend rückwirkend an ihrem Extrem (Gegenstück zum
-    // gescheiterten CHoCH): sonst stand die Phase bis zum BOS noch auf Korrektur (XAU 4H HH 02.03.).
-    const korrExt = s.phase === 'korrektur' && s.korrStart != null
-      ? seq.filter(p => p.typ === typOf(-d) && p.zeit >= s.korrStart).reduce((a, p) => (!a || beyond(p.preis, a.preis, -d) ? p : a), null) : null;
+    // BOS mitten in der Korrektur, bevor ihr Gegen-Pivot feststeht: sie endet am extremsten Kurs seit dem Extrem.
+    const offen = s.phase === 'korrektur' && s.korrs.at(-1) && !s.korrs.at(-1).gegen ? s.korrs.at(-1) : null;
+    s.korrs = [];
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.prot = lastOf(typOf(-d));
-    s.phase = NAME[d]; s.korrStart = null;
+    s.phase = NAME[d];
     event('bos', c.time, c.close, NAME[d]);
-    if (korrExt) retro([[korrExt.zeit, NAME[d]]], NAME[d]); else emit(c.time, NAME[d]);
+    if (offen?.max) retro([[offen.ext.zeit, 'korrektur'], [offen.max.zeit, NAME[d]]], NAME[d]); else emit(c.time, NAME[d]);
   }
 
   function choch(c) {
@@ -126,6 +157,15 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   function onClose(c) {
     const x = c.close;
     track(c);
+    const k = s.korrs.at(-1);
+    if (k && !k.gegen && c.time > k.ext.zeit) {
+      const v = s.trend > 0 ? c.low : c.high;
+      if (!k.max || beyond(v, k.max.preis, -s.trend)) k.max = { zeit: c.time, preis: v };
+    }
+    if (k?.gegen && !k.zu) {
+      const hl = seq.filter(p => p.typ === typOf(s.trend) && p.zeit > k.ext.zeit && p.zeit < k.gegen.zeit).at(-1) ?? k.ext;
+      if (beyond(x, hl.preis, s.trend)) k.zu = true;
+    }
     if (s.konsol) {
       const b = x > s.konsol.hi ? 1 : x < s.konsol.lo ? -1 : 0;
       if (!b) return;
@@ -166,13 +206,16 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
         // BOS hinter dem Extrem des CHoCH-Schenkels: Wechsel bestätigt, rückwirkend ab dem alten Extrem.
         s.trend = -d; s.prot = ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
         s.trendVon = ch.ext.zeit;
-        s.phase = NAME[-d]; s.choch = null;
+        s.phase = NAME[-d]; s.choch = null; s.korrs = [];
         event('bos', c.time, x, NAME[-d]);
         retro([[ch.ext.zeit, NAME[-d]]], NAME[-d]);
       } else if ((ch.rueck && beyond(x, ch.rueck.preis, d)) || beyond(x, ch.ext.preis, d)) {
         // Rücklauf-Pivot bricht statt des Extrems: der Gegenschenkel war eine Korrektur, keine Fake-Phase.
         const legZeit = ch.leg ? ch.leg.zeit : c.time;
         s.prot = ch.leg ?? s.prot; s.phase = NAME[d]; s.choch = null;
+        // Der gescheiterte Gegenschenkel ist die Korrektur vom Extrem bis zum Schenkel-Extrem; ein späteres,
+        // weiter reichendes Gegen-Pivot verlängert sie (korrekturPivot).
+        s.korrs = ch.leg ? [{ ext: ch.ext, gegen: ch.leg, max: null, zu: false }] : [];
         retro([[ch.ext.zeit, 'korrektur'], [legZeit, NAME[d]]], NAME[d]);
         if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, d)) bos(c, d);
       }
@@ -181,20 +224,6 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
 
     if (s.prot && beyond(x, s.prot.preis, -d)) return choch(c);
     if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, d)) return bos(c, d);
-    if (s.phase === NAME[d]) {
-      // Korrektur: Schluss hinter dem letzten Gegenpivot des jüngsten Teilschenkels (nicht dem Protected).
-      const k = lastOf(typOf(-d));
-      if (k && s.prot && k.zeit > s.prot.zeit && beyond(x, k.preis, -d)) { s.phase = 'korrektur'; s.korrStart = k.zeit; emit(c.time, 'korrektur'); }
-    } else if (s.phase === 'korrektur' && s.korrStart != null) {
-      // Spec §3.2: Die Korrektur endet auch mit dem Schluss hinter dem letzten Gegenpivot ihrer eigenen
-      // Struktur (P557); der Trend gilt dann rückwirkend ab ihrem Extrem (XAU 4H: HH 02.03., Bruch 03.03.).
-      const korrExt = seq.filter(p => p.typ === typOf(-d) && p.zeit >= s.korrStart).reduce((a, p) => (!a || beyond(p.preis, a.preis, -d) ? p : a), null);
-      const hl = korrExt && seq.filter(p => p.typ === typOf(d) && p.zeit > s.korrStart && p.zeit < korrExt.zeit).at(-1);
-      if (hl && beyond(x, hl.preis, d)) {
-        s.phase = NAME[d]; s.korrStart = null;
-        retro([[korrExt.zeit, NAME[d]]], NAME[d]);
-      }
-    }
     // LQ-Sweep: Docht hinter dem letzten Pivot, Schluss davor. Ereignis, keine Phase.
     const h = lastOf('high'), l = lastOf('low');
     // Je Pivot nur der erste Sweep, sonst meldet jede weitere Docht-Kerze dasselbe Ereignis.

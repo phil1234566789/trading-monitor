@@ -13,22 +13,31 @@ const chainAt = asOf => analyzeChain({ instrument: 'XAUUSD',
   ...Object.fromEntries(Object.entries(SEC).map(([bar, sec]) => [bar, d[bar].filter(c => c.time + sec <= asOf)])) });
 
 describe('XAU 4H März 2026: Phasen as-of', () => {
-  it('Replay 06.03. 17:44: Abwärts ab dem HH 02.03. 07:00 durchgehend bis zur Replay-Zeit, keine Konsolidierung', () => {
+  it('Replay 06.03. 17:44: Abwärts ab dem HH 02.03., Korrektur 03.03. 15:00 – 04.03. 11:00, danach Abwärts bis zur Replay-Zeit', () => {
     const asOf = B('2026-03-06T17:44+01:00');
     const ch = chainAt(asOf);
     const r = buildPaneRows(ch, { asOf, from: B('2026-03-02T12:00+01:00'), rows: ['4H'] })[0];
-    expect(r.intervals.map(v => v.phase)).toEqual(['down']);
+    expect(r.intervals.map(v => v.phase)).toEqual(['down', 'korrektur', 'down']);
+    expect([r.intervals[1].von, r.intervals[1].bis]).toEqual([B('2026-03-03T15:00+01:00'), B('2026-03-04T11:00+01:00')]);
+    expect(r.intervals[2].bis).toBeGreaterThanOrEqual(asOf);
     const vorher = buildPaneRows(ch, { asOf, from: B('2026-02-27T00:00+01:00'), rows: ['4H'] })[0];
     const ab = vorher.intervals.find(v => v.phase === 'down');
     // Beginn = 1H-Extremkerze 08:00 in der 4H-Kerze des HH 02.03. 07:00 (5.419).
     expect(ab.von).toBeGreaterThanOrEqual(B('2026-03-02T07:00+01:00'));
     expect(ab.von).toBeLessThan(B('2026-03-02T11:00+01:00'));
-    expect(ab.bis).toBeGreaterThanOrEqual(asOf);
+    // Korrektur-Regel 01.12.: das erste Abwärts-Stück endet am LL 03.03. 15:00 (alt: bis zur Replay-Zeit).
+    expect(ab.bis).toBe(B('2026-03-03T15:00+01:00'));
   });
 
-  // Philip: Korrektur hoch vom LL 03.03. 15:00 bis zum LH 04.03. 11:00. Die Regel dafür ist noch offen
-  // (Gegenschenkel ohne gebrochenes Teilschenkel-Hoch), deshalb vorerst als offener Punkt.
-  it.todo('Korrektur 03.03. 15:00 – 04.03. 11:00 im 4H-Abwärtstrend (Regel offen)');
+  it('Replay 06.03. 17:44: Februar ist ein einziger Korrektur-Schenkel vom LL 02.02. 07:00 bis zum HH 02.03.', () => {
+    const asOf = B('2026-03-06T17:44+01:00');
+    const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-01-30T00:00+01:00'), rows: ['4H'] })[0];
+    const feb = r.intervals.find(v => v.von <= B('2026-02-20T12:00+01:00') && B('2026-02-20T12:00+01:00') < v.bis);
+    expect(feb.phase).toBe('korrektur');
+    expect(feb.von).toBe(B('2026-02-02T07:00+01:00'));
+    expect(feb.bis).toBeGreaterThanOrEqual(B('2026-03-02T07:00+01:00'));
+    expect(feb.bis).toBeLessThan(B('2026-03-02T11:00+01:00'));
+  });
 });
 
 describe('H4 Analyse XAU 10.03.2026', () => {

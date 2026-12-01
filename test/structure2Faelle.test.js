@@ -17,7 +17,8 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
   const ch = chainOf(d);
 
   it('1H rückwirkend: ↓, ↑, ↑, Korrektur, dann CHoCH unbestätigt', () => {
-    expect(phase(ch, '1H', B('2026-10-14T16:00+02:00'))).toBe('down');
+    // Korrektur-Regel 01.12.: 14.10. 16:00 liegt im Rücklauf vom 1H-Extrem.
+    expect(phase(ch, '1H', B('2026-10-14T16:00+02:00'))).toBe('korrektur');
     for (const t of ['2026-10-14T23:00+02:00', '2026-10-15T03:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('up');
     // Ohne Konsolidierung auf 1H (Philip, 01.12.): Hoch 11:00 und Tief 14:00 im Toleranzband sind normale Struktur.
     for (const t of ['2026-10-15T09:00+02:00', '2026-10-15T13:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('up');
@@ -43,8 +44,10 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
 
   it('M5: Drehung bestätigt 11:30 (Schluss 4.180,79 unter dem Tief 10:35, 4.181,34), danach ↓', () => {
     const asOf = B('2026-10-16T14:38+02:00');
-    for (const t of ['2026-10-16T12:30+02:00', '2026-10-16T14:00+02:00']) expect(phase(ch, 'M5', B(t), asOf)).toBe('down');
-    expect(phase(ch, 'M5', B('2026-10-16T09:30+02:00'))).toBe('up');
+    expect(phase(ch, 'M5', B('2026-10-16T12:30+02:00'), asOf)).toBe('down');
+    // Korrektur-Regel 01.12.: 14:00 und 09:30 liegen je im Rücklauf von einem M5-Extrem.
+    expect(phase(ch, 'M5', B('2026-10-16T14:00+02:00'), asOf)).toBe('korrektur');
+    expect(phase(ch, 'M5', B('2026-10-16T09:30+02:00'))).toBe('korrektur');
   });
 
   // Ziel: Der 1h-OB 04:00 (4.152,52–4.160,71) hat nur 2,50 USD FVG < obMinimum XAU 1H (2,53), es gibt ihn im
@@ -68,7 +71,9 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
 
   it('Messfelder 14:38: Countertrend, gegen 4H (↑), BOS da, Ziel OB', () => {
     expect(messFelder(ch, { asOf: B('2026-10-16T14:38+02:00'), tradeRichtung: 'short' })).toMatchObject({
-      kette: '4H>1H>M5', klasse: 'countertrend', gross: 'gegen', bosDa: true, drehung: true, zielTyp: 'htf_ob', phaseM5: 'down',
+      kette: '4H>1H>M5', klasse: 'countertrend', gross: 'gegen', bosDa: true, drehung: true, zielTyp: 'htf_ob',
+      // Korrektur-Regel 01.12.: M5 steht um 14:38 im Rücklauf vom Tief 14:00.
+      phaseM5: 'korrektur',
     });
   });
 
@@ -90,15 +95,20 @@ describe('§6.2 XAU 4H 2026 (oberste Ebene, 1H als Kind-Ebene)', () => {
   const lv = ch.levels['4H'];
   const p = s => phaseAt(lv, B(s), { asOf: END }).phase;
 
-  it('Phasen rückwirkend März–Juni', () => {
-    for (const s of ['2026-03-03T12:00+01:00', '2026-03-10T12:00+01:00', '2026-03-16T12:00+01:00', '2026-03-20T12:00+01:00']) expect(p(s)).toBe('down');
+  it('Phasen rückwirkend Februar–Juni', () => {
+    // Korrektur-Regel 01.12.: Februar ist ein einziger Korrektur-Schenkel vom LL 02.02. bis zum HH 02.03.
+    for (const s of ['2026-02-05T12:00+01:00', '2026-02-20T12:00+01:00']) expect(p(s)).toBe('korrektur');
+    for (const s of ['2026-03-03T12:00+01:00', '2026-03-20T12:00+01:00']) expect(p(s)).toBe('down');
+    // Korrektur-Regel 01.12.: das Hoch 10.03. 14:00 überbietet das Gegen-Pivot 04.03. 11:00 und verlängert die Korrektur ab 03.03.
+    expect(p('2026-03-10T12:00+01:00')).toBe('korrektur');
+    expect(p('2026-03-16T12:00+01:00')).toBe('korrektur');
     for (const s of ['2026-03-25T12:00+01:00', '2026-04-05T12:00+02:00', '2026-04-14T12:00+02:00']) expect(p(s)).toBe('up');
-    expect(p('2026-04-10T12:00+02:00')).toBe('up');
+    expect(p('2026-04-10T12:00+02:00')).toBe('korrektur');
     expect(p('2026-04-20T12:00+02:00')).toBe('down');
-    expect(p('2026-05-01T12:00+02:00')).toBe('korrektur');
+    expect(p('2026-05-01T12:00+02:00')).toBe('up');
     expect(p('2026-05-05T12:00+02:00')).toBe('up');
-    for (const s of ['2026-05-15T12:00+02:00', '2026-06-05T12:00+02:00', '2026-06-20T12:00+02:00']) expect(p(s)).toBe('down');
-    expect(p('2026-06-15T12:00+02:00')).toBe('korrektur');
+    for (const s of ['2026-05-15T12:00+02:00', '2026-06-05T12:00+02:00']) expect(p(s)).toBe('down');
+    for (const s of ['2026-06-15T12:00+02:00', '2026-06-20T12:00+02:00']) expect(p(s)).toBe('korrektur');
   });
 
   it('es gibt keine Phase außerhalb der fünf erlaubten', () => {
@@ -152,7 +162,8 @@ describe('§6.4 XAU Short 22.10.2026, Entries 05:03 und 10:52: Trend', () => {
   it('M5 05:03 aufwärts aus laufendem Schenkel, kein CHoCH um 04:30', () => {
     const asOf = B('2026-10-22T05:03+02:00');
     const ctx = structureContext(ch, { asOf, tradeRichtung: 'short' });
-    expect(ctx.ebenen.find(e => e.tf === 'M5')).toMatchObject({ phase: 'up', richtung: 'up' });
+    // Korrektur-Regel 01.12.: aufwärts gerichtet, aber im Rücklauf vom M5-Hoch.
+    expect(ctx.ebenen.find(e => e.tf === 'M5')).toMatchObject({ phase: 'korrektur', richtung: 'up' });
     const chochs = ch.levels.M5.events.filter(e => e.typ === 'choch' && e.zeit >= B('2026-10-21T21:00+02:00') && e.knownAt <= asOf);
     expect(chochs).toEqual([]);
     expect(ctx.klasse).toBe('trend');

@@ -83,9 +83,11 @@ for (const mirror of [false, true]) {
       const lv = singleLevel(pts, mirror);
       expect(ph(lv, 36, true).phase).toBe(exp('up', mirror));
       expect(ph(lv, 60, true).phase).toBe('unbestaetigt');
-      expect(ph(lv, 85, true).phase).toBe(exp('down', mirror));
+      // Korrektur-Regel 01.12.: vom neuen Extrem bei x = 80 bis zum Gegen-Pivot ist Korrektur.
+      expect(ph(lv, 85, true).phase).toBe('korrektur');
       expect(ph(lv, 36, false).phase).toBe(exp('up', mirror));
-      for (const x of [45, 60, 85]) expect(ph(lv, x, false).phase).toBe(exp('down', mirror));
+      for (const x of [45, 60]) expect(ph(lv, x, false).phase).toBe(exp('down', mirror));
+      expect(ph(lv, 85, false).phase).toBe('korrektur');
     });
 
     it('5 · Konsolidierung (Pivots innerhalb 0,25 ATR) mit Ausbruch per Schluss', () => {
@@ -101,10 +103,12 @@ for (const mirror of [false, true]) {
       const pts = [[0, 20], [16, 55], [28, 35], [44, 70], [56, 50], [66, 66], [74, 64], [86, 52], [96, 60]];
       // Docht 3: HL 50 und 52 sind im Bild verschiedene Tiefs, nicht ≈ (Toleranz ~1,5 statt 2,5).
       const lv = singleLevel(pts, mirror, [[70, 66, 79, 64, 67]], 3);
-      for (const x of [60, 72, 90]) {
+      for (const x of [60, 90]) {
         expect(ph(lv, x, false).phase).toBe(exp('up', mirror));
         expect(ph(lv, x, true).phase).toBe(exp('up', mirror));
       }
+      // Korrektur-Regel 01.12.: Rücklauf vom Extrem bei x = 66 bis zum Tief ist Korrektur, der Sweep ändert daran nichts.
+      for (const live of [false, true]) expect(ph(lv, 72, live).phase).toBe('korrektur');
       const t70 = timeAtX(70, M5);
       expect(lv.events.some(e => e.typ === 'sweep' && e.zeit === t70)).toBe(true);
       expect(lv.events.some(e => e.typ === 'bos' && e.zeit === t70)).toBe(false);
@@ -134,7 +138,9 @@ for (const mirror of [false, true]) {
       // M5: CHoCH ~39, BOS ~53,5 → bestätigt, rückwirkend ab dem Hoch bei x = 12.
       expect(ph2(ch, 'M5', 45, true).phase).toBe('unbestaetigt');
       expect(ph2(ch, 'M5', 60, true).phase).toBe(exp('down', mirror));
-      for (const x of [30, 50, 90]) expect(ph2(ch, 'M5', x, false).phase).toBe(exp('down', mirror));
+      for (const x of [30, 50]) expect(ph2(ch, 'M5', x, false).phase).toBe(exp('down', mirror));
+      // Korrektur-Regel 01.12.: Rücklauf vom neuen M5-Extrem bei x = 80.
+      expect(ph2(ch, 'M5', 90, false).phase).toBe('korrektur');
     });
 
     it('9 · Drehung am POI: Korrektur vorbei, Long mit dem Trend', () => {
@@ -147,10 +153,10 @@ for (const mirror of [false, true]) {
       for (const x of [30, 40]) expect(ph2(ch, '1H', x, false).phase).toBe('korrektur');
       for (const x of [70, 90]) expect(ph2(ch, '1H', x, false).phase).toBe(exp('up', mirror));
       expect(ph2(ch, 'M5', 20, false).phase).toBe(exp('down', mirror));
-      for (const x of [70, 90]) {
-        expect(ph2(ch, 'M5', x, false).phase).toBe(exp('up', mirror));
-        expect(ph2(ch, 'M5', x, true).phase).toBe(exp('up', mirror));
-      }
+      for (const x of [70, 90]) expect(ph2(ch, 'M5', x, false).phase).toBe(exp('up', mirror));
+      expect(ph2(ch, 'M5', 70, true).phase).toBe(exp('up', mirror));
+      // Korrektur-Regel 01.12.: live nach dem bestätigten Extrem bei x = 80 Korrektur, bis das Gegen-Pivot steht.
+      expect(ph2(ch, 'M5', 90, true).phase).toBe('korrektur');
       const ctx = structureContext(ch, { asOf: timeAtX(64, M5X), tradeRichtung: mirror ? 'short' : 'long' });
       expect(ctx.klasse).toBe('trend');
       expect(ctx.bosDa).toBe(true);
@@ -169,7 +175,9 @@ for (const mirror of [false, true]) {
       for (const x of [30, 45]) expect(ph2(ch, '1H', x, false).phase).toBe(exp('down', mirror));
       for (const x of [70, 90]) expect(ph2(ch, '1H', x, false).phase).toBe('korrektur');
       expect(ph2(ch, 'M5', 30, false).phase).toBe(exp('down', mirror));
-      for (const x of [70, 90]) expect(ph2(ch, 'M5', x, false).phase).toBe(exp('up', mirror));
+      expect(ph2(ch, 'M5', 70, false).phase).toBe(exp('up', mirror));
+      // Korrektur-Regel 01.12.: Rücklauf vom M5-Extrem bei x = 82.
+      expect(ph2(ch, 'M5', 90, false).phase).toBe('korrektur');
       const ctx = structureContext(ch, { asOf: timeAtX(66, M5X), tradeRichtung: mirror ? 'short' : 'long' });
       expect(ctx.klasse).toBe('countertrend');
       expect(ctx.bosPflicht).toBe(true);
