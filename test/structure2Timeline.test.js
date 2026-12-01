@@ -54,6 +54,15 @@ describe('Struktur 2.0 Pane-Ladeplan', () => {
     expect(r.ohneKindBis).toBeLessThanOrEqual(B('2026-03-01T00:00+01:00'));
   });
 
+  it('D1-Korrektur läuft vom LL 23.03. bis zum LH 17.04. (Befund 1, Regeln a–c)', () => {
+    const r = row(PANE_LOAD, 'D1');
+    const seg = r.intervals.find(v => v.von <= B('2026-04-05T12:00+02:00') && B('2026-04-05T12:00+02:00') < v.bis);
+    const tag = t => new Date(t * 1000).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
+    expect(seg.phase).toBe('korrektur');
+    expect(tag(seg.von)).toBe('23.3.2026');
+    expect(tag(seg.bis)).toBe('17.4.2026');
+  });
+
   it('Gegenprobe alter Plan (4H 700 Kerzen): ohne Kind-Daten gekennzeichnet statt still Abwärts', () => {
     const alt = PANE_LOAD.map(([bar, n]) => [bar, bar === '4h' ? 700 : n]);
     const r = row(alt, 'D1');

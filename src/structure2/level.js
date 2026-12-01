@@ -26,6 +26,8 @@ export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz
   const rec = (von, phase, richtung, status) => records.push({
     von, phase, richtung, status, knownAt: T, protected: pv(s.prot),
     choch: phase === 'unbestaetigt' && s.choch ? { zeit: s.choch.zeit, extZeit: s.choch.ext.zeit } : null,
+    // Beginn des laufenden Trends: Kind-Signale davor gehören zur vorigen Eltern-Phase (Hysterese, chain.js).
+    trendVon: s.trendVon ?? null,
   });
   const emit = (von, phase, status = 'bestaetigt') => rec(von, phase, s.trend ? NAME[s.trend] : null, status);
   // Rückwirkend umfärben; Konsolidierungen ab dem Ursprung bleiben stehen (D1 Juli: Korrektur erst ab ihrem Ende).
@@ -133,6 +135,7 @@ export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz
       s.konsol = null;
       if (!s.trend) {
         s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(lastOf(typOf(b)) ?? {}), broken: true }; s.bosZeit = c.time;
+        s.trendVon = start ? start.zeit : c.time;
         s.phase = NAME[b]; event('bos', c.time, x, NAME[b]); emit(c.time, NAME[b]);
       } else if (b === s.trend) {
         if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, b)) bos(c, b);
@@ -150,6 +153,7 @@ export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz
       // Start: Ursprung ist das extremste Gegen-Pivot davor.
       const origin = seq.filter(p => p.typ === typOf(-b)).reduce((a, p) => (beyond(a.preis, p.preis, b) ? p : a));
       s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
+      s.trendVon = origin.zeit;
       event('bos', c.time, x, NAME[b]);
       retro([[origin.zeit, NAME[b]]], NAME[b]);
       return;
@@ -161,6 +165,7 @@ export function analyzeLevel(candles, { tf, pivots: table, periode = 2, toleranz
       if (ch.leg && beyond(x, ch.leg.preis, -d)) {
         // BOS hinter dem Extrem des CHoCH-Schenkels: Wechsel bestätigt, rückwirkend ab dem alten Extrem.
         s.trend = -d; s.prot = ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
+        s.trendVon = ch.ext.zeit;
         s.phase = NAME[-d]; s.choch = null;
         event('bos', c.time, x, NAME[-d]);
         retro([[ch.ext.zeit, NAME[-d]]], NAME[-d]);
@@ -215,5 +220,5 @@ export function ownPhaseAt(level, t, asOf = Infinity) {
   let best = null;
   for (let i = r.length - 1; i >= 0 && !best; i--) if (r[i].knownAt <= asOf && r[i].von <= t) best = r[i];
   if (!best) return { phase: null, richtung: null, status: null, quelle: level.tf, protected: null };
-  return { phase: best.phase, richtung: best.richtung, status: best.status, quelle: level.tf, protected: best.protected, choch: best.choch, von: best.von };
+  return { phase: best.phase, richtung: best.richtung, status: best.status, quelle: level.tf, protected: best.protected, choch: best.choch, von: best.von, trendVon: best.trendVon };
 }
