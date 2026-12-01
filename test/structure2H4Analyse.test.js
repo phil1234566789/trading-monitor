@@ -3,7 +3,7 @@
 // 04.03. 11:00; 10.03. 16:00 Retest des bärischen 1H-OB 03.03. 12:00; Ziele die 4H-Tiefs 09.03. 02:00 und 03.03. 15:00.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
+import { analyzeChain, h4Analyse, phaseAt } from '../src/structure2/structure2.js';
 import { buildPaneRows } from '../src/structure2/timeline.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026.json', import.meta.url)));
@@ -185,5 +185,17 @@ describe('H4 Analyse: CHoCH-Level-Verlauf', () => {
     const asOf = B('2026-11-02T12:00+01:00');
     const r = h4Analyse(chainAt(asOf), { asOf }).ranges.map(t => [t.richtung, t.start.zeit, t.start.preis, t.ende?.zeit, t.ende?.preis]);
     expect(r).toEqual([['down', B('2026-01-28T23:00+01:00'), 5597.04, B('2026-10-30T18:00+01:00'), 3870.03]]);
+  });
+});
+
+// 4H: Der Bruch des CHoCH-Levels ist der Trendwechsel, ohne BOS danach (Philip 01.12.). GBP 4H, Start 05.01. 23:00.
+describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
+  const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)));
+  it('Replay 23.04.: Schluss 14.04. 11:00 über das CHoCH-Level 25.02. 23:00, Aufwärts ab dem Tief 30.03. 23:00', () => {
+    const asOf = B('2026-04-23T12:00+02:00');
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const r = buildPaneRows(ch, { asOf, from: B('2026-03-25T00:00+01:00'), rows: ['4H'] })[0].intervals.map(v => v.phase);
+    expect(r).not.toContain('unbestaetigt');
+    expect(phaseAt(ch.levels['4H'], B('2026-04-20T12:00+02:00'), { asOf }).richtung).toBe('up');
   });
 });
