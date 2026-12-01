@@ -37,6 +37,13 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     expect(r.intervals[2].bis).toBeGreaterThanOrEqual(asOf);
   });
 
+  it('Replay 10.03. 22:00: 1H korrigiert vom LL 03.03. 16:00 bis zum Hoch 10.03. 16:00, danach abwärts', () => {
+    const asOf = B('2026-03-10T22:00+01:00');
+    const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-03-03T16:00+01:00'), rows: ['1H'] })[0];
+    expect(r.intervals.map(v => v.phase)).toEqual(['korrektur', 'down']);
+    expect([r.intervals[0].von, r.intervals[0].bis]).toEqual([B('2026-03-03T16:00+01:00'), B('2026-03-10T16:00+01:00')]);
+  });
+
   it('Replay 06.03. 17:44: Februar ist ein einziger Korrektur-Schenkel vom LL 02.02. 07:00 bis zum HH 02.03.', () => {
     const asOf = B('2026-03-06T17:44+01:00');
     const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-01-30T00:00+01:00'), rows: ['4H'] })[0];
