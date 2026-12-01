@@ -30,15 +30,37 @@ function letzterRetest(zones, candles, dir, ab = -Infinity) {
 const ungetroffen = (p, candles, bis = Infinity) => !candles.some(c => c.time > p.zeit && c.time < bis
   && (p.typ === 'high' ? c.high > p.preis : c.low < p.preis));
 
-// Protected-Verlauf as-of: jedes Protected Pivot der Ebene bis es nachrückt, das letzte bis asOf.
+// Protected-Verlauf as-of: jedes Protected Pivot der Ebene bis es nachrückt, das letzte bis asOf. ursprung = das
+// Pivot ist der Start des Trends selbst (Uptrend.low/Downtrend.high, Philip 01.12.), kein nachgerücktes Protected.
 function protectedVerlauf(L, asOf) {
   const out = [];
   for (const r of L.segments) {
     if (r.knownAt > asOf || !r.protected || out.at(-1)?.zeit === r.protected.zeit) continue;
     if (out.length) out.at(-1).bis = r.knownAt;
-    out.push({ ...r.protected, typ: r.richtung === 'down' ? 'high' : 'low', bis: asOf });
+    out.push({ ...r.protected, typ: r.richtung === 'down' ? 'high' : 'low', ursprung: r.protected.zeit === r.trendVon, bis: asOf });
   }
   return out;
+}
+
+// Trend-Ranges as-of (Philip 01.12.: Uptrend.low/.high, Downtrend.high/.low): je Trend Start und Extrem, gezeichnet
+// bis der nächste Trend beginnt bzw. bis asOf. Extrem = extremstes bekanntes Pivot in Trendrichtung seit dem Start.
+function trendRanges(L, asOf) {
+  const out = [];
+  for (const r of L.segments) {
+    if (r.knownAt > asOf || r.trendVon == null || (r.richtung !== 'up' && r.richtung !== 'down')) continue;
+    if (out.at(-1)?.von === r.trendVon && out.at(-1).richtung === r.richtung) continue;
+    if (out.length) out.at(-1).bis = r.knownAt;
+    out.push({ richtung: r.richtung, von: r.trendVon, bis: asOf });
+  }
+  const kerze = t => L.candles.find(c => c.time === t);
+  return out.map(({ richtung, von, bis }) => {
+    const d = richtung === 'up' ? 1 : -1, typS = d > 0 ? 'low' : 'high', typE = d > 0 ? 'high' : 'low';
+    const k = kerze(von);
+    const start = { typ: typS, zeit: von, preis: k ? (d > 0 ? k.low : k.high) : null, bis };
+    const ende = L.pivots.filter(p => p.typ === typE && p.zeit >= von && p.zeit < bis && p.knownAt <= asOf)
+      .reduce((a, p) => (!a || (d > 0 ? p.preis > a.preis : p.preis < a.preis) ? p : a), null);
+    return { richtung, start, ende: ende && { typ: typE, zeit: ende.zeit, preis: ende.preis, bis } };
+  }).filter(t => t.start.preis != null);
 }
 
 export function h4Analyse(chain, { asOf }) {
@@ -46,7 +68,8 @@ export function h4Analyse(chain, { asOf }) {
   const L = chain.levels['4H'];
   const trend = phaseAt(L, asOf, { asOf }).richtung;
   const prot = protectedVerlauf(L, asOf);
-  if (!trend) return { trend: null, ob4H: null, sweep: null, ob1H: null, ziele: [], protected: prot };
+  const ranges = trendRanges(L, asOf);
+  if (!trend) return { trend: null, ob4H: null, sweep: null, ob1H: null, ziele: [], protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const c4 = geschlossen(L, asOf);
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
@@ -72,5 +95,5 @@ export function h4Analyse(chain, { asOf }) {
   const kurs = c4.at(-1)?.close;
   const ziele = piv.filter(p => p.typ === (d < 0 ? 'low' : 'high') && (d < 0 ? p.preis < kurs : p.preis > kurs) && ungetroffen(p, c4))
     .sort((a, b) => (a.preis - b.preis) * d).slice(0, 2);
-  return { trend, ob4H, sweep, ob1H, ziele, protected: prot };
+  return { trend, ob4H, sweep, ob1H, ziele, protected: prot, ranges };
 }

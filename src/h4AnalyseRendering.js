@@ -27,6 +27,12 @@ export function renderH4Analyse(series, analyse, state, candles) {
     state.primitives.push(ls);
   };
   for (const p of analyse.sweep?.pivots ?? []) strecke(p, analyse.sweep.zeit, cssColor("h4AnalyseSweep"), "4H-LS");
-  for (const p of analyse.protected ?? []) strecke(p, p.bis, cssColor("h4AnalyseProtected"), "Protected");
+  // Start und Extrem je Trend; ein Protected auf dem Trend-Start steckt schon in der Range.
+  for (const t of analyse.ranges ?? []) {
+    const name = t.richtung === "up" ? "Uptrend" : "Downtrend";
+    strecke(t.start, t.start.bis, cssColor("h4AnalyseProtected"), `${name}.${t.start.typ}`);
+    if (t.ende) strecke(t.ende, t.ende.bis, cssColor("h4AnalyseProtected"), `${name}.${t.ende.typ}`);
+  }
+  for (const p of analyse.protected ?? []) if (!p.ursprung) strecke(p, p.bis, cssColor("h4AnalyseProtected"), "Protected");
   analyse.ziele.forEach((p, i) => strecke(p, candles.at(-1).time, cssColor("h4AnalyseZiel"), `H4-Ziel ${i + 1}`));
 }

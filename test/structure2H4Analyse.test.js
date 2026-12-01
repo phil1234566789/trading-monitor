@@ -162,15 +162,30 @@ describe('H4 Analyse: Protected-Verlauf', () => {
       ['high', B('2026-06-17T19:00+02:00'), 4382.48],
     ]);
     expect(a.protected.at(-1).bis).toBe(asOf);
+    // 28.01. ist der Start des Abwärtstrends (Downtrend.high), die übrigen sind nachgerückte Protected Highs.
+    expect(a.protected.map(p => p.ursprung)).toEqual([true, false, false, false]);
   });
 
   it('Replay 18.08.: nach der Wende 12.08. schützt 4H das Tief 30.06. 03:00, kein CHoCH am 13.08.', () => {
     const asOf = B('2026-08-18T12:00+02:00');
     const a = h4Analyse(chainAt(asOf), { asOf });
-    expect(a.protected.at(-1)).toMatchObject({ typ: 'low', zeit: B('2026-06-30T03:00+02:00'), preis: 3941.75 });
+    expect(a.protected.at(-1)).toMatchObject({ typ: 'low', zeit: B('2026-06-30T03:00+02:00'), preis: 3941.75, ursprung: true });
     const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-08-12T15:00+02:00'), rows: ['4H'] })[0];
     expect(r.intervals.map(v => v.phase)).not.toContain('unbestaetigt');
   });
+
+  it('Replay 02.11.: Trend-Ranges Downtrend.high/.low und Uptrend.low/.high je Trend', () => {
+    const asOf = B('2026-11-02T12:00+01:00');
+    const r = h4Analyse(chainAt(asOf), { asOf }).ranges.map(t => [t.richtung, t.start.zeit, t.start.preis, t.ende?.zeit, t.ende?.preis]);
+    expect(r).toEqual([
+      ['down', B('2026-01-28T23:00+01:00'), 5597.04, B('2026-06-30T03:00+02:00'), 3941.75],
+      ['up', B('2026-06-30T03:00+02:00'), 3941.75, B('2026-08-24T23:00+02:00'), 4696.87],
+      ['down', B('2026-08-24T23:00+02:00'), 4696.87, B('2026-10-07T11:00+02:00'), 4066.33],
+      ['up', B('2026-10-07T11:00+02:00'), 4066.33, B('2026-10-12T03:00+02:00'), 4217.31],
+      ['down', B('2026-10-12T03:00+02:00'), 4217.31, B('2026-10-30T18:00+01:00'), 3870.03],
+    ]);
+  });
 });
+
 
 
