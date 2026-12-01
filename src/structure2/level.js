@@ -9,7 +9,7 @@ export const DIR = { up: 1, down: -1 };
 const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
 const typOf = d => (d > 0 ? 'high' : 'low');
 
-export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25 } = {}) {
+export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true } = {}) {
   const sec = BAR_SEC[tf];
   if (!sec) throw new Error(`structure2: unbekannte Zeitebene ${tf}`);
   const atr = wilderAtrValues(candles);
@@ -61,7 +61,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25 } = {})
     if (s.konsol) {
       s.konsol.hi = Math.max(s.konsol.hi, p.typ === 'high' ? p.preis : -Infinity);
       s.konsol.lo = Math.min(s.konsol.lo, p.typ === 'low' ? p.preis : Infinity);
-    } else if (s.phase !== 'unbestaetigt') {
+    } else if (konsolidierung && s.phase !== 'unbestaetigt') {
       const prev = seq.length >= 3 ? seq[seq.length - 3] : null;
       // „Gleich“ = innerhalb 0,25 × ATR der eigenen Ebene (Regler).
       if (prev && Math.abs(p.preis - prev.preis) <= toleranz * (atr[p.idx] ?? 0)) {

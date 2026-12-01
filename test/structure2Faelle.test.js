@@ -16,11 +16,11 @@ describe('§6.1 XAU Short 16.10.2026, Entry 14:38 (Countertrend)', () => {
   const d = fx('xauusd-2026-10-16');
   const ch = chainOf(d);
 
-  it('1H rückwirkend: ↓, ↑, ⇄, ↑, Korrektur, dann CHoCH unbestätigt', () => {
+  it('1H rückwirkend: ↓, ↑, ↑, Korrektur, dann CHoCH unbestätigt', () => {
     expect(phase(ch, '1H', B('2026-10-14T16:00+02:00'))).toBe('down');
     for (const t of ['2026-10-14T23:00+02:00', '2026-10-15T03:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('up');
-    // Hoch 11:00 4.160,48 und Tief 14:00 4.129,97 liegen im Toleranzband der Pivots davor.
-    for (const t of ['2026-10-15T09:00+02:00', '2026-10-15T13:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('konsolidierung');
+    // Ohne Konsolidierung auf 1H (Philip, 01.12.): Hoch 11:00 und Tief 14:00 im Toleranzband sind normale Struktur.
+    for (const t of ['2026-10-15T09:00+02:00', '2026-10-15T13:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('up');
     for (const t of ['2026-10-15T20:00+02:00', '2026-10-16T09:00+02:00']) expect(phase(ch, '1H', B(t))).toBe('up');
     expect(phase(ch, '1H', B('2026-10-16T13:00+02:00'))).toBe('korrektur');
     // H1 14:00 schließt bei 4.166,64 unter dem HL 08:00 (4.168,79, Protected Low) = CHoCH. Keine H1-Kerze
@@ -91,10 +91,9 @@ describe('§6.2 XAU 4H 2026 (oberste Ebene, 1H als Kind-Ebene)', () => {
   const p = s => phaseAt(lv, B(s), { asOf: END }).phase;
 
   it('Phasen rückwirkend März–Juni', () => {
-    for (const s of ['2026-03-03T12:00+01:00', '2026-03-10T12:00+01:00', '2026-03-20T12:00+01:00']) expect(p(s)).toBe('down');
-    expect(p('2026-03-16T12:00+01:00')).toBe('konsolidierung');
+    for (const s of ['2026-03-03T12:00+01:00', '2026-03-10T12:00+01:00', '2026-03-16T12:00+01:00', '2026-03-20T12:00+01:00']) expect(p(s)).toBe('down');
     for (const s of ['2026-03-25T12:00+01:00', '2026-04-05T12:00+02:00', '2026-04-14T12:00+02:00']) expect(p(s)).toBe('up');
-    expect(p('2026-04-10T12:00+02:00')).toBe('konsolidierung');
+    expect(p('2026-04-10T12:00+02:00')).toBe('up');
     expect(p('2026-04-20T12:00+02:00')).toBe('down');
     expect(p('2026-05-01T12:00+02:00')).toBe('korrektur');
     expect(p('2026-05-05T12:00+02:00')).toBe('up');

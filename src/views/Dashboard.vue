@@ -303,6 +303,8 @@ const emaDisabled = computed(() => currentBar.value !== "5m");
 const showRsi = useLocalStorageRef("showRsi", false);
 // Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
 const showStructure2 = useLocalStorageRef("showStructure2", false);
+// H4 Analyse: 4H-OB-Retest, Sweep, 1H-OB-Retest und Ziele auf der 4H-Ebene von Struktur 2.0 (h4Analyse.js).
+const showH4Analyse = useLocalStorageRef("showH4Analyse", false);
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
 // RSI-Pane selbst, deshalb disabled statt wirkungslos anklickbar, wenn showRsi aus ist (Muster
 // wie emaDisabled oben).
@@ -1575,7 +1577,7 @@ const indikatorenMenuOpen = ref(false);
 // Sessions seit Chat 2026-07-29 NICHT mehr dabei ("ich deaktiviere gerne Indikatoren um mehr zu
 // sehen, aber Sessions eig nie — die geben mir Orientierung zur Charthistorie") — eigener,
 // permanenter Toggle links neben News statt im Sammel-Dropdown, siehe Template.
-const INDIKATOREN_REFS = [showEma, showRsi, showStructure2, showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks];
+const INDIKATOREN_REFS = [showEma, showRsi, showStructure2, showH4Analyse, showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks];
 const indikatorenActive = computed(() => INDIKATOREN_REFS.some((r) => r.value));
 // War bis 2026-08-30 eine reine JS-Variable (nicht in localStorage) — ein Reload zwischen
 // Ausblenden und Wieder-Einblenden (z.B. Tab zu/wieder auf am nächsten Handelstag) verlor den
@@ -1590,6 +1592,7 @@ function toggleIndikatoren() {
     showEma.value = false;
     showRsi.value = false;
     showStructure2.value = false;
+    showH4Analyse.value = false;
     showRsiDivergence.value = false;
     showRsiDivergenceHistory.value = false;
     showLiquidity.value = true;
@@ -1945,6 +1948,9 @@ watch(selectedTradingAccountId, () => {
           </div>
           <ToggleButton variant="menu" :class="{ active: showStructure2 }" @click="showStructure2 = !showStructure2">
             Struktur 2.0
+          </ToggleButton>
+          <ToggleButton variant="menu" :class="{ active: showH4Analyse }" @click="showH4Analyse = !showH4Analyse">
+            H4 Analyse
           </ToggleButton>
 
           <div class="toggle-dropdown-divider"></div>
@@ -2467,6 +2473,7 @@ watch(selectedTradingAccountId, () => {
     :show-ema="showEma"
     :show-rsi="showRsi"
     :show-structure2="showStructure2"
+    :show-h4-analyse="showH4Analyse"
     :show-rsi-divergence="showRsiDivergence"
     :show-rsi-divergence-history="showRsiDivergenceHistory"
     :rsi-divergence-history-count="rsiDivergenceHistoryCount"

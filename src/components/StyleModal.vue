@@ -50,6 +50,9 @@ const GROUPS = [
       { key: "structurePhaseUnbestaetigt", label: "unbestätigt" },
       { key: "structurePivot4hHigh", label: "4H-Pivot (High)" },
       { key: "structurePivot4hLow", label: "4H-Pivot (Low)" },
+      { key: "h4AnalyseOb", label: "H4 Analyse: OB-Retest" },
+      { key: "h4AnalyseSweep", label: "H4 Analyse: Sweep" },
+      { key: "h4AnalyseZiel", label: "H4 Analyse: Ziel" },
     ],
   },
   {

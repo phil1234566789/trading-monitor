@@ -10,6 +10,9 @@ import { BAR_SEC, BAR_KEY, firstAfter } from './pivots.js';
 export const DEFAULT_CHAIN = ['4H', '1H', 'M5'];
 // Fraktal-Periode je Ebene (Regler für die Messung).
 export const DEFAULT_PERIODEN = { '4H': 2, '1H': 2, M15: 2, M5: 2 };
+// Ohne Konsolidierung auf 4H/1H: Sie steht meist erst fest, wenn sie vorbei ist; gleiche Pivots zählen dort
+// als normale LH/LL bzw. HH/HL. M5 behält sie (Konsolidierungsschutz, marktstruktur.md), bis Philip entscheidet.
+export const OHNE_KONSOLIDIERUNG = ['4H', '1H'];
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
@@ -92,7 +95,8 @@ function normZone(x) {
 export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument } = {}) {
   const levels = {};
   for (const tf of chain) {
-    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, periode: { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2 });
+    levels[tf] = analyzeLevel(bars[BAR_KEY[tf]] ?? [], { tf, periode: { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2,
+      konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf) });
   }
   // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
   // fiele XAU still auf die Forex-Pip-Schwelle zurück.

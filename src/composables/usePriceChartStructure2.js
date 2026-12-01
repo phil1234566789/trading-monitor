@@ -4,10 +4,11 @@
 import { LineSeries } from "lightweight-charts";
 import { fetchCandlesCached } from "../candleCache.js";
 import { fetchInitialCandles } from "../forexCandles.js";
-import { analyzeChain } from "../structure2/structure2.js";
+import { analyzeChain, h4Analyse } from "../structure2/structure2.js";
 import { buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../structure2/timeline.js";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
+import { renderH4Analyse } from "../h4AnalyseRendering.js";
 
 // 4H-Pivots auf dem Hauptchart: kleiner als die 1D-Kreise und weiter vom Docht, damit beide am selben
 // Extrem nebeneinander lesbar bleiben. Nur auf Chart-TF 4H und kleiner.
@@ -16,11 +17,11 @@ const PIVOT_4H_MAX_BAR_SEC = 14400;
 
 export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
-  const pivotPrimitives = [];
+  const pivotPrimitives = [], h4State = { primitives: [], lines: [] };
   let chainKey = null, chain = null, loading = null, onLoaded = null;
 
   function create(chartInstance, rerender, candleSeriesInstance) { chart = chartInstance; onLoaded = rerender; candleSeries = candleSeriesInstance; }
-  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; }
+  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; h4State.primitives = []; h4State.lines = []; }
 
   function removePane() {
     if (!series) return;
@@ -66,26 +67,20 @@ export function usePriceChartStructure2() {
   }
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
-  function refresh({ show, symbol, candles, barSeconds, asOf }) {
+  // show = Phasen-Pane + 4H-Pivots, showH4 = H4 Analyse; beide teilen dieselbe geladene Kette.
+  function refresh({ show, showH4, symbol, candles, barSeconds, asOf }) {
     if (!chart) return;
-    if (!show) { removePane(); renderDailyPivotMarkers(candleSeries, [], pivotPrimitives, candles); return; }
-    ensurePane();
-    // Live auf 5 Minuten gerundet nachladen (neue M5-Kerze), im Replay genau bis zur Replay-Zeit.
-    const toSec = Math.ceil(asOf / 300) * 300;
-    load(symbol, toSec);
-    if (!chain || !chainKey?.startsWith(`${symbol}:`) || !candles.length) {
-      primitive.setData(null);
-      renderDailyPivotMarkers(candleSeries, [], pivotPrimitives, candles);
-      return;
-    }
-    renderDailyPivotMarkers(candleSeries,
-      barSeconds <= PIVOT_4H_MAX_BAR_SEC ? chartPivots(chain.levels["4H"], { asOf, candles }) : [],
-      pivotPrimitives, candles, PIVOT_4H_STYLE);
-    const from = candles[0].time;
-    primitive.setData({
+    if (show) ensurePane(); else removePane();
+    const bereit = (show || showH4) && candles.length && chain && chainKey?.startsWith(`${symbol}:`);
+    if (show || showH4) load(symbol, Math.ceil(asOf / 300) * 300); // live je neue M5-Kerze, im Replay bis zur Replay-Zeit
+    renderDailyPivotMarkers(candleSeries, bereit && show && barSeconds <= PIVOT_4H_MAX_BAR_SEC
+      ? chartPivots(chain.levels["4H"], { asOf, candles }) : [], pivotPrimitives, candles, PIVOT_4H_STYLE);
+    renderH4Analyse(candleSeries, bereit && showH4 ? h4Analyse(chain, { asOf }) : null, h4State, candles);
+    if (!show) return;
+    primitive.setData(bereit ? {
       candles, barSeconds,
-      rows: buildPaneRows(chain, { asOf, from }).map(row => ({ ...row, live: { zeit: candles.at(-1).time, preis: candles.at(-1).close } })),
-    });
+      rows: buildPaneRows(chain, { asOf, from: candles[0].time }).map(row => ({ ...row, live: { zeit: candles.at(-1).time, preis: candles.at(-1).close } })),
+    } : null);
   }
 
   return { create, dispose, refresh };
