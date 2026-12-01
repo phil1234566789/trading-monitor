@@ -51,17 +51,18 @@ describe('Struktur 2.0 Pane-Ladeplan', () => {
   const asOf = B('2026-11-27T00:00+01:00');
   const row = (plan, tf) => buildPaneRows(analyzeChain(jahrBars(plan, asOf)), { asOf, from: B('2026-03-01T00:00+01:00') }).find(r => r.tf === tf);
 
-  it('4H 14.04. ist Aufwärts mit dem Ladeplan des Panes (1H ganzes Jahr)', () => {
+  // Protected High 02.03. 07:00 hält: April ist 4H-Korrektur des Abwärtstrends (Philip 01.12.).
+  it('4H 14.04. ist Korrektur mit dem Ladeplan des Panes (1H ganzes Jahr)', () => {
     const r = row(PANE_LOAD, '4H');
-    expect(segAt(r, B('2026-04-14T12:00+02:00')).phase).toBe('up');
+    expect(segAt(r, B('2026-04-14T12:00+02:00')).phase).toBe('korrektur');
     expect(r.ohneKindBis).toBeLessThanOrEqual(B('2026-03-01T00:00+01:00'));
   });
 
-  it('4H-Aufwärts beginnt am LL 23.03., der Abwärtstrend am LH 17.04.', () => {
+  it('4H-Korrektur beginnt am LL 23.03., der Abwärtstrend läuft ab dem LH 17.04. weiter', () => {
     const r = row(PANE_LOAD, '4H');
     const piv = (typ, s) => r.zigzag.find(p => p.typ === typ && p.zeit === B(s));
     const auf = segAt(r, B('2026-03-25T12:00+01:00')), ab = segAt(r, B('2026-04-20T12:00+02:00'));
-    expect(auf.phase).toBe('up');
+    expect(auf.phase).toBe('korrektur');
     expect(piv('low', '2026-03-23T06:00+01:00')).toBeTruthy();
     expect(auf.von).toBe(B('2026-03-23T06:00+01:00'));
     expect(ab.phase).toBe('down');

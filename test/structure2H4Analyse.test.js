@@ -23,6 +23,14 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     expect(phasen(asOf, B('2026-03-20T00:00+01:00')).slice(-1)).toEqual([['korrektur', B('2026-03-23T06:00+01:00'), asOf]]);
   });
 
+  // 4H schützt den Ursprung des Bruchschenkels (Hoch 02.03. 07:00), nicht das letzte LH vor dem BOS 22.03.
+  for (const replay of ['2026-04-09T12:00+02:00', '2026-04-14T12:00+02:00']) {
+    it(`Replay ${replay.slice(8, 10)}.04.: Protected High 02.03. hält, 4H bleibt seit dem LL 23.03. Korrektur`, () => {
+      const asOf = B(replay);
+      expect(phasen(asOf, B('2026-03-20T00:00+01:00')).slice(-1)).toEqual([['korrektur', B('2026-03-23T06:00+01:00'), asOf]]);
+    });
+  }
+
   it('Strukturstart XAU 28.01. 23:00: davor bleibt die 4H-Zeile leer', () => {
     const asOf = B('2026-02-05T23:00+01:00');
     expect(phasen(asOf, B('2026-01-15T00:00+01:00'))[0]).toEqual(['down', B('2026-01-28T23:00+01:00'), B('2026-02-02T07:00+01:00')]);

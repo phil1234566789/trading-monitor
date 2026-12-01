@@ -9,7 +9,7 @@ export const DIR = { up: 1, down: -1 };
 const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
 const typOf = d => (d > 0 ? 'high' : 'low');
 
-export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true } = {}) {
+export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true, protectedSchenkel = false } = {}) {
   const sec = BAR_SEC[tf];
   if (!sec) throw new Error(`structure2: unbekannte Zeitebene ${tf}`);
   const atr = wilderAtrValues(candles);
@@ -152,8 +152,12 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     // BOS mitten in der Korrektur, bevor ihr Gegen-Pivot feststeht: sie endet am extremsten Kurs seit dem Extrem.
     const offen = s.phase === 'korrektur' && s.korrs.at(-1) && !s.korrs.at(-1).zu ? s.korrs.at(-1) : null;
     s.korrs = [];
+    // HTF (protectedSchenkel): Protected = Ursprung des Bruchschenkels, das extremste Gegen-Pivot seit dem gebrochenen
+    // Extrem (XAU 4H BOS 22.03.: Hoch 02.03. 07:00; das letzte LH davor meldete die Wende schon am 08.04.).
+    // LTF nimmt das letzte Gegen-Pivot: dort soll ein früher Trendwechsel handelbar sein.
+    const seit = protectedSchenkel ? seq.filter(p => p.typ === typOf(-d) && p.zeit > s.ext.zeit) : [];
+    s.prot = seit.reduce((a, p) => (beyond(p.preis, a.preis, -d) ? p : a), seit[0] ?? lastOf(typOf(-d)));
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
-    s.prot = lastOf(typOf(-d));
     s.phase = NAME[d];
     event('bos', c.time, c.close, NAME[d]);
     const ende = offen?.gegen ?? offen?.max;

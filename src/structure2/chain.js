@@ -13,6 +13,9 @@ export const DEFAULT_PERIODEN = { '4H': 2, '1H': 2, M15: 2, M5: 2 };
 // Ohne Konsolidierung auf 4H/1H: Sie steht meist erst fest, wenn sie vorbei ist; gleiche Pivots zählen dort
 // als normale LH/LL bzw. HH/HL. M5 behält sie (Konsolidierungsschutz, marktstruktur.md), bis Philip entscheidet.
 export const OHNE_KONSOLIDIERUNG = ['4H', '1H'];
+// HTF liest den langfristigen Trend, LTF spekuliert früh auf die Wende (Philip, 01.12.): nur 4H schützt den
+// Ursprung des Bruchschenkels statt des letzten Gegen-Pivots.
+export const PROTECTED_SCHENKEL = ['4H'];
 // Strukturstart je Asset (Philip, 01.12.): Die oberste Ebene rechnet erst ab diesem Pivot, davor bleibt das
 // Pane leer. Von Hand gepflegt; ohne Eintrag startet sie mit den geladenen Kerzen.
 export const STRUKTUR_START = { XAUUSD: Date.parse('2026-01-28T23:00+01:00') / 1000 };
@@ -103,7 +106,8 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     let candles = bars[BAR_KEY[tf]] ?? [];
     // periode Kerzen vor dem Start bleiben drin, sonst kann das Start-Pivot kein Fraktal werden.
     if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
-    levels[tf] = analyzeLevel(candles, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf) });
+    levels[tf] = analyzeLevel(candles, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
+      protectedSchenkel: PROTECTED_SCHENKEL.includes(tf) });
     if (start && tf === chain[0]) levels[tf].start = start;
   }
   // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
