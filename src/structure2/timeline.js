@@ -34,3 +34,23 @@ export function zigzag(level, { asOf = Infinity } = {}) {
   }
   return out.map(({ typ, zeit, preis }) => ({ typ, zeit, preis }));
 }
+
+// Ladeplan des Phasen-Panes: 4H und 1H mindestens ein Jahr, sonst sieht D1 bzw. 4H die Gegenbewegung
+// der Kind-Ebene nicht und zeigt eine Korrektur still als Trend (XAU D1 März/April). M5/M15 kürzer.
+export const PANE_LOAD = [["1D", 400], ["4h", 2400], ["1h", 9000], ["15m", 700], ["5m", 2500]];
+export const PANE_ROWS = ["D1", "4H", "1H", "M5"];
+
+// Zeilen fürs Pane. ohneKindBis: bis dahin rechnet die Ebene ohne Kind-Daten (kein Top-down möglich);
+// das Pane kennzeichnet den Bereich, statt ihn „falsch sicher“ aussehen zu lassen.
+export function buildPaneRows(chain, { asOf, from, rows = PANE_ROWS }) {
+  return rows.map(tf => {
+    const level = chain.levels[tf];
+    const child = level.child;
+    return {
+      tf,
+      intervals: phaseIntervals(level, { asOf, from, to: asOf }),
+      zigzag: zigzag(level, { asOf }),
+      ohneKindBis: child ? (child.candles[0]?.time ?? Infinity) : null,
+    };
+  });
+}

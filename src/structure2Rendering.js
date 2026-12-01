@@ -64,6 +64,7 @@ class Structure2Renderer {
             ctx.fillText(PHASE_LABEL[iv.phase], (xa + 34) * hr, (top + 2) * vr);
           }
         }
+        this._ohneKind(ctx, row, top, rowH, x, W, hr, vr);
         this._zigzag(ctx, row, top, rowH, x, W, hr, vr);
         ctx.fillStyle = cssColor('structurePhaseKonsolidierung');
         ctx.font = `bold ${10 * vr}px ${FONT}`;
@@ -74,6 +75,36 @@ class Structure2Renderer {
         }
       });
     });
+  }
+
+  // Ohne Kind-Daten kann die Ebene keine Korrektur von unten sehen: schraffiert + Hinweis statt still
+  // „falsch sicher“ (XAU D1 März/April zeigte so Abwärts statt Korrektur).
+  _ohneKind(ctx, row, top, rowH, x, W, hr, vr) {
+    if (row.ohneKindBis == null) return;
+    const xb = Math.min(row.ohneKindBis === Infinity ? W : x(row.ohneKindBis) ?? W, W);
+    if (xb <= 0) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, top * vr, xb * hr, rowH * vr);
+    ctx.clip();
+    ctx.strokeStyle = cssColor('structurePhaseKonsolidierung');
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = hr;
+    for (let s = -rowH; s < xb; s += 8) {
+      ctx.beginPath();
+      ctx.moveTo(s * hr, (top + rowH) * vr);
+      ctx.lineTo((s + rowH) * hr, top * vr);
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (xb > 110) {
+      ctx.fillStyle = cssColor('structurePhaseKonsolidierung');
+      ctx.font = `${10 * vr}px ${FONT}`;
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'right';
+      ctx.fillText('Kind-Daten fehlen', (xb - 6) * hr, (top + 2) * vr);
+      ctx.textAlign = 'left';
+    }
   }
 
   // Y je Zeile aus den sichtbaren Pivots (plus je einem Nachbarn), sonst wäre D1 auf einem Intraday-

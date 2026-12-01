@@ -6,12 +6,9 @@ import { fetchCandlesCached } from "../candleCache.js";
 import { fetchInitialCandles } from "../forexCandles.js";
 import { fetchDailyStructurePivots } from "../dailyPivots.js";
 import { analyzeChain } from "../structure2/structure2.js";
-import { phaseIntervals, zigzag } from "../structure2/timeline.js";
+import { buildPaneRows, PANE_LOAD } from "../structure2/timeline.js";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 
-// Kerzen je Ebene: D1 ~1,5 Jahre, 4H ~4 Monate, 1H ~6 Wochen, M15/M5 ~1 Woche (M15 nur für Ziel-/POI-OBs).
-const LOAD = [["1D", 400], ["4h", 700], ["1h", 1000], ["15m", 700], ["5m", 2500]];
-const ROWS = ["D1", "4H", "1H", "M5"];
 
 export function usePriceChartStructure2() {
   let chart = null, series = null, primitive = null;
@@ -51,11 +48,11 @@ export function usePriceChartStructure2() {
     loading = job;
     try {
       const [bars, pivots] = await Promise.all([
-        Promise.all(LOAD.map(([bar, n]) => fetchCandlesCached(fetchInitialCandles, symbol, bar, n, toSec * 1000, 0))),
+        Promise.all(PANE_LOAD.map(([bar, n]) => fetchCandlesCached(fetchInitialCandles, symbol, bar, n, toSec * 1000, 0))),
         fetchDailyStructurePivots(),
       ]);
       if (loading !== job) return;
-      const input = { instrument: symbol, ...Object.fromEntries(LOAD.map(([bar], i) => [bar, bars[i]])) };
+      const input = { instrument: symbol, ...Object.fromEntries(PANE_LOAD.map(([bar], i) => [bar, bars[i]])) };
       const pivots1D = pivots.filter(p => p.instrument === symbol)
         .map(p => ({ direction: p.dir > 0 ? "high" : "low", price: Number(p.price), time: p.pivotTime }));
       chain = analyzeChain(input, { pivots1D });
@@ -80,12 +77,7 @@ export function usePriceChartStructure2() {
     const from = candles[0].time;
     primitive.setData({
       candles, barSeconds,
-      rows: ROWS.map(tf => ({
-        tf,
-        intervals: phaseIntervals(chain.levels[tf], { asOf, from, to: asOf }),
-        zigzag: zigzag(chain.levels[tf], { asOf }),
-        live: { zeit: candles.at(-1).time, preis: candles.at(-1).close },
-      })),
+      rows: buildPaneRows(chain, { asOf, from }).map(row => ({ ...row, live: { zeit: candles.at(-1).time, preis: candles.at(-1).close } })),
     });
   }
 

@@ -37,3 +37,31 @@ describe('Struktur 2.0 Timeline', () => {
     expect(zigzag(ch.levels['1H']).some(p => p.zeit === B('2026-10-16T15:00+02:00'))).toBe(true);
   });
 });
+
+// Regression (Philip, 01.12.): Pane zeigte XAU D1 März/April als Abwärts, weil 4H nur 700 Kerzen lud
+// (ab 18.06.) und D1 ohne Kind-Ebene die Korrektur nicht sehen konnte.
+import { buildPaneRows, PANE_LOAD } from '../src/structure2/timeline.js';
+describe('Struktur 2.0 Pane-Ladeplan', () => {
+  const d1 = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-d1-2026.json', import.meta.url)));
+  const asOf = B('2026-11-27T00:00+01:00');
+  const bars = plan => ({ instrument: 'XAUUSD', ...Object.fromEntries(plan.map(([bar, n]) => [bar, (d1[bar] ?? []).slice(-n)])) });
+  const row = (plan, tf) => buildPaneRows(analyzeChain(bars(plan), { pivots1D: d1.pivots1D }), { asOf, from: B('2026-03-01T00:00+01:00') }).find(r => r.tf === tf);
+  const at = (r, s) => r.intervals.find(v => v.von <= B(s) && B(s) < v.bis)?.phase;
+
+  it('D1 05.04. ist Korrektur mit dem Ladeplan des Panes (4H ganzes Jahr)', () => {
+    const r = row(PANE_LOAD, 'D1');
+    expect(at(r, '2026-04-05T12:00+02:00')).toBe('korrektur');
+    expect(r.ohneKindBis).toBeLessThanOrEqual(B('2026-03-01T00:00+01:00'));
+  });
+
+  it('Gegenprobe alter Plan (4H 700 Kerzen): ohne Kind-Daten gekennzeichnet statt still Abwärts', () => {
+    const alt = PANE_LOAD.map(([bar, n]) => [bar, bar === '4h' ? 700 : n]);
+    const r = row(alt, 'D1');
+    expect(r.ohneKindBis).toBeGreaterThan(B('2026-04-05T12:00+02:00'));
+  });
+
+  it('Ebene ganz ohne Kind-Kerzen ist über den ganzen Bereich gekennzeichnet', () => {
+    expect(row(PANE_LOAD, '4H').ohneKindBis).toBe(Infinity);
+    expect(row(PANE_LOAD, 'M5').ohneKindBis).toBeNull();
+  });
+});
