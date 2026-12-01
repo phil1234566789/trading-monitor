@@ -17,11 +17,11 @@ const PIVOT_4H_MAX_BAR_SEC = 14400;
 
 export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
-  const pivotPrimitives = [], h4State = { primitives: [], lines: [] };
+  const pivotPrimitives = [], h4State = { primitives: [] };
   let chainKey = null, chain = null, loading = null, onLoaded = null;
 
   function create(chartInstance, rerender, candleSeriesInstance) { chart = chartInstance; onLoaded = rerender; candleSeries = candleSeriesInstance; }
-  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; h4State.primitives = []; h4State.lines = []; }
+  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; h4State.primitives = []; }
 
   function removePane() {
     if (!series) return;
