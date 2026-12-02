@@ -15,17 +15,18 @@ import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
 
 // Retest einer gültigen Zone in Trendrichtung = erste Kerze einer Folge berührender Kerzen. Ohne ab der
-// jüngste Retest (4H), mit ab der erste ab diesem Zeitpunkt (1H nach dem 4H-Retest).
+// jüngste Retest (4H), mit ab der erste ab diesem Zeitpunkt (1H nach dem 4H-Retest). Durchlaufen wird immer ab knownAt: ein vor ab
+// gebrochener OB ist tot (XAU 10.03.: 1H-OB 24.02. 01:00, gebrochen am 27.02. 17:00).
 function letzterRetest(zones, candles, dir, ab = -Infinity) {
   let best = null;
   for (const z of zones) {
     if (z.dir !== dir) continue;
     let retest = null, vorher = false;
-    for (let i = firstAfter(candles, Math.max(z.knownAt, ab) - 1); i < candles.length; i++) {
+    for (let i = firstAfter(candles, z.knownAt - 1); i < candles.length; i++) {
       const jetzt = zoneZu(z, candles[i].time);
       if (candleInvalidatesOrderBlock(candles[i], jetzt)) { retest = null; break; }
       const t = candleTouchesOrderBlock(candles[i], jetzt);
-      if (t && !vorher && (ab === -Infinity || retest == null)) retest = candles[i].time;
+      if (t && !vorher && candles[i].time >= ab && (ab === -Infinity || retest == null)) retest = candles[i].time;
       vorher = t;
     }
     if (retest != null && (!best || (ab === -Infinity ? retest > best.retestZeit : retest < best.retestZeit))) best = { ...zoneZu(z, candles.at(-1).time), retestZeit: retest };
