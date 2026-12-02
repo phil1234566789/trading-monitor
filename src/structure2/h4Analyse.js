@@ -6,6 +6,7 @@ import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
 import { firstAfter, schlussZurueck } from './pivots.js';
+import { h4Targets } from './h4Targets.js';
 import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
@@ -81,9 +82,9 @@ export function trendLiefWeiter(piv, ls, d, sweepZeit) {
 }
 
 // 4H-LS gültig (trading/dob-setup.md, „LQ-Level vor dem Range-Extrem“ und R6): nach dem Trendstart und entweder vor dem Trend-Extrem
-// oder der Trend lief danach weiter. Stand am Schluss der Sweep-Kerze, Extreme ab der Sweep-Kerze zählen nicht.
-export function lsGueltig(L, ls, trend, sweepZeit) {
-  const asOf = sweepZeit + L.sec, range = trendRanges(L, asOf, sweepZeit).at(-1);
+// oder der Trend lief danach weiter. Stand asOf (Schluss der Sweep-Kerze), Extreme ab der Sweep-Kerze zählen nicht.
+export function lsGueltig(L, ls, trend, sweepZeit, asOf = sweepZeit + L.sec) {
+  const range = trendRanges(L, asOf, sweepZeit).at(-1);
   const imTrend = range?.richtung === trend;
   if (imTrend && ls.zeit <= range.start.zeit) return false;
   const current = { [trend === 'up' ? 'high' : 'low']: { pivotTime: range?.ende?.zeit } };
@@ -110,7 +111,8 @@ function alleLs(L, candles, asOf) {
   return out;
 }
 
-export function h4Analyse(chain, { asOf }) {
+// chartObs: 4H-OBs des Charts (mit Star-/Session-Kante) zum selben Stand, nur für die hintere Kante der Targets.
+export function h4Analyse(chain, { asOf, chartObs = [] }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: h4Analyse braucht asOf (Sekunden)');
   const L = chain.levels['4H'];
   const trend = phaseAt(L, asOf, { asOf }).richtung;
@@ -118,7 +120,7 @@ export function h4Analyse(chain, { asOf }) {
   const ranges = trendRanges(L, asOf);
   const c4 = geschlossen(L, asOf);
   const ls = alleLs(L, c4, asOf);
-  if (!trend) return { trend: null, ls, ob4H: null, sweep: null, ob1H: null, ziele: [], protected: prot, ranges };
+  if (!trend) return { trend: null, ls, ob4H: null, sweep: null, ob1H: null, ziele: [], targets: [], protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
   const piv = zigzag(L, { asOf });
@@ -145,5 +147,10 @@ export function h4Analyse(chain, { asOf }) {
   const kurs = c4.at(-1)?.close;
   const ziele = piv.filter(p => p.typ === (d < 0 ? 'low' : 'high') && (d < 0 ? p.preis < kurs : p.preis > kurs) && ungetroffen(p, c4))
     .sort((a, b) => (a.preis - b.preis) * d).slice(0, 2);
-  return { trend, ls, ob4H, sweep, ob1H, ziele, protected: prot, ranges };
+  // Zonen von vor den Kerzen der Ebene fehlt die Touch-Historie. LQ-Level: gültig, als käme der Sweep jetzt (Stand asOf, kein Vorgriff).
+  const frei = zonen('4H').filter(z => z.knownAt > c4[0]?.time
+    && !c4.some(c => c.time >= z.knownAt && (candleTouchesOrderBlock(c, z) || candleInvalidatesOrderBlock(c, z))));
+  const targets = h4Targets({ trend, kurs, zonen: frei, chartObs, range: ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null,
+    protectedLevel: prot.at(-1), lqLevel: piv.filter(p => p.typ === (d > 0 ? 'low' : 'high') && ungetroffen(p, c4) && lsGueltig(L, p, trend, asOf, asOf)) });
+  return { trend, ls, ob4H, sweep, ob1H, ziele, targets, protected: prot, ranges };
 }
