@@ -155,27 +155,35 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     setzeGegen(ziel, p);
   }
 
+  // HTF-CHoCH-Level: das extremste Gegen-Pivot des letzten Bruchschenkels, wenn es 0,382 des Trends erreicht, sonst das
+  // jüngere davor, das es erreicht, sonst bleibt das alte. Das Fib läuft vom Trendstart zum Trend-Extrem mit
+  // (fibonacci.md): beim BOS eingefroren, blieb das Level hängen, obwohl der Trend danach weiterlief.
+  function chochLevel(c) {
+    const d = s.trend, B = s.bruch;
+    const k0 = candles.find(k => k.time === s.trendVon);
+    const start = k0 ? (d > 0 ? k0.low : k0.high) : B.alt.preis;
+    let extr = d > 0 ? c.high : c.low;
+    for (const k of candles) if (k.time > s.trendVon && k.time <= c.time) extr = d > 0 ? Math.max(extr, k.high) : Math.min(extr, k.low);
+    const lvl = extr + (start - extr) * 0.382;
+    const reicht = p => !beyond(lvl, p.preis, -d);
+    const pool = seq.filter(p => p.typ === typOf(-d) && p.zeit > B.alt.zeit && p.zeit < B.bis);
+    const seit = pool.filter(p => p.zeit > B.von);
+    const kand = seit.reduce((x, p) => (beyond(p.preis, x.preis, -d) ? p : x), seit[0]);
+    const neu = kand && reicht(kand) ? kand : pool.filter(p => (!kand || p.zeit < kand.zeit) && reicht(p)).at(-1);
+    if (!neu || neu.zeit <= s.prot.zeit) return false;
+    s.prot = neu;
+    return true;
+  }
+
   function bos(c, d) {
     // BOS mitten in der Korrektur, bevor ihr Gegen-Pivot feststeht: sie endet am extremsten Kurs seit dem Extrem.
     const offen = s.phase === 'korrektur' && s.korrs.at(-1) && !s.korrs.at(-1).zu ? s.korrs.at(-1) : null;
     s.korrs = [];
-    // HTF (protectedSchenkel): Protected = Ursprung des Bruchschenkels, das extremste Gegen-Pivot seit dem gebrochenen
-    // Extrem (XAU 4H BOS 22.03.: Hoch 02.03. 07:00), aber nur ab 0,5 des Trends (Trendstart → Extrem); sonst das
-    // jüngere Gegen-Pivot davor, das 0,5 erreicht, oder das alte bleibt (Philip 01.12.: XAU-Sommer 24.06.–24.08. ist
-    // eine Korrektur, das Hoch 17.06. reicht nicht). LTF nimmt das letzte Gegen-Pivot.
-    const seit = protectedSchenkel ? seq.filter(p => p.typ === typOf(-d) && p.zeit > s.ext.zeit) : [];
-    const kand = seit.reduce((a, p) => (beyond(p.preis, a.preis, -d) ? p : a), seit[0] ?? lastOf(typOf(-d)));
-    const alt = s.prot;
-    if (protectedSchenkel && alt && kand) {
-      const k0 = candles.find(k => k.time === s.trendVon);
-      const start = k0 ? (d > 0 ? k0.low : k0.high) : alt.preis;
-      let extr = d > 0 ? c.high : c.low;
-      for (const k of candles) if (k.time > s.trendVon && k.time <= c.time) extr = d > 0 ? Math.max(extr, k.high) : Math.min(extr, k.low);
-      const lvl = extr + (start - extr) * 0.5;
-      const reicht = p => !beyond(lvl, p.preis, -d);
-      s.prot = reicht(kand) ? kand
-        : seq.filter(p => p.typ === typOf(-d) && p.zeit > alt.zeit && p.zeit < kand.zeit && reicht(p)).at(-1) ?? alt;
-    } else s.prot = kand;
+    // LTF: das letzte Gegen-Pivot, dort soll ein früher Trendwechsel handelbar sein. HTF: siehe chochLevel.
+    if (protectedSchenkel && s.prot) {
+      s.bruch = { von: s.ext.zeit, alt: s.prot, bis: c.time };
+      chochLevel(c);
+    } else s.prot = lastOf(typOf(-d));
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.phase = NAME[d];
     event('bos', c.time, c.close, NAME[d]);
@@ -187,10 +195,13 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     const d = s.trend;
     const ext = (s.ext?.broken && s.runExt) || s.ext || lastOf(typOf(d));
     if (protectedSchenkel) {
-      // HTF: Das CHoCH-Level steht schon auf 0,5 des Trends (bos), sein Bruch ist der Trendwechsel; kein BOS danach,
-      // rückwirkend ab dem Extrem (Philip 01.12.; GBP 4H 14.04. über 25.02. 23:00). LTF wartet weiter auf den BOS.
+      // HTF: Das CHoCH-Level steht schon auf 0,382 des Trends (chochLevel), sein Bruch ist der Trendwechsel; kein BOS danach,
+      // rückwirkend ab dem Extrem (Philip 01.12.). LTF wartet weiter auf den BOS.
       event('choch', c.time, s.prot.preis, NAME[-d], { ext: pv(ext) });
       s.trend = -d; s.prot = ext; s.ext = { zeit: c.time, preis: d > 0 ? c.low : c.high, broken: true };
+      // Auch ohne BOS im neuen Trend zählen seine Gegen-Pivots, das jüngste ab 0,382 (von: Infinity = kein Bruchschenkel);
+      // sonst klebt das Level am Trendstart (XAU 4H: HL 19.08. 03:00 statt Uptrend.low 30.06.).
+      s.bruch = { von: Infinity, alt: ext, bis: c.time };
       s.runExt = null; track(c);
       s.bosZeit = c.time; s.trendVon = ext.zeit; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
       event('bos', c.time, c.close, NAME[-d]);
@@ -217,6 +228,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   function onClose(c) {
     const x = c.close;
     track(c);
+    if (s.bruch && s.trend && s.phase !== 'unbestaetigt' && chochLevel(c)) emit(c.time, s.phase);
     // Schluss hinter dem Gegen-Pivot einer Korrektur: sie war nicht zu Ende und läuft rückwirkend ab ihrem
     // Extrem weiter; ältere überbotene Korrekturen schlucken die jüngeren. Ein Docht allein ist ein Sweep
     // (XAU 4H: 11.02. 11:00 über das Hoch 04.02. 07:00 zählt nicht, Schluss 20.02. 19:00 darüber schon).
