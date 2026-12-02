@@ -9,6 +9,9 @@ import { buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../structure2/
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 import { renderH4Analyse } from "../h4AnalyseRendering.js";
+import { detectOrderBlocks } from "../orderBlockDetection.js";
+import { obMinimum } from "../instrumentConfig.js";
+import { markHtfObCandles } from "../ignoredCandles.js";
 
 // 4H-Pivots auf dem Hauptchart: kleiner als die 1D-Kreise und weiter vom Docht, damit beide am selben
 // Extrem nebeneinander lesbar bleiben. Nur auf Chart-TF 4H und kleiner.
@@ -66,6 +69,12 @@ export function usePriceChartStructure2() {
     }
   }
 
+  // 4H-OBs wie im Chart (mit Star-/Session-Kante), nur aus bis asOf geschlossenen Kerzen.
+  function chartObs4h(symbol, asOf) {
+    const L = chain.levels["4H"];
+    return detectOrderBlocks(markHtfObCandles(L.candles.filter(c => c.time + L.sec <= asOf), symbol), "4H", false, obMinimum(symbol, "4H"));
+  }
+
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
   // show = Phasen-Pane + 4H-Pivots, showH4 = H4 Analyse; beide teilen dieselbe geladene Kette.
   function refresh({ show, showH4, symbol, candles, barSeconds, asOf }) {
@@ -75,7 +84,7 @@ export function usePriceChartStructure2() {
     if (show || showH4) load(symbol, Math.ceil(asOf / 300) * 300); // live je neue M5-Kerze, im Replay bis zur Replay-Zeit
     renderDailyPivotMarkers(candleSeries, bereit && show && barSeconds <= PIVOT_4H_MAX_BAR_SEC
       ? chartPivots(chain.levels["4H"], { asOf, candles }) : [], pivotPrimitives, candles, PIVOT_4H_STYLE);
-    renderH4Analyse(candleSeries, bereit && showH4 ? h4Analyse(chain, { asOf }) : null, h4State, candles);
+    renderH4Analyse(candleSeries, bereit && showH4 ? h4Analyse(chain, { asOf, chartObs: chartObs4h(symbol, asOf) }) : null, h4State, candles, barSeconds);
     if (!show) return;
     primitive.setData(bereit ? {
       candles, barSeconds,
