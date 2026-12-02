@@ -113,3 +113,34 @@ describe('H4 Analyse: flache OBs der Trend-Seite sind weder POI noch Verteidigun
     expect(lauf([ruhig, ruhig, [194, 205, 203], [200, 300, 250]], [a, b])).toMatchObject({ poi: b, gold: false });
   });
 });
+
+// Ein Retest der Trend-Verteidigung ist Kraft in Trendrichtung („Ja, zählt“).
+describe('H4 Analyse: Kraft durch den Retest auf der Trend-Seite', () => {
+  const kraft = a => Object.fromEntries(a.targets.filter(t => t.art === 'target').map(t => [t.seite, t.wahrscheinlichkeit]));
+  for (const [replay, short, long] of [['2026-02-09T15:00', 'neutral', 'neutral'], ['2026-02-09T19:00', 'wahrscheinlich', 'unwahrscheinlich']]) {
+    it(`Replay ${replay} (Retest 09.02. 19:00)`, () => expect(kraft(analyse(bisSchluss(replay)))).toEqual({ short, long }));
+    it(`Replay ${replay}, Kurse gespiegelt`, () => expect(kraft(analyse(bisSchluss(replay), gespiegelt))).toEqual({ long: short, short: long }));
+  }
+  it('10.03.: vor dem Retest neutral, nach der Kerze 06:00 ist das Short-Target wahrscheinlich', () => {
+    expect(kraft(analyse(B('2026-03-10T05:00')))).toEqual({ short: 'neutral', long: 'neutral' });
+    expect(kraft(analyse(B('2026-03-10T10:00')))).toEqual({ short: 'wahrscheinlich', long: 'unwahrscheinlich' });
+  });
+
+  const sec = 10, kontext = () => ({ range: { start: { preis: 0 }, ende: { preis: 300 } }, protectedLevel: { preis: 50 }, lqLevel: [] });
+  const ob = (dir, bottom, top) => ({ dir, bottom, top, knownAt: 5, startTime: 1 });
+  const lauf = (rows, zonen, ls = []) => poiStand({ candles: rows.map(([low, high, close], i) => ({ time: i * sec, low, high, close, open: close })), sec, zonen, ls, pip: 1, trendAt: () => 'up', kontext }).kraft;
+  const ruhig = [200, 205, 203], long = ob(1, 170, 185), short = ob(-1, 220, 225), retest = [184, 205, 203];
+  it('Retest gibt Kraft, Bruch des OB und erreichtes Ziel beenden sie', () => {
+    expect(lauf([ruhig, ruhig, retest], [long])).toBe('long');
+    expect(lauf([ruhig, ruhig, retest, [169, 205, 203]], [long])).toBeNull();
+    expect(lauf([ruhig, ruhig, retest, [200, 300, 250]], [long])).toBeNull();
+  });
+  it('die letzte Kraft gewinnt; beide Seiten oder LS und Retest in derselben Kerze ergeben keine', () => {
+    expect(lauf([ruhig, ruhig, retest, ruhig, [200, 221, 203]], [long, short])).toBe('short');
+    expect(lauf([ruhig, ruhig, [184, 221, 203]], [long, short])).toBeNull();
+    expect(lauf([ruhig, ruhig, retest], [long], [{ typ: 'low', preis: 185, sweepZeit: 20 }])).toBeNull();
+  });
+  it('ein OB-Bruch beendet keine Kraft, die aus einem LS kommt', () => {
+    expect(lauf([ruhig, ruhig, ruhig, [169, 205, 203]], [long], [{ typ: 'low', preis: 180, sweepZeit: 20 }])).toBe('long');
+  });
+});

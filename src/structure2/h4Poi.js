@@ -1,7 +1,8 @@
 // H4 Analyse: POI-Zonen beider Seiten, Retest und Kraft im Verlauf des laufenden 4H-Trends (Brain-Task „H4 Analyse: POI-Kraftquellen
 // zeichnen …“). Kerze für Kerze mit Stand an deren Schluss, deshalb ohne Vorgriff. Uptrend, Downtrend gespiegelt: POI der Gegenseite =
 // bärischer OB über dem Kurs, POI der Trend-Seite = bullischer OB darunter, dessen hintere Kante mindestens 0,382 des Trends erreicht
-// (wer die Korrektur kauft, kauft günstig; flachere werden übersprungen). Kraft gibt nur die Gegenseite.
+// (wer die Korrektur kauft, kauft günstig; flachere werden übersprungen). Ein Retest ist Kraft in Richtung des OB: Gegenseite
+// gegen den Trend, Trend-Seite mit dem Trend. Zwei Kräfte in derselben Kerze ergeben keine.
 // Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
@@ -54,7 +55,7 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext }) {
     if (seite.length && (!poi || abstand(seite[0], zoneVorne(poi)) < 0)) setze(seite[0]);
     return { poi, gold, retestZeit, vorher, retest, bruch };
   };
-  let gegen = neu(null), eigen = neu(null), kraft = null, ziele = [];
+  let gegen = neu(null), eigen = neu(null), kraft = null, ausRetest = false, ziele = [];
   for (let i = start; i <= letzte; i++) {
     const k = candles[i], t = k.time + sec;
     const ziel = seite => ziele.find(x => x.art === 'target' && x.seite === seite)?.preis;
@@ -67,12 +68,14 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext }) {
     const x = kontext(t, k);
     const tief = zone => !!x.range?.ende && fibVon(x.range, zoneHinten(zoneZu(zone, k.time))) >= LQ_TARGET_MIN_FIB;
     eigen = schritt(eigen, d, k, frei.filter(tief), mitErreicht);
-    if (gegen.bruch && kraft === wider) kraft = null;
+    if ((gegen.bruch && kraft === wider) || (eigen.bruch && kraft === mit && ausRetest)) kraft = null;
 
     const sweep = x.range?.ende && ls.some(l => l.sweepZeit === k.time && l.typ === (d > 0 ? 'low' : 'high') && fibVon(x.sweepRange ?? x.range, l.preis) >= LQ_TARGET_MIN_FIB);
-    if (sweep && gegen.retest) kraft = null;
-    else if (sweep) kraft = mit;
-    else if (gegen.retest) kraft = wider;
+    const neueKraft = [sweep && mit, eigen.retest && mit, gegen.retest && wider].filter(Boolean);
+    if (neueKraft.length) {
+      kraft = neueKraft.length === 1 ? neueKraft[0] : null;
+      ausRetest = !sweep;
+    }
 
     ziele = h4Targets({ ...x, trend, kurs: k.close, zonen: frei.map(x => zoneZu(x, k.time)), poi: gegen.poi && zoneZu(gegen.poi, k.time) });
   }
