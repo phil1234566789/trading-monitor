@@ -97,7 +97,9 @@ export function detectOrderBlocks(candles, timeframe, isForex = true, minGapOver
     // markIgnoredCandles in sessionOccurrences.js) hier NICHT einfach weggelassen werden: dann
     // rückten ihre Nachbarn zusammen und die Bewegung über die Lücke hinweg käme als FVG heraus,
     // die es nie gab. Also fällt das ganze Fenster aus, in dem so eine Kerze vorkommt.
-    if (candles[i - 3].ignored || c1.ignored || c2.ignored || cur.ignored) continue;
+    // Angeglichen mit Philips „Ja, ausliefern“ (02.12., Spread Hour): das Fenster verhindert nur neue OBs, Touch und Bruch laufen weiter.
+    if (cur.ignored) continue;
+    const imFenster = candles[i - 3].ignored || c1.ignored || c2.ignored;
     const refPrice = c1.close;
 
     const bullGap = cur.low - c1.high;
@@ -107,7 +109,7 @@ export function detectOrderBlocks(candles, timeframe, isForex = true, minGapOver
     const bullRelevant = minGapAbs != null ? bullGap >= minGapAbs - GAP_EPSILON : bullGapPct >= IRRELEVANT_PCT;
     const bearRelevant = minGapAbs != null ? bearGap >= minGapAbs - GAP_EPSILON : bearGapPct >= IRRELEVANT_PCT;
 
-    if (bullRelevant) {
+    if (bullRelevant && !imFenster) {
       for (const z of zones) if (z.dir === 1 && z.active) z.active = false;
       // Lower-TF (Bug-Report Philip 2026-07-29: "M5 OB Code noch nicht perfekt ... die Kante, die
       // NICHT an die FVG anknüpft, ist zu eng, direkt auf der erstbesten Kerzen-Range") — bezieht
@@ -130,7 +132,7 @@ export function detectOrderBlocks(candles, timeframe, isForex = true, minGapOver
         ...(fromC1 ? { drawStartTime: c1.time } : {}),
         endTime: cur.time,
       });
-    } else if (bearRelevant) {
+    } else if (bearRelevant && !imFenster) {
       for (const z of zones) if (z.dir === -1 && z.active) z.active = false;
       const fromC1 = !isLowerTf && htfEdgeFromC1(candles[i - 3], c1, c2, cur, -1);
       const top = isLowerTf ? Math.max(candles[i - 3].high, c1.high, c2.high) : fromC1 ? c1.high : c2.high;

@@ -1,7 +1,5 @@
 // Wächter (Philip 02.12.: „du gibst mir hier tote OBs zur analyse“): An keinem 4H-Schluss zeichnet die H4 Analyse einen OB, den die
 // Chart-Erkennung (detectOrderBlocks mit Session-Markierung) zu diesem Zeitpunkt gebrochen hat oder nicht kennt.
-// Blindstelle: detectOrderBlocks prüft in Fenstern mit Spread-Hour-Kerze (23 Uhr und die drei Kerzen danach) weder Bruch noch Touch; einen
-// nur dort gebrochenen OB hält der Wächter für heil (EUR 30.10. 02:00).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
