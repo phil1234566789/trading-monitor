@@ -42,17 +42,23 @@ function quellen(t, a, chain, chartObs, asOf) {
   return out;
 }
 
-// Komplettes Ergebnis und alles Gezeichnete (Label, Preis bzw. Kanten, von, bis) zum Stand asOf.
-export function stand(chain, kerzen4h, asOf) {
+// h4Analyse zum Stand asOf mit den Chart-OBs (Star-/Session-Kante) wie im Chart.
+export function analyse(chain, asOf) {
   const zu = chain.levels['4H'].candles.filter(c => c.time + SEC['4h'] <= asOf);
   const chartObs = detectOrderBlocks(htfObCandles(markIgnoredCandles(zu, SESSIONS, offset), SESSIONS, offset), '4H', false, obMinimum('GBPUSD', '4H'));
-  const a = h4Analyse(chain, { asOf, chartObs });
+  return { a: h4Analyse(chain, { asOf, chartObs }), chartObs };
+}
+
+// Komplettes Ergebnis und alles Gezeichnete (Label, Preis bzw. Kanten, von, bis) zum Stand asOf. Felder der Targets, die es bei der
+// Abnahme noch nicht gab (POI-OB, Gold, Wahrscheinlichkeit), prüft structure2H4Poi.test.js.
+export function stand(chain, kerzen4h, asOf) {
+  const { a, chartObs } = analyse(chain, asOf);
   const primitives = [];
   // Chart im Replay: die Kerze, die bei asOf öffnet, ist schon sichtbar.
   renderH4Analyse({ attachPrimitive: p => primitives.push(p), detachPrimitive() {} }, a, { primitives: [] }, kerzen4h.filter(c => c.time <= asOf), SEC['4h']);
   const zeichnung = primitives.map(p => (p._level ? [p._options.label, p._level.price, p._level.pivotTime, p._level.endTime]
     : [p._options.label, p._zone.bottom, p._zone.top, p._zone.startTime, p._zone.endTime]));
-  const targets = a.targets.map(t => ({ ...t, quellen: quellen(t, a, chain, chartObs, asOf) }));
+  const targets = a.targets.map(t => ({ art: t.art, seite: t.seite, preis: t.preis, quellen: quellen(t, a, chain, chartObs, asOf) }));
   return JSON.parse(JSON.stringify({ asOf, berlin: berlin(asOf), ...a, targets, zeichnung }));
 }
 

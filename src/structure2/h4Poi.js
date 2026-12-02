@@ -1,0 +1,64 @@
+// H4 Analyse: POI-Zone, Retest und Kraft im Verlauf des laufenden 4H-Trends (Brain-Task „H4 Analyse: POI-Kraftquellen zeichnen …“).
+// Kerze für Kerze mit Stand an deren Schluss, deshalb ohne Vorgriff. Uptrend, Downtrend gespiegelt: POI = bärischer OB über dem Kurs.
+// Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
+// oder er bricht. Ein näherer neuer OB ersetzt ihn.
+import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
+import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneVorne } from './h4Targets.js';
+
+// Nur für den POI-Retest (Philip, GBP 30.01. 11:00: 0,3 Pips vor der Kante zählt als angetestet); jede andere Berührung bleibt exakt.
+export const POI_RETEST_TOLERANZ_PIPS = 1;
+
+// kontext(t, kerze): { trend, range, protectedLevel, lqLevel, korrekturTief, protectedErreicht } mit Stand t; candles: geschlossene 4H-Kerzen.
+// ls: gültige 4H-LS { typ, preis, sweepZeit }; zonen: 4H-OBs; pip: Pip-Größe. Ergebnis null, wenn es keinen Trend gibt.
+export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext }) {
+  const letzte = candles.length - 1;
+  const trend = letzte < 0 ? null : trendAt(candles[letzte].time + sec);
+  if (!trend) return null;
+  let start = letzte;
+  while (start > 0 && trendAt(candles[start - 1].time + sec) === trend) start--;
+
+  const d = trend === 'up' ? 1 : -1, mit = d > 0 ? 'long' : 'short', wider = d > 0 ? 'short' : 'long';
+  const tol = POI_RETEST_TOLERANZ_PIPS * pip;
+  // Erste Berührung bzw. erster Bruch je Zone; ab dann ist sie nicht mehr frei.
+  const z = zonen.filter(x => x.knownAt > candles[0].time)
+    .map(zone => ({ zone, weg: candles.find(c => c.time >= zone.knownAt && (candleTouchesOrderBlock(c, zone) || candleInvalidatesOrderBlock(c, zone)))?.time ?? Infinity }));
+  const berührt = (c, zone) => candleTouchesOrderBlock(c, { top: zone.top + tol, bottom: zone.bottom - tol });
+
+  let poi = null, gold = false, retestZeit = null, vorher = false, kraft = null, ziele = [];
+  const setze = zone => { poi = zone; gold = false; retestZeit = null; vorher = false; };
+  for (let i = start; i <= letzte; i++) {
+    const k = candles[i], t = k.time + sec, goldVorher = gold;
+    const ziel = seite => ziele.find(x => x.art === 'target' && x.seite === seite)?.preis;
+    const getroffen = (preis, hoch) => preis != null && (hoch ? k.high >= preis : k.low <= preis);
+    const widerErreicht = getroffen(ziel(wider), d < 0), mitErreicht = getroffen(ziel(mit), d > 0);
+    if ((widerErreicht && kraft === wider) || (mitErreicht && kraft === mit)) kraft = null;
+
+    let retest = false;
+    if (poi && candleInvalidatesOrderBlock(k, poi)) {
+      setze(null);
+      if (kraft === wider) kraft = null;
+    } else if (poi) {
+      const b = berührt(k, poi);
+      if (b && !vorher) { retest = true; gold = true; retestZeit = k.time; }
+      vorher = b;
+    }
+
+    const frei = z.filter(x => x.zone.knownAt <= t && x.weg > k.time).map(x => x.zone);
+    const gegen = frei.filter(x => x.dir === -d && (zoneVorne(x) - k.close) * d > 0)
+      .sort((a, b) => (zoneVorne(a) - zoneVorne(b)) * d);
+    if (poi && goldVorher && widerErreicht) {
+      const dahinter = gegen.find(x => (zoneVorne(x) - zoneVorne(poi)) * d > 0);
+      if (dahinter) setze(dahinter);
+    }
+    if (gegen.length && (!poi || (zoneVorne(gegen[0]) - zoneVorne(poi)) * d < 0)) setze(gegen[0]);
+
+    const x = kontext(t, k);
+    const sweep = x.range?.ende && ls.some(l => l.sweepZeit === k.time && l.typ === (d > 0 ? 'low' : 'high') && fibVon(x.sweepRange ?? x.range, l.preis) >= LQ_TARGET_MIN_FIB);
+    if (sweep && retest) kraft = null;
+    else if (sweep) kraft = mit;
+    else if (retest) kraft = wider;
+
+    ziele = h4Targets({ ...x, trend, kurs: k.close, zonen: frei, poi });
+  }
+  return { poi, gold, retestZeit, kraft };
+}

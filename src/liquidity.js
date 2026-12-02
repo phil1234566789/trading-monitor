@@ -150,6 +150,7 @@ class LiquidityLineRenderer {
             baseline: above ? "bottom" : "top",
             fontSizePx,
             fontFamily: "sans-serif",
+            bold: this._options.labelBold,
             iconScale: this._options.iconScale ?? 1,
             gapPx: 3 * scope.horizontalPixelRatio,
           });

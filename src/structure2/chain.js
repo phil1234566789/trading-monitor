@@ -125,7 +125,7 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     levels[tf].child = levels[chain[i + 1]] ?? null;
     levels[tf].drehungen = findDrehungen(levels[tf], parent, z);
   });
-  return { kette: [...chain], levels, zones: z };
+  return { kette: [...chain], levels, zones: z, instrument };
 }
 
 // Richtung der Kind-Ebene für die Eltern: eigener Trend, nach einer Drehung deren Richtung,
