@@ -1,9 +1,10 @@
-// „H4 Analyse“: auf der 4H-Ebene von Struktur 2.0 as-of der Retest eines 4H-OB in Trendrichtung, der
+// „H4 Analyse“: auf der 4H-Ebene von Struktur 2.0 as-of alle gültigen 4H-LS, der Retest eines 4H-OB in Trendrichtung, der
 // Sweep eines 4H-Pivots beim Retest, der folgende 1H-OB-Retest und die nächsten zwei Ziele.
 // OBs = Zonen der Kette (detectZones), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
 import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
+import { ownPhaseAt } from './level.js';
 import { firstAfter, schlussZurueck } from './pivots.js';
 import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
 
@@ -90,15 +91,35 @@ export function lsGueltig(L, ls, trend, sweepZeit) {
     || trendLiefWeiter(zigzag(L, { asOf }), ls, trend === 'up' ? 1 : -1, sweepZeit);
 }
 
+// Alle gültigen 4H-LS bis asOf, auch ohne OB-Retest (ein LS allein kann den Trend fortführen). Sweep = erste Kerze jenseits des Pivots;
+// Pivot, Trend und Gültigkeit mit Stand am Schluss dieser Kerze, ein gezeigter LS verschwindet später nicht.
+function alleLs(L, candles, asOf) {
+  const out = [];
+  for (const p of L.pivots) {
+    if (p.knownAt > asOf) continue;
+    let i = firstAfter(candles, p.zeit);
+    while (i < candles.length && !(p.typ === 'high' ? candles[i].high > p.preis : candles[i].low < p.preis)) i++;
+    const k = candles[i], schluss = k && k.time + L.sec;
+    if (!k || p.knownAt > schluss) continue;
+    // Eigene Phase statt phaseAt: 4H liest die Richtung nicht vom Kind, und phaseAt je Pivot kostete mit 1H-Kind rund 1 s.
+    const trend = ownPhaseAt(L, schluss, schluss).richtung;
+    if (trend !== (p.typ === 'high' ? 'down' : 'up')) continue;
+    if (!zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit) || !lsGueltig(L, p, trend, k.time)) continue;
+    out.push({ typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time });
+  }
+  return out;
+}
+
 export function h4Analyse(chain, { asOf }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: h4Analyse braucht asOf (Sekunden)');
   const L = chain.levels['4H'];
   const trend = phaseAt(L, asOf, { asOf }).richtung;
   const prot = protectedVerlauf(L, asOf);
   const ranges = trendRanges(L, asOf);
-  if (!trend) return { trend: null, ob4H: null, sweep: null, ob1H: null, ziele: [], protected: prot, ranges };
-  const d = trend === 'up' ? 1 : -1;
   const c4 = geschlossen(L, asOf);
+  const ls = alleLs(L, c4, asOf);
+  if (!trend) return { trend: null, ls, ob4H: null, sweep: null, ob1H: null, ziele: [], protected: prot, ranges };
+  const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
   const piv = zigzag(L, { asOf });
 
@@ -124,5 +145,5 @@ export function h4Analyse(chain, { asOf }) {
   const kurs = c4.at(-1)?.close;
   const ziele = piv.filter(p => p.typ === (d < 0 ? 'low' : 'high') && (d < 0 ? p.preis < kurs : p.preis > kurs) && ungetroffen(p, c4))
     .sort((a, b) => (a.preis - b.preis) * d).slice(0, 2);
-  return { trend, ob4H, sweep, ob1H, ziele, protected: prot, ranges };
+  return { trend, ls, ob4H, sweep, ob1H, ziele, protected: prot, ranges };
 }

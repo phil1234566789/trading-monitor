@@ -141,6 +141,7 @@ describe('H4 Analyse XAU 10.03.2026', () => {
       pivots: [{ typ: 'high', zeit: B('2026-03-04T11:00+01:00'), preis: 5206.14 }] });
     // Schluss 5.227,74 noch über dem Hoch: die Rückkehr darunter steht zur Zeit noch aus.
     expect(a.sweep.zurueck).toBeNull();
+    expect(a.ls).toContainEqual({ typ: 'high', zeit: B('2026-03-04T11:00+01:00'), preis: 5206.14, sweepZeit: B('2026-03-10T14:00+01:00') });
     expect(a.ob1H).toMatchObject({ ...OB1, retestZeit: B('2026-03-10T16:00+01:00') });
   });
 
@@ -290,6 +291,34 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
     expect(lsGueltig(L, ls, 'down', B('2026-09-02T11:00+02:00'))).toBe(false); // das Extrem selbst zählt vor seiner Kerze nicht
   });
 
+  // Philip 02.12.: zweiter Short-LS. Das Downtrend.low 16.11. 23:00 ist seit 17.11. 11:00 als Pivot bekannt (Kerzen 03:00 und 07:00 geschlossen);
+  // die Sweep-Kerze schließt noch über dem Hoch, ein Rückkehr-Schluss ist keine Bedingung.
+  it('Short 17.11. 15:00: Hoch 16.11. 07:00 vor dem Downtrend.low ist ein gültiger LS', () => {
+    const sweep = B('2026-11-17T15:00+01:00'), asOf = sweep + 14400;
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const L = ch.levels['4H'], ls = L.pivots.find(p => p.typ === 'high' && p.zeit === B('2026-11-16T07:00+01:00'));
+    expect(ls.preis).toBeCloseTo(1.32241, 6);
+    expect(L.pivots.find(p => p.typ === 'low' && p.zeit === B('2026-11-16T23:00+01:00'))).toMatchObject({ preis: 1.31683, knownAt: B('2026-11-17T11:00+01:00') });
+    expect(h4Analyse(ch, { asOf }).ranges.at(-1)).toMatchObject({ richtung: 'down', start: { zeit: B('2026-11-04T11:00+01:00'), preis: 1.35027 }, ende: { zeit: B('2026-11-16T23:00+01:00') } });
+    expect(lsGueltig(L, ls, 'down', sweep)).toBe(true);
+  });
+
+  // Philip 02.12.: ein 4H-LS wird auch ohne OB-Retest gezeigt („ein LS allein kann auch schon ne weitere Trendfortführung auslösen“),
+  // erst ab Schluss der Sweep-Kerze, danach bleibt er.
+  for (const [pivot, preis, sweep] of [
+    ['2026-08-31T15:00+02:00', 1.35649, '2026-09-09T07:00+02:00'],
+    ['2026-11-16T07:00+01:00', 1.32241, '2026-11-17T15:00+01:00'],
+  ]) {
+    it(`Analyse zeigt den Short-LS ${pivot.slice(0, 16)} (Sweep ${sweep.slice(0, 16)}) ohne OB-Retest`, () => {
+      const at = asOf => h4Analyse(analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] }), { asOf })
+        .ls.filter(l => l.zeit === B(pivot));
+      const soll = [{ typ: 'high', zeit: B(pivot), preis: expect.closeTo(preis, 6), sweepZeit: B(sweep) }];
+      expect(at(B(sweep) + 14399)).toEqual([]);
+      expect(at(B(sweep) + 14400)).toEqual(soll);
+      expect(at(B('2026-11-20T23:00+01:00'))).toEqual(soll);
+    });
+  }
+
   // 4H-LS gültig vor dem Trend-Extrem oder wenn der Trend danach weiterlief (Philip 02.12.): hier nach dem Extrem, und nach dem Tief
   // 28.01. 15:00 nur das Hoch 29.01. 07:00, kein höheres.
   it('Replay 29.01. 19:00: Retest 15:00 holt ein Tief nach dem Uptrend.high, kein 4H-LS', () => {
@@ -299,6 +328,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
     expect(a.ob4H.retestZeit).toBe(B('2026-01-29T15:00+01:00'));
     expect(a.ranges.at(-1)).toMatchObject({ richtung: 'up', start: { zeit: B('2026-01-18T19:00+01:00'), preis: 1.33199 }, ende: { zeit: B('2026-01-27T19:00+01:00') } });
     expect(a.sweep).toBeNull();
+    expect(a.ls.some(l => l.zeit === B('2026-01-28T15:00+01:00'))).toBe(false);
   });
 
   it('Replay 23.04.: CHoCH 13.04. 23:00 über 23.03. 14:00 (1,34788), Aufwärts ab dem Tief 30.03. 23:00', () => {
