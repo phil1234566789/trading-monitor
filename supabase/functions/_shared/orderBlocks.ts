@@ -113,7 +113,9 @@ export function detectOrderBlocks(candles: Candle[], timeframe?: string, isForex
     // markIgnoredCandles in sessionOccurrences.js) hier NICHT einfach weggelassen werden: dann
     // rückten ihre Nachbarn zusammen und die Bewegung über die Lücke hinweg käme als FVG heraus,
     // die es nie gab. Also fällt das ganze Fenster aus, in dem so eine Kerze vorkommt.
-    if (candles[i - 3].ignored || c1.ignored || c2.ignored || cur.ignored) continue;
+    // Das gilt nur für neue OBs: Touch und Bruch bestehender Zonen laufen auf den Folgekerzen weiter, nur die ignorierte Kerze selbst fehlt.
+    if (cur.ignored) continue;
+    const imFenster = candles[i - 3].ignored || c1.ignored || c2.ignored;
     const refPrice = c1.close;
 
     const bullGap = cur.low - c1.high;
@@ -126,7 +128,7 @@ export function detectOrderBlocks(candles: Candle[], timeframe?: string, isForex
     const bearRelevant = minGapAbs === 0 ? bearGap > 0
       : minGapAbs != null ? bearGap >= minGapAbs - GAP_EPSILON : bearGapPct >= IRRELEVANT_PCT;
 
-    if (bullRelevant) {
+    if (bullRelevant && !imFenster) {
       for (const z of zones) if (z.dir === 1 && z.active) z.active = false;
       // Lower-TF (Bug-Report Philip 2026-07-29: "die Kante, die NICHT an die FVG anknüpft, ist zu
       // eng, direkt auf der erstbesten Kerzen-Range") — bezieht die Impuls-Kerze (c2) UND die 2
@@ -149,7 +151,7 @@ export function detectOrderBlocks(candles: Candle[], timeframe?: string, isForex
         ...(edge ? { pendingEdge: edge } : {}),
         endTime: cur.time,
       });
-    } else if (bearRelevant) {
+    } else if (bearRelevant && !imFenster) {
       for (const z of zones) if (z.dir === -1 && z.active) z.active = false;
       const edge = isLowerTf ? null : c1EdgeCandidate(candles[i - 3], c1, c2, -1);
       const top = isLowerTf ? Math.max(candles[i - 3].high, c1.high, c2.high) : c2.high;
