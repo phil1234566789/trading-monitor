@@ -299,7 +299,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
     const L = ch.levels['4H'], ls = L.pivots.find(p => p.typ === 'high' && p.zeit === B('2026-11-16T07:00+01:00'));
     expect(ls.preis).toBeCloseTo(1.32241, 6);
     expect(L.pivots.find(p => p.typ === 'low' && p.zeit === B('2026-11-16T23:00+01:00'))).toMatchObject({ preis: 1.31683, knownAt: B('2026-11-17T11:00+01:00') });
-    expect(h4Analyse(ch, { asOf }).ranges.at(-1)).toMatchObject({ richtung: 'down', start: { zeit: B('2026-11-04T11:00+01:00'), preis: 1.35027 }, ende: { zeit: B('2026-11-16T23:00+01:00') } });
+    expect(h4Analyse(ch, { asOf }).ranges.at(-1)).toMatchObject({ richtung: 'down', start: { zeit: B('2026-11-04T11:00+01:00'), preis: expect.closeTo(1.35027, 6) }, ende: { zeit: B('2026-11-16T23:00+01:00') } });
     expect(lsGueltig(L, ls, 'down', sweep)).toBe(true);
   });
 
