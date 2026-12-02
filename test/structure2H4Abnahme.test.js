@@ -12,6 +12,8 @@
 // Geändert ist nur die Box 1H-OB Retest an vier Replays: 14.01. 07:00 und 11:00, 29.01. 11:00, 09.02. 19:00; jede ersetzte Box war gebrochen.
 // 266f55df (höchstens ein bärischer und ein bullischer LS gezeichnet, Fixture davor in 04b71e59): von Philip am 02.12. beauftragt („bitte
 // anpassen“), am Chart NOCH NICHT GEPRÜFT. Weggefallen sind nur 4H-LS-Linien in zeichnung: 70 an 37 Ständen; ls selbst ist unverändert.
+// d3a24fa5 (OB-Kanten überall, Fixture davor in ac4cb56c): von Philip am 02.12. freigegeben („Ja“ zur Liste), am Chart NOCH NICHT GEPRÜFT.
+// Geändert ist nur die Box 1H-OB Retest an sechs Replays: 28.01. 23:00, 29.01. 07:00, 30.01. 11:00 und 15:00, 06.02. 03:00 und 07:00.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -27,7 +29,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('80a74fc407cfe3c68bbb6eaa443fb4f7592bc0455209a62343fc1dca104c17f2');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('a139e25ca8e49b6807d160aaaefe63abecd79e20e4b3151c9a9a938599165a8e');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
