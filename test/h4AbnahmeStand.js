@@ -27,8 +27,11 @@ export const ladeKerzen = () => Object.fromEntries(Object.entries(JSON.parse(fs.
 // Jeder 4H-Schluss im abgenommenen Zeitraum.
 export const zeitpunkte = kerzen => kerzen['4h'].map(c => c.time + SEC['4h']).filter(t => t >= VON && t < BIS);
 
+// Session-Markierung wie im Chart (markHtfObCandles), damit die Zonen der Kette dieselben Kanten haben.
+const markiert = rows => htfObCandles(markIgnoredCandles(rows, SESSIONS, offset), SESSIONS, offset);
+
 export const kette = (kerzen, bis = Infinity) => analyzeChain({ instrument: 'GBPUSD',
-  ...Object.fromEntries(Object.entries(kerzen).map(([bar, rows]) => [bar, rows.filter(c => c.time + SEC[bar] <= bis)])) }, { chain: ['4H', '1H'] });
+  ...Object.fromEntries(Object.entries(kerzen).map(([bar, rows]) => [bar, markiert(rows.filter(c => c.time + SEC[bar] <= bis))])) }, { chain: ['4H', '1H'] });
 
 // Das Ergebnis nennt die Quelle nicht: alle Objekte des Stands, deren Preis das Target/der POI trifft.
 function quellen(t, a, chain, chartObs, asOf) {
@@ -45,9 +48,8 @@ function quellen(t, a, chain, chartObs, asOf) {
 // h4Analyse zum Stand asOf mit den Chart-OBs (Star-/Session-Kante) wie im Chart.
 export function analyse(chain, asOf) {
   const zu = chain.levels['4H'].candles.filter(c => c.time + SEC['4h'] <= asOf);
-  const chartKerzen = htfObCandles(markIgnoredCandles(zu, SESSIONS, offset), SESSIONS, offset);
-  const chartObs = detectOrderBlocks(chartKerzen, '4H', false, obMinimum('GBPUSD', '4H')); // nur für die Quellen-Angabe
-  return { a: h4Analyse(chain, { asOf, chartKerzen }), chartObs };
+  const chartObs = detectOrderBlocks(markiert(zu), '4H', false, obMinimum('GBPUSD', '4H')); // nur für die Quellen-Angabe
+  return { a: h4Analyse(chain, { asOf }), chartObs };
 }
 
 // Komplettes Ergebnis und alles Gezeichnete (Label, Preis bzw. Kanten, von, bis) zum Stand asOf. Felder der Targets, die es bei der

@@ -1,10 +1,11 @@
 // Struktur 2.0: Ebenenkette top-down (marktstruktur.md, „Top-down — jede Zeitebene für sich“).
 // Jede Ebene rechnet auf eigenen Pivots; die Ebene darüber liest daraus nur die Richtung der Kind-
 // Ebene: Läuft das Kind bestätigt gegen sie, zeigt sie „Korrektur“, solange ihr Protected Pivot hält.
-import { detectOrderBlocks } from '../orderBlockDetection.js';
+import { detectOrderBlocksWithEdge } from '../orderBlockDetection.js';
 import { obMinimum } from '../instrumentConfig.js';
 import { analyzeLevel, ownPhaseAt, DIR } from './level.js';
 import { BAR_SEC, BAR_KEY, firstAfter } from './pivots.js';
+import { zoneZu } from './zoneEdge.js';
 
 // 4H ist die oberste Ebene (marktstruktur.md, Top-down): ohne Eltern, Start über die eigene Startregel.
 export const DEFAULT_CHAIN = ['4H', '1H', 'M5'];
@@ -27,8 +28,8 @@ export const STRUKTUR_START = {
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
-// ponytail: Geometrie zum Entstehungszeitpunkt (C1/C2); die später nachgezogene Star-/Session-Kante
-// (applyPendingEdge) hängt von Zukunftskerzen ab und bräche as-of. Kann vom Chart-OB um diese Kante abweichen.
+// Geometrie und Star-/Session-Kante wie beim Chart-OB; die Kante trägt ihren Gültigkeitsbeginn (kante.knownAt), jeder Verbraucher
+// liest sie über zoneZu zum eigenen Zeitpunkt. Die Session-Kante braucht markierte Kerzen (htfObCandles), die Star-Kante nicht.
 function detectZones(bars, instrument) {
   const out = [];
   for (const [tf, label] of ZONE_TFS) {
@@ -36,11 +37,11 @@ function detectZones(bars, instrument) {
     if (!candles?.length) continue;
     const idx = new Map(candles.map((c, i) => [c.time, i]));
     // Schwelle aus obMinimum wie Chart/DOB-POI (dobHtfObPoi.js), sonst wiche die Zone still ab.
-    for (const o of detectOrderBlocks(candles, label, false, obMinimum(instrument, label))) {
-      const i = idx.get(o.startTime), c1 = candles[i - 1], c2 = candles[i];
+    for (const o of detectOrderBlocksWithEdge(candles, label, false, obMinimum(instrument, label))) {
+      const i = idx.get(o.startTime);
       // Schluss der Folgekerze statt Uhrzeit + 2 Kerzen: übers Wochenende (30.01. 19:00 → 01.02.) kam die Zone sonst zu früh.
       out.push({ tf, dir: o.dir, startTime: o.startTime, knownAt: candles[i + 1].time + BAR_SEC[tf],
-        top: o.dir > 0 ? c1.high : c2.high, bottom: o.dir > 0 ? c2.low : c1.low });
+        top: o.top, bottom: o.bottom, ...(o.edge ? { kante: o.edge } : {}) });
     }
   }
   return out;
@@ -74,11 +75,16 @@ function findDrehungen(level, parent, zones) {
     const d = DIR[e.richtung];
     const ext = e.ext;
     const bis = firstAfter(cs, e.zeit - 1) - 1; // letzte Kerze vor dem CHoCH
-    // Zone gilt, solange zwischen ihrem Bekanntwerden und dem CHoCH kein Schluss jenseits der Zone liegt.
-    const zone = zones.find(z => z.dir === d && z.knownAt <= ext.zeit
-      && (d < 0 ? ext.preis >= z.bottom : ext.preis <= z.top)
-      && !((x => x !== undefined && (d < 0 ? x > z.top : x < z.bottom))(
-        (d < 0 ? maxClose : minClose)(firstAfter(cs, z.knownAt - level.sec), bis))));
+    // Zone gilt, solange zwischen ihrem Bekanntwerden und dem CHoCH kein Schluss jenseits der Zone liegt; vor dem Gültigkeitsbeginn
+    // der Kante zählt die ursprüngliche Geometrie, danach die Kante.
+    const schlussJenseits = (z, von, b) => (x => x !== undefined && (d < 0 ? x > z.top : x < z.bottom))((d < 0 ? maxClose : minClose)(von, b));
+    const gebrochen = z => {
+      const von = firstAfter(cs, z.knownAt - level.sec);
+      if (!z.kante) return schlussJenseits(z, von, bis);
+      const ab = Math.max(von, firstAfter(cs, z.kante.knownAt - 1));
+      return schlussJenseits(z, von, Math.min(bis, ab - 1)) || schlussJenseits(zoneZu(z, Infinity), ab, bis);
+    };
+    const zone = zones.find(z => z.dir === d && z.knownAt <= ext.zeit && (d < 0 ? ext.preis >= z.bottom : ext.preis <= z.top) && !gebrochen(z));
     let ls = null;
     if (!zone && parent) {
       const typ = d < 0 ? 'high' : 'low';
@@ -91,7 +97,7 @@ function findDrehungen(level, parent, zones) {
     }
     if (zone || ls) {
       out.push({ typ: 'drehung', zeit: e.zeit, knownAt: e.knownAt, richtung: e.richtung, preis: e.preis,
-        poi: zone ? { art: 'zone', tf: zone.tf, bottom: zone.bottom, top: zone.top } : { art: 'ls', zeit: ls.zeit, preis: ls.preis } });
+        poi: zone ? (({ tf, bottom, top }) => ({ art: 'zone', tf, bottom, top }))(zoneZu(zone, e.zeit)) : { art: 'ls', zeit: ls.zeit, preis: ls.preis } });
     }
   }
   return out;

@@ -8,7 +8,7 @@ import { h4Targets } from '../src/structure2/h4Targets.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
-import { zonenMitKante, zoneZu } from '../src/structure2/zoneEdge.js';
+import { zoneZu } from '../src/structure2/zoneEdge.js';
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../src/orderBlockDetection.js';
 import { closedReplayEvaluationTime } from '../src/tradeSetupChecklistTimeBasis.js';
 
@@ -18,11 +18,12 @@ const B = s => Date.parse(s) / 1000;
 const SESSIONS = [[0, 420, [1, 2, 3, 4, 5]], [630, 780, [1, 2, 3, 4, 5]], [840, 1320, [1, 2, 3, 4, 5]], [1380, 4260, [5]]]
   .map(([fromMinutes, toMinutes, days]) => ({ fromMinutes, toMinutes, days, highLowRelevant: true, ignoreLiquidity: false }));
 const offset = sec => berlinOffsetMinutes(sec * 1000);
-const chainOf = rows => analyzeChain({ instrument: 'GBPUSD', '4h': rows }, { chain: ['4H'] });
+const markiert = rows => htfObCandles(markIgnoredCandles(rows, SESSIONS, offset), SESSIONS, offset);
+const chainOf = rows => analyzeChain({ instrument: 'GBPUSD', '4h': markiert(rows) }, { chain: ['4H'] });
 // alle: mit Kerzen nach asOf in der Kette (Vorgriff-Probe), sonst nur geschlossene wie im Replay.
 const analyse = (asOf, alle = false) => {
   const zu = g.filter(c => c.time + 14400 <= asOf);
-  return h4Analyse(chainOf(alle ? g : zu), { asOf, chartKerzen: htfObCandles(markIgnoredCandles(zu, SESSIONS, offset), SESSIONS, offset) });
+  return h4Analyse(chainOf(alle ? g : zu), { asOf });
 };
 const werte = a => Object.fromEntries(a.targets.map(t => [`${t.seite}-${t.art}`, t.preis]));
 const nahe = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, expect.closeTo(v, 6)]));
@@ -78,8 +79,7 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
   }
 
   it('Short-OB 18.02. 15:00: Bruch erst mit dem Hoch über der Chart-Oberkante 1,35815, am 14.04. 11:00', () => {
-    const markiert = htfObCandles(markIgnoredCandles(g, SESSIONS, offset), SESSIONS, offset);
-    const [z] = zonenMitKante(chainOf(g).zones.filter(x => x.tf === '4H' && x.startTime === B('2026-02-18T15:00+01:00')), markiert);
+    const z = chainOf(g).zones.find(x => x.tf === '4H' && x.startTime === B('2026-02-18T15:00+01:00'));
     const ab = g.filter(c => c.time >= z.knownAt);
     expect(ab.find(c => candleTouchesOrderBlock(c, zoneZu(z, c.time))).time).toBe(B('2026-02-25T15:00+01:00'));
     expect(ab.find(c => candleInvalidatesOrderBlock(c, zoneZu(z, c.time))).time).toBe(B('2026-04-14T11:00+02:00'));
