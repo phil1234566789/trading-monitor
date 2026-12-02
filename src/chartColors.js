@@ -46,10 +46,9 @@ export const DEFAULT_CHART_COLORS = {
   // an derselben Kerze unterscheidbar bleiben.
   structurePivot4hHigh: { hex: "#ffa726", alpha: 0.95 },
   structurePivot4hLow: { hex: "#29b6f6", alpha: 0.95 },
-  // H4 Analyse: retestete OBs, gesweepte 4H-Pivots und die zwei Ziele.
+  // H4 Analyse: retestete OBs und gesweepte 4H-Pivots.
   h4AnalyseOb: { hex: "#ff7043", alpha: 0.9 },
   h4AnalyseSweep: { hex: "#ffd54f", alpha: 0.95 },
-  h4AnalyseZiel: { hex: "#66bb6a", alpha: 0.95 },
   h4AnalyseChoch: { hex: "#ffa726", alpha: 0.95 },
   // Targets und POIs rechts der letzten Kerze.
   h4AnalyseLong: { hex: "#66bb6a", alpha: 0.95 },

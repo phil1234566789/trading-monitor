@@ -1,5 +1,5 @@
 // „H4 Analyse“: auf der 4H-Ebene von Struktur 2.0 as-of alle gültigen 4H-LS, der Retest eines 4H-OB in Trendrichtung, der
-// Sweep eines 4H-Pivots beim Retest, der folgende 1H-OB-Retest und die nächsten zwei Ziele.
+// Sweep eines 4H-Pivots beim Retest, der folgende 1H-OB-Retest und die nächsten Targets/POIs (h4Targets.js).
 // OBs = Zonen der Kette (detectZones), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
 import { phaseAt } from './chain.js';
@@ -120,7 +120,7 @@ export function h4Analyse(chain, { asOf, chartObs = [] }) {
   const ranges = trendRanges(L, asOf);
   const c4 = geschlossen(L, asOf);
   const ls = alleLs(L, c4, asOf);
-  if (!trend) return { trend: null, ls, ob4H: null, sweep: null, ob1H: null, ziele: [], targets: [], protected: prot, ranges };
+  if (!trend) return { trend: null, ls, ob4H: null, sweep: null, ob1H: null, targets: [], protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
   const piv = zigzag(L, { asOf });
@@ -145,12 +145,10 @@ export function h4Analyse(chain, { asOf, chartObs = [] }) {
   }
 
   const kurs = c4.at(-1)?.close;
-  const ziele = piv.filter(p => p.typ === (d < 0 ? 'low' : 'high') && (d < 0 ? p.preis < kurs : p.preis > kurs) && ungetroffen(p, c4))
-    .sort((a, b) => (a.preis - b.preis) * d).slice(0, 2);
   // Zonen von vor den Kerzen der Ebene fehlt die Touch-Historie. LQ-Level: gültig, als käme der Sweep jetzt (Stand asOf, kein Vorgriff).
   const frei = zonen('4H').filter(z => z.knownAt > c4[0]?.time
     && !c4.some(c => c.time >= z.knownAt && (candleTouchesOrderBlock(c, z) || candleInvalidatesOrderBlock(c, z))));
   const targets = h4Targets({ trend, kurs, zonen: frei, chartObs, range: ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null,
     protectedLevel: prot.at(-1), lqLevel: piv.filter(p => p.typ === (d > 0 ? 'low' : 'high') && ungetroffen(p, c4) && lsGueltig(L, p, trend, asOf, asOf)) });
-  return { trend, ls, ob4H, sweep, ob1H, ziele, targets, protected: prot, ranges };
+  return { trend, ls, ob4H, sweep, ob1H, targets, protected: prot, ranges };
 }

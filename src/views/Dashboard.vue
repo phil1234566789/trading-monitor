@@ -305,7 +305,7 @@ const emaDisabled = computed(() => currentBar.value !== "5m");
 const showRsi = useLocalStorageRef("showRsi", false);
 // Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
 const showStructure2 = useLocalStorageRef("showStructure2", false);
-// H4 Analyse: 4H-OB-Retest, Sweep, 1H-OB-Retest und Ziele auf der 4H-Ebene von Struktur 2.0 (h4Analyse.js).
+// H4 Analyse: 4H-OB-Retest, Sweep, 1H-OB-Retest und Targets/POIs auf der 4H-Ebene von Struktur 2.0 (h4Analyse.js).
 const showH4Analyse = useLocalStorageRef("showH4Analyse", false);
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
 // RSI-Pane selbst, deshalb disabled statt wirkungslos anklickbar, wenn showRsi aus ist (Muster

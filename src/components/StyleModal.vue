@@ -52,7 +52,6 @@ const GROUPS = [
       { key: "structurePivot4hLow", label: "4H-Pivot (Low)" },
       { key: "h4AnalyseOb", label: "H4 Analyse: OB-Retest" },
       { key: "h4AnalyseSweep", label: "H4 Analyse: Sweep" },
-      { key: "h4AnalyseZiel", label: "H4 Analyse: Ziel" },
       { key: "h4AnalyseChoch", label: "H4 Analyse: Protected, CHoCH und Trend-Range" },
       { key: "h4AnalyseLong", label: "H4 Analyse: Long-Target und Long-POI" },
       { key: "h4AnalyseShort", label: "H4 Analyse: Short-Target und Short-POI" },

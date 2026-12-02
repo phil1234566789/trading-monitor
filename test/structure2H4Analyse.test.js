@@ -1,6 +1,6 @@
 // Spezifikation „H4 Analyse“ an Philips XAU-Fall März 2026 (Zeiten Berlin, MEZ +01:00). Nie aufweichen.
 // 4H ↓ ab dem HH 02.03.; 10.03. 14:00 Retest des bärischen 4H-OB 03.03. 11:00 und Sweep des 4H-Hochs
-// 04.03. 11:00; 10.03. 16:00 Retest des bärischen 1H-OB 03.03. 12:00; Ziele die 4H-Tiefs 09.03. 02:00 und 03.03. 15:00.
+// 04.03. 11:00; 10.03. 16:00 Retest des bärischen 1H-OB 03.03. 12:00.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse, phaseAt } from '../src/structure2/structure2.js';
@@ -149,15 +149,6 @@ describe('H4 Analyse XAU 10.03.2026', () => {
     const asOf = B('2026-03-10T22:00+01:00');
     const a = h4Analyse(chainAt(asOf), { asOf });
     expect(a.sweep.zurueck).toBe(B('2026-03-10T18:00+01:00'));
-  });
-
-  it('Ziele: die nächsten zwei ungetroffenen 4H-Tiefs 09.03. 02:00 (5.014,70) und 03.03. 15:00 (4.995,96)', () => {
-    const asOf = B('2026-03-10T22:00+01:00');
-    const a = h4Analyse(chainAt(asOf), { asOf });
-    expect(a.ziele).toEqual([
-      { typ: 'low', zeit: B('2026-03-09T02:00+01:00'), preis: 5014.7 },
-      { typ: 'low', zeit: B('2026-03-03T15:00+01:00'), preis: 4995.96 },
-    ]);
   });
 });
 
