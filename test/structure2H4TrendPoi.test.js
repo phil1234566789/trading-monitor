@@ -72,9 +72,10 @@ describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
     });
   }
 
-  it('Replay 06.03. 15:00: die Retest-Box ist ein anderer OB (03.03. 03:00), beide Boxen stehen nebeneinander', () => {
+  // Seit dem Retest-Lebenslauf je OB (Philip „Ja, ausliefern“, weitergereicht) ist 03.03. 03:00 hier verbraucht (Retest 04.03. 11:00).
+  it('Replay 06.03. 15:00: keine Retest-Box mehr, die POI-Box 01.03. 19:00 bleibt', () => {
     const asOf = bisSchluss('2026-03-06T15:00'), out = zeichne(analyse(asOf), asOf);
-    expect(boxen(out, '4H-OB Retest').map(p => p._zone.startTime)).toEqual([B('2026-03-03T03:00')]);
+    expect(boxen(out, '4H-OB Retest').map(p => p._zone.startTime)).toEqual([]);
     expect(boxen(out, 'Short-POI').map(p => p._zone.startTime)).toEqual([B('2026-03-01T19:00')]);
   });
 
@@ -83,7 +84,7 @@ describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
     expect(linien(out).some(([l]) => l.includes('POI'))).toBe(false);
     expect(out.filter(p => p._zone?.startTime === start).map(p => p._options.label)).toEqual(['Short-POI · 4H-OB Retest']);
     expect(out.find(p => p._zone?.startTime === start)._zone.endTime).toBe(B('2026-02-10T15:00') + 11 * 14400);
-    expect(analyse(asOf).ob4H).toMatchObject({ startTime: start, retestZeit: B('2026-02-10T15:00'), bottom: nahe(1.36943), top: nahe(1.37287) });
+    expect(analyse(asOf).ob4H).toMatchObject({ startTime: start, retestZeit: B('2026-02-09T19:00'), bottom: nahe(1.36943), top: nahe(1.37287) }); // erste Berührung (Retest-Lebenslauf)
   });
 });
 

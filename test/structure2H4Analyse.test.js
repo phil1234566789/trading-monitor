@@ -154,11 +154,21 @@ describe('H4 Analyse XAU 10.03.2026', () => {
     expect(a.ob1H).toMatchObject({ ...OB1, retestZeit: B('2026-03-10T16:00+01:00') });
   });
 
-  // Der Preis steckt seit 01:00 im 1H-OB, der 4H-Retest beginnt 03:00: die laufende Berührung zählt ab dem 4H-Retest als 1H-Retest.
-  it('Replay 26.02. 03:00: 1H-Retest des OB 25.02. 21:00 (5.191,23–5.206,37), obwohl die Berührung vor dem 4H-Retest begann', () => {
+  // Werte seit dem Retest-Lebenslauf je OB (Philip „Ja, ausliefern“, weitergereicht): die erste Berührung des 4H-OB war 25.02. 03:00, die vom
+  // 26.02. 03:00 zählt nicht mehr als Beginn.
+  it('Replay 26.02. 03:00: 4H-Retest 25.02. 03:00 (OB 23.02. 23:00), 1H-Retest 24.02. 02:00 (5.217,37–5.223,70)', () => {
     const asOf = B('2026-02-26T07:00+01:00'), a = h4Analyse(chainAt(asOf), { asOf });
-    expect(a.ob4H.retestZeit).toBe(B('2026-02-26T03:00+01:00'));
-    expect(a.ob1H).toMatchObject({ startTime: B('2026-02-25T21:00+01:00'), bottom: 5191.23, top: 5206.37, retestZeit: B('2026-02-26T03:00+01:00') });
+    expect(a.ob4H).toMatchObject({ startTime: B('2026-02-23T23:00+01:00'), bottom: 5200.86, top: 5249.29, retestZeit: B('2026-02-25T03:00+01:00') });
+    expect(a.ob1H).toMatchObject({ startTime: B('2026-02-24T02:00+01:00'), bottom: 5217.37, top: 5223.7, retestZeit: B('2026-02-25T18:00+01:00') });
+  });
+
+  // R9 gilt weiter: eine vor dem 4H-Retest begonnene, bei ihm noch laufende Berührung zählt ab dem 4H-Retest als 1H-Retest.
+  it('Replay 10.03. 02:00: 1H-Retest des OB 03.03. 15:00 ab dem 4H-Retest 02:00, obwohl der Preis schon seit 01:00 im OB steckt', () => {
+    const asOf = B('2026-03-10T06:00+01:00'), a = h4Analyse(chainAt(asOf), { asOf });
+    expect(a.ob4H.retestZeit).toBe(B('2026-03-10T02:00+01:00'));
+    expect(a.ob1H).toMatchObject({ startTime: B('2026-03-03T15:00+01:00'), bottom: 5127.1, top: 5224.69, retestZeit: B('2026-03-10T02:00+01:00') });
+    const davor = d['1h'].find(c => c.time === B('2026-03-10T01:00+01:00'));
+    expect(davor.high >= a.ob1H.bottom && davor.low <= a.ob1H.top).toBe(true);
   });
 
   it('10.03. 22:00: Rückkehr unter das gesweepte Hoch mit der 4H-Kerze 18:00 (Schluss 5.190,59)', () => {
