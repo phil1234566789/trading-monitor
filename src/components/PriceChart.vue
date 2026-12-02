@@ -532,7 +532,7 @@ const {
   liquidityMetadata,
   liquidityEarliestTime,
   liquidityPrimitives,
-  chartObjectPinSources,
+  chartObjectPinSources: liquidityPinSources,
   getCurrentLiquidityLevels,
   create: createLiquidity,
   dispose: disposeLiquidity,
@@ -1500,6 +1500,7 @@ function refreshLiquidityInternal() {
 // Registry-Pins: Halo auf den gezeichneten Primitives kippen, fehlende aus dem Snapshot zeichnen. Nach jedem
 // Liquiditäts-Refresh (neue Primitives) und bei Pin-Änderung; Hover kippt nur die Optionen (applyChartObjectHover).
 const pinnedChartObjectDrawing = usePriceChartPinnedChartObjects();
+const chartObjectPinSources = [...liquidityPinSources, ...priceChartStructure2.pinSources];
 const pinnedChartObjectIds = computed(() => new Set(props.pinnedChartObjects.map((o) => o.id)));
 function chartObjectHighlightCtx() {
   return { symbol: props.symbol, currentBar: props.currentBar };
@@ -1769,7 +1770,7 @@ function findClickedDivergence(param) {
 // Registry-Objekte (chartObjectRegistry.js) in jeder TSC-Rolle, vor den FK-Arten geprüft: DOB-Boxen liegen auf M5-OB-Zonen und
 // würden sonst immer als einzelner OB treffen. Enger Radius wie bei LQ-Linien. DOB läuft nur hier über die Registry, im
 // Pin-Menü bleibt kind='double_order_block'.
-const chartObjectRoleSources=[...chartObjectPinSources,{type:'double_order_block',
+const chartObjectRoleSources=[...chartObjectPinSources.filter(s=>s.rolle!==false),{type:'double_order_block',
   candidates:(x,y,radius)=>doubleOrderBlocks.pinCandidates(x,y,radius).map(c=>({obj:c.dobContext,distance:c.distance})),
   has:(x,y,radius)=>doubleOrderBlocks.hasPinCandidate(x,y,radius)}];
 function findClickedChartObject(point) {
@@ -1872,6 +1873,7 @@ function refreshStructure2Internal() {
     show: props.showStructure2, showH4: props.showH4Analyse, symbol: props.symbol, candles: clipReplay(allCandles),
     barSeconds: barSecondsFor(props.currentBar), asOf,
   });
+  refreshPinnedChartObjects(); // neue Primitives der H4 Analyse
   updateLowerPanesPx();
 }
 

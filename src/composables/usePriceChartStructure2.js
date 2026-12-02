@@ -9,6 +9,7 @@ import { buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../structure2/
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 import { renderH4Analyse } from "../h4AnalyseRendering.js";
+import { createH4PinListen, h4PinQuellen } from "../h4AnalysePins.js";
 import { detectOrderBlocks } from "../orderBlockDetection.js";
 import { obMinimum } from "../instrumentConfig.js";
 import { markHtfObCandles } from "../ignoredCandles.js";
@@ -20,11 +21,11 @@ const PIVOT_4H_MAX_BAR_SEC = 14400;
 
 export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
-  const pivotPrimitives = [], h4State = { primitives: [] };
+  const pivotPrimitives = [], h4State = { primitives: [], pins: createH4PinListen() };
   let chainKey = null, chain = null, loading = null, onLoaded = null;
 
   function create(chartInstance, rerender, candleSeriesInstance) { chart = chartInstance; onLoaded = rerender; candleSeries = candleSeriesInstance; }
-  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; h4State.primitives = []; }
+  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; h4State.primitives = []; for (const l of Object.values(h4State.pins)) l.length = 0; }
 
   function removePane() {
     if (!series) return;
@@ -92,5 +93,5 @@ export function usePriceChartStructure2() {
     } : null);
   }
 
-  return { create, dispose, refresh };
+  return { create, dispose, refresh, pinSources: h4PinQuellen(h4State.pins) };
 }

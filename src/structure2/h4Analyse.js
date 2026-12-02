@@ -153,7 +153,7 @@ export function h4Analyse(chain, { asOf, chartObs = [], pip = instrumentConfig(c
   const ranges = trendRanges(L, asOf);
   const c4 = geschlossen(L, asOf);
   const ls = alleLs(L, c4, asOf);
-  if (!trend) return { trend: null, ls, ob4H: null, sweep: null, ob1H: null, targets: [], protected: prot, ranges };
+  if (!trend) return { asOf, trend: null, ls, ob4H: null, sweep: null, ob1H: null, targets: [], protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
   const piv = zigzag(L, { asOf });
@@ -186,5 +186,5 @@ export function h4Analyse(chain, { asOf, chartObs = [], pip = instrumentConfig(c
   const targets = h4Targets({ ...targetKontext(L, c4, asOf), trend, kurs, zonen: frei, chartObs, poi: st?.poi ?? null })
     .map(({ ersatz, ...t }) => (t.art === 'target' ? { ...t, wahrscheinlichkeit: wahrscheinlichkeit({ ...t, ersatz }, st?.kraft) }
       : { ...t, gold: st.gold, retestZeit: st.retestZeit, ob: poiBox(st.poi, chartObs) }));
-  return { trend, ls, ob4H, sweep, ob1H, targets, protected: prot, ranges };
+  return { asOf, trend, ls, ob4H, sweep, ob1H, targets, protected: prot, ranges };
 }
