@@ -6,6 +6,8 @@
 // 14.01. 19:00–15.01. 07:00, 21.01. 07:00–22.01. 11:00 (diese drei hat er nicht genannt) und 01.02. 23:00–04.02. 15:00. Zurück = Revert.
 // 92bd1489 (Retest-OB nur aus dem laufenden Trend, Fixture davor in d7ba587b): von Philip am 02.12. freigegeben („Ja, ausliefern“), am Chart
 // NOCH NICHT GEPRÜFT. Geändert sind nur die Boxen 4H-/1H-OB Retest an 153 Ständen.
+// 7fd09a43 (4H-OBs mit Chart-Geometrie, Fixture davor in 648dff19): von Philip am 02.12. freigegeben („Ja, ausliefern“), am Chart
+// NOCH NICHT GEPRÜFT. 77 Stände, 20 Preise: 13.01. 15:00–14.01. 03:00, 19.01. 23:00–20.01. 03:00, 05.02. 15:00–19:00, 08.02. 19:00–09.02. 07:00.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -21,7 +23,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('f9a5d14581ce2dea4ebc7a819dca6de01caa0d697a15ce60671dab56ae62c87c');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('fba7d38aa34c6012b3e4d08c9ac3c3555e3a6729f51d6b0eb9a6389b3718afe9');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
