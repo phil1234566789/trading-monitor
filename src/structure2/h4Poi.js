@@ -2,7 +2,7 @@
 // zeichnen …“). Kerze für Kerze mit Stand an deren Schluss, deshalb ohne Vorgriff. Uptrend, Downtrend gespiegelt: POI der Gegenseite =
 // bärischer OB über dem Kurs, POI der Trend-Seite = bullischer OB darunter, dessen hintere Kante mindestens 0,382 des Trends erreicht
 // (wer die Korrektur kauft, kauft günstig; flachere werden übersprungen). Ein Retest ist Kraft in Richtung des OB: Gegenseite
-// gegen den Trend, Trend-Seite mit dem Trend. Zwei Kräfte in derselben Kerze ergeben keine.
+// gegen den Trend, Trend-Seite mit dem Trend. Entgegengesetzte Kräfte in derselben Kerze ergeben keine.
 // Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
@@ -71,9 +71,8 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext }) {
     if ((gegen.bruch && kraft === wider) || (eigen.bruch && kraft === mit && ausRetest)) kraft = null;
 
     const sweep = x.range?.ende && ls.some(l => l.sweepZeit === k.time && l.typ === (d > 0 ? 'low' : 'high') && fibVon(x.sweepRange ?? x.range, l.preis) >= LQ_TARGET_MIN_FIB);
-    const neueKraft = [sweep && mit, eigen.retest && mit, gegen.retest && wider].filter(Boolean);
-    if (neueKraft.length) {
-      kraft = neueKraft.length === 1 ? neueKraft[0] : null;
+    if (sweep || eigen.retest || gegen.retest) {
+      kraft = !gegen.retest ? mit : sweep || eigen.retest ? null : wider;
       ausRetest = !sweep;
     }
 

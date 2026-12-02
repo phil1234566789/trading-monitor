@@ -135,10 +135,11 @@ describe('H4 Analyse: Kraft durch den Retest auf der Trend-Seite', () => {
     expect(lauf([ruhig, ruhig, retest, [169, 205, 203]], [long])).toBeNull();
     expect(lauf([ruhig, ruhig, retest, [200, 300, 250]], [long])).toBeNull();
   });
-  it('die letzte Kraft gewinnt; beide Seiten oder LS und Retest in derselben Kerze ergeben keine', () => {
+  it('die letzte Kraft gewinnt; entgegengesetzte Kräfte in derselben Kerze ergeben keine, LS und Trend-Retest zeigen in dieselbe Richtung', () => {
     expect(lauf([ruhig, ruhig, retest, ruhig, [200, 221, 203]], [long, short])).toBe('short');
     expect(lauf([ruhig, ruhig, [184, 221, 203]], [long, short])).toBeNull();
-    expect(lauf([ruhig, ruhig, retest], [long], [{ typ: 'low', preis: 185, sweepZeit: 20 }])).toBeNull();
+    expect(lauf([ruhig, ruhig, retest], [long], [{ typ: 'low', preis: 185, sweepZeit: 20 }])).toBe('long');
+    expect(lauf([ruhig, ruhig, [200, 221, 203]], [short], [{ typ: 'low', preis: 185, sweepZeit: 20 }])).toBeNull();
   });
   it('ein OB-Bruch beendet keine Kraft, die aus einem LS kommt', () => {
     expect(lauf([ruhig, ruhig, ruhig, [169, 205, 203]], [long], [{ typ: 'low', preis: 180, sweepZeit: 20 }])).toBe('long');
