@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
+import { poiStand } from '../src/structure2/h4Poi.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
@@ -31,12 +32,12 @@ const linien = out => out.filter(p => p._options.futureBarSeconds).map(p => [p._
 const FAELLE = [
   ['10.03. 05:00', B('2026-03-10T05:00'), '2026-03-01T19:00', 1.34593, 1.34902, null],
   ['06.03. 15:00', bisSchluss('2026-03-06T15:00'), '2026-03-01T19:00', 1.34593, 1.34902, null],
-  ['19.02. 15:00, vor dem Retest', bisSchluss('2026-02-19T15:00'), '2026-02-19T11:00', 1.34844, 1.35069, null],
-  ['20.02. 11:00, Retest: gold', bisSchluss('2026-02-20T11:00'), '2026-02-19T11:00', 1.34844, 1.35069, '2026-02-20T11:00'],
-  ['20.02. 15:00, OB gebrochen: der nächste dahinter', bisSchluss('2026-02-20T15:00'), '2026-02-18T15:00', 1.35515, 1.35815, null],
-  ['25.02. 19:00, gold bleibt', bisSchluss('2026-02-25T19:00'), '2026-02-18T15:00', 1.35515, 1.35815, '2026-02-25T15:00'],
-  ['26.02. 15:00, Target erreicht: der nächste dahinter', bisSchluss('2026-02-26T15:00'), '2026-02-16T23:00', 1.36245, 1.36285, null],
-  ['26.02. 19:00, näherer neuer OB', bisSchluss('2026-02-26T19:00'), '2026-02-26T15:00', 1.35232, 1.35561, null],
+  ['03.03. 23:00, erster Stand mit diesem OB', bisSchluss('2026-03-03T23:00'), '2026-03-01T19:00', 1.34593, 1.34902, null],
+  ['09.02. 15:00, vor dem Retest', bisSchluss('2026-02-09T15:00'), '2026-02-04T15:00', 1.36943, 1.37287, null],
+  ['09.02. 19:00, Retest: gold', bisSchluss('2026-02-09T19:00'), '2026-02-04T15:00', 1.36943, 1.37287, '2026-02-09T19:00'],
+  ['10.02. 15:00, gold, zweite Berührung', bisSchluss('2026-02-10T15:00'), '2026-02-04T15:00', 1.36943, 1.37287, '2026-02-10T15:00'],
+  ['11.02. 11:00, OB gebrochen: der nächste dahinter', bisSchluss('2026-02-11T11:00'), '2026-01-29T23:00', 1.37876, 1.38142, null],
+  ['06.02. 07:00, näherer OB', bisSchluss('2026-02-06T07:00'), '2026-02-05T03:00', 1.36392, 1.36473, null],
 ];
 
 describe('H4 Analyse: Short-POI im Downtrend, gespiegelt Long-POI im Uptrend', () => {
@@ -75,10 +76,40 @@ describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
     expect(boxen(out, 'POI-OB').map(p => p._zone.startTime)).toEqual([B('2026-03-01T19:00')]);
   });
 
-  it('Replay 25.02. 19:00: Target und POI liegen auseinander, zwei Linien; derselbe OB wie der 4H-Retest, nur dessen Box', () => {
-    const asOf = bisSchluss('2026-02-25T19:00'), out = zeichne(analyse(asOf), asOf), start = B('2026-02-18T15:00');
+  it('Replay 10.02. 15:00: Target und POI liegen auseinander, zwei Linien; derselbe OB wie der 4H-Retest, nur dessen Box', () => {
+    const asOf = bisSchluss('2026-02-10T15:00'), out = zeichne(analyse(asOf), asOf), start = B('2026-02-04T15:00');
     expect(linien(out).map(([l]) => l)).toContain('Short-POI');
     expect(linien(out).some(([l]) => l.includes(' · '))).toBe(false);
     expect(out.filter(p => p._zone?.startTime === start).map(p => p._options.label)).toEqual(['4H-OB Retest']);
+  });
+});
+
+// Ein Trend-OB zählt nur, wenn seine hintere Kante Fib 0,382 des Trends erreicht („weil die käufer ja nur kaufen, wenns günstig ist“).
+describe('H4 Analyse: flache OBs der Trend-Seite sind weder POI noch Verteidigung', () => {
+  // Uptrend 1,33199–1,38684: Long-OB 27.01. 11:00 (Hinterkante Fib 0,339) und 27.01. 15:00 (0,251).
+  const flach = [B('2026-01-27T11:00'), B('2026-01-27T15:00')];
+  for (const replay of ['2026-01-29T07:00', '2026-01-29T15:00', '2026-01-30T03:00', '2026-01-30T07:00', '2026-01-30T15:00', '2026-01-30T19:00']) {
+    it(`Replay ${replay}: kein POI und keine POI-Box, der nächste tiefe OB ist 23.01. 15:00`, () => {
+      const asOf = bisSchluss(replay), a = analyse(asOf);
+      expect(a.trend).toBe('up');
+      expect(a.trendPoi.ob.startTime).toBe(B('2026-01-23T15:00'));
+      expect(boxen(zeichne(a, asOf), 'POI-OB').some(p => flach.includes(p._zone.startTime))).toBe(false);
+      expect(analyse(asOf, gespiegelt).trendPoi.ob.startTime).toBe(B('2026-01-23T15:00'));
+    });
+  }
+
+  it('die flachen OBs bleiben Target: 29.01. 07:00 Short-Target 1,37481', () => {
+    expect(analyse(bisSchluss('2026-01-29T07:00')).targets.find(t => t.seite === 'short' && t.art === 'target').preis).toBeCloseTo(1.37481, 6);
+  });
+
+  it('genau 0,382 an der hinteren Kante zählt, knapp darüber nicht; nach erreichtem Target rückt der nächste dahinter nach', () => {
+    const sec = 10, kontext = () => ({ range: { start: { preis: 0 }, ende: { preis: 300 } }, protectedLevel: { preis: 50 }, lqLevel: [] });
+    const ob = (bottom, top) => ({ dir: 1, bottom, top, knownAt: 5, startTime: 1 });
+    const lauf = (rows, zonen) => poiStand({ candles: rows.map(([low, high, close], i) => ({ time: i * sec, low, high, close, open: close })), sec, zonen, ls: [], pip: 1, trendAt: () => 'up', kontext }).trendPoi;
+    const ruhig = [200, 205, 203], a = ob(185.4, 195), b = ob(170, 180);
+    expect(lauf([ruhig, ruhig], [a, b])).toMatchObject({ poi: a, gold: false });
+    expect(lauf([ruhig, ruhig], [ob(185.5, 195), b])).toMatchObject({ poi: b });
+    expect(lauf([ruhig, ruhig, [194, 205, 203]], [a, b])).toMatchObject({ poi: a, gold: true });
+    expect(lauf([ruhig, ruhig, [194, 205, 203], [200, 300, 250]], [a, b])).toMatchObject({ poi: b, gold: false });
   });
 });

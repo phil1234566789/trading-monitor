@@ -1,11 +1,12 @@
 // H4 Analyse: POI-Zonen beider Seiten, Retest und Kraft im Verlauf des laufenden 4H-Trends (Brain-Task „H4 Analyse: POI-Kraftquellen
 // zeichnen …“). Kerze für Kerze mit Stand an deren Schluss, deshalb ohne Vorgriff. Uptrend, Downtrend gespiegelt: POI der Gegenseite =
-// bärischer OB über dem Kurs, POI der Trend-Seite = bullischer OB darunter. Kraft gibt nur die Gegenseite.
+// bärischer OB über dem Kurs, POI der Trend-Seite = bullischer OB darunter, dessen hintere Kante mindestens 0,382 des Trends erreicht
+// (wer die Korrektur kauft, kauft günstig; flachere werden übersprungen). Kraft gibt nur die Gegenseite.
 // Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
 import { zoneZu } from './zoneEdge.js';
-import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneVorne } from './h4Targets.js';
+import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneHinten, zoneVorne } from './h4Targets.js';
 
 // Nur für den POI-Retest (Philip, GBP 30.01. 11:00: 0,3 Pips vor der Kante zählt als angetestet); jede andere Berührung bleibt exakt.
 export const POI_RETEST_TOLERANZ_PIPS = 1;
@@ -63,10 +64,11 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext }) {
 
     const frei = z.filter(x => x.zone.knownAt <= t && x.weg > k.time).map(x => x.zone);
     gegen = schritt(gegen, -d, k, frei, widerErreicht);
-    eigen = schritt(eigen, d, k, frei, mitErreicht);
+    const x = kontext(t, k);
+    const tief = zone => !!x.range?.ende && fibVon(x.range, zoneHinten(zoneZu(zone, k.time))) >= LQ_TARGET_MIN_FIB;
+    eigen = schritt(eigen, d, k, frei.filter(tief), mitErreicht);
     if (gegen.bruch && kraft === wider) kraft = null;
 
-    const x = kontext(t, k);
     const sweep = x.range?.ende && ls.some(l => l.sweepZeit === k.time && l.typ === (d > 0 ? 'low' : 'high') && fibVon(x.sweepRange ?? x.range, l.preis) >= LQ_TARGET_MIN_FIB);
     if (sweep && gegen.retest) kraft = null;
     else if (sweep) kraft = mit;

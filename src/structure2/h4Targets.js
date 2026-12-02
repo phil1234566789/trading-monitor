@@ -10,13 +10,13 @@
 export const LQ_TARGET_MIN_FIB = 0.382;
 
 export const zoneVorne = z => (z.dir > 0 ? z.top : z.bottom);
+export const zoneHinten = z => (z.dir > 0 ? z.bottom : z.top);
 export const fibVon = (range, preis) => (range.ende.preis - preis) / (range.ende.preis - range.start.preis);
 
 // zonen: ungetouchte 4H-OBs; poi: POI-Zone (undefined = nächste Gegen-Zone); lqLevel: ungetroffene gültige Pivots gegen den Trend.
 export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, poi, protectedErreicht = false, korrekturTief = null }) {
   const d = trend === 'up' ? 1 : -1;
   const vorne = zoneVorne;
-  const hinten = z => (z.dir > 0 ? z.bottom : z.top);
   const naechste = dir => zonen.filter(z => z.dir === dir && (vorne(z) - kurs) * dir < 0)
     .reduce((a, z) => (!a || (vorne(z) - vorne(a)) * dir > 0 ? z : a), null);
   const extrem = range?.ende;
@@ -24,7 +24,7 @@ export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, 
   const gegen = poi === undefined ? naechste(-d) : poi, eigene = naechste(d);
   const mit = d > 0 ? 'long' : 'short', wider = d > 0 ? 'short' : 'long';
   const out = [];
-  if (gegen) out.push({ art: 'target', seite: mit, preis: hinten(gegen) }, { art: 'poi', seite: wider, preis: vorne(gegen) });
+  if (gegen) out.push({ art: 'target', seite: mit, preis: zoneHinten(gegen) }, { art: 'poi', seite: wider, preis: vorne(gegen) });
   else if (extrem && (extrem.preis - kurs) * d > 0) out.push({ art: 'target', seite: mit, preis: extrem.preis });
 
   const lq = extrem ? lqLevel.filter(p => fibVon(range, p.preis) >= LQ_TARGET_MIN_FIB) : [];
