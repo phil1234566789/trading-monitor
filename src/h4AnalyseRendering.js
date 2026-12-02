@@ -1,5 +1,5 @@
 // Zeichnung „H4 Analyse“ (src/structure2/h4Analyse.js): retestete 4H-/1H-OBs als Box bis zum Retest,
-// jeder gültige 4H-LS als Strecke vom Pivot bis zur Sweep-Kerze, jedes Protected Pivot bis es nachrückt („Protected“) oder bricht („CHoCH“). Targets und POIs rechts der letzten Kerze, der POI-OB als Box (gold nach dem Retest). Ersetzt bei jedem Aufruf die vorige Zeichnung.
+// je Seite der jüngste gültige 4H-LS als Strecke vom Pivot bis zur Sweep-Kerze, jedes Protected Pivot bis es nachrückt („Protected“) oder bricht („CHoCH“). Targets und POIs rechts der letzten Kerze, der POI-OB als Box (gold nach dem Retest). Ersetzt bei jedem Aufruf die vorige Zeichnung.
 import { OrderBlockPrimitive } from "./orderBlocks.js";
 import { LiquidityLinePrimitive } from "./liquidity.js";
 import { cssColor, cssColorScaled } from "./chartColors.js";
@@ -14,6 +14,14 @@ const TARGET_STIL = {
   neutral: { lineWidth: 2, text: l => l },
   unwahrscheinlich: { lineWidth: 1, text: l => `(${l})` },
 };
+
+// Höchstens ein bärischer (gesweeptes Hoch) und ein bullischer LS (gesweeptes Tief), jeweils der mit dem jüngsten Sweep, auf derselben
+// Kerze das äußerste Level, damit der Chart lesbar bleibt. analyse.ls bleibt vollständig.
+export function gezeichneteLs(ls) {
+  const bester = (typ, weiter) => ls.filter((p) => p.typ === typ)
+    .reduce((a, p) => (!a || p.sweepZeit > a.sweepZeit || (p.sweepZeit === a.sweepZeit && weiter(p.preis, a.preis)) ? p : a), null);
+  return [bester("high", (x, y) => x > y), bester("low", (x, y) => x < y)].filter(Boolean);
+}
 
 export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
   for (const p of state.primitives) series.detachPrimitive(p);
@@ -50,7 +58,7 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
     const { type, ...rest } = pin;
     zeichne(ls, type, { label, dir: p.typ === "high" ? 1 : -1, price: p.preis, from: p.zeit, styleKey, ...rest });
   };
-  for (const p of analyse.ls) strecke(p, p.sweepZeit, "h4AnalyseSweep", "4H-LS", { type: "h4_analyse_ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
+  for (const p of gezeichneteLs(analyse.ls)) strecke(p, p.sweepZeit, "h4AnalyseSweep", "4H-LS", { type: "h4_analyse_ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
   // Start und Extrem je Trend; ein Protected auf dem Trend-Start steckt schon in der Range, sein Bruch steht an deren Label.
   for (const t of analyse.ranges ?? []) {
     const name = t.richtung === "up" ? "Uptrend" : "Downtrend";
