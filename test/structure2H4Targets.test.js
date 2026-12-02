@@ -115,10 +115,12 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
     const a = analyse(B('2026-01-30T07:00+01:00')), letzte = B('2026-01-30T03:00+01:00'), out = [];
     renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, g.filter(c => c.time <= letzte), 14400);
     const t = out.filter(p => p._options.futureBarSeconds);
-    expect(t.map(p => p._options.label)).toEqual(['Long-Target', 'Short-POI', 'Short-Target']);
+    // Long-POI (Trend-Verteidigung 23.01. 15:00) kam mit „Ja, ausliefern“ (02.12.) dazu, die anderen drei sind unverändert.
+    expect(t.map(p => p._options.label)).toEqual(['Long-Target', 'Short-POI', 'Short-Target', 'Long-POI']);
     for (const p of t) expect([p._level.pivotTime, p._level.endTime]).toEqual([letzte + 14400, letzte + 11 * 14400]);
     expect(t[0]._options.color).not.toBe(t[1]._options.color);
     expect(t[1]._options.color).toBe(t[2]._options.color);
+    expect(t[3]._options.color).toBe(t[0]._options.color);
   });
 
   it('Wochenende: OB 30.01. 19:00 ist erst mit Schluss der Kerze 01.02. 19:00 bekannt (01.02. 23:00)', () => {

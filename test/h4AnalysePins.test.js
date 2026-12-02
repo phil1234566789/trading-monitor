@@ -65,9 +65,10 @@ describe("H4 Analyse pinnen", () => {
 
   it("Pin-Menü: nächstes Objekt zuerst, Filter und Typname greifen", () => {
     const z = zeichne("2026-02-02T15:00");
-    const quellen = z.quellen.map((q) => ({ ...q, primitives: q.primitives.map((p) => ({ h4Pin: p.h4Pin, distanceTo: () => (p.h4Pin.label === "Short-Target" ? 1 : p.h4Pin.label === "POI-OB" ? 5 : 30) })) }));
+    // Das Short-Target liegt hier auf der Kante des Long-POI, gemeinsames Label („Ja, ausliefern“ 02.12., Trend-Verteidigung).
+    const quellen = z.quellen.map((q) => ({ ...q, primitives: q.primitives.map((p) => ({ h4Pin: p.h4Pin, distanceTo: () => (p.h4Pin.label === "Short-Target · Long-POI" ? 1 : p.h4Pin.label === "POI-OB" ? 5 : 30) })) }));
     const kandidaten = findNearbyPinCandidates(0, 0, { ...emptyBag, chartObjectSources: quellen }, ctx);
-    expect(kandidaten.slice(0, 2).map((c) => c.snapshot.label)).toEqual(["Short-Target", "POI-OB"]);
+    expect(kandidaten.slice(0, 2).map((c) => c.snapshot.label)).toEqual(["Short-Target · Long-POI", "POI-OB"]);
     const entry = { kind: "chart_object", chartObject: { type: kandidaten[0].type, key: kandidaten[0].key, instrument: "GBPUSD", timeframe: "4h", snapshot: kandidaten[0].snapshot } };
     expect(pinTypeName(pinTypeKey(entry))).toBe("H4 Analyse: Target/POI");
     expect(filterPins([entry], { instruments: ["GBPUSD"], types: ["chart_object:h4_analyse_target"], from: z.asOf, to: z.asOf })).toEqual([entry]);

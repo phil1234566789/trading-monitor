@@ -60,13 +60,18 @@ describe('H4 POI: Zeichnung', () => {
   };
   const strecken = replay => Object.fromEntries(gezeichnet(replay).filter(p => p._options.futureBarSeconds).map(p => [p._options.label, [p._options.lineWidth, !!p._options.labelBold]]));
 
+  // Seit „Ja, ausliefern“ (02.12., Trend-Verteidigung) steht zusätzlich der POI der Trend-Seite (Long-OB 23.01. 15:00); die Short-Seite ist unverändert.
   it('wahrscheinlich dick und fett, unwahrscheinlich dünn in Klammern, sonst normal', () => {
-    expect(strecken('2026-01-30T03:00')).toEqual({ 'Long-Target': [2, false], 'Short-POI': [2, false], 'Short-Target': [2, false] });
-    expect(strecken('2026-02-02T15:00')).toEqual({ 'Long-Target': [4, true], 'Short-POI': [2, false], '(Short-Target)': [1, false] });
+    expect(strecken('2026-01-30T03:00')).toEqual({ 'Long-Target': [2, false], 'Short-POI': [2, false], 'Short-Target': [2, false], 'Long-POI': [2, false] });
+    expect(strecken('2026-02-02T15:00')).toEqual({ 'Long-Target': [4, true], 'Short-POI': [2, false], '(Short-Target) · Long-POI': [1, false] });
   });
 
   it('POI-OB als eine Box bis zur letzten Kerze, nach dem Retest in anderer Farbe', () => {
-    const box = replay => { const b = gezeichnet(replay).filter(p => p._options.label === 'POI-OB'); expect(b.length).toBe(1); return b[0]; };
+    const box = replay => {
+      const b = gezeichnet(replay).filter(p => p._options.label === 'POI-OB');
+      expect(b.map(p => p._zone.startTime)).toEqual([B('2026-01-30T19:00'), B('2026-01-23T15:00')]);
+      return b[0];
+    };
     const vorher = box('2026-02-01T19:00'), nachher = box('2026-02-02T03:00');
     expect([vorher._zone.startTime, vorher._zone.endTime]).toEqual([B('2026-01-30T19:00'), B('2026-02-01T19:00')]);
     expect(nachher._zone.startTime).toBe(B('2026-01-30T19:00'));
