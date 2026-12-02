@@ -22,6 +22,7 @@ export const HTF_EBENEN = ['4H'];
 export const STRUKTUR_START = {
   XAUUSD: Date.parse('2026-01-28T23:00+01:00') / 1000,
   GBPUSD: Date.parse('2026-01-05T23:00+01:00') / 1000,
+  EURUSD: Date.parse('2026-01-05T11:00+01:00') / 1000,
 };
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 
