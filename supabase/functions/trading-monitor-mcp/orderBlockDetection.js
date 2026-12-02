@@ -103,7 +103,9 @@ export function advanceOrderBlocks(candles,state,from) {
     // markIgnoredCandles in sessionOccurrences.js) hier NICHT einfach weggelassen werden: dann
     // rückten ihre Nachbarn zusammen und die Bewegung über die Lücke hinweg käme als FVG heraus,
     // die es nie gab. Also fällt das ganze Fenster aus, in dem so eine Kerze vorkommt.
-    if (candles[i - 3].ignored || c1.ignored || c2.ignored || cur.ignored) continue;
+    // Das gilt nur für neue OBs: Touch und Bruch bestehender Zonen laufen auf den Folgekerzen weiter, nur die ignorierte Kerze selbst fehlt.
+    if (cur.ignored) continue;
+    const imFenster = candles[i - 3].ignored || c1.ignored || c2.ignored;
     const refPrice = c1.close;
 
     const bullGap = cur.low - c1.high;
@@ -116,7 +118,7 @@ export function advanceOrderBlocks(candles,state,from) {
     const bearRelevant = minGapAbs === 0 ? bearGap > 0
       : minGapAbs != null ? bearGap >= minGapAbs - GAP_EPSILON : bearGapPct >= IRRELEVANT_PCT;
 
-    if (bullRelevant) {
+    if (bullRelevant && !imFenster) {
       for (const z of active[1]) z.active = false;
       active[1] = [];
       // Lower-TF (Bug-Report Philip 2026-07-29: "M5 OB Code noch nicht perfekt ... die Kante, die
@@ -143,7 +145,7 @@ export function advanceOrderBlocks(candles,state,from) {
         endTime: cur.time,
       });
       live.push(zones.at(-1));active[zones.at(-1).dir].push(zones.at(-1));
-    } else if (bearRelevant) {
+    } else if (bearRelevant && !imFenster) {
       for (const z of active[-1]) z.active = false;
       active[-1] = [];
       const edge = isLowerTf ? null : c1EdgeCandidate(candles[i - 3], c1, c2, -1);
