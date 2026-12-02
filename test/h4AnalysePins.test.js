@@ -38,25 +38,32 @@ describe("H4 Analyse pinnen", () => {
 
   it("alle Arten: 4H-/1H-Retest, POI-OB, LS, Trend-Range, Protected/CHoCH, Targets, POI", () => {
     const labels = new Set(["2026-01-30T11:00", "2026-02-02T15:00", "2026-02-09T15:00"].flatMap((r) => alle(zeichne(r)).map((o) => o.obj.label)));
-    for (const l of ["4H-OB Retest", "1H-OB Retest", "POI-OB", "4H-LS", "Uptrend.low", "Uptrend.high", "Protected", "Long-Target", "Short-Target", "Short-POI"]) expect(labels).toContain(l);
+    for (const l of ["4H-OB Retest", "1H-OB Retest", "4H-LS", "Uptrend.low", "Uptrend.high", "Protected", "Long-Target", "Short-Target", "Short-POI"]) expect(labels).toContain(l);
     expect([...labels].some((l) => l === "CHoCH" || l.endsWith("· CHoCH"))).toBe(true);
   });
 
   it("Snapshot trägt Label, Kanten, Zeiten, Richtung, Gold, Wahrscheinlichkeit und asOf", () => {
     const z = zeichne("2026-02-02T03:00");
     const snap = (o) => chartObjectPinCandidates(0, 0, [{ type: o.type, primitives: [{ distanceTo: () => 0 }], objectOf: () => o.obj }], ctx, 1)[0].snapshot;
-    const box = snap(finde(z, "POI-OB"));
-    expect(box).toMatchObject({ label: "POI-OB", dir: -1, startTime: B("2026-01-30T19:00"), retestTime: B("2026-02-01T23:00"), gold: true, asOf: z.asOf, algoVersion: "h4-analyse-v1" });
+    const box = snap(finde(z, "Short-POI"));
+    expect(box).toMatchObject({ label: "Short-POI", dir: -1, startTime: B("2026-01-30T19:00"), retestTime: B("2026-02-01T23:00"), gold: true, asOf: z.asOf, algoVersion: "h4-analyse-v1" });
     expect([box.bottom, box.top, box.price]).toEqual([expect.closeTo(1.36996, 6), expect.closeTo(1.37573, 6), expect.closeTo(1.36996, 6)]);
     expect(snap(finde(z, "Short-Target"))).toMatchObject({ seite: "short", art: "target", dir: -1, wahrscheinlichkeit: "wahrscheinlich", asOf: z.asOf, from: z.asOf, to: null });
-    expect(snap(finde(z, "Short-POI"))).toMatchObject({ art: "poi", gold: true, obStartTime: B("2026-01-30T19:00") });
-    expect(chartObjectLabel("h4_analyse_ob", box, "GBPUSD")).toBe("POI-OB 1,36996–1,37573 (gold)");
+    expect(chartObjectLabel("h4_analyse_ob", box, "GBPUSD")).toBe("Short-POI 1,36996–1,37573 (gold)");
     expect(chartObjectLabel("h4_analyse_target", snap(finde(z, "Short-Target")), "GBPUSD")).toBe("Short-Target 1,36425 (wahrscheinlich)");
+  });
+
+  it("POI nur als Box pinnbar; die Schlüssel der Boxen bleiben wie bei älteren Pins", () => {
+    const z = zeichne("2026-02-02T03:00"), poi = finde(z, "Short-POI");
+    expect([poi.type, poi.obj.key]).toEqual(["h4_analyse_ob", `POI-OB|-1|${B("2026-01-30T19:00")}|${z.asOf}`]);
+    expect(alle(z).filter((o) => o.type === "h4_analyse_target").map((o) => o.obj.art)).toEqual(["target", "target"]);
+    const retest = finde(zeichne("2026-02-10T15:00"), "Short-POI · 4H-OB Retest");
+    expect(retest.obj.key).toBe(`4H-OB Retest|-1|${retest.obj.startTime}|${retest.obj.retestTime}`);
   });
 
   it("derselbe Wert zu verschiedenen Ständen gibt eigene Schlüssel bei Target, POI und POI-OB, LS und Range bleiben gleich", () => {
     const a = zeichne("2026-02-02T23:00"), b = zeichne("2026-02-03T03:00");
-    for (const l of ["Short-POI", "Short-Target", "POI-OB"]) {
+    for (const l of ["Short-POI", "Short-Target"]) {
       expect(finde(a, l).key).not.toBe(finde(b, l).key);
       expect(finde(a, l).obj.price ?? finde(a, l).obj.top).toBe(finde(b, l).obj.price ?? finde(b, l).obj.top);
     }
@@ -65,10 +72,9 @@ describe("H4 Analyse pinnen", () => {
 
   it("Pin-Menü: nächstes Objekt zuerst, Filter und Typname greifen", () => {
     const z = zeichne("2026-02-02T15:00");
-    // Das Short-Target liegt hier auf der Kante des Long-POI, gemeinsames Label („Ja, ausliefern“ 02.12., Trend-Verteidigung).
-    const quellen = z.quellen.map((q) => ({ ...q, primitives: q.primitives.map((p) => ({ h4Pin: p.h4Pin, distanceTo: () => (p.h4Pin.label === "Short-Target · Long-POI" ? 1 : p.h4Pin.label === "POI-OB" ? 5 : 30) })) }));
+    const quellen = z.quellen.map((q) => ({ ...q, primitives: q.primitives.map((p) => ({ h4Pin: p.h4Pin, distanceTo: () => (p.h4Pin.label === "Short-Target" ? 1 : p.h4Pin.label === "Short-POI" ? 5 : 30) })) }));
     const kandidaten = findNearbyPinCandidates(0, 0, { ...emptyBag, chartObjectSources: quellen }, ctx);
-    expect(kandidaten.slice(0, 2).map((c) => c.snapshot.label)).toEqual(["Short-Target · Long-POI", "POI-OB"]);
+    expect(kandidaten.slice(0, 2).map((c) => c.snapshot.label)).toEqual(["Short-Target", "Short-POI"]);
     const entry = { kind: "chart_object", chartObject: { type: kandidaten[0].type, key: kandidaten[0].key, instrument: "GBPUSD", timeframe: "4h", snapshot: kandidaten[0].snapshot } };
     expect(pinTypeName(pinTypeKey(entry))).toBe("H4 Analyse: Target/POI");
     expect(filterPins([entry], { instruments: ["GBPUSD"], types: ["chart_object:h4_analyse_target"], from: z.asOf, to: z.asOf })).toEqual([entry]);
@@ -76,12 +82,12 @@ describe("H4 Analyse pinnen", () => {
   });
 
   it("Halo auf der Box, Neuzeichnen hält die Quellen in-place aktuell", () => {
-    const z = zeichne("2026-02-01T19:00"), box = finde(z, "POI-OB");
+    const z = zeichne("2026-02-01T19:00"), box = finde(z, "Short-POI");
     applyChartObjectHighlights(z.quellen, ctx, new Set([chartObjectId(box.type, box.key)]), null);
     expect(box.p._options).toMatchObject({ inPinContext: true, isSelectedPin: false });
     expect(box.p._options.pinColor).toBeTruthy();
     zeichne("2026-02-04T07:00", z.state);
-    expect(finde(z, "POI-OB").p).not.toBe(box.p);
+    expect(finde(z, "Short-POI").p).not.toBe(box.p);
     expect(alle(z).length).toBe(z.state.primitives.length);
     renderH4Analyse({ attachPrimitive() {}, detachPrimitive() {} }, null, z.state, [], 14400);
     expect(alle(z)).toEqual([]);

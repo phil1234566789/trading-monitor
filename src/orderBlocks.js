@@ -22,6 +22,7 @@ export function orderBlockEndTime(zone, openEnd = Infinity) {
   return zone.touchedTime ?? (zone.touched || zone.invalidated ? zone.endTime : openEnd);
 }
 
+const LABEL_EDGE_MIN_HEIGHT = 28; // px, darunter passen Box-Label und das Label einer Linie auf der Gegenkante nicht beide in die Box
 const PIN_BORDER_INSET = 3; // px, Abstand des Pin-Rahmens nach außen von der normalen Box-Kante
 const PIN_BORDER_LINE_WIDTH = 2.5; // px
 // Auswahl-Rahmen (Chat 2026-08-18, PinPanel.vue-Hover) — weiter außen als der Pin-Rahmen, damit
@@ -109,6 +110,17 @@ class ZoneRenderer {
         const lines = this._options.label.split("\n");
         const lineHeight = 13 * scope.verticalPixelRatio;
         const xEnd = xPos.position + xPos.length - 4 * scope.horizontalPixelRatio;
+        // labelEdge: einzeiliges Label innen an dieser Kante; in flacher Box außen an der Gegenkante, damit es nie auf dem Label einer Linie
+        // liegt, die auf einer der beiden Kanten endet (H4-Target).
+        const edge = this._options.labelEdge, pad = 2 * scope.verticalPixelRatio;
+        if (edge) {
+          const thin = yPos.length < LABEL_EDGE_MIN_HEIGHT * scope.verticalPixelRatio, unten = yPos.position + yPos.length;
+          ctx.font = `${fontSizePx}px sans-serif`;
+          ctx.textAlign = "right";
+          ctx.textBaseline = edge === "top" ? "top" : "bottom";
+          ctx.fillText(lines[0], xEnd, edge === "top" ? (thin ? unten : yPos.position) + pad : (thin ? yPos.position : unten) - pad);
+          return;
+        }
         lines.forEach((line, i) => {
           const y = yPos.position + 2 * scope.verticalPixelRatio + i * lineHeight;
           if (i === 0 && this._options.icon) {

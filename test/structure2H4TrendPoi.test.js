@@ -26,7 +26,7 @@ const zeichne = (a, asOf, rows = g) => {
 };
 const nahe = x => expect.closeTo(x, 6);
 const boxen = (out, label) => out.filter(p => p._zone && p._options.label === label);
-const linien = out => out.filter(p => p._options.futureBarSeconds).map(p => [p._options.label, p._level.price]);
+const linien = out => out.filter(p => p._level && p._options.futureBarSeconds).map(p => [p._options.label, p._level.price]);
 
 // [Name, asOf, OB-Start, unten, oben, Retest-Kerze oder null]
 const FAELLE = [
@@ -59,28 +59,51 @@ describe('H4 Analyse: Short-POI im Downtrend, gespiegelt Long-POI im Uptrend', (
 
 describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
   for (const [name, asOf] of FAELLE.slice(0, 2)) {
-    it(`Replay ${name}: Box 1,34593–1,34902 und gemeinsames Label mit dem Long-Target`, () => {
-      const out = zeichne(analyse(asOf), asOf), box = boxen(out, 'POI-OB').find(p => p._zone.startTime === B('2026-03-01T19:00'));
+    it(`Replay ${name}: Box 1,34593–1,34902 nach rechts verlängert mit Label, Long-Target-Linie mit eigenem Label`, () => {
+      const out = zeichne(analyse(asOf), asOf), [box] = boxen(out, 'Short-POI');
+      expect([box._zone.startTime, box._zone.endTime]).toEqual([B('2026-03-01T19:00'), g.filter(c => c.time < asOf).at(-1).time + 11 * 14400]);
       expect([box._zone.bottom, box._zone.top]).toEqual([nahe(1.34593), nahe(1.34902)]);
-      expect(linien(out).filter(([, preis]) => Math.abs(preis - 1.34593) < 1e-6)).toEqual([['Long-Target · Short-POI', nahe(1.34593)]]);
+      expect(linien(out).filter(([, preis]) => Math.abs(preis - 1.34593) < 1e-6)).toEqual([['Long-Target', nahe(1.34593)]]);
     });
-    it(`Replay ${name}, Kurse gespiegelt: Short-Target · Long-POI`, () => {
+    it(`Replay ${name}, Kurse gespiegelt: Short-Target-Linie und Long-POI-Box`, () => {
       const out = zeichne(analyse(asOf, gespiegelt), asOf, gespiegelt);
-      expect(linien(out).map(([l]) => l)).toContain('Short-Target · Long-POI');
+      expect(linien(out).map(([l]) => l)).toContain('Short-Target');
+      expect(boxen(out, 'Long-POI').length).toBe(1);
     });
   }
 
   it('Replay 06.03. 15:00: die Retest-Box ist ein anderer OB (03.03. 03:00), beide Boxen stehen nebeneinander', () => {
     const asOf = bisSchluss('2026-03-06T15:00'), out = zeichne(analyse(asOf), asOf);
     expect(boxen(out, '4H-OB Retest').map(p => p._zone.startTime)).toEqual([B('2026-03-03T03:00')]);
-    expect(boxen(out, 'POI-OB').map(p => p._zone.startTime)).toEqual([B('2026-03-01T19:00')]);
+    expect(boxen(out, 'Short-POI').map(p => p._zone.startTime)).toEqual([B('2026-03-01T19:00')]);
   });
 
-  it('Replay 10.02. 15:00: Target und POI liegen auseinander, zwei Linien; derselbe OB wie der 4H-Retest, nur dessen Box', () => {
+  it('Replay 10.02. 15:00: derselbe OB wie der 4H-Retest, nur eine goldene Box nach rechts mit beiden Namen; Retest-Zeit und Kanten im Ergebnis gleich', () => {
     const asOf = bisSchluss('2026-02-10T15:00'), out = zeichne(analyse(asOf), asOf), start = B('2026-02-04T15:00');
-    expect(linien(out).map(([l]) => l)).toContain('Short-POI');
-    expect(linien(out).some(([l]) => l.includes(' · '))).toBe(false);
-    expect(out.filter(p => p._zone?.startTime === start).map(p => p._options.label)).toEqual(['4H-OB Retest']);
+    expect(linien(out).some(([l]) => l.includes('POI'))).toBe(false);
+    expect(out.filter(p => p._zone?.startTime === start).map(p => p._options.label)).toEqual(['Short-POI · 4H-OB Retest']);
+    expect(out.find(p => p._zone?.startTime === start)._zone.endTime).toBe(B('2026-02-10T15:00') + 11 * 14400);
+    expect(analyse(asOf).ob4H).toMatchObject({ startTime: start, retestZeit: B('2026-02-10T15:00'), bottom: nahe(1.36943), top: nahe(1.37287) });
+  });
+});
+
+// „long-target und short-poi liegen auf einer linie … die POI-OB länger nach rechts ziehen, damit man das Label lesen kann“
+describe('H4 Analyse: Zeichnung 04.02.', () => {
+  it('15:00: Retest am 4H-OB 30.01. 15:00 ist gold, Short-Target fett', () => {
+    const asOf = bisSchluss('2026-02-04T15:00'), a = analyse(asOf), out = zeichne(a, asOf), [box] = boxen(out, 'Short-POI');
+    expect(a.targets.find(t => t.art === 'poi')).toMatchObject({ gold: true, ob: { startTime: B('2026-01-30T15:00') } });
+    expect(box._zone.startTime).toBe(B('2026-01-30T15:00'));
+    const t = out.find(p => p._level && p._options.label === 'Short-Target');
+    expect([t._options.lineWidth, t._options.labelBold]).toEqual([4, true]);
+  });
+
+  it('19:00: keine POI-Linie; Short-POI-Box nach rechts mit Label, Long-Target mit eigener Linie auf derselben Kante', () => {
+    const asOf = bisSchluss('2026-02-04T19:00'), a = analyse(asOf), out = zeichne(a, asOf), [box] = boxen(out, 'Short-POI');
+    expect(a.trendPoi.preis).toBe(a.targets.find(t => t.seite === 'long' && t.art === 'target').preis);
+    expect(linien(out).some(([l]) => /POI/.test(l))).toBe(false);
+    expect(linien(out).filter(([, p]) => p === a.trendPoi.preis).map(([l]) => l.replace(/[()]/g, ''))).toEqual(['Long-Target']);
+    expect([box._zone.startTime, box._zone.endTime]).toEqual([B('2026-02-04T15:00'), B('2026-02-04T19:00') + 11 * 14400]);
+    expect([box._options.forceLabel, box._options.labelEdge]).toEqual([true, 'top']);
   });
 });
 
@@ -93,7 +116,7 @@ describe('H4 Analyse: flache OBs der Trend-Seite sind weder POI noch Verteidigun
       const asOf = bisSchluss(replay), a = analyse(asOf);
       expect(a.trend).toBe('up');
       expect(a.trendPoi.ob.startTime).toBe(B('2026-01-23T15:00'));
-      expect(boxen(zeichne(a, asOf), 'POI-OB').some(p => flach.includes(p._zone.startTime))).toBe(false);
+      expect(zeichne(a, asOf).filter(p => p._zone && /-POI/.test(p._options.label)).some(p => flach.includes(p._zone.startTime))).toBe(false);
       expect(analyse(asOf, gespiegelt).trendPoi.ob.startTime).toBe(B('2026-01-23T15:00'));
     });
   }
