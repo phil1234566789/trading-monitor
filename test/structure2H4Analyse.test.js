@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse, phaseAt } from '../src/structure2/structure2.js';
+import { trendLiefWeiter } from '../src/structure2/h4Analyse.js';
 import { buildPaneRows } from '../src/structure2/timeline.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026.json', import.meta.url)));
@@ -158,6 +159,22 @@ describe('H4 Analyse XAU 10.03.2026', () => {
   });
 });
 
+// Philip 02.12.: XAU-Hoch 04.03. 11:00 bleibt LS, weil der Trend danach weiterlief (Tiefs 5.108,77 → 5.050,59 → 5.014,70).
+describe('4H-LS: Trend lief nach dem Pivot weiter', () => {
+  const tief = preise => [{ typ: 'high', zeit: 1, preis: 100 }, ...preise.flatMap((preis, i) => [{ typ: 'low', zeit: 2 + 2 * i, preis }, { typ: 'high', zeit: 3 + 2 * i, preis: 95 }])];
+  const spiegel = piv => piv.map(p => ({ typ: p.typ === 'high' ? 'low' : 'high', zeit: p.zeit, preis: -p.preis }));
+  for (const [name, preise, sweep, soll] of [
+    ['tieferes Tief zählt', [90, 89], 20, true],
+    ['gleich tiefes Tief zählt nicht', [90, 90], 20, false],
+    ['höheres Tief zählt nicht', [90, 91], 20, false],
+    ['ein einziges Tief reicht nicht', [90], 20, false],
+    ['tieferes Tief erst auf der Sweep-Kerze zählt nicht', [90, 89], 4, false],
+  ]) {
+    it(`Short: ${name}`, () => expect(trendLiefWeiter(tief(preise), tief(preise)[0], -1, sweep)).toBe(soll));
+    it(`Long gespiegelt: ${name}`, () => { const p = spiegel(tief(preise)); expect(trendLiefWeiter(p, p[0], 1, sweep)).toBe(soll); });
+  }
+});
+
 describe('H4 Analyse: CHoCH-Level-Verlauf', () => {
   // 0,382-Regel (Philip 02.12.): Beim BOS rückt das CHoCH-Level (Protected) auf das extremste Gegen-Pivot seit dem
   // gebrochenen Extrem, wenn es mindestens 0,382 des Trends (Trendstart → Extrem) erreicht, sonst auf das jüngere davor,
@@ -218,7 +235,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
     expect(phaseAt(ch.levels['4H'], B('2026-01-30T12:00+01:00'), { asOf }).richtung).toBe('down');
   });
 
-  // LS nur auf dem Trend-Schenkel (trading/dob-setup.md, „LQ-Level vor dem Range-Extrem“): das Tief liegt nach dem Uptrend.high 27.01. 19:00.
+  // 4H-LS nur, wenn der Trend nach dem Pivot weiterlief (Philip 02.12.): nach dem Tief 28.01. 15:00 nur das Hoch 29.01. 07:00, kein höheres.
   it('Replay 29.01. 19:00: Retest 15:00 holt ein Tief nach dem Uptrend.high, kein 4H-LS', () => {
     const asOf = B('2026-01-29T19:00+01:00');
     const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
