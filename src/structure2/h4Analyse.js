@@ -158,7 +158,10 @@ export function h4Analyse(chain, { asOf, chartObs = [], pip = instrumentConfig(c
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
   const piv = zigzag(L, { asOf });
 
-  const ob4H = letzterRetest(zonen('4H'), c4, d);
+  // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).
+  const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
+  const imTrend = tf => zonen(tf).filter(z => trendRange && z.startTime >= trendRange.start.zeit);
+  const ob4H = letzterRetest(imTrend('4H'), c4, d);
   let sweep = null, ob1H = null;
   if (ob4H) {
     // Sweep = Docht der Retest-Kerze hinter ungetroffene Gegen-Pivots (Liquidity-Sinn „gesweept“).
@@ -174,7 +177,7 @@ export function h4Analyse(chain, { asOf, chartObs = [], pip = instrumentConfig(c
       sweep = { tf: '4H', zeit: k.time, pivots, zurueck };
     }
     const L1 = chain.levels['1H'];
-    if (L1) ob1H = letzterRetest(zonen('1H'), geschlossen(L1, asOf), d, ob4H.retestZeit);
+    if (L1) ob1H = letzterRetest(imTrend('1H'), geschlossen(L1, asOf), d, ob4H.retestZeit);
   }
 
   const kurs = c4.at(-1)?.close;

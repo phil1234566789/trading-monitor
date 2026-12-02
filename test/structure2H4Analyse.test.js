@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { analyzeChain, h4Analyse, phaseAt } from '../src/structure2/structure2.js';
 import { lsGueltig, trendLiefWeiter } from '../src/structure2/h4Analyse.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
+import { analyse, kette, ladeKerzen } from './h4AbnahmeStand.js';
 import { buildPaneRows } from '../src/structure2/timeline.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026.json', import.meta.url)));
@@ -328,5 +329,18 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
     const r = buildPaneRows(ch, { asOf, from: B('2026-03-25T00:00+01:00'), rows: ['4H'] })[0].intervals.map(v => v.phase);
     expect(r).not.toContain('unbestaetigt');
     expect(phaseAt(ch.levels['4H'], B('2026-04-20T12:00+02:00'), { asOf }).richtung).toBe('up');
+  });
+});
+
+// Philip 02.12.: „replay 29.01. 15:00 … dieser komische OB, der von ganz links kommt“ = 1H-OB Retest 1,37317–1,37499 vom 01.07.2025.
+describe('Retest-OB nur aus dem laufenden Trend', () => {
+  it('GBP Replay 29.01. 15:00: keine Box vom 01.07.2025, 4H-Retest des OB 27.01. 15:00 bleibt', () => {
+    const asOf = B('2026-01-29T19:00+01:00'), { a } = analyse(kette(ladeKerzen(), asOf), asOf);
+    expect(a.ob1H).toBeNull();
+    expect(a.ob4H).toMatchObject({ startTime: B('2026-01-27T15:00+01:00'), retestZeit: B('2026-01-29T15:00+01:00') });
+    const start = a.ranges.at(-1).start.zeit;
+    const out = [];
+    renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, [{ time: asOf }]);
+    for (const box of out.filter(p => p._zone)) expect(box._zone.startTime).toBeGreaterThanOrEqual(start);
   });
 });
