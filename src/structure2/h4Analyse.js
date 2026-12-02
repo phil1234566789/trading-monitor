@@ -1,13 +1,13 @@
 // „H4 Analyse“: auf der 4H-Ebene von Struktur 2.0 as-of alle gültigen 4H-LS, der Retest eines 4H-OB in Trendrichtung, der
 // Sweep eines 4H-Pivots beim Retest, der folgende 1H-OB-Retest und die nächsten Targets/POIs (h4Targets.js).
-// OBs = Zonen der Kette (detectZones), 4H mit Chart-Kante (zoneEdge.js), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
+// OBs = Zonen der Kette (detectZones), mit Chart-Kante (zoneEdge.js), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
 import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
 import { firstAfter, schlussZurueck } from './pivots.js';
 import { h4Targets } from './h4Targets.js';
-import { zonenMitKante, zoneZu } from './zoneEdge.js';
+import { zoneZu } from './zoneEdge.js';
 import { poiStand } from './h4Poi.js';
 import { instrumentConfig } from '../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
@@ -140,8 +140,7 @@ function targetKontext(L, candles, t, sweepZeit = t) {
 // Wahrscheinlich ist die Seite der letzten Kraft (h4Poi.js); der Ersatz nach erreichtem Protected bleibt unwahrscheinlich.
 const wahrscheinlichkeit = (t, kraft) => (t.ersatz ? 'unwahrscheinlich' : kraft == null ? 'neutral' : kraft === t.seite ? 'wahrscheinlich' : 'unwahrscheinlich');
 
-// chartKerzen: 4H-Kerzen mit Session-Markierung (htfObCandles), damit Bruch, Touch und Kanten der 4H-OBs der Chart-Geometrie folgen.
-export function h4Analyse(chain, { asOf, chartKerzen = [], pip = instrumentConfig(chain.instrument).pip }) {
+export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument).pip }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: h4Analyse braucht asOf (Sekunden)');
   const L = chain.levels['4H'];
   const trend = phaseAt(L, asOf, { asOf }).richtung;
@@ -152,7 +151,7 @@ export function h4Analyse(chain, { asOf, chartKerzen = [], pip = instrumentConfi
   if (!trend) return { asOf, trend: null, ls, ob4H: null, sweep: null, ob1H: null, targets: [], protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
-  const zonen4H = zonenMitKante(zonen('4H'), chartKerzen);
+  const zonen4H = zonen('4H');
   const piv = zigzag(L, { asOf });
 
   // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).

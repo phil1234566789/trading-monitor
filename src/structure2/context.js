@@ -4,6 +4,7 @@
 // erweitert um nah beieinanderliegende Level (Cluster, target-findung.md) bis zur ferneren Kante.
 import { phaseAt } from './chain.js';
 import { firstAfter } from './pivots.js';
+import { zoneZu } from './zoneEdge.js';
 
 const ZIEL_ZONE_TFS = new Set(['1H', 'M15']);
 // ponytail: Cluster-Abstand 0,5 × ATR der Ebene darüber ist ein Regler, im Handbuch nicht beziffert.
@@ -42,7 +43,7 @@ function zoneZiel(ch, levels, d, ref, price) {
     && (d < 0 ? z.top < price : z.bottom > price)
     && !touched(levels, z.knownAt, ref, c => (d < 0 ? c.low <= z.top : c.high >= z.bottom)));
   if (!zs.length) return null;
-  const z = zs.reduce((a, b) => (d < 0 ? (b.top > a.top ? b : a) : (b.bottom < a.bottom ? b : a)));
+  const z = zoneZu(zs.reduce((a, b) => (d < 0 ? (b.top > a.top ? b : a) : (b.bottom < a.bottom ? b : a))), ref);
   return { preis: d < 0 ? z.top : z.bottom, tf: z.tf, zeit: z.startTime, zone: { tf: z.tf, startTime: z.startTime, bottom: z.bottom, top: z.top } };
 }
 
