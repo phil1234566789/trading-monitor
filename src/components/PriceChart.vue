@@ -1865,9 +1865,12 @@ function updateLowerPanesPx() {
 
 function refreshStructure2Internal() {
   if (!chart) return;
+  // Der Replay zeigt die letzte Kerze komplett, also zählt sie bis zu ihrem Schluss (GBP 4H 01.02. 19:00: OB 30.01. 19:00).
+  const now = Math.floor(Date.now() / 1000);
+  const asOf = closedReplayEvaluationTime(props.replayUntil, now, allCandles, props.currentBar) ?? props.replayUntil;
   priceChartStructure2.refresh({
     show: props.showStructure2, showH4: props.showH4Analyse, symbol: props.symbol, candles: clipReplay(allCandles),
-    barSeconds: barSecondsFor(props.currentBar), asOf: props.replayUntil ?? Math.floor(Date.now() / 1000),
+    barSeconds: barSecondsFor(props.currentBar), asOf,
   });
   updateLowerPanesPx();
 }

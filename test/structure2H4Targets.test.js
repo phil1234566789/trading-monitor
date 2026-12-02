@@ -10,6 +10,7 @@ import { detectOrderBlocks } from '../src/orderBlockDetection.js';
 import { obMinimum } from '../src/instrumentConfig.js';
 import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
+import { closedReplayEvaluationTime } from '../src/tradeSetupChecklistTimeBasis.js';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];
 const B = s => Date.parse(s) / 1000;
@@ -36,6 +37,33 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
     it(`Replay ${replay.slice(0, 16)}`, () => expect(werte(analyse(B(replay)))).toEqual(nahe(soll)));
     it(`Replay ${replay.slice(0, 16)}: spätere Kerzen in der Kette ändern nichts`, () => expect(werte(analyse(B(replay), true))).toEqual(nahe(soll)));
   }
+
+  // Philip 02.12.: „POI an die kante dieses OBs pls“ (OB 30.01. 19:00). Der Replay zeigt die letzte Kerze komplett, asOf ist ihr Schluss.
+  const jetzt = B('2026-11-20T00:00+01:00');
+  for (const [replay, soll] of [
+    ['2026-01-29T09:00+01:00', { 'long-target': 1.38684, 'short-target': 1.37481 }],
+    ['2026-01-30T07:00+01:00', { 'long-target': 1.38142, 'short-poi': 1.37876, 'short-target': 1.36996 }],
+    ['2026-02-01T19:00+01:00', { 'long-target': 1.37573, 'short-poi': 1.36996, 'short-target': 1.36425 }],
+  ]) {
+    it(`4H-Chart, Replay ${replay.slice(0, 16)}: bis zum Schluss der letzten gezeigten Kerze`, () =>
+      expect(werte(analyse(closedReplayEvaluationTime(B(replay), jetzt, g, '4h')))).toEqual(nahe(soll)));
+  }
+
+  it('M5- und 1H-Chart, Replay 01.02. 19:00: offene 4H-Kerze zählt nicht', () => {
+    const r = B('2026-02-01T19:00+01:00');
+    for (const [bar, sec] of [['5m', 300], ['1h', 3600]]) {
+      const asOf = closedReplayEvaluationTime(r, jetzt, [{ time: r - sec }, { time: r }, { time: r + sec }], bar);
+      expect(asOf).toBe(r + sec);
+      expect(werte(analyse(asOf))).toEqual(nahe({ 'long-target': 1.37873, 'short-poi': 1.37319, 'short-target': 1.36425 }));
+    }
+  });
+
+  it('PriceChart rechnet Struktur 2.0 mit dem Schluss der letzten gezeigten Kerze, nicht mit replayUntil', () => {
+    const src = fs.readFileSync(new URL('../src/components/PriceChart.vue', import.meta.url), 'utf8');
+    const fn = src.slice(src.indexOf('function refreshStructure2Internal()'), src.indexOf('function refreshRsiDivergenceInternal()'));
+    expect(fn).toMatch(/asOf = closedReplayEvaluationTime\(props\.replayUntil, now, allCandles, props\.currentBar\) \?\? props\.replayUntil/);
+    expect(fn).toMatch(/barSecondsFor\(props\.currentBar\), asOf,/);
+  });
 
   // Philip 02.12. zur Fib-Grenze 0,382: „wenn das 4h LS vom 19.01. 23:00 dabei ist, dann ja ok“. Fib mit dem Uptrend.high zum Stand asOf.
   it('Replay 21.01. 07:00, vor dem Sweep: LQ-Level 19.01. 23:00 (Fib 0,477) ist Kandidat und Short-Target, danach LS', () => {
