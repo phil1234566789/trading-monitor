@@ -69,6 +69,16 @@ export function detectOrderBlocks(candles, timeframe, isForex = true, minGapOver
   return orderBlockSnapshot(candles,state);
 }
 
+// Zonen mit der Geometrie von Anfang an und der Star-/Session-Kante samt Gültigkeitsbeginn (edge: price, knownAt), für Verbraucher, die
+// die Kante je Zeitpunkt brauchen (Struktur 2.0, as-of). Dieselbe Erkennung wie detectOrderBlocks; Anwendung: applyPendingEdge.
+export function detectOrderBlocksWithEdge(candles, timeframe, isForex = true, minGapOverride = null) {
+  const state=orderBlockState(timeframe,isForex,minGapOverride);
+  advanceOrderBlocks(candles,state,3);
+  return state.zones.map(({dir,startTime,top,bottom,edge})=>(edge
+    ? {dir,startTime,top:edge.top,bottom:edge.bottom,edge:{price:edge.price,knownAt:edge.knownAt,drawStartTime:edge.drawStartTime}}
+    : {dir,startTime,top,bottom}));
+}
+
 export function orderBlockState(timeframe,isForex,minGapOverride) {
   const isLowerTf = LOWER_TF_LABELS.has(timeframe);
   const isHtfForexPip = isForex && HTF_FOREX_LABELS.has(timeframe);
@@ -129,7 +139,7 @@ export function advanceOrderBlocks(candles,state,from) {
         retestedAt: null,
         startTime: c2.time,
         // c1-Kante (Star sofort, Session-Extrem ab Session-Ende); Schlüssel bleibt an c2.
-        ...(edge ? { pendingEdge: edge } : {}),
+        ...(edge ? { pendingEdge: edge, edge: { ...edge, top: c1.high, bottom } } : {}),
         endTime: cur.time,
       });
       live.push(zones.at(-1));active[zones.at(-1).dir].push(zones.at(-1));
@@ -149,7 +159,7 @@ export function advanceOrderBlocks(candles,state,from) {
         retested: false,
         retestedAt: null,
         startTime: c2.time,
-        ...(edge ? { pendingEdge: edge } : {}),
+        ...(edge ? { pendingEdge: edge, edge: { ...edge, top, bottom: c1.low } } : {}),
         endTime: cur.time,
       });
       live.push(zones.at(-1));active[zones.at(-1).dir].push(zones.at(-1));
@@ -187,7 +197,7 @@ export function advanceOrderBlocks(candles,state,from) {
 }
 
 export function orderBlockSnapshot(candles,state) {
-  const {isLowerTf}=state,zones=state.zones.map(({pendingEdge,...z})=>z);
+  const {isLowerTf}=state,zones=state.zones.map(({pendingEdge,edge,...z})=>z);
   // "Retest bestätigt" (siehe orderblöcke.md#retest-status, Philip 05.09.2026) — nur für touched &&
   // !invalidated relevant. Lower-TF (M1/M3/M5): eine gleichgerichtete FVG entsteht NACH dem Touch
   // (z.endTime, das bei touched-Zonen auf den Touch-Zeitpunkt eingefroren ist) — die Reaktion hat
