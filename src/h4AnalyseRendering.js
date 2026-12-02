@@ -50,8 +50,9 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
   const retestKey = (label, ob) => `${label}|${ob.dir}|${ob.startTime}|${ob.retestZeit}`;
   // Ist der goldene POI der Trend-Seite derselbe OB wie der 4H-Retest, gibt es nur die POI-Box (mit dem Pin-Schlüssel des Retests).
   const tp = analyse.trendPoi;
-  const tpIstRetest = !!barSeconds && !!tp?.gold && analyse.ob4H?.startTime === tp.ob.startTime && analyse.ob4H.dir === tp.ob.dir;
-  for (const [ob, label] of [[tpIstRetest ? null : analyse.ob4H, "4H-OB Retest"], [analyse.ob1H, "1H-OB Retest"]]) {
+  const tpRetest = barSeconds && tp?.gold ? analyse.retests.find(ob => ob.startTime === tp.ob.startTime && ob.dir === tp.ob.dir) : null, tpIstRetest = !!tpRetest;
+  const retest4H = analyse.retests.filter(ob => !(tpIstRetest && ob.startTime === tp.ob.startTime && ob.dir === tp.ob.dir));
+  for (const [ob, label] of [...retest4H.map(ob => [ob, "4H-OB Retest"]), [analyse.ob1H, "1H-OB Retest"]]) {
     if (ob) box({ ...ob, endTime: ob.retestZeit }, "h4AnalyseOb", label, retestKey(label, ob));
   }
   // pin: { type, key, to (Ende der Linie, null = offen), label, ... }
@@ -87,9 +88,9 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
   }
   for (const t of [...analyse.targets.filter(x => x.art === "poi"), ...(tp ? [tp] : [])]) {
     const lang = t.seite === "long", retest = t === tp && tpIstRetest;
-    box({ ...t.ob, endTime: ende, retestZeit: retest ? analyse.ob4H.retestZeit : t.retestZeit }, t.gold ? "dobPoi" : lang ? "h4AnalyseLong" : "h4AnalyseShort",
+    box({ ...t.ob, endTime: ende, retestZeit: retest ? tpRetest.retestZeit : t.retestZeit }, t.gold ? "dobPoi" : lang ? "h4AnalyseLong" : "h4AnalyseShort",
       `${lang ? "Long" : "Short"}-POI${retest ? " · 4H-OB Retest" : ""}`,
-      retest ? retestKey("4H-OB Retest", analyse.ob4H) : `POI-OB|${t.ob.dir}|${t.ob.startTime}|${asOf}`, t.gold,
+      retest ? retestKey("4H-OB Retest", tpRetest) : `POI-OB|${t.ob.dir}|${t.ob.startTime}|${asOf}`, t.gold,
       { futureBarSeconds: barSeconds, labelEdge: lang ? "bottom" : "top" });
   }
 }
