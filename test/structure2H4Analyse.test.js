@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse, phaseAt } from '../src/structure2/structure2.js';
-import { trendLiefWeiter } from '../src/structure2/h4Analyse.js';
+import { lsGueltig, trendLiefWeiter } from '../src/structure2/h4Analyse.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { buildPaneRows } from '../src/structure2/timeline.js';
 
@@ -275,7 +275,23 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
     expect(phaseAt(ch.levels['4H'], B('2026-01-30T12:00+01:00'), { asOf }).richtung).toBe('down');
   });
 
-  // 4H-LS nur, wenn der Trend nach dem Pivot weiterlief (Philip 02.12.): nach dem Tief 28.01. 15:00 nur das Hoch 29.01. 07:00, kein höheres.
+  // Philip 02.12.: Hoch 31.08. 15:00 (1,35649) liegt auf dem Schenkel Downtrend.high 21.08. → Downtrend.low 02.09., also gültiger LS,
+  // obwohl danach nur höhere Tiefs kommen; Sweep 09.09. 07:00. Der Trendstart selbst zählt nicht (R6).
+  it('Short 09.09. 07:00: Hoch 31.08. 15:00 vor dem Downtrend.low ist ein gültiger LS', () => {
+    const sweep = B('2026-09-09T07:00+02:00'), asOf = sweep + 14400;
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const L = ch.levels['4H'], hoch = t => L.pivots.find(p => p.typ === 'high' && p.zeit === t);
+    const ls = hoch(B('2026-08-31T15:00+02:00'));
+    expect(ls.preis).toBe(1.35649);
+    expect(h4Analyse(ch, { asOf }).ranges.at(-1)).toMatchObject({ richtung: 'down',
+      start: { zeit: B('2026-08-21T11:00+02:00'), preis: 1.36753 }, ende: { zeit: B('2026-09-02T11:00+02:00') } });
+    expect(lsGueltig(L, ls, 'down', sweep)).toBe(true);
+    expect(lsGueltig(L, { typ: 'high', zeit: B('2026-08-21T11:00+02:00'), preis: 1.36753 }, 'down', sweep)).toBe(false);
+    expect(lsGueltig(L, ls, 'down', B('2026-09-02T11:00+02:00'))).toBe(false); // das Extrem selbst zählt vor seiner Kerze nicht
+  });
+
+  // 4H-LS gültig vor dem Trend-Extrem oder wenn der Trend danach weiterlief (Philip 02.12.): hier nach dem Extrem, und nach dem Tief
+  // 28.01. 15:00 nur das Hoch 29.01. 07:00, kein höheres.
   it('Replay 29.01. 19:00: Retest 15:00 holt ein Tief nach dem Uptrend.high, kein 4H-LS', () => {
     const asOf = B('2026-01-29T19:00+01:00');
     const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });

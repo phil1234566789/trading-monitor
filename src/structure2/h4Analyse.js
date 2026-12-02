@@ -5,6 +5,7 @@ import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBl
 import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
 import { firstAfter, schlussZurueck } from './pivots.js';
+import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
 
@@ -49,8 +50,9 @@ function protectedVerlauf(L, asOf) {
 }
 
 // Trend-Ranges as-of (Philip 01.12.: Uptrend.low/.high, Downtrend.high/.low): je Trend Start und Extrem, gezeichnet
-// bis der nächste Trend beginnt bzw. bis asOf. Extrem = extremstes bekanntes Pivot in Trendrichtung seit dem Start.
-function trendRanges(L, asOf) {
+// bis der nächste Trend beginnt bzw. bis asOf. Extrem = extremstes bekanntes Pivot in Trendrichtung seit dem Start,
+// mit vor nur Pivots vor diesem Zeitpunkt.
+function trendRanges(L, asOf, vor = Infinity) {
   const out = [];
   for (const r of L.segments) {
     if (r.knownAt > asOf || r.trendVon == null || (r.richtung !== 'up' && r.richtung !== 'down')) continue;
@@ -63,18 +65,29 @@ function trendRanges(L, asOf) {
     const d = richtung === 'up' ? 1 : -1, typS = d > 0 ? 'low' : 'high', typE = d > 0 ? 'high' : 'low';
     const k = kerze(von);
     const start = { typ: typS, zeit: von, preis: k ? (d > 0 ? k.low : k.high) : null, bis };
-    const ende = L.pivots.filter(p => p.typ === typE && p.zeit >= von && p.zeit < bis && p.knownAt <= asOf)
+    const ende = L.pivots.filter(p => p.typ === typE && p.zeit >= von && p.zeit < Math.min(bis, vor) && p.knownAt <= asOf)
       .reduce((a, p) => (!a || (d > 0 ? p.preis > a.preis : p.preis < a.preis) ? p : a), null);
     return { richtung, start, ende: ende && { typ: typE, zeit: ende.zeit, preis: ende.preis, bis } };
   }).filter(t => t.start.preis != null);
 }
 
-// LS nur, wenn der Trend nach seinem Pivot und vor der Sweep-Kerze weitergelaufen ist (trading/dob-setup.md, „LQ-Level vor dem
-// Range-Extrem“, 4H): ein Pivot in Trendrichtung jenseits des ersten Pivots in Trendrichtung nach dem LS. piv = Zickzack der Ebene.
+// Trend lief nach dem LS-Pivot und vor der Sweep-Kerze weiter: ein Pivot in Trendrichtung jenseits des ersten Pivots in
+// Trendrichtung nach dem LS. piv = Zickzack der Ebene.
 export function trendLiefWeiter(piv, ls, d, sweepZeit) {
   const typ = d < 0 ? 'low' : 'high';
   const [erstes, ...rest] = piv.filter(p => p.typ === typ && p.zeit > ls.zeit && p.zeit < sweepZeit);
   return rest.some(p => (p.preis - erstes.preis) * d > 0);
+}
+
+// 4H-LS gültig (trading/dob-setup.md, „LQ-Level vor dem Range-Extrem“ und R6): nach dem Trendstart und entweder vor dem Trend-Extrem
+// oder der Trend lief danach weiter. Stand am Schluss der Sweep-Kerze, Extreme ab der Sweep-Kerze zählen nicht.
+export function lsGueltig(L, ls, trend, sweepZeit) {
+  const asOf = sweepZeit + L.sec, range = trendRanges(L, asOf, sweepZeit).at(-1);
+  const imTrend = range?.richtung === trend;
+  if (imTrend && ls.zeit <= range.start.zeit) return false;
+  const current = { [trend === 'up' ? 'high' : 'low']: { pivotTime: range?.ende?.zeit } };
+  return (imTrend && pivotBeforeRangeOrigin(current, `${trend}trend`, ls.zeit))
+    || trendLiefWeiter(zigzag(L, { asOf }), ls, trend === 'up' ? 1 : -1, sweepZeit);
 }
 
 export function h4Analyse(chain, { asOf }) {
@@ -97,8 +110,8 @@ export function h4Analyse(chain, { asOf }) {
     const gegen = d < 0 ? 'high' : 'low';
     // Nur der Stand am Schluss der Sweep-Kerze: was danach bekannt wird, ändert den LS nicht mehr.
     const pivSweep = zigzag(L, { asOf: k.time + L.sec });
-    const pivots = pivSweep.filter(p => p.typ === gegen && p.zeit < k.time && ungetroffen(p, c4, k.time) && trendLiefWeiter(pivSweep, p, d, k.time)
-      && (d < 0 ? k.high > p.preis : k.low < p.preis));
+    const pivots = pivSweep.filter(p => p.typ === gegen && p.zeit < k.time && ungetroffen(p, c4, k.time)
+      && (d < 0 ? k.high > p.preis : k.low < p.preis) && lsGueltig(L, p, trend, k.time));
     if (pivots.length) {
       const grenze = d < 0 ? Math.max(...pivots.map(p => p.preis)) : Math.min(...pivots.map(p => p.preis));
       const zurueck = schlussZurueck(c4, k.time, grenze, -d);
