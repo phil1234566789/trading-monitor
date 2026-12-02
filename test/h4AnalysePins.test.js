@@ -45,19 +45,19 @@ describe("H4 Analyse pinnen", () => {
   it("Snapshot trägt Label, Kanten, Zeiten, Richtung, Gold, Wahrscheinlichkeit und asOf", () => {
     const z = zeichne("2026-02-02T03:00");
     const snap = (o) => chartObjectPinCandidates(0, 0, [{ type: o.type, primitives: [{ distanceTo: () => 0 }], objectOf: () => o.obj }], ctx, 1)[0].snapshot;
-    const box = snap(finde(z, "Short-POI"));
-    expect(box).toMatchObject({ label: "Short-POI", dir: -1, startTime: B("2026-01-30T19:00"), retestTime: B("2026-02-01T23:00"), gold: true, asOf: z.asOf, algoVersion: "h4-analyse-v1" });
+    const box = snap(finde(z, "4H-OB Retest"));
+    expect(box).toMatchObject({ label: "4H-OB Retest", dir: -1, startTime: B("2026-01-30T19:00"), retestTime: B("2026-02-01T23:00"), gold: true, asOf: z.asOf, algoVersion: "h4-analyse-v1" });
     expect([box.bottom, box.top, box.price]).toEqual([expect.closeTo(1.36996, 6), expect.closeTo(1.37573, 6), expect.closeTo(1.36996, 6)]);
     expect(snap(finde(z, "Short-Target"))).toMatchObject({ seite: "short", art: "target", dir: -1, wahrscheinlichkeit: "wahrscheinlich", asOf: z.asOf, from: z.asOf, to: null });
-    expect(chartObjectLabel("h4_analyse_ob", box, "GBPUSD")).toBe("Short-POI 1,36996–1,37573 (gold)");
+    expect(chartObjectLabel("h4_analyse_ob", box, "GBPUSD")).toBe("4H-OB Retest 1,36996–1,37573 (gold)");
     expect(chartObjectLabel("h4_analyse_target", snap(finde(z, "Short-Target")), "GBPUSD")).toBe("Short-Target 1,36425 (wahrscheinlich)");
   });
 
   it("POI nur als Box pinnbar; die Schlüssel der Boxen bleiben wie bei älteren Pins", () => {
-    const z = zeichne("2026-02-02T03:00"), poi = finde(z, "Short-POI");
+    const z = zeichne("2026-02-02T03:00"), poi = finde(z, "4H-OB Retest");
     expect([poi.type, poi.obj.key]).toEqual(["h4_analyse_ob", `POI-OB|-1|${B("2026-01-30T19:00")}|${z.asOf}`]);
     expect(alle(z).filter((o) => o.type === "h4_analyse_target").map((o) => o.obj.art)).toEqual(["target", "target"]);
-    const retest = finde(zeichne("2026-02-10T15:00"), "Short-POI · 4H-OB Retest");
+    const retest = finde(zeichne("2026-02-10T15:00"), "4H-OB Retest");
     expect(retest.obj.key).toBe(`4H-OB Retest|-1|${retest.obj.startTime}|${retest.obj.retestTime}`);
   });
 
@@ -87,7 +87,7 @@ describe("H4 Analyse pinnen", () => {
     expect(box.p._options).toMatchObject({ inPinContext: true, isSelectedPin: false });
     expect(box.p._options.pinColor).toBeTruthy();
     zeichne("2026-02-04T07:00", z.state);
-    expect(finde(z, "Short-POI").p).not.toBe(box.p);
+    expect(finde(z, "4H-OB Retest").p).not.toBe(box.p);
     expect(alle(z).length).toBe(z.state.primitives.length);
     renderH4Analyse({ attachPrimitive() {}, detachPrimitive() {} }, null, z.state, [], 14400);
     expect(alle(z)).toEqual([]);

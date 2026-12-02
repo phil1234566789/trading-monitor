@@ -67,13 +67,13 @@ describe('H4 POI: Zeichnung', () => {
   });
 
   it('POI je Seite als eine Box bis zum Ende der Target-Strecke, Label immer sichtbar, nach dem Retest in anderer Farbe', () => {
-    const box = replay => {
-      const b = gezeichnet(replay).filter(p => /-POI$/.test(p._options.label));
-      expect(b.map(p => [p._options.label, p._zone.startTime])).toEqual([['Short-POI', B('2026-01-30T19:00')], ['Long-POI', B('2026-01-23T15:00')]]);
+    const box = (replay, label) => {
+      const b = gezeichnet(replay).filter(p => p._options.labelEdge);
+      expect(b.map(p => [p._options.label, p._zone.startTime])).toEqual([[label, B('2026-01-30T19:00')], ['Long-POI', B('2026-01-23T15:00')]]);
       expect(b.every(p => p._options.forceLabel && p._options.futureBarSeconds === 14400)).toBe(true);
       return b[0];
     };
-    const vorher = box('2026-02-01T19:00'), nachher = box('2026-02-02T03:00');
+    const vorher = box('2026-02-01T19:00', 'Short-POI'), nachher = box('2026-02-02T03:00', '4H-OB Retest');
     expect([vorher._zone.startTime, vorher._zone.endTime]).toEqual([B('2026-01-30T19:00'), B('2026-02-01T19:00') + 11 * 14400]);
     expect(nachher._zone.startTime).toBe(B('2026-01-30T19:00'));
     expect(nachher._options.borderColor).not.toBe(vorher._options.borderColor);

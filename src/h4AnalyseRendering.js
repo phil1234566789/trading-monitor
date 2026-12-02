@@ -86,10 +86,11 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
         wahrscheinlichkeit: t.wahrscheinlichkeit, gold: null, obStartTime: null },
       { dashed: false, ...stil, futureBarSeconds: barSeconds });
   }
+  // Unberührt „Short-/Long-POI“ in Seitenfarbe, nach dem Retest gold und „4H-OB Retest“; POI bleibt er bis Target oder Bruch (h4Poi.js).
   for (const t of [...analyse.targets.filter(x => x.art === "poi"), ...(tp ? [tp] : [])]) {
     const lang = t.seite === "long", retest = t === tp && tpIstRetest;
     box({ ...t.ob, endTime: ende, retestZeit: retest ? tpRetest.retestZeit : t.retestZeit }, t.gold ? "dobPoi" : lang ? "h4AnalyseLong" : "h4AnalyseShort",
-      `${lang ? "Long" : "Short"}-POI${retest ? " · 4H-OB Retest" : ""}`,
+      t.gold ? "4H-OB Retest" : `${lang ? "Long" : "Short"}-POI`,
       retest ? retestKey("4H-OB Retest", tpRetest) : `POI-OB|${t.ob.dir}|${t.ob.startTime}|${asOf}`, t.gold,
       { futureBarSeconds: barSeconds, labelEdge: lang ? "bottom" : "top" });
   }
