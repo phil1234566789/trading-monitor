@@ -48,8 +48,12 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
     zeichne(primitive, "h4_analyse_ob", { label, dir, top, bottom, startTime, retestTime: retestZeit, gold, styleKey: color,
       key: `${label}|${dir}|${startTime}|${label === "POI-OB" ? asOf : retestZeit}` });
   };
+  // Ist der goldene POI der Trend-Seite derselbe OB wie der 4H-Retest, bleibt nur dessen Box, in Gold.
+  const tp = analyse.trendPoi;
+  const tpIstRetest = !!tp?.gold && analyse.ob4H?.startTime === tp.ob.startTime && analyse.ob4H.dir === tp.ob.dir;
   for (const [ob, label] of [[analyse.ob4H, "4H-OB Retest"], [analyse.ob1H, "1H-OB Retest"]]) {
-    if (ob) box({ ...ob, endTime: ob.retestZeit, touched: true }, "h4AnalyseOb", label);
+    const gold = tpIstRetest && ob === analyse.ob4H;
+    if (ob) box({ ...ob, endTime: ob.retestZeit, touched: true }, gold ? "dobPoi" : "h4AnalyseOb", label, gold);
   }
   // pin: { type, key, to (Ende der Linie, null = offen), label, ... }
   const strecke = (p, bis, styleKey, label, pin, options = {}) => {
@@ -73,14 +77,20 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
   }
   // Long oben, Short unten beschriftet: Target und POI sind die zwei Kanten desselben OB, die Labels lägen sonst aufeinander.
   const letzte = candles.at(-1).time;
-  for (const t of barSeconds ? analyse.targets : []) {
+  // POI der Trend-Seite auf dem Preis des Targets der Gegenseite: eine Linie, gemeinsames Label; sonst eigene Linie.
+  const tpName = tp && `${tp.seite === "long" ? "Long" : "Short"}-POI`;
+  const gemeinsam = tp && analyse.targets.find(t => t.art === "target" && t.seite !== tp.seite && t.preis === tp.preis);
+  const eintraege = !tp || gemeinsam ? analyse.targets : [...analyse.targets, { art: "poi", ...tp }];
+  const poiBox = (t) => box({ ...t.ob, endTime: letzte, touched: true, retestZeit: t.retestZeit }, t.gold ? "dobPoi" : t.seite === "long" ? "h4AnalyseLong" : "h4AnalyseShort", "POI-OB", t.gold);
+  for (const t of barSeconds ? eintraege : []) {
+    const zusatz = t === gemeinsam ? ` · ${tpName}` : "", poi = t === gemeinsam ? tp : t;
     const lang = t.seite === "long";
     const { text, ...stil } = TARGET_STIL[t.wahrscheinlichkeit ?? "neutral"], name = `${lang ? "Long" : "Short"}-${t.art === "poi" ? "POI" : "Target"}`;
     strecke({ typ: lang ? "high" : "low", zeit: letzte + barSeconds, preis: t.preis }, letzte + (1 + TARGET_BARS) * barSeconds,
-      lang ? "h4AnalyseLong" : "h4AnalyseShort", text(name),
-      { type: "h4_analyse_target", key: `${t.seite}|${t.art}|${t.preis}|${asOf}`, from: asOf, to: null, label: name, art: t.art, seite: t.seite,
-        wahrscheinlichkeit: t.wahrscheinlichkeit ?? null, gold: t.gold ?? null, obStartTime: t.ob?.startTime ?? null },
+      lang ? "h4AnalyseLong" : "h4AnalyseShort", text(name) + zusatz,
+      { type: "h4_analyse_target", key: `${t.seite}|${t.art}|${t.preis}|${asOf}`, from: asOf, to: null, label: name + zusatz, art: t.art, seite: t.seite,
+        wahrscheinlichkeit: t.wahrscheinlichkeit ?? null, gold: poi.gold ?? null, obStartTime: poi.ob?.startTime ?? null },
       { dashed: false, ...stil, futureBarSeconds: barSeconds });
-    if (t.ob) box({ ...t.ob, endTime: letzte, touched: true, retestZeit: t.retestZeit }, t.gold ? "dobPoi" : lang ? "h4AnalyseLong" : "h4AnalyseShort", "POI-OB", t.gold);
+    if (poi.ob && !(tpIstRetest && poi.ob === tp.ob)) poiBox(poi);
   }
 }

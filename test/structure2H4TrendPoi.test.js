@@ -1,0 +1,84 @@
+// Spezifikation „H4 Analyse: POI auch auf der Trend-Seite“ an GBP 4H (Zeiten Berlin, MEZ +01:00). Nie aufweichen.
+// Bärischer OB = Short-POI, bullischer = Long-POI, unabhängig vom Trend. Replay-Zeit = gezeigte Kerze, gerechnet mit ihrem Schluss.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
+import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
+import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { berlinOffsetMinutes } from '../src/berlinTime.js';
+
+const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];
+const B = s => Date.parse(`${s}+01:00`) / 1000;
+const SESSIONS = [[0, 420, [1, 2, 3, 4, 5]], [630, 780, [1, 2, 3, 4, 5]], [840, 1320, [1, 2, 3, 4, 5]], [1380, 4260, [5]]]
+  .map(([fromMinutes, toMinutes, days]) => ({ fromMinutes, toMinutes, days, highLowRelevant: true, ignoreLiquidity: false }));
+const offset = sec => berlinOffsetMinutes(sec * 1000);
+const markiert = rows => htfObCandles(markIgnoredCandles(rows, SESSIONS, offset), SESSIONS, offset);
+const gespiegelt = g.map(c => ({ time: c.time, open: 2 - c.open, high: 2 - c.low, low: 2 - c.high, close: 2 - c.close }));
+// Schluss der gezeigten Kerze; 10.03. 05:00 steht mitten in einer 4H-Kerze und kennt nur die davor geschlossenen.
+const bisSchluss = replay => B(replay) + 14400;
+const analyse = (asOf, rows = g, alle = false) => h4Analyse(analyzeChain({ instrument: 'GBPUSD',
+  '4h': markiert(alle ? rows : rows.filter(c => c.time + 14400 <= asOf)) }, { chain: ['4H'] }), { asOf });
+const zeichne = (a, asOf, rows = g) => {
+  const out = [];
+  renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, rows.filter(c => c.time < asOf), 14400);
+  return out;
+};
+const nahe = x => expect.closeTo(x, 6);
+const boxen = (out, label) => out.filter(p => p._zone && p._options.label === label);
+const linien = out => out.filter(p => p._options.futureBarSeconds).map(p => [p._options.label, p._level.price]);
+
+// [Name, asOf, OB-Start, unten, oben, Retest-Kerze oder null]
+const FAELLE = [
+  ['10.03. 05:00', B('2026-03-10T05:00'), '2026-03-01T19:00', 1.34593, 1.34902, null],
+  ['06.03. 15:00', bisSchluss('2026-03-06T15:00'), '2026-03-01T19:00', 1.34593, 1.34902, null],
+  ['19.02. 15:00, vor dem Retest', bisSchluss('2026-02-19T15:00'), '2026-02-19T11:00', 1.34844, 1.35069, null],
+  ['20.02. 11:00, Retest: gold', bisSchluss('2026-02-20T11:00'), '2026-02-19T11:00', 1.34844, 1.35069, '2026-02-20T11:00'],
+  ['20.02. 15:00, OB gebrochen: der nächste dahinter', bisSchluss('2026-02-20T15:00'), '2026-02-18T15:00', 1.35515, 1.35815, null],
+  ['25.02. 19:00, gold bleibt', bisSchluss('2026-02-25T19:00'), '2026-02-18T15:00', 1.35515, 1.35815, '2026-02-25T15:00'],
+  ['26.02. 15:00, Target erreicht: der nächste dahinter', bisSchluss('2026-02-26T15:00'), '2026-02-16T23:00', 1.36245, 1.36285, null],
+  ['26.02. 19:00, näherer neuer OB', bisSchluss('2026-02-26T19:00'), '2026-02-26T15:00', 1.35232, 1.35561, null],
+];
+
+describe('H4 Analyse: Short-POI im Downtrend, gespiegelt Long-POI im Uptrend', () => {
+  for (const [name, asOf, ob, unten, oben, retest] of FAELLE) {
+    const soll = { gold: !!retest, retestZeit: retest && B(retest) };
+    it(`Replay ${name}`, () => {
+      const a = analyse(asOf);
+      expect(a.trend).toBe('down');
+      expect(a.trendPoi).toEqual({ seite: 'short', preis: nahe(unten), ...soll, ob: { dir: -1, startTime: B(ob), bottom: nahe(unten), top: nahe(oben) } });
+    });
+    it(`Replay ${name}, Kurse gespiegelt`, () => {
+      const a = analyse(asOf, gespiegelt);
+      expect(a.trend).toBe('up');
+      expect(a.trendPoi).toEqual({ seite: 'long', preis: nahe(2 - unten), ...soll, ob: { dir: 1, startTime: B(ob), bottom: nahe(2 - oben), top: nahe(2 - unten) } });
+    });
+    it(`Replay ${name}: spätere Kerzen in der Kette ändern nichts`, () => expect(analyse(asOf, g, true).trendPoi).toEqual(analyse(asOf).trendPoi));
+  }
+});
+
+describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
+  for (const [name, asOf] of FAELLE.slice(0, 2)) {
+    it(`Replay ${name}: Box 1,34593–1,34902 und gemeinsames Label mit dem Long-Target`, () => {
+      const out = zeichne(analyse(asOf), asOf), box = boxen(out, 'POI-OB').find(p => p._zone.startTime === B('2026-03-01T19:00'));
+      expect([box._zone.bottom, box._zone.top]).toEqual([nahe(1.34593), nahe(1.34902)]);
+      expect(linien(out).filter(([, preis]) => Math.abs(preis - 1.34593) < 1e-6)).toEqual([['Long-Target · Short-POI', nahe(1.34593)]]);
+    });
+    it(`Replay ${name}, Kurse gespiegelt: Short-Target · Long-POI`, () => {
+      const out = zeichne(analyse(asOf, gespiegelt), asOf, gespiegelt);
+      expect(linien(out).map(([l]) => l)).toContain('Short-Target · Long-POI');
+    });
+  }
+
+  it('Replay 06.03. 15:00: die Retest-Box ist ein anderer OB (03.03. 03:00), beide Boxen stehen nebeneinander', () => {
+    const asOf = bisSchluss('2026-03-06T15:00'), out = zeichne(analyse(asOf), asOf);
+    expect(boxen(out, '4H-OB Retest').map(p => p._zone.startTime)).toEqual([B('2026-03-03T03:00')]);
+    expect(boxen(out, 'POI-OB').map(p => p._zone.startTime)).toEqual([B('2026-03-01T19:00')]);
+  });
+
+  it('Replay 25.02. 19:00: Target und POI liegen auseinander, zwei Linien; derselbe OB wie der 4H-Retest, nur dessen Box', () => {
+    const asOf = bisSchluss('2026-02-25T19:00'), out = zeichne(analyse(asOf), asOf), start = B('2026-02-18T15:00');
+    expect(linien(out).map(([l]) => l)).toContain('Short-POI');
+    expect(linien(out).some(([l]) => l.includes(' · '))).toBe(false);
+    expect(out.filter(p => p._zone?.startTime === start).map(p => p._options.label)).toEqual(['4H-OB Retest']);
+  });
+});
