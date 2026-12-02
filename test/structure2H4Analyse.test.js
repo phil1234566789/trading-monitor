@@ -154,6 +154,13 @@ describe('H4 Analyse XAU 10.03.2026', () => {
     expect(a.ob1H).toMatchObject({ ...OB1, retestZeit: B('2026-03-10T16:00+01:00') });
   });
 
+  // Der Preis steckt seit 01:00 im 1H-OB, der 4H-Retest beginnt 03:00: die laufende Berührung zählt ab dem 4H-Retest als 1H-Retest.
+  it('Replay 26.02. 03:00: 1H-Retest des OB 25.02. 21:00 (5.191,23–5.206,37), obwohl die Berührung vor dem 4H-Retest begann', () => {
+    const asOf = B('2026-02-26T07:00+01:00'), a = h4Analyse(chainAt(asOf), { asOf });
+    expect(a.ob4H.retestZeit).toBe(B('2026-02-26T03:00+01:00'));
+    expect(a.ob1H).toMatchObject({ startTime: B('2026-02-25T21:00+01:00'), bottom: 5191.23, top: 5206.37, retestZeit: B('2026-02-26T03:00+01:00') });
+  });
+
   it('10.03. 22:00: Rückkehr unter das gesweepte Hoch mit der 4H-Kerze 18:00 (Schluss 5.190,59)', () => {
     const asOf = B('2026-03-10T22:00+01:00');
     const a = h4Analyse(chainAt(asOf), { asOf });
