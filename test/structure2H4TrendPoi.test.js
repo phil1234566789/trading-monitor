@@ -126,6 +126,18 @@ describe('H4 Analyse: Kraft durch den Retest auf der Trend-Seite', () => {
     expect(kraft(analyse(B('2026-03-10T10:00')))).toEqual({ short: 'wahrscheinlich', long: 'unwahrscheinlich' });
   });
 
+  // „daraus folgt, dass die Short-Target Linie dick und fett sein soll, da jetzt wahrscheinlicher“ (Korrektur im Downtrend, 4H-OB-Retest).
+  it('Replay 10.02. 19:00: Short-Target 1,35713 wahrscheinlich, dick und fett; Long-Target 1,37328 unwahrscheinlich; Short-POI gold', () => {
+    const asOf = bisSchluss('2026-02-10T19:00'), a = analyse(asOf), out = zeichne(a, asOf);
+    expect(a.trend).toBe('down');
+    expect(Object.fromEntries(a.targets.filter(t => t.art === 'target').map(t => [t.seite, [t.preis, t.wahrscheinlichkeit]])))
+      .toEqual({ short: [nahe(1.35713), 'wahrscheinlich'], long: [nahe(1.37328), 'unwahrscheinlich'] });
+    expect(a.trendPoi).toMatchObject({ seite: 'short', gold: true, retestZeit: B('2026-02-10T15:00'), ob: { bottom: nahe(1.36943), top: nahe(1.37287) } });
+    const stil = label => { const p = out.find(x => x._options.futureBarSeconds && x._options.label === label); return [p._options.lineWidth, !!p._options.labelBold]; };
+    expect(stil('Short-Target')).toEqual([4, true]);
+    expect(stil('(Long-Target)')).toEqual([1, false]);
+  });
+
   const sec = 10, kontext = () => ({ range: { start: { preis: 0 }, ende: { preis: 300 } }, protectedLevel: { preis: 50 }, lqLevel: [] });
   const ob = (dir, bottom, top) => ({ dir, bottom, top, knownAt: 5, startTime: 1 });
   const lauf = (rows, zonen, ls = []) => poiStand({ candles: rows.map(([low, high, close], i) => ({ time: i * sec, low, high, close, open: close })), sec, zonen, ls, pip: 1, trendAt: () => 'up', kontext }).kraft;
