@@ -3,6 +3,7 @@
 // Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
+import { zoneZu } from './zoneEdge.js';
 import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneVorne } from './h4Targets.js';
 
 // Nur für den POI-Retest (Philip, GBP 30.01. 11:00: 0,3 Pips vor der Kante zählt als angetestet); jede andere Berührung bleibt exakt.
@@ -21,8 +22,12 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext }) {
   const tol = POI_RETEST_TOLERANZ_PIPS * pip;
   // Erste Berührung bzw. erster Bruch je Zone; ab dann ist sie nicht mehr frei.
   const z = zonen.filter(x => x.knownAt > candles[0].time)
-    .map(zone => ({ zone, weg: candles.find(c => c.time >= zone.knownAt && (candleTouchesOrderBlock(c, zone) || candleInvalidatesOrderBlock(c, zone)))?.time ?? Infinity }));
-  const berührt = (c, zone) => candleTouchesOrderBlock(c, { top: zone.top + tol, bottom: zone.bottom - tol });
+    .map(zone => ({ zone, weg: candles.find(c => c.time >= zone.knownAt
+      && (candleTouchesOrderBlock(c, zoneZu(zone, c.time)) || candleInvalidatesOrderBlock(c, zoneZu(zone, c.time))))?.time ?? Infinity }));
+  const berührt = (c, roh) => {
+    const zone = zoneZu(roh, c.time);
+    return candleTouchesOrderBlock(c, { top: zone.top + tol, bottom: zone.bottom - tol });
+  };
 
   let poi = null, gold = false, retestZeit = null, vorher = false, kraft = null, ziele = [];
   const setze = zone => { poi = zone; gold = false; retestZeit = null; vorher = false; };
@@ -34,7 +39,7 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext }) {
     if ((widerErreicht && kraft === wider) || (mitErreicht && kraft === mit)) kraft = null;
 
     let retest = false;
-    if (poi && candleInvalidatesOrderBlock(k, poi)) {
+    if (poi && candleInvalidatesOrderBlock(k, zoneZu(poi, k.time))) {
       setze(null);
       if (kraft === wider) kraft = null;
     } else if (poi) {
@@ -58,7 +63,7 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext }) {
     else if (sweep) kraft = mit;
     else if (retest) kraft = wider;
 
-    ziele = h4Targets({ ...x, trend, kurs: k.close, zonen: frei, poi });
+    ziele = h4Targets({ ...x, trend, kurs: k.close, zonen: frei.map(x => zoneZu(x, k.time)), poi: poi && zoneZu(poi, k.time) });
   }
   return { poi, gold, retestZeit, kraft };
 }

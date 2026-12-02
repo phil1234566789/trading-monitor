@@ -45,8 +45,9 @@ function quellen(t, a, chain, chartObs, asOf) {
 // h4Analyse zum Stand asOf mit den Chart-OBs (Star-/Session-Kante) wie im Chart.
 export function analyse(chain, asOf) {
   const zu = chain.levels['4H'].candles.filter(c => c.time + SEC['4h'] <= asOf);
-  const chartObs = detectOrderBlocks(htfObCandles(markIgnoredCandles(zu, SESSIONS, offset), SESSIONS, offset), '4H', false, obMinimum('GBPUSD', '4H'));
-  return { a: h4Analyse(chain, { asOf, chartObs }), chartObs };
+  const chartKerzen = htfObCandles(markIgnoredCandles(zu, SESSIONS, offset), SESSIONS, offset);
+  const chartObs = detectOrderBlocks(chartKerzen, '4H', false, obMinimum('GBPUSD', '4H')); // nur für die Quellen-Angabe
+  return { a: h4Analyse(chain, { asOf, chartKerzen }), chartObs };
 }
 
 // Komplettes Ergebnis und alles Gezeichnete (Label, Preis bzw. Kanten, von, bis) zum Stand asOf. Felder der Targets, die es bei der

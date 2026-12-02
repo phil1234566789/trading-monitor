@@ -1,12 +1,13 @@
 // „H4 Analyse“: auf der 4H-Ebene von Struktur 2.0 as-of alle gültigen 4H-LS, der Retest eines 4H-OB in Trendrichtung, der
 // Sweep eines 4H-Pivots beim Retest, der folgende 1H-OB-Retest und die nächsten Targets/POIs (h4Targets.js).
-// OBs = Zonen der Kette (detectZones), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
+// OBs = Zonen der Kette (detectZones), 4H mit Chart-Kante (zoneEdge.js), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
 import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
 import { firstAfter, schlussZurueck } from './pivots.js';
-import { h4Targets, zoneHinten, zoneVorne } from './h4Targets.js';
+import { h4Targets } from './h4Targets.js';
+import { zonenMitKante, zoneZu } from './zoneEdge.js';
 import { poiStand } from './h4Poi.js';
 import { instrumentConfig } from '../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
@@ -21,12 +22,13 @@ function letzterRetest(zones, candles, dir, ab = -Infinity) {
     if (z.dir !== dir) continue;
     let retest = null, vorher = false;
     for (let i = firstAfter(candles, Math.max(z.knownAt, ab) - 1); i < candles.length; i++) {
-      if (candleInvalidatesOrderBlock(candles[i], z)) { retest = null; break; }
-      const t = candleTouchesOrderBlock(candles[i], z);
+      const jetzt = zoneZu(z, candles[i].time);
+      if (candleInvalidatesOrderBlock(candles[i], jetzt)) { retest = null; break; }
+      const t = candleTouchesOrderBlock(candles[i], jetzt);
       if (t && !vorher && (ab === -Infinity || retest == null)) retest = candles[i].time;
       vorher = t;
     }
-    if (retest != null && (!best || (ab === -Infinity ? retest > best.retestZeit : retest < best.retestZeit))) best = { ...z, retestZeit: retest };
+    if (retest != null && (!best || (ab === -Infinity ? retest > best.retestZeit : retest < best.retestZeit))) best = { ...zoneZu(z, candles.at(-1).time), retestZeit: retest };
   }
   return best;
 }
@@ -135,17 +137,11 @@ function targetKontext(L, candles, t, sweepZeit = t) {
     lqLevel: piv.filter(p => p.typ === gegen && ungetroffen(p, c) && lsImSchenkel(trendRanges(L, t, t).at(-1), piv, p, trend, t)) };
 }
 
-// POI-Box wie im Chart: vordere Kante der Zone bis zur (Chart-)Außenkante.
-function poiBox(z, chartObs) {
-  const kanten = [zoneVorne(z), zoneHinten(z, chartObs)];
-  return { dir: z.dir, startTime: z.startTime, bottom: Math.min(...kanten), top: Math.max(...kanten) };
-}
-
 // Wahrscheinlich ist die Seite der letzten Kraft (h4Poi.js); der Ersatz nach erreichtem Protected bleibt unwahrscheinlich.
 const wahrscheinlichkeit = (t, kraft) => (t.ersatz ? 'unwahrscheinlich' : kraft == null ? 'neutral' : kraft === t.seite ? 'wahrscheinlich' : 'unwahrscheinlich');
 
-// chartObs: 4H-OBs des Charts (mit Star-/Session-Kante) zum selben Stand, nur für die hintere Kante der Targets.
-export function h4Analyse(chain, { asOf, chartObs = [], pip = instrumentConfig(chain.instrument).pip }) {
+// chartKerzen: 4H-Kerzen mit Session-Markierung (htfObCandles), damit Bruch, Touch und Kanten der 4H-OBs der Chart-Geometrie folgen.
+export function h4Analyse(chain, { asOf, chartKerzen = [], pip = instrumentConfig(chain.instrument).pip }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: h4Analyse braucht asOf (Sekunden)');
   const L = chain.levels['4H'];
   const trend = phaseAt(L, asOf, { asOf }).richtung;
@@ -156,12 +152,13 @@ export function h4Analyse(chain, { asOf, chartObs = [], pip = instrumentConfig(c
   if (!trend) return { asOf, trend: null, ls, ob4H: null, sweep: null, ob1H: null, targets: [], protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
+  const zonen4H = zonenMitKante(zonen('4H'), chartKerzen);
   const piv = zigzag(L, { asOf });
 
   // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
-  const imTrend = tf => zonen(tf).filter(z => trendRange && z.startTime >= trendRange.start.zeit);
-  const ob4H = letzterRetest(imTrend('4H'), c4, d);
+  const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
+  const ob4H = letzterRetest(imTrend(zonen4H), c4, d);
   let sweep = null, ob1H = null;
   if (ob4H) {
     // Sweep = Docht der Retest-Kerze hinter ungetroffene Gegen-Pivots (Liquidity-Sinn „gesweept“).
@@ -177,17 +174,19 @@ export function h4Analyse(chain, { asOf, chartObs = [], pip = instrumentConfig(c
       sweep = { tf: '4H', zeit: k.time, pivots, zurueck };
     }
     const L1 = chain.levels['1H'];
-    if (L1) ob1H = letzterRetest(imTrend('1H'), geschlossen(L1, asOf), d, ob4H.retestZeit);
+    if (L1) ob1H = letzterRetest(imTrend(zonen('1H')), geschlossen(L1, asOf), d, ob4H.retestZeit);
   }
 
   const kurs = c4.at(-1)?.close;
   // Zonen von vor den Kerzen der Ebene fehlt die Touch-Historie. LQ-Level: gültig, als käme der Sweep jetzt (Stand asOf, kein Vorgriff).
-  const frei = zonen('4H').filter(z => z.knownAt > c4[0]?.time
-    && !c4.some(c => c.time >= z.knownAt && (candleTouchesOrderBlock(c, z) || candleInvalidatesOrderBlock(c, z))));
-  const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen('4H'), ls, pip, trendAt: t => trendZu(L, t),
+  const letzte = c4.at(-1)?.time;
+  const frei = zonen4H.filter(z => z.knownAt > c4[0]?.time && !c4.some(c => c.time >= z.knownAt
+    && (candleTouchesOrderBlock(c, zoneZu(z, c.time)) || candleInvalidatesOrderBlock(c, zoneZu(z, c.time))))).map(z => zoneZu(z, letzte));
+  const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls, pip, trendAt: t => trendZu(L, t),
     kontext: (t, k) => targetKontext(L, c4, t, k.time) });
-  const targets = h4Targets({ ...targetKontext(L, c4, asOf), trend, kurs, zonen: frei, chartObs, poi: st?.poi ?? null })
+  const poi = st?.poi ? zoneZu(st.poi, letzte) : null;
+  const targets = h4Targets({ ...targetKontext(L, c4, asOf), trend, kurs, zonen: frei, poi })
     .map(({ ersatz, ...t }) => (t.art === 'target' ? { ...t, wahrscheinlichkeit: wahrscheinlichkeit({ ...t, ersatz }, st?.kraft) }
-      : { ...t, gold: st.gold, retestZeit: st.retestZeit, ob: poiBox(st.poi, chartObs) }));
+      : { ...t, gold: st.gold, retestZeit: st.retestZeit, ob: { dir: poi.dir, startTime: poi.startTime, bottom: poi.bottom, top: poi.top } }));
   return { asOf, trend, ls, ob4H, sweep, ob1H, targets, protected: prot, ranges };
 }

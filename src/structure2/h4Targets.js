@@ -10,17 +10,13 @@
 export const LQ_TARGET_MIN_FIB = 0.382;
 
 export const zoneVorne = z => (z.dir > 0 ? z.top : z.bottom);
-export const zoneHinten = (z, chartObs) => {
-  const c = chartObs.find(o => o.dir === z.dir && o.startTime === z.startTime) ?? z;
-  return z.dir > 0 ? c.bottom : c.top;
-};
 export const fibVon = (range, preis) => (range.ende.preis - preis) / (range.ende.preis - range.start.preis);
 
-// zonen: ungetouchte 4H-OBs; poi: POI-Zone (undefined = nächste Gegen-Zone); lqLevel: ungetroffene gültige Pivots gegen den Trend; chartObs: OBs mit Star-/Session-Kante, nur für die hintere Kante.
-export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, chartObs = [], poi, protectedErreicht = false, korrekturTief = null }) {
+// zonen: ungetouchte 4H-OBs; poi: POI-Zone (undefined = nächste Gegen-Zone); lqLevel: ungetroffene gültige Pivots gegen den Trend.
+export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, poi, protectedErreicht = false, korrekturTief = null }) {
   const d = trend === 'up' ? 1 : -1;
   const vorne = zoneVorne;
-  const hinten = z => zoneHinten(z, chartObs);
+  const hinten = z => (z.dir > 0 ? z.bottom : z.top);
   const naechste = dir => zonen.filter(z => z.dir === dir && (vorne(z) - kurs) * dir < 0)
     .reduce((a, z) => (!a || (vorne(z) - vorne(a)) * dir > 0 ? z : a), null);
   const extrem = range?.ende;

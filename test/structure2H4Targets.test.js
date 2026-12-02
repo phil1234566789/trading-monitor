@@ -1,15 +1,15 @@
 // Spezifikation „H4 Analyse: Targets und POIs“ an Philips drei GBP-Fällen (Philip 02.12., Zeiten Berlin, MEZ +01:00). Nie aufweichen.
-// Vorläufig: die Chart-Oberkante 1,37873 in Fall 3.
+// Die 4H-OBs folgen der Chart-Geometrie (Star-/Session-Kante), auch für Bruch und Touch.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
 import { lsGueltig } from '../src/structure2/h4Analyse.js';
 import { h4Targets } from '../src/structure2/h4Targets.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
-import { detectOrderBlocks } from '../src/orderBlockDetection.js';
-import { obMinimum } from '../src/instrumentConfig.js';
 import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
+import { zonenMitKante, zoneZu } from '../src/structure2/zoneEdge.js';
+import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../src/orderBlockDetection.js';
 import { closedReplayEvaluationTime } from '../src/tradeSetupChecklistTimeBasis.js';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];
@@ -22,8 +22,7 @@ const chainOf = rows => analyzeChain({ instrument: 'GBPUSD', '4h': rows }, { cha
 // alle: mit Kerzen nach asOf in der Kette (Vorgriff-Probe), sonst nur geschlossene wie im Replay.
 const analyse = (asOf, alle = false) => {
   const zu = g.filter(c => c.time + 14400 <= asOf);
-  const chartObs = detectOrderBlocks(htfObCandles(markIgnoredCandles(zu, SESSIONS, offset), SESSIONS, offset), '4H', false, obMinimum('GBPUSD', '4H'));
-  return h4Analyse(chainOf(alle ? g : zu), { asOf, chartObs });
+  return h4Analyse(chainOf(alle ? g : zu), { asOf, chartKerzen: htfObCandles(markIgnoredCandles(zu, SESSIONS, offset), SESSIONS, offset) });
 };
 const werte = a => Object.fromEntries(a.targets.map(t => [`${t.seite}-${t.art}`, t.preis]));
 const nahe = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, expect.closeTo(v, 6)]));
@@ -63,6 +62,34 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
     const fn = src.slice(src.indexOf('function refreshStructure2Internal()'), src.indexOf('function refreshRsiDivergenceInternal()'));
     expect(fn).toMatch(/asOf = closedReplayEvaluationTime\(props\.replayUntil, now, allCandles, props\.currentBar\) \?\? props\.replayUntil/);
     expect(fn).toMatch(/barSecondsFor\(props\.currentBar\), asOf,/);
+  });
+
+  // Philip 02.12., Pin am Short-OB 18.02. 15:00 (1,35515–1,35815): „dieser bärische OB fehlt als Retest zeichnung“. Die Struktur-Zone endet bei
+  // 1,35580, das Hoch 25.02. 15:00 (1,35655) brach sie; die Chart-Kante 1,35815 hält bis 14.04. 11:00 (Hoch 1,35890).
+  for (const replay of ['2026-02-25T15:00+01:00', '2026-02-25T19:00+01:00']) {
+    it(`Replay ${replay.slice(0, 16)}: 4H-Retest des Short-OB 18.02. 15:00, Box mit Chart-Oberkante gezeichnet`, () => {
+      const asOf = B(replay) + 14400, a = analyse(asOf), out = [];
+      expect(a.trend).toBe('down');
+      expect(a.ob4H).toMatchObject({ startTime: B('2026-02-18T15:00+01:00'), dir: -1, bottom: expect.closeTo(1.35515, 6), top: expect.closeTo(1.35815, 6), retestZeit: B('2026-02-25T15:00+01:00') });
+      renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, g.filter(c => c.time < asOf), 14400);
+      const box = out.find(p => p._options.label === '4H-OB Retest');
+      expect([box._zone.startTime, box._zone.endTime, box._zone.top]).toEqual([B('2026-02-18T15:00+01:00'), B('2026-02-25T15:00+01:00'), expect.closeTo(1.35815, 6)]);
+    });
+  }
+
+  it('Short-OB 18.02. 15:00: Bruch erst mit dem Hoch über der Chart-Oberkante 1,35815, am 14.04. 11:00', () => {
+    const markiert = htfObCandles(markIgnoredCandles(g, SESSIONS, offset), SESSIONS, offset);
+    const [z] = zonenMitKante(chainOf(g).zones.filter(x => x.tf === '4H' && x.startTime === B('2026-02-18T15:00+01:00')), markiert);
+    const ab = g.filter(c => c.time >= z.knownAt);
+    expect(ab.find(c => candleTouchesOrderBlock(c, zoneZu(z, c.time))).time).toBe(B('2026-02-25T15:00+01:00'));
+    expect(ab.find(c => candleInvalidatesOrderBlock(c, zoneZu(z, c.time))).time).toBe(B('2026-04-14T11:00+02:00'));
+    expect(ab.find(c => candleInvalidatesOrderBlock(c, z)).time).toBe(B('2026-02-25T15:00+01:00')); // Struktur-Zone, der alte Fehler
+  });
+
+  it('die Kante gilt erst ab Session-Ende: davor zählt die Struktur-Zone', () => {
+    const z = { dir: -1, startTime: 1, knownAt: 2, top: 10, bottom: 5, kante: { price: 12, knownAt: 100 } };
+    expect([zoneZu(z, 99).top, zoneZu(z, 100).top, zoneZu(z, 100).kante]).toEqual([10, 12, undefined]);
+    expect(zoneZu({ ...z, dir: 1, kante: { price: 3, knownAt: 100 } }, 100)).toMatchObject({ top: 10, bottom: 3 });
   });
 
   // Philip 02.12. zur Fib-Grenze 0,382: „wenn das 4h LS vom 19.01. 23:00 dabei ist, dann ja ok“. Fib mit dem Uptrend.high zum Stand asOf.
@@ -108,13 +135,13 @@ describe('h4Targets: Regel, Long und gespiegelt', () => {
   const spiegelOb = z => ob(-z.dir, s(z.top), s(z.bottom), z.startTime);
   const spiegel = i => ({ ...i, trend: 'down', range: { start: { preis: s(i.range.start.preis) }, ende: { preis: s(i.range.ende.preis) } },
     protectedLevel: { preis: s(i.protectedLevel.preis) }, lqLevel: i.lqLevel.map(p => ({ preis: s(p.preis) })),
-    zonen: i.zonen.map(spiegelOb), chartObs: i.chartObs?.map(spiegelOb) });
+    zonen: i.zonen.map(spiegelOb) });
   const key = ts => ts.map(t => [t.seite, t.art, t.preis]);
   for (const [name, input, soll] of [
     ['ohne Verteidigung: Trend-Extrem und Protected', {}, [['long', 'target', 120], ['short', 'target', 85]]],
     ['die nähere von zwei Verteidigungen zählt, beidseitig', { zonen: [ob(-1, 110, 112), ob(-1, 104, 106, 2), ob(1, 88, 90), ob(1, 94, 96, 2)] },
       [['long', 'target', 106], ['short', 'poi', 104], ['short', 'target', 96]]],
-    ['Chart-Außenkante nur fürs Target', { zonen: [ob(-1, 104, 106)], chartObs: [ob(-1, 103, 109)] },
+    ['Außenkante der Zone ist das Target, Vorderkante der POI', { zonen: [ob(-1, 104, 109)] },
       [['long', 'target', 109], ['short', 'poi', 104], ['short', 'target', 85]]],
     ['LQ-Level ab Fib 0,382 (97,08) ist näher als das Protected', { lqLevel: [{ preis: 97 }] }, [['long', 'target', 120], ['short', 'target', 97]]],
     ['LQ-Level unter Fib 0,382 zählt nicht', { lqLevel: [{ preis: 97.2 }] }, [['long', 'target', 120], ['short', 'target', 85]]],
