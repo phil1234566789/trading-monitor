@@ -78,10 +78,10 @@ describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
     expect(boxen(out, 'Short-POI').map(p => p._zone.startTime)).toEqual([B('2026-03-01T19:00')]);
   });
 
-  it('Replay 10.02. 15:00: derselbe OB wie der 4H-Retest, nur eine goldene Box nach rechts mit beiden Namen; Retest-Zeit und Kanten im Ergebnis gleich', () => {
+  it('Replay 10.02. 15:00: derselbe OB wie der 4H-Retest, nur eine goldene Box „4H-OB Retest“ nach rechts; Retest-Zeit und Kanten im Ergebnis gleich', () => {
     const asOf = bisSchluss('2026-02-10T15:00'), out = zeichne(analyse(asOf), asOf), start = B('2026-02-04T15:00');
     expect(linien(out).some(([l]) => l.includes('POI'))).toBe(false);
-    expect(out.filter(p => p._zone?.startTime === start).map(p => p._options.label)).toEqual(['Short-POI · 4H-OB Retest']);
+    expect(out.filter(p => p._zone?.startTime === start).map(p => p._options.label)).toEqual(['4H-OB Retest']);
     expect(out.find(p => p._zone?.startTime === start)._zone.endTime).toBe(B('2026-02-10T15:00') + 11 * 14400);
     expect(analyse(asOf).ob4H).toMatchObject({ startTime: start, retestZeit: B('2026-02-10T15:00'), bottom: nahe(1.36943), top: nahe(1.37287) });
   });
@@ -90,7 +90,7 @@ describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
 // „long-target und short-poi liegen auf einer linie … die POI-OB länger nach rechts ziehen, damit man das Label lesen kann“
 describe('H4 Analyse: Zeichnung 04.02.', () => {
   it('15:00: Retest am 4H-OB 30.01. 15:00 ist gold, Short-Target fett', () => {
-    const asOf = bisSchluss('2026-02-04T15:00'), a = analyse(asOf), out = zeichne(a, asOf), [box] = boxen(out, 'Short-POI');
+    const asOf = bisSchluss('2026-02-04T15:00'), a = analyse(asOf), out = zeichne(a, asOf), [box] = boxen(out, '4H-OB Retest');
     expect(a.targets.find(t => t.art === 'poi')).toMatchObject({ gold: true, ob: { startTime: B('2026-01-30T15:00') } });
     expect(box._zone.startTime).toBe(B('2026-01-30T15:00'));
     const t = out.find(p => p._level && p._options.label === 'Short-Target');
