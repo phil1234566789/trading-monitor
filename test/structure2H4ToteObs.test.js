@@ -25,6 +25,7 @@ function gezeichneteObs(chain, a) {
   const out = [];
   if (a.ob4H) out.push(['4H-Retest', '4H', a.ob4H]);
   if (a.ob1H) out.push(['1H-Retest', '1H', a.ob1H]);
+  if (a.trendPoi) out.push(['Trend-POI', '4H', a.trendPoi.ob]);
   const d = a.trend === 'up' ? 1 : -1, wider = d > 0 ? 'short' : 'long';
   for (const t of a.targets) {
     if (t.art === 'poi') out.push(['POI-OB', '4H', t.ob]);

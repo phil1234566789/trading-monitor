@@ -6,7 +6,7 @@ import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
 import { firstAfter, schlussZurueck } from './pivots.js';
-import { h4Targets } from './h4Targets.js';
+import { h4Targets, zoneVorne } from './h4Targets.js';
 import { zoneZu } from './zoneEdge.js';
 import { poiStand } from './h4Poi.js';
 import { instrumentConfig } from '../instrumentConfig.js';
@@ -149,7 +149,7 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
   const ranges = trendRanges(L, asOf);
   const c4 = geschlossen(L, asOf);
   const ls = alleLs(L, c4, asOf);
-  if (!trend) return { asOf, trend: null, ls, ob4H: null, sweep: null, ob1H: null, targets: [], protected: prot, ranges };
+  if (!trend) return { asOf, trend: null, ls, ob4H: null, sweep: null, ob1H: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
   const zonen4H = zonen('4H');
@@ -188,5 +188,9 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
   const targets = h4Targets({ ...targetKontext(L, c4, asOf), trend, kurs, zonen: frei, poi })
     .map(({ ersatz, ...t }) => (t.art === 'target' ? { ...t, wahrscheinlichkeit: wahrscheinlichkeit({ ...t, ersatz }, st?.kraft) }
       : { ...t, gold: st.gold, retestZeit: st.retestZeit, ob: { dir: poi.dir, startTime: poi.startTime, bottom: poi.bottom, top: poi.top } }));
-  return { asOf, trend, ls, ob4H, sweep, ob1H, targets, protected: prot, ranges };
+  // POI der Trend-Seite (nächste Verteidigung): eigenes Feld, ohne Wirkung auf Targets und Wahrscheinlichkeit.
+  const tp = st?.trendPoi.poi ? zoneZu(st.trendPoi.poi, letzte) : null;
+  const trendPoi = tp && { seite: d > 0 ? 'long' : 'short', preis: zoneVorne(tp), gold: st.trendPoi.gold, retestZeit: st.trendPoi.retestZeit,
+    ob: { dir: tp.dir, startTime: tp.startTime, bottom: tp.bottom, top: tp.top } };
+  return { asOf, trend, ls, ob4H, sweep, ob1H, targets, trendPoi, protected: prot, ranges };
 }
