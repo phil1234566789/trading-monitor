@@ -1,5 +1,5 @@
 // Wächter (Philip 02.12.: „du gibst mir hier tote OBs zur analyse“): An keinem 4H-Schluss zeichnet die H4 Analyse einen OB, den die
-// Chart-Erkennung (detectOrderBlocks mit Session-Markierung) zu diesem Zeitpunkt gebrochen hat.
+// Chart-Erkennung (detectOrderBlocks mit Session-Markierung) zu diesem Zeitpunkt gebrochen hat oder nicht kennt.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
@@ -38,16 +38,16 @@ function gezeichneteObs(chain, a) {
 function toteObs(instrument, bars) {
   const m = { '4H': markiert(bars['4h']), '1H': markiert(bars['1h']) };
   const chart = Object.fromEntries(Object.entries(m).map(([tf, rows]) => [tf, new Map(detectOrderBlocks(rows, tf, false, obMinimum(instrument, tf)).map(z => [`${z.dir}|${z.startTime}`, z]))]));
-  const chain = analyzeChain({ instrument, ...bars }, { chain: ['4H', '1H'] }), L = chain.levels['4H'];
+  const chain = analyzeChain({ instrument, '4h': m['4H'], '1h': m['1H'] }, { chain: ['4H', '1H'] }), L = chain.levels['4H'];
   const tot = (tf, z, asOf) => {
     const c = chart[tf].get(`${z.dir}|${z.startTime}`);
-    return c?.invalidated && c.endTime + SEC[tf] <= asOf ? `gebrochen ${berlin(c.endTime)}` : null;
+    return !c ? 'im Chart unbekannt' : c.invalidated && c.endTime + SEC[tf] <= asOf ? `gebrochen ${berlin(c.endTime)}` : null;
   };
   const verstoesse = [];
   for (const k of bars['4h']) {
     const asOf = k.time + 14400;
     if (asOf < L.start) continue;
-    const a = h4Analyse(chain, { asOf, chartKerzen: m['4H'].filter(c => c.time >= L.candles[0].time && c.time + 14400 <= asOf) });
+    const a = h4Analyse(chain, { asOf });
     for (const [art, tf, z] of gezeichneteObs(chain, a)) {
       const liste = [z].flat().map(x => tot(tf, x, asOf));
       if (liste.every(Boolean)) verstoesse.push(`${berlin(asOf)} ${art} ${tf}-OB ${berlin([z].flat()[0].startTime)}: ${liste[0]}`);

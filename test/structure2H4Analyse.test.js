@@ -7,13 +7,20 @@ import { analyzeChain, h4Analyse, phaseAt } from '../src/structure2/structure2.j
 import { lsGueltig, trendLiefWeiter } from '../src/structure2/h4Analyse.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { analyse, kette, ladeKerzen } from './h4AbnahmeStand.js';
+import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { berlinOffsetMinutes } from '../src/berlinTime.js';
 import { buildPaneRows } from '../src/structure2/timeline.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026.json', import.meta.url)));
 const B = s => Date.parse(s) / 1000;
 const SEC = { '4h': 14400, '1h': 3600 };
+// XAU-Sessions (Asia, MMM, NY, WE, Spread Hour) wie im Chart, damit die OB-Zonen dieselben Kanten haben.
+const SESSIONS = [[0, 420, [1, 2, 3, 4, 5]], [630, 780, [1, 2, 3, 4, 5]], [840, 1320, [1, 2, 3, 4, 5]], [1380, 4260, [5]], [1380, 0, [1, 2, 3, 4, 5], true]]
+  .map(([fromMinutes, toMinutes, days, ignore = false]) => ({ fromMinutes, toMinutes, days, highLowRelevant: !ignore, ignoreLiquidity: ignore }));
+const offset = sec => berlinOffsetMinutes(sec * 1000);
+const markiert = rows => htfObCandles(markIgnoredCandles(rows, SESSIONS, offset), SESSIONS, offset);
 const chainAt = asOf => analyzeChain({ instrument: 'XAUUSD',
-  ...Object.fromEntries(Object.entries(SEC).map(([bar, sec]) => [bar, d[bar].filter(c => c.time + sec <= asOf)])) });
+  ...Object.fromEntries(Object.entries(SEC).map(([bar, sec]) => [bar, markiert(d[bar].filter(c => c.time + sec <= asOf))])) });
 
 const phasen = (asOf, from) => buildPaneRows(chainAt(asOf), { asOf, from, rows: ['4H'] })[0].intervals
   .map(v => [v.phase, v.von, v.bis]);
@@ -124,7 +131,8 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
 
 describe('H4 Analyse XAU 10.03.2026', () => {
   const OB4 = { tf: '4H', dir: -1, startTime: B('2026-03-03T11:00+01:00'), bottom: 5225.07, top: 5287.65 };
-  const OB1 = { tf: '1H', dir: -1, startTime: B('2026-03-03T12:00+01:00'), bottom: 5237.58, top: 5263.76 };
+  // Oberkante 5.263,76 → 5.287,65 mit Philips „Ja, 5.287,65“ (02.12., R7): Chart-Kante (Session-Hoch), Kanten überall.
+  const OB1 = { tf: '1H', dir: -1, startTime: B('2026-03-03T12:00+01:00'), bottom: 5237.58, top: 5287.65 };
 
   it('vor dem Schluss der Retest-Kerze (10.03. 17:59) ist der 4H-Retest noch unbekannt', () => {
     const asOf = B('2026-03-10T17:59+01:00');

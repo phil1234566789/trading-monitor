@@ -57,7 +57,9 @@ export function usePriceChartStructure2() {
     try {
       const bars = await Promise.all(PANE_LOAD.map(([bar, n]) => fetchCandlesCached(fetchInitialCandles, symbol, bar, n, toSec * 1000, 0)));
       if (loading !== job) return;
-      const input = { instrument: symbol, ...Object.fromEntries(PANE_LOAD.map(([bar], i) => [bar, bars[i]])) };
+      const input = { instrument: symbol, 
+        // 4H/1H/15m mit Session-Markierung, damit die OB-Zonen der Kette dieselben Kanten haben wie im Chart.
+        ...Object.fromEntries(PANE_LOAD.map(([bar], i) => [bar, bar === "5m" ? bars[i] : markHtfObCandles(bars[i], symbol)])) };
       chain = analyzeChain(input);
       chainKey = key;
       onLoaded?.();
@@ -68,11 +70,6 @@ export function usePriceChartStructure2() {
     }
   }
 
-  // Bis asOf geschlossene 4H-Kerzen mit Session-Markierung, für die Chart-Kante der 4H-OBs.
-  function chartKerzen4h(symbol, asOf) {
-    const L = chain.levels["4H"];
-    return markHtfObCandles(L.candles.filter(c => c.time + L.sec <= asOf), symbol);
-  }
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
   // show = Phasen-Pane + 4H-Pivots, showH4 = H4 Analyse; beide teilen dieselbe geladene Kette.
@@ -83,7 +80,7 @@ export function usePriceChartStructure2() {
     if (show || showH4) load(symbol, Math.ceil(asOf / 300) * 300); // live je neue M5-Kerze, im Replay bis zur Replay-Zeit
     renderDailyPivotMarkers(candleSeries, bereit && show && barSeconds <= PIVOT_4H_MAX_BAR_SEC
       ? chartPivots(chain.levels["4H"], { asOf, candles }) : [], pivotPrimitives, candles, PIVOT_4H_STYLE);
-    renderH4Analyse(candleSeries, bereit && showH4 ? h4Analyse(chain, { asOf, chartKerzen: chartKerzen4h(symbol, asOf) }) : null, h4State, candles, barSeconds);
+    renderH4Analyse(candleSeries, bereit && showH4 ? h4Analyse(chain, { asOf }) : null, h4State, candles, barSeconds);
     if (!show) return;
     primitive.setData(bereit ? {
       candles, barSeconds,
