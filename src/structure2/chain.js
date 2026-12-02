@@ -38,7 +38,8 @@ function detectZones(bars, instrument) {
     // Schwelle aus obMinimum wie Chart/DOB-POI (dobHtfObPoi.js), sonst wiche die Zone still ab.
     for (const o of detectOrderBlocks(candles, label, false, obMinimum(instrument, label))) {
       const i = idx.get(o.startTime), c1 = candles[i - 1], c2 = candles[i];
-      out.push({ tf, dir: o.dir, startTime: o.startTime, knownAt: o.startTime + 2 * BAR_SEC[tf],
+      // Schluss der Folgekerze statt Uhrzeit + 2 Kerzen: übers Wochenende (30.01. 19:00 → 01.02.) kam die Zone sonst zu früh.
+      out.push({ tf, dir: o.dir, startTime: o.startTime, knownAt: candles[i + 1].time + BAR_SEC[tf],
         top: o.dir > 0 ? c1.high : c2.high, bottom: o.dir > 0 ? c2.low : c1.low });
     }
   }
