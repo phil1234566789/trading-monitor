@@ -3,7 +3,8 @@
 // Short-POI = deren Unterkante; Short-Target = das Nächste aus bullischer Verteidigung, LQ-Level und Protected.
 // Verteidigung = ungetouchter 4H-OB, es zählt der dem Kurs nächste.
 
-// Vorläufig: Ein LQ-Level ist erst ab diesem Fib (Trendstart → Extrem) ein Target. GBP 01.02.: das Tief 27.01. 07:00 (0,374) zählt nicht, das Protected schon.
+// Ein LQ-Level ist erst ab diesem Fib (Trendstart → Extrem zum Stand asOf) ein Target: Wer eine Korrektur tradet, erwartet mindestens 0,382.
+// Gilt nicht für OBs und nicht für die LS-Gültigkeit. GBP 01.02.: das Tief 27.01. 07:00 (0,374) zählt nicht, das Protected schon.
 export const LQ_TARGET_MIN_FIB = 0.382;
 
 // zonen: ungetouchte 4H-OBs; lqLevel: ungetroffene gültige Pivots gegen den Trend; chartObs: OBs mit Star-/Session-Kante, nur für die hintere Kante.

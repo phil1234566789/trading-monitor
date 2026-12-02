@@ -1,8 +1,9 @@
 // Spezifikation „H4 Analyse: Targets und POIs“ an Philips drei GBP-Fällen (Philip 02.12., Zeiten Berlin, MEZ +01:00). Nie aufweichen.
-// Vorläufig (Frage an Philip läuft): Fib 0,382 für LQ-Level und die Chart-Oberkante 1,37873 in Fall 3.
+// Vorläufig: die Chart-Oberkante 1,37873 in Fall 3.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
+import { lsGueltig } from '../src/structure2/h4Analyse.js';
 import { h4Targets } from '../src/structure2/h4Targets.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { detectOrderBlocks } from '../src/orderBlockDetection.js';
@@ -35,6 +36,25 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
     it(`Replay ${replay.slice(0, 16)}`, () => expect(werte(analyse(B(replay)))).toEqual(nahe(soll)));
     it(`Replay ${replay.slice(0, 16)}: spätere Kerzen in der Kette ändern nichts`, () => expect(werte(analyse(B(replay), true))).toEqual(nahe(soll)));
   }
+
+  // Philip 02.12. zur Fib-Grenze 0,382: „wenn das 4h LS vom 19.01. 23:00 dabei ist, dann ja ok“. Fib mit dem Uptrend.high zum Stand asOf.
+  it('Replay 21.01. 07:00, vor dem Sweep: LQ-Level 19.01. 23:00 (Fib 0,477) ist Kandidat und Short-Target, danach LS', () => {
+    const asOf = B('2026-01-21T07:00+01:00'), a = analyse(asOf), zeit = B('2026-01-19T23:00+01:00');
+    const range = a.ranges.at(-1);
+    expect(range).toMatchObject({ richtung: 'up', start: { preis: 1.33199 }, ende: { zeit: B('2026-01-20T07:00+01:00'), preis: 1.34914 } });
+    expect((range.ende.preis - 1.34096) / (range.ende.preis - range.start.preis)).toBeCloseTo(0.477, 3);
+    expect(werte(a)).toEqual(nahe({ 'long-target': 1.34914, 'short-target': 1.34096 }));
+    // Das Level ist hier zugleich das Protected; ohne Protected und OBs muss es allein als LQ-Level tragen.
+    const L = chainOf(g.filter(c => c.time + 14400 <= asOf)).levels['4H'], p = L.pivots.find(x => x.typ === 'low' && x.zeit === zeit);
+    expect(lsGueltig(L, p, 'up', asOf, asOf)).toBe(true);
+    const nurLq = h4Targets({ trend: 'up', kurs: L.candles.at(-1).close, range, protectedLevel: undefined, lqLevel: [p], zonen: [] });
+    expect(nurLq.find(t => t.seite === 'short').preis).toBeCloseTo(1.34096, 6);
+    expect(analyse(asOf + 14400).ls).toContainEqual({ typ: 'low', zeit, preis: expect.closeTo(1.34096, 6), sweepZeit: asOf });
+  });
+
+  it('Die Fib-Grenze betrifft nur Targets: LS 16.01. 11:00 (Fib 0,375) bleibt', () => {
+    expect(analyse(B('2026-01-21T11:00+01:00')).ls.some(l => l.typ === 'high' && l.zeit === B('2026-01-16T11:00+01:00'))).toBe(true);
+  });
 
   it('Replay 30.01. 07:00: Strecken rechts der letzten Kerze, Labels und Farben', () => {
     const a = analyse(B('2026-01-30T07:00+01:00')), letzte = B('2026-01-30T03:00+01:00'), out = [];
