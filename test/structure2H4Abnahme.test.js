@@ -4,6 +4,8 @@
 // Abgenommen ist Stand 1ce118c2 (Fixture in Commit 57946189). Die Abweichungen aus 44a826f2 (POI bleibt nach Retest, erreichte Targets
 // fallen weg) sind ausgeliefert, von Philip aber NOCH NICHT GEPRÜFT (02.12.: „einfach deployen und ich teste dann“). Replays: 08.01. 07:00,
 // 14.01. 19:00–15.01. 07:00, 21.01. 07:00–22.01. 11:00 (diese drei hat er nicht genannt) und 01.02. 23:00–04.02. 15:00. Zurück = Revert.
+// 92bd1489 (Retest-OB nur aus dem laufenden Trend, Fixture davor in d7ba587b): von Philip am 02.12. freigegeben („Ja, ausliefern“), am Chart
+// NOCH NICHT GEPRÜFT. Geändert sind nur die Boxen 4H-/1H-OB Retest an 153 Ständen.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -19,7 +21,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('3cd02f2d52f6bc53d66fbb42bdce4273c58092c625bc7ee5ec0360fe344eea71');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('f9a5d14581ce2dea4ebc7a819dca6de01caa0d697a15ce60671dab56ae62c87c');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
