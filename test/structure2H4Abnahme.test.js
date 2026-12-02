@@ -17,6 +17,9 @@
 // f0629aef (POI auf der Trend-Seite, Fixture davor in 5f4e2916): von Philip am 02.12. freigegeben („Ja, ausliefern“), am Chart NOCH NICHT
 // GEPRÜFT. Dazu kommen nur das Feld trendPoi (134 Stände) und in zeichnung 112 POI-Boxen, 90 POI-Linien, 44 gemeinsame Labels und 14 Stände
 // mit „(Long-Target)“ (Retest der Trend-Verteidigung als Kraft).
+// 64e669d4 (POI nur noch als Box mit Label, Fixture davor in 1c9cea74): von Philip am 02.12. beauftragt („Dann können wir uns die POI Linie
+// sogar ganz sparen“), am Chart NOCH NICHT GEPRÜFT. Nur zeichnung: 165 POI-Linien weg, 187 POI-Boxen länger und umbenannt, 22 Retest-Boxen
+// heißen „Short-POI · 4H-OB Retest“, 44 Target-Linien ohne POI-Zusatz.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -32,7 +35,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('cd82cf9c700ea8e688dae6070658be7e29eb633762864b2450794db8883d4032');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('aa3d3adab31967ef14fd177f0d8f36402fa20e289333edfffaa37d1c2cb88c58');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
