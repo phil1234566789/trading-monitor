@@ -218,6 +218,16 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
     expect(phaseAt(ch.levels['4H'], B('2026-01-30T12:00+01:00'), { asOf }).richtung).toBe('down');
   });
 
+  // LS nur auf dem Trend-Schenkel (trading/dob-setup.md, „LQ-Level vor dem Range-Extrem“): das Tief liegt nach dem Uptrend.high 27.01. 19:00.
+  it('Replay 29.01. 19:00: Retest 15:00 holt ein Tief nach dem Uptrend.high, kein 4H-LS', () => {
+    const asOf = B('2026-01-29T19:00+01:00');
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const a = h4Analyse(ch, { asOf });
+    expect(a.ob4H.retestZeit).toBe(B('2026-01-29T15:00+01:00'));
+    expect(a.ranges.at(-1)).toMatchObject({ richtung: 'up', start: { zeit: B('2026-01-18T19:00+01:00'), preis: 1.33199 }, ende: { zeit: B('2026-01-27T19:00+01:00') } });
+    expect(a.sweep).toBeNull();
+  });
+
   it('Replay 23.04.: CHoCH 13.04. 23:00 über 23.03. 14:00 (1,34788), Aufwärts ab dem Tief 30.03. 23:00', () => {
     const asOf = B('2026-04-23T12:00+02:00');
     const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
