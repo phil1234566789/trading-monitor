@@ -32,3 +32,14 @@ for (const [seite, rows, typ, preis] of [['Short', g, 'high', 1.3498], ['Long (g
     });
   });
 }
+
+// Replay 24.07. 07:00 (MESZ): das Low 08.07. 11:00 (1,33218) wird am 23.07. 15:00 unterlaufen, danach schließt der Kurs darunter. Das Level hält
+// nicht, nur angelaufen: kein LS, kein Major Inducement. Das High 13.05. 07:00 (gesweept 15.07. 19:00, danach Umkehr) bleibt.
+describe('H4 Analyse GBP 24.07. 07:00 · angelaufen statt gesweept', () => {
+  const asOf = berlin('2026-07-24T07:00', '+02:00') + 14400;
+  const a = h4Analyse(analyzeChain({ instrument: 'GBPUSD', '4h': g.filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] }), { asOf });
+  it('kein LS am Low 08.07. 11:00, LS am High 13.05. 07:00', () => {
+    expect(a.ls.some(l => l.zeit === berlin('2026-07-08T11:00', '+02:00'))).toBe(false);
+    expect(a.ls.find(l => l.zeit === berlin('2026-05-13T07:00', '+02:00'))).toMatchObject({ typ: 'high', sweepZeit: berlin('2026-07-15T19:00', '+02:00') });
+  });
+});
