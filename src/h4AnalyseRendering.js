@@ -3,6 +3,8 @@
 import { OrderBlockPrimitive } from "./orderBlocks.js";
 import { LiquidityLinePrimitive } from "./liquidity.js";
 import { cssColor, cssColorScaled } from "./chartColors.js";
+import { businessSecondsBetween } from "./chartTimeUtils.js";
+import { classifyAge } from "./ageTier";
 import "./h4AnalysePins.js";
 import { TRADE_SETUP_OB_FILL_RATIO, TRADE_SETUP_OB_BORDER_RATIO } from "./priceChartConstants.js";
 
@@ -22,6 +24,9 @@ export function gezeichneteLs(ls) {
     .reduce((a, p) => (!a || p.sweepZeit > a.sweepZeit || (p.sweepZeit === a.sweepZeit && weiter(p.preis, a.preis)) ? p : a), null);
   return [bester("high", (x, y) => x > y), bester("low", (x, y) => x < y)].filter(Boolean);
 }
+
+// Ab 5 Handelstagen Alter beim Sweep heißt der LS „Major Inducement“ (trading/liquidität.md); vorerst nur Anzeige.
+const lsLabel = p => (classifyAge(businessSecondsBetween(p.zeit, p.sweepZeit)) === "major" ? "Major Inducement" : "4H-LS");
 
 export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
   for (const p of state.primitives) series.detachPrimitive(p);
@@ -62,7 +67,7 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
     const { type, ...rest } = pin;
     zeichne(ls, type, { label, dir: p.typ === "high" ? 1 : -1, price: p.preis, from: p.zeit, styleKey, ...rest });
   };
-  for (const p of gezeichneteLs(analyse.ls)) strecke(p, p.sweepZeit, "h4AnalyseSweep", "4H-LS", { type: "h4_analyse_ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
+  for (const p of gezeichneteLs(analyse.ls)) strecke(p, p.sweepZeit, "h4AnalyseSweep", lsLabel(p), { type: "h4_analyse_ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
   // Start und Extrem je Trend; ein Protected auf dem Trend-Start steckt schon in der Range, sein Bruch steht an deren Label.
   for (const t of analyse.ranges ?? []) {
     const name = t.richtung === "up" ? "Uptrend" : "Downtrend";

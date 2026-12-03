@@ -1,0 +1,34 @@
+// Spezifikation „H4 Analyse: LS aus früheren Schenkeln, Major Inducement“ an GBP 4H. Nie aufweichen.
+// Ein ungeholtes Pivot aus einem früheren Schenkel bleibt LS-Kandidat, auch wenn der laufende Schenkel gegenläuft; Regel des
+// Schenkels: vor dessen Extrem. Ab 5 Handelstagen Alter heißt der LS „Major Inducement“ (trading/liquidität.md). Vorerst nur Anzeige.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
+import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
+
+const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];
+const gespiegelt = g.map(c => ({ time: c.time, open: 2 - c.open, high: 2 - c.low, low: 2 - c.high, close: 2 - c.close }));
+const berlin = (s, off) => Date.parse(`${s}${off}`) / 1000;
+// Replay 05.11. 15:00 (MEZ), gerechnet mit dem Schluss der gezeigten Kerze.
+const ASOF = berlin('2026-11-05T15:00', '+01:00') + 14400;
+const PIVOT = berlin('2026-09-16T07:00', '+02:00'), SWEEP = berlin('2026-11-04T11:00', '+01:00');
+
+for (const [seite, rows, typ, preis] of [['Short', g, 'high', 1.3498], ['Long (gespiegelt)', gespiegelt, 'low', 2 - 1.3498]]) {
+  describe(`H4 Analyse GBP 05.11. · ${seite}`, () => {
+    const a = h4Analyse(analyzeChain({ instrument: 'GBPUSD', '4h': rows.filter(c => c.time + 14400 <= ASOF) }, { chain: ['4H'] }), { asOf: ASOF });
+
+    it('Protected 16.09. 07:00 aus dem Schenkel ab 21.08., gesweept am 04.11. 11:00 gegen den laufenden Trend, ist ein Major Inducement', () => {
+      expect(a.trend).toBe(typ === 'high' ? 'up' : 'down');
+      const ls = a.ls.find(l => l.zeit === PIVOT);
+      expect(ls).toMatchObject({ typ, sweepZeit: SWEEP, frueherSchenkel: true });
+      expect(ls.preis).toBeCloseTo(preis, 6);
+    });
+
+    it('gezeichnet als „Major Inducement“ vom Pivot bis zur Sweep-Kerze', () => {
+      const out = [];
+      renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, rows.filter(c => c.time < ASOF), 14400);
+      const linie = out.find(p => p._level?.pivotTime === PIVOT && p._options.label === 'Major Inducement');
+      expect(linie?._level.endTime).toBe(SWEEP);
+    });
+  });
+}
