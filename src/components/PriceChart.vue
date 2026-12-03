@@ -304,6 +304,9 @@ const props = defineProps({
   showH4Analyse: { type: Boolean, default: false },
   showH4Pivots: { type: Boolean, default: false },
   showH4Zigzag: { type: Boolean, default: false },
+  showH4Protected: { type: Boolean, default: true },
+  showH4Choch: { type: Boolean, default: true },
+  showH4Trend: { type: Boolean, default: true },
   // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — nur wirksam,
   // wenn showRsi auch an ist (siehe refreshRsiDivergenceInternal), da ohne RSI-Pane kein RSI-Bein
   // zum Zeichnen existiert.
@@ -1873,7 +1876,8 @@ function refreshStructure2Internal() {
   const asOf = closedReplayEvaluationTime(props.replayUntil, now, allCandles, props.currentBar) ?? props.replayUntil;
   priceChartStructure2.refresh({
     show: props.showStructure2, showH4: props.showH4Analyse,
-    h4Pivots: props.showH4Analyse && props.showH4Pivots, h4Zigzag: props.showH4Zigzag, symbol: props.symbol, candles: clipReplay(allCandles),
+    h4Pivots: props.showH4Analyse && props.showH4Pivots, h4Zigzag: props.showH4Zigzag,
+    h4Sicht: { protected: props.showH4Protected, choch: props.showH4Choch, trend: props.showH4Trend }, symbol: props.symbol, candles: clipReplay(allCandles),
     barSeconds: barSecondsFor(props.currentBar), asOf,
   });
   refreshPinnedChartObjects(); // neue Primitives der H4 Analyse
@@ -2618,7 +2622,7 @@ watch(() => props.showRsi, () => {
   refreshRsiDivergenceInternal(); // showRsi aus -> rsiSeries verschwindet, Divergenz-Linien müssen mit
 });
 watch(() => props.showRsiDivergence, refreshRsiDivergenceInternal);
-watch(() => [props.showStructure2, props.showH4Analyse, props.showH4Pivots, props.showH4Zigzag], refreshStructure2Internal);
+watch(() => [props.showStructure2, props.showH4Analyse, props.showH4Pivots, props.showH4Zigzag, props.showH4Protected, props.showH4Choch, props.showH4Trend], refreshStructure2Internal);
 watch(() => props.showRsiDivergenceHistory, refreshRsiDivergenceInternal);
 watch(() => props.rsiDivergenceHistoryCount, refreshRsiDivergenceInternal);
 watch(() => props.showRsiDivergenceOutcomeDebug, refreshRsiDivergenceInternal);

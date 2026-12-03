@@ -73,8 +73,8 @@ export function usePriceChartStructure2() {
 
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
-  // show = Phasen-Pane + 4H-Pivots, showH4 = H4 Analyse (h4Pivots/h4Zigzag: ihre Unter-Toggles); alle teilen dieselbe geladene Kette.
-  function refresh({ show, showH4, h4Pivots, h4Zigzag, symbol, candles, barSeconds, asOf }) {
+  // show = Phasen-Pane + 4H-Pivots, showH4 = H4 Analyse (h4Pivots/h4Zigzag/h4Sicht: ihre Unter-Toggles); alle teilen dieselbe geladene Kette.
+  function refresh({ show, showH4, h4Pivots, h4Zigzag, h4Sicht, symbol, candles, barSeconds, asOf }) {
     if (!chart) return;
     if (show) ensurePane(); else removePane();
     const bereit = (show || showH4) && candles.length && chain && chainKey?.startsWith(`${symbol}:`);
@@ -83,7 +83,7 @@ export function usePriceChartStructure2() {
     renderDailyPivotMarkers(candleSeries, bereit && (show || h4Pivots) && barSeconds <= PIVOT_4H_MAX_BAR_SEC
       ? chartPivots(chain.levels["4H"], { asOf, candles }) : [], pivotPrimitives, candles, PIVOT_4H_STYLE);
     const analyse = bereit && showH4 ? h4Analyse(chain, { asOf }) : null;
-    renderH4Analyse(candleSeries, analyse, h4State, candles, barSeconds);
+    renderH4Analyse(candleSeries, analyse, h4State, candles, barSeconds, h4Sicht);
     renderH4Zigzag(candleSeries, h4Zigzag && barSeconds <= PIVOT_4H_MAX_BAR_SEC ? analyse?.ranges : null, zigzagPrimitives, candles);
     if (!show) return;
     primitive.setData(bereit ? {

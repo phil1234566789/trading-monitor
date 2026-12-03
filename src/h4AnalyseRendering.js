@@ -23,7 +23,9 @@ export function gezeichneteLs(ls) {
   return [bester("high", (x, y) => x > y), bester("low", (x, y) => x < y)].filter(Boolean);
 }
 
-export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
+// sicht: Unter-Toggles für die Struktur-Linien (Protected, CHoCH, Trend-Start/-Extrem); fehlt ein Schlüssel, wird gezeichnet.
+export function renderH4Analyse(series, analyse, state, candles, barSeconds, sicht = {}) {
+  const zeig = { protected: true, choch: true, trend: true, ...sicht };
   for (const p of state.primitives) series.detachPrimitive(p);
   state.primitives = [];
   for (const liste of Object.values(state.pins ?? {})) liste.length = 0; // in-place: die Listen sind Registry-Quellen
@@ -68,10 +70,12 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
     const name = t.richtung === "up" ? "Uptrend" : "Downtrend";
     const bruch = (analyse.protected ?? []).find(p => p.ursprung && p.choch && p.typ === t.start.typ && p.zeit === t.start.zeit);
     const pin = (p, zusatz = "") => ({ type: "h4_analyse_range", key: `${name}|${p.typ}|${p.zeit}${zusatz}`, to: p.bis < asOf ? p.bis : null });
-    strecke(t.start, bruch?.bis ?? t.start.bis, "h4AnalyseChoch", `${name}.${t.start.typ}${bruch ? " · CHoCH" : ""}`, pin(bruch ? { ...t.start, bis: bruch.bis } : t.start, bruch ? "|choch" : ""));
-    if (t.ende) strecke(t.ende, t.ende.bis, "h4AnalyseChoch", `${name}.${t.ende.typ}`, pin(t.ende));
+    // Ohne Trend-Linien bleibt ein CHoCH am Trend-Start als eigene „CHoCH“-Linie sichtbar.
+    const choch = bruch && zeig.choch, label = zeig.trend ? `${name}.${t.start.typ}${choch ? " · CHoCH" : ""}` : "CHoCH";
+    if (zeig.trend || choch) strecke(t.start, choch ? bruch.bis : t.start.bis, "h4AnalyseChoch", label, pin(choch ? { ...t.start, bis: bruch.bis } : t.start, choch ? "|choch" : ""));
+    if (t.ende && zeig.trend) strecke(t.ende, t.ende.bis, "h4AnalyseChoch", `${name}.${t.ende.typ}`, pin(t.ende));
   }
-  for (const p of analyse.protected ?? []) if (!p.ursprung) {
+  for (const p of analyse.protected ?? []) if (!p.ursprung && (p.choch ? zeig.choch : zeig.protected)) {
     strecke(p, p.bis, "h4AnalyseChoch", p.choch ? "CHoCH" : "Protected",
       { type: "h4_analyse_protected", key: `${p.typ}|${p.zeit}|${p.knownAt}${p.choch ? "|choch" : ""}`, to: p.bis < asOf ? p.bis : null, choch: p.choch });
   }
