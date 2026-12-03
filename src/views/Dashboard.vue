@@ -314,9 +314,9 @@ const showH4Protected = useLocalStorageRef("showH4Protected", true);
 const showH4Choch = useLocalStorageRef("showH4Choch", true);
 const showH4Trend = useLocalStorageRef("showH4Trend", true);
 const H4_LABEL_TOGGLES = [
-  { label: "Protected", ref: showH4Protected, title: "Protected-Linien" },
-  { label: "CHoCH", ref: showH4Choch, title: "CHoCH-Linien" },
-  { label: "Trend-Highs/Lows", ref: showH4Trend, title: "Uptrend/Downtrend .high/.low" },
+  { label: "Protected", ref: showH4Protected, title: "Protected-Beschriftung" },
+  { label: "CHoCH", ref: showH4Choch, title: "CHoCH-Beschriftung" },
+  { label: "Trend-Highs/Lows", ref: showH4Trend, title: "Beschriftung Uptrend/Downtrend .high/.low" },
 ];
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
 // RSI-Pane selbst, deshalb disabled statt wirkungslos anklickbar, wenn showRsi aus ist (Muster

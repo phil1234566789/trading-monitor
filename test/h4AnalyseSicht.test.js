@@ -1,4 +1,4 @@
-// Unter-Toggles Protected / CHoCH / Trend-Highs/Lows der H4 Analyse.
+// Unter-Toggles Protected / CHoCH / Trend-Highs/Lows der H4 Analyse: nur die Beschriftung verschwindet, die Linie bleibt.
 import { describe, it, expect } from 'vitest';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 
@@ -21,11 +21,11 @@ const labels = sicht => {
 };
 
 describe('H4 Analyse Sicht-Toggles', () => {
-  it('ohne sicht alles wie bisher', () => {
+  it('ohne sicht alles beschriftet', () => {
     expect(labels()).toEqual(['CHoCH', 'Protected', 'Uptrend.high', 'Uptrend.low · CHoCH']);
   });
-  it('Protected aus', () => expect(labels({ protected: false })).toEqual(['CHoCH', 'Uptrend.high', 'Uptrend.low · CHoCH']));
-  it('CHoCH aus: auch der Zusatz am Trend-Start fällt weg', () => expect(labels({ choch: false })).toEqual(['Protected', 'Uptrend.high', 'Uptrend.low']));
-  it('Trend aus: der CHoCH am Trend-Start bleibt als eigene Linie', () => expect(labels({ trend: false })).toEqual(['CHoCH', 'CHoCH', 'Protected']));
-  it('alles aus', () => expect(labels({ protected: false, choch: false, trend: false })).toEqual([]));
+  it('Protected aus', () => expect(labels({ protected: false })).toEqual(['', 'CHoCH', 'Uptrend.high', 'Uptrend.low · CHoCH']));
+  it('CHoCH aus: auch der Zusatz am Trend-Start fällt weg', () => expect(labels({ choch: false })).toEqual(['', 'Protected', 'Uptrend.high', 'Uptrend.low']));
+  it('Trend aus: der CHoCH am Trend-Start bleibt beschriftet', () => expect(labels({ trend: false })).toEqual(['', 'CHoCH', 'CHoCH', 'Protected']));
+  it('alles aus: vier Linien ohne Text', () => expect(labels({ protected: false, choch: false, trend: false })).toEqual(['', '', '', '']));
 });
