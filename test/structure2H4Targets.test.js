@@ -107,8 +107,10 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
     expect(analyse(asOf + 14400).ls).toContainEqual({ typ: 'low', zeit, preis: expect.closeTo(1.34096, 6), sweepZeit: asOf });
   });
 
-  it('Die Fib-Grenze betrifft nur Targets: LS 16.01. 11:00 (Fib 0,375) bleibt', () => {
-    expect(analyse(B('2026-01-21T11:00+01:00')).ls.some(l => l.typ === 'high' && l.zeit === B('2026-01-16T11:00+01:00'))).toBe(true);
+  // Das High 16.01. 11:00 (Fib 0,375) war hier der Beleg, dass die Fib-Grenze LS nicht filtert. Es ist keiner: ab dem Sweep 19.01. 07:00 schließt
+  // der Kurs darüber, das Level hält nicht (Philip: „wird gebrochen und hält überhaupt nicht als sweep. das ist kein LS“).
+  it('High 16.01. 11:00, nach dem Sweep 19.01. 07:00 überschlossen, ist kein LS', () => {
+    expect(analyse(B('2026-01-21T11:00+01:00')).ls.some(l => l.typ === 'high' && l.zeit === B('2026-01-16T11:00+01:00'))).toBe(false);
   });
 
   it('Replay 30.01. 07:00: Strecken rechts der letzten Kerze, Labels und Farben', () => {
