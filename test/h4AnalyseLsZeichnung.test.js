@@ -5,11 +5,13 @@ import { analyse, kette, ladeKerzen } from './h4AbnahmeStand.js';
 
 const ls = (typ, zeit, preis, sweepZeit) => ({ typ, zeit, preis, sweepZeit });
 const kerzen = ladeKerzen();
+// Ab 5 Handelstagen Alter heißt die LS-Linie „Major Inducement“ (trading/liquidität.md).
+const LS_LABELS = ['4H-LS', 'Major Inducement'];
 const B = s => Date.parse(`${s}+01:00`) / 1000;
 const linien = asOf => {
   const out = [], { a } = analyse(kette(kerzen, asOf), asOf);
   renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, kerzen['4h'].filter(c => c.time <= asOf), 14400);
-  return { ls: a.ls, gezeichnet: out.filter(p => p._options.label === '4H-LS').map(p => p._level) };
+  return { ls: a.ls, gezeichnet: out.filter(p => LS_LABELS.includes(p._options.label)).map(p => p._level) };
 };
 
 describe('gezeichneteLs', () => {

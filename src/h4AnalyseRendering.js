@@ -3,6 +3,8 @@
 import { OrderBlockPrimitive } from "./orderBlocks.js";
 import { LiquidityLinePrimitive } from "./liquidity.js";
 import { cssColor, cssColorScaled } from "./chartColors.js";
+import { businessSecondsBetween } from "./chartTimeUtils.js";
+import { classifyAge } from "./ageTier";
 import "./h4AnalysePins.js";
 import { TRADE_SETUP_OB_FILL_RATIO, TRADE_SETUP_OB_BORDER_RATIO } from "./priceChartConstants.js";
 
@@ -23,7 +25,12 @@ export function gezeichneteLs(ls) {
   return [bester("high", (x, y) => x > y), bester("low", (x, y) => x < y)].filter(Boolean);
 }
 
-export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
+// Ab 5 Handelstagen Alter beim Sweep heißt der LS „Major Inducement“ (trading/liquidität.md); vorerst nur Anzeige.
+const lsLabel = p => (classifyAge(businessSecondsBetween(p.zeit, p.sweepZeit)) === "major" ? "Major Inducement" : "4H-LS");
+
+// sicht: Unter-Toggles für die Beschriftung von Protected, CHoCH und Trend-Start/-Extrem; fehlt ein Schlüssel, wird beschriftet.
+export function renderH4Analyse(series, analyse, state, candles, barSeconds, sicht = {}) {
+  const zeig = { protected: true, choch: true, trend: true, ...sicht };
   for (const p of state.primitives) series.detachPrimitive(p);
   state.primitives = [];
   for (const liste of Object.values(state.pins ?? {})) liste.length = 0; // in-place: die Listen sind Registry-Quellen
@@ -62,18 +69,21 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds) {
     const { type, ...rest } = pin;
     zeichne(ls, type, { label, dir: p.typ === "high" ? 1 : -1, price: p.preis, from: p.zeit, styleKey, ...rest });
   };
-  for (const p of gezeichneteLs(analyse.ls)) strecke(p, p.sweepZeit, "h4AnalyseSweep", "4H-LS", { type: "h4_analyse_ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
+  for (const p of gezeichneteLs(analyse.ls)) strecke(p, p.sweepZeit, "h4AnalyseSweep", lsLabel(p), { type: "h4_analyse_ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
   // Start und Extrem je Trend; ein Protected auf dem Trend-Start steckt schon in der Range, sein Bruch steht an deren Label.
   for (const t of analyse.ranges ?? []) {
     const name = t.richtung === "up" ? "Uptrend" : "Downtrend";
     const bruch = (analyse.protected ?? []).find(p => p.ursprung && p.choch && p.typ === t.start.typ && p.zeit === t.start.zeit);
     const pin = (p, zusatz = "") => ({ type: "h4_analyse_range", key: `${name}|${p.typ}|${p.zeit}${zusatz}`, to: p.bis < asOf ? p.bis : null });
-    strecke(t.start, bruch?.bis ?? t.start.bis, "h4AnalyseChoch", `${name}.${t.start.typ}${bruch ? " · CHoCH" : ""}`, pin(bruch ? { ...t.start, bis: bruch.bis } : t.start, bruch ? "|choch" : ""));
-    if (t.ende) strecke(t.ende, t.ende.bis, "h4AnalyseChoch", `${name}.${t.ende.typ}`, pin(t.ende));
+    // Die Sicht-Toggles blenden nur Beschriftungen aus; Linie und Pin-Label bleiben.
+    const text = [zeig.trend && `${name}.${t.start.typ}`, bruch && zeig.choch && "CHoCH"].filter(Boolean).join(" · ");
+    strecke(t.start, bruch?.bis ?? t.start.bis, "h4AnalyseChoch", `${name}.${t.start.typ}${bruch ? " · CHoCH" : ""}`, pin(bruch ? { ...t.start, bis: bruch.bis } : t.start, bruch ? "|choch" : ""), { label: text });
+    if (t.ende) strecke(t.ende, t.ende.bis, "h4AnalyseChoch", `${name}.${t.ende.typ}`, pin(t.ende), { label: zeig.trend ? `${name}.${t.ende.typ}` : "" });
   }
   for (const p of analyse.protected ?? []) if (!p.ursprung) {
     strecke(p, p.bis, "h4AnalyseChoch", p.choch ? "CHoCH" : "Protected",
-      { type: "h4_analyse_protected", key: `${p.typ}|${p.zeit}|${p.knownAt}${p.choch ? "|choch" : ""}`, to: p.bis < asOf ? p.bis : null, choch: p.choch });
+      { type: "h4_analyse_protected", key: `${p.typ}|${p.zeit}|${p.knownAt}${p.choch ? "|choch" : ""}`, to: p.bis < asOf ? p.bis : null, choch: p.choch },
+      (p.choch ? zeig.choch : zeig.protected) ? {} : { label: "" });
   }
   if (!barSeconds) return;
   // Long oben, Short unten beschriftet: ein Target liegt auf einer Kante der POI-Box, deren Label liegt auf der anderen Seite (labelEdge).

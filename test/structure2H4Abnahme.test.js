@@ -24,6 +24,9 @@
 // am Chart NOCH NICHT GEPRÜFT. ob4H an 50 Ständen anders (39 ohne), ob1H 15, sweep 1, zeichnung 66; neues Feld retests.
 // e9035773 (goldene POI-Box heißt „4H-OB Retest“, Fixture davor in 0a09d321): von Philip am 03.12. freigegeben („Ja, ausliefern“), am Chart
 // NOCH NICHT GEPRÜFT. Nur Labels in zeichnung (57 an 51 Ständen), Geometrie gleich.
+// c2ce622c (LS nur, wenn das Level hält; LS aus früheren Schenkeln; „Major Inducement“ ab 5 Handelstagen; Fixture davor in 05d8a128): von Philip
+// am 03.12. entschieden („Das High 16.01. 11:00 wird gebrochen … das ist kein LS“, weitergereicht), am Chart NOCH NICHT GEPRÜFT. Nur ls und
+// zeichnung an 96 Ständen: weg High 16.01. 11:00, Low 27.01. 07:00, Low 26.01. 07:00 ab 04.02. 23:00; neu High 14.01. 15:00 und 13.01. 11:00.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -39,7 +42,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('f1ce5f65eea46dc7e5d1e3c34975d91bc246480dd71923a821340ed397ad4466');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('034cc88346226ff7dfb277308596b87fe2909660ad0e4d64ed8e0d0171161b25');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.

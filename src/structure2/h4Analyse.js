@@ -97,8 +97,17 @@ function lsImSchenkel(range, piv, ls, trend, sweepZeit) {
     || trendLiefWeiter(piv, ls, trend === 'up' ? 1 : -1, sweepZeit);
 }
 
+// LS aus einem früheren, beendeten Schenkel seiner Richtung, auch gegen den laufenden Trend (GBP 04.11.: High 16.09. aus dem Downtrend
+// ab 21.08., gesweept im Uptrend). Regel des Schenkels: nach dessen Start, vor dessen Extrem. Der laufende Schenkel bleibt bei lsGueltig.
+function imFrueherenSchenkel(L, p, schluss, sweepZeit) {
+  const richtung = p.typ === 'high' ? 'down' : 'up';
+  return trendRanges(L, schluss, sweepZeit).slice(0, -1)
+    .some(r => r.richtung === richtung && r.ende && p.zeit > r.start.zeit && p.zeit < r.ende.zeit);
+}
+
 // Alle gültigen 4H-LS bis asOf, auch ohne OB-Retest (ein LS allein kann den Trend fortführen). Sweep = erste Kerze jenseits des Pivots;
 // Pivot, Trend und Gültigkeit mit Stand am Schluss dieser Kerze, ein gezeigter LS verschwindet später nicht.
+// frueherSchenkel: vorerst nur Anzeige, keine Bewertung (poiStand bekommt sie nicht).
 function alleLs(L, candles, asOf) {
   const out = [];
   for (const p of L.pivots) {
@@ -109,9 +118,11 @@ function alleLs(L, candles, asOf) {
     if (!k || p.knownAt > schluss) continue;
     // Eigene Phase statt phaseAt: 4H liest die Richtung nicht vom Kind, und phaseAt je Pivot kostete mit 1H-Kind rund 1 s.
     const trend = ownPhaseAt(L, schluss, schluss).richtung;
-    if (trend !== (p.typ === 'high' ? 'down' : 'up')) continue;
-    if (!zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit) || !lsGueltig(L, p, trend, k.time)) continue;
-    out.push({ typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time });
+    if (!zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit)) continue;
+    const laufend = trend === (p.typ === 'high' ? 'down' : 'up') && lsGueltig(L, p, trend, k.time);
+    if (!laufend && !imFrueherenSchenkel(L, p, schluss, k.time)) continue;
+    out.push({ typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time,
+      ...(!laufend && { frueherSchenkel: true }) });
   }
   return out;
 }
@@ -145,7 +156,17 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
   const prot = protectedVerlauf(L, asOf);
   const ranges = trendRanges(L, asOf);
   const c4 = geschlossen(L, asOf);
-  const ls = alleLs(L, c4, asOf);
+  // Ein LS zählt nur, wenn das Level hält (trading 03-htf-bias.md: bleibt der Kurs jenseits, ist es nur angelaufen): kein 4H-Schluss jenseits
+  // ab der Kerze nach dem Sweep bis vor den ersten Gegen-OB (Umkehr, liquidität.md), ohne ihn bis asOf. Die LS-Reaktion des DOB
+  // (evaluateLiquiditySweepReaction, Sweep-Extrem/Umkehr-OB) passt auf 4H nicht: ohne Umkehr-OB bleibt sie offen (GBP 24.07.: Low 08.07.
+  // angelaufen, 05.11.: High 16.09. gehalten, beide ohne Umkehr-OB), und Regel A verwirft 04.11. am bullischen OB 04.11. 23:00.
+  const obs4H = chain.zones.filter(z => z.tf === '4H' && z.knownAt <= asOf);
+  const gehalten = l => {
+    const d = l.typ === 'high' ? 1 : -1;
+    const umkehr = Math.min(...obs4H.filter(z => z.dir === -d && z.startTime > l.sweepZeit).map(z => z.startTime));
+    return schlussZurueck(c4, l.sweepZeit + L.sec, l.preis, -d, umkehr - 1) == null;
+  };
+  const ls = alleLs(L, c4, asOf).filter(gehalten);
   if (!trend) return { asOf, trend: null, ls, ob4H: null, retests: [], sweep: null, ob1H: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
@@ -155,7 +176,7 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
   // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
-  const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls, pip, trendAt: t => trendZu(L, t),
+  const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: ls.filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
     kontext: (t, k) => targetKontext(L, c4, t, k.time), retestZonen: imTrend(zonen4H).filter(z => z.dir === d) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   const retests = st?.retests ?? [], ob4H = retests[0] ?? null;

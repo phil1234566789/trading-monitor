@@ -67,7 +67,8 @@ describe("H4 Analyse pinnen", () => {
       expect(finde(a, l).key).not.toBe(finde(b, l).key);
       expect(finde(a, l).obj.price ?? finde(a, l).obj.top).toBe(finde(b, l).obj.price ?? finde(b, l).obj.top);
     }
-    for (const l of ["4H-LS", "Uptrend.low"]) expect(finde(a, l).key).toBe(finde(b, l).key);
+    // Die LS-Linie hier ist das Low 26.01. 07:00, beim Sweep 5 Handelstage alt: „Major Inducement“.
+    for (const l of ["Major Inducement", "Uptrend.low"]) expect(finde(a, l).key).toBe(finde(b, l).key);
   });
 
   it("Pin-Menü: nächstes Objekt zuerst, Filter und Typname greifen", () => {
