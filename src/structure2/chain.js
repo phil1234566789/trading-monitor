@@ -131,7 +131,8 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     levels[tf].child = levels[chain[i + 1]] ?? null;
     levels[tf].drehungen = findDrehungen(levels[tf], parent, z);
   });
-  return { kette: [...chain], levels, zones: z, instrument };
+  // M15 ist keine Ebene, liefert aber Zonen und den Kind-Retest der H1 Analyse (h4Analyse.js); dafür bleiben die Kerzen hier.
+  return { kette: [...chain], levels, zones: z, instrument, kerzen: { M15: bars[BAR_KEY.M15] ?? [] } };
 }
 
 // Richtung der Kind-Ebene für die Eltern: eigener Trend, nach einer Drehung deren Richtung,

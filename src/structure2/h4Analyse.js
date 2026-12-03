@@ -1,11 +1,12 @@
-// „H4 Analyse“: auf der 4H-Ebene von Struktur 2.0 as-of alle gültigen 4H-LS, der Retest eines 4H-OB in Trendrichtung, der
-// Sweep eines 4H-Pivots beim Retest, der folgende 1H-OB-Retest und die nächsten Targets/POIs (h4Targets.js).
+// „H4/H1 Analyse“: auf einer Ebene von Struktur 2.0 (4H oder 1H) as-of alle gültigen LS, der Retest eines OB der Ebene in Trendrichtung,
+// der Sweep eines Pivots beim Retest, der folgende Retest auf dem Kind-TF und die nächsten Targets/POIs (h4Targets.js). Kommentare unten
+// sprechen von 4H/1H; für die H1 Analyse gilt dasselbe eine Ebene tiefer (1H/M15).
 // OBs = Zonen der Kette (detectZones), mit Chart-Kante (zoneEdge.js), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
 import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
-import { firstAfter, schlussZurueck } from './pivots.js';
+import { BAR_SEC, firstAfter, schlussZurueck } from './pivots.js';
 import { h4Targets, zoneVorne } from './h4Targets.js';
 import { zoneZu } from './zoneEdge.js';
 import { poiStand } from './h4Poi.js';
@@ -13,6 +14,24 @@ import { instrumentConfig } from '../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
+
+// Kind-TF des Retests je Ebene. 1H → M15: die Kette hat 4H/1H/M15-Zonen, M5-Zonen rechnet sie nicht; Philip hat 15m oder M5 noch nicht
+// entschieden (Brain-Task h1-analyse…), M15 ist die Zonen-Ebene direkt darunter wie 1H unter 4H.
+export const KIND_TF = { '4H': '1H', '1H': 'M15' };
+// Rückblick der Analyse je Ebene; 4H ohne (rechnet ab STRUKTUR_START). 1H über das ganze geladene Jahr kostete 10–50 s je Stand und zeichnete
+// über hundert Ranges; die Ebene wird ab dem Fensteranfang gelesen, als begänne ihre Struktur dort.
+// ponytail: festes Fenster, ältere 1H-LS/-Ranges fehlen; Index nach Zeit in trendRanges/targetKontext, falls 1H mehr Rückblick braucht.
+export const FENSTER_SEC = { '1H': 30 * 86400 };
+function imFenster(L, tf, asOf) {
+  if (!FENSTER_SEC[tf]) return L;
+  // Ab dem Segment, das am Fensteranfang lief, samt dessen Trendstart: ein länger laufender Trend bleibt ganz drin.
+  const r = L.segments.findLast(x => x.von <= asOf - FENSTER_SEC[tf]);
+  if (!r) return L;
+  const von = Math.min(r.von, r.trendVon ?? r.von);
+  return { ...L, candles: L.candles.filter(c => c.time >= von), pivots: L.pivots.filter(p => p.zeit >= von),
+    segments: L.segments.filter(r => r.von >= von), events: L.events.filter(e => e.zeit >= von) };
+}
+const kindKerzen = (chain, tf) => chain.levels[tf] ?? (chain.kerzen?.[tf] && { candles: chain.kerzen[tf], sec: BAR_SEC[tf] });
 
 // 1H-Retest nach dem 4H-Retest: erste Kerze ab ab, in der eine gültige Zone in Trendrichtung berührt wird (auch eine davor begonnene, bei ab
 // noch laufende Berührung). Brüche zählen ab knownAt: ein davor gebrochener OB ist tot (XAU 10.03.: 1H-OB 24.02. 01:00, gebrochen am 27.02. 17:00).
@@ -149,9 +168,15 @@ function targetKontext(L, candles, t, sweepZeit = t) {
 // Wahrscheinlich ist die Seite der letzten Kraft (h4Poi.js); der Ersatz nach erreichtem Protected bleibt unwahrscheinlich.
 const wahrscheinlichkeit = (t, kraft) => (t.ersatz ? 'unwahrscheinlich' : kraft == null ? 'neutral' : kraft === t.seite ? 'wahrscheinlich' : 'unwahrscheinlich');
 
-export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument).pip }) {
-  if (!Number.isFinite(asOf)) throw new Error('structure2: h4Analyse braucht asOf (Sekunden)');
-  const L = chain.levels['4H'];
+// Wie strukturAnalyse auf 4H, mit den Feldnamen der Abnahme (ob4H = obRetest, ob1H = obKind).
+export function h4Analyse(chain, opts) {
+  const { obRetest, obKind, ...a } = strukturAnalyse(chain, { ...opts, tf: '4H' });
+  return { ...a, ob4H: obRetest, ob1H: obKind };
+}
+
+export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip }) {
+  if (!Number.isFinite(asOf)) throw new Error('structure2: strukturAnalyse braucht asOf (Sekunden)');
+  const L = imFenster(chain.levels[tf], tf, asOf);
   const trend = phaseAt(L, asOf, { asOf }).richtung;
   const prot = protectedVerlauf(L, asOf);
   const ranges = trendRanges(L, asOf);
@@ -160,17 +185,17 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
   // ab der Kerze nach dem Sweep bis vor den ersten Gegen-OB (Umkehr, liquidität.md), ohne ihn bis asOf. Die LS-Reaktion des DOB
   // (evaluateLiquiditySweepReaction, Sweep-Extrem/Umkehr-OB) passt auf 4H nicht: ohne Umkehr-OB bleibt sie offen (GBP 24.07.: Low 08.07.
   // angelaufen, 05.11.: High 16.09. gehalten, beide ohne Umkehr-OB), und Regel A verwirft 04.11. am bullischen OB 04.11. 23:00.
-  const obs4H = chain.zones.filter(z => z.tf === '4H' && z.knownAt <= asOf);
+  const obs4H = chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
   const gehalten = l => {
     const d = l.typ === 'high' ? 1 : -1;
     const umkehr = Math.min(...obs4H.filter(z => z.dir === -d && z.startTime > l.sweepZeit).map(z => z.startTime));
     return schlussZurueck(c4, l.sweepZeit + L.sec, l.preis, -d, umkehr - 1) == null;
   };
   const ls = alleLs(L, c4, asOf).filter(gehalten);
-  if (!trend) return { asOf, trend: null, ls, ob4H: null, retests: [], sweep: null, ob1H: null, targets: [], trendPoi: null, protected: prot, ranges };
+  if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
-  const zonen4H = zonen('4H');
+  const zonen4H = zonen(tf);
   const piv = zigzag(L, { asOf });
 
   // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).
@@ -180,7 +205,7 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
     kontext: (t, k) => targetKontext(L, c4, t, k.time), retestZonen: imTrend(zonen4H).filter(z => z.dir === d) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   const retests = st?.retests ?? [], ob4H = retests[0] ?? null;
-  let sweep = null, ob1H = null;
+  let sweep = null, obKind = null;
   if (ob4H) {
     // Sweep = Docht der Retest-Kerze hinter ungetroffene Gegen-Pivots (Liquidity-Sinn „gesweept“).
     const k = c4.find(c => c.time === ob4H.retestZeit);
@@ -192,10 +217,10 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
     if (pivots.length) {
       const grenze = d < 0 ? Math.max(...pivots.map(p => p.preis)) : Math.min(...pivots.map(p => p.preis));
       const zurueck = schlussZurueck(c4, k.time, grenze, -d);
-      sweep = { tf: '4H', zeit: k.time, pivots, zurueck };
+      sweep = { tf, zeit: k.time, pivots, zurueck };
     }
-    const L1 = chain.levels['1H'];
-    if (L1) ob1H = ersterRetestAb(imTrend(zonen('1H')), geschlossen(L1, asOf), d, ob4H.retestZeit);
+    const K = kindKerzen(chain, KIND_TF[tf]);
+    if (K?.candles.length) obKind = ersterRetestAb(imTrend(zonen(KIND_TF[tf])), geschlossen(K, asOf), d, ob4H.retestZeit);
   }
 
   const kurs = c4.at(-1)?.close;
@@ -211,5 +236,5 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
   const tp = st?.trendPoi.poi ? zoneZu(st.trendPoi.poi, letzte) : null;
   const trendPoi = tp && { seite: d > 0 ? 'long' : 'short', preis: zoneVorne(tp), gold: st.trendPoi.gold, retestZeit: st.trendPoi.retestZeit,
     ob: { dir: tp.dir, startTime: tp.startTime, bottom: tp.bottom, top: tp.top } };
-  return { asOf, trend, ls, ob4H, retests, sweep, ob1H, targets, trendPoi, protected: prot, ranges };
+  return { asOf, trend, ls, obRetest: ob4H, retests, sweep, obKind, targets, trendPoi, protected: prot, ranges };
 }

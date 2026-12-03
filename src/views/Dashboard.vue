@@ -305,19 +305,21 @@ const emaDisabled = computed(() => currentBar.value !== "5m");
 const showRsi = useLocalStorageRef("showRsi", false);
 // Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
 const showStructure2 = useLocalStorageRef("showStructure2", false);
-// H4 Analyse: 4H-OB-Retest, Sweep, 1H-OB-Retest und Targets/POIs auf der 4H-Ebene von Struktur 2.0 (h4Analyse.js).
-const showH4Analyse = useLocalStorageRef("showH4Analyse", false);
-// Unter-Toggles der H4 Analyse, wirken nur mit ihr: 4H-Pivots (wie Struktur 2.0) und ZigZag der Trend-Ranges mit Fib 0,5/0,382.
-const showH4Pivots = useLocalStorageRef("showH4Pivots", false);
-const showH4Zigzag = useLocalStorageRef("showH4Zigzag", false);
-const showH4Protected = useLocalStorageRef("showH4Protected", true);
-const showH4Choch = useLocalStorageRef("showH4Choch", true);
-const showH4Trend = useLocalStorageRef("showH4Trend", true);
-const H4_LABEL_TOGGLES = [
-  { label: "Protected", ref: showH4Protected, title: "Protected-Beschriftung" },
-  { label: "CHoCH", ref: showH4Choch, title: "CHoCH-Beschriftung" },
-  { label: "Trend-Highs/Lows", ref: showH4Trend, title: "Beschriftung Uptrend/Downtrend .high/.low" },
-];
+// H4/H1 Analyse: OB-Retest, Sweep, Kind-Retest und Targets/POIs auf der 4H- bzw. 1H-Ebene von Struktur 2.0 (h4Analyse.js).
+// Unter-Toggles wirken nur mit ihr: Pivots der Ebene, ZigZag der Trend-Ranges mit Fib 0,5/0,382 und drei Beschriftungen.
+const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"]].map(([p, tf]) => ({
+  name: `${p} Analyse`, tf, on: useLocalStorageRef(`show${p}Analyse`, false), menuOpen: ref(false),
+  pivots: useLocalStorageRef(`show${p}Pivots`, false), zigzag: useLocalStorageRef(`show${p}Zigzag`, false),
+  labels: [
+    { key: "protected", label: "Protected", ref: useLocalStorageRef(`show${p}Protected`, true), title: "Protected-Beschriftung" },
+    { key: "choch", label: "CHoCH", ref: useLocalStorageRef(`show${p}Choch`, true), title: "CHoCH-Beschriftung" },
+    { key: "trend", label: "Trend-Highs/Lows", ref: useLocalStorageRef(`show${p}Trend`, true), title: "Beschriftung Uptrend/Downtrend .high/.low" },
+  ],
+}));
+const strukturAnalysen = computed(() => Object.fromEntries(STRUKTUR_ANALYSEN.map((a) => [a.tf, {
+  on: a.on.value, pivots: a.on.value && a.pivots.value, zigzag: a.zigzag.value,
+  sicht: Object.fromEntries(a.labels.map((t) => [t.key, t.ref.value])),
+}])));
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
 // RSI-Pane selbst, deshalb disabled statt wirkungslos anklickbar, wenn showRsi aus ist (Muster
 // wie emaDisabled oben).
@@ -1572,7 +1574,6 @@ async function stepReplayForward() {
 // Toggles selbst) — welches Dropdown gerade offen ist, ist keine Einstellung, die überdauern muss.
 const rsiMenuOpen = ref(false);
 const liquidityMenuOpen = ref(false);
-const h4AnalyseMenuOpen = ref(false);
 const liquidity2MenuOpen = ref(false);
 const obsMenuOpen = ref(false);
 const rangesMenuOpen = ref(false);
@@ -1592,7 +1593,7 @@ const indikatorenMenuOpen = ref(false);
 // Sessions seit Chat 2026-07-29 NICHT mehr dabei ("ich deaktiviere gerne Indikatoren um mehr zu
 // sehen, aber Sessions eig nie — die geben mir Orientierung zur Charthistorie") — eigener,
 // permanenter Toggle links neben News statt im Sammel-Dropdown, siehe Template.
-const INDIKATOREN_REFS = [showEma, showRsi, showStructure2, showH4Analyse, showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks];
+const INDIKATOREN_REFS = [showEma, showRsi, showStructure2, ...STRUKTUR_ANALYSEN.map((a) => a.on), showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks];
 const indikatorenActive = computed(() => INDIKATOREN_REFS.some((r) => r.value));
 // War bis 2026-08-30 eine reine JS-Variable (nicht in localStorage) — ein Reload zwischen
 // Ausblenden und Wieder-Einblenden (z.B. Tab zu/wieder auf am nächsten Handelstag) verlor den
@@ -1607,7 +1608,7 @@ function toggleIndikatoren() {
     showEma.value = false;
     showRsi.value = false;
     showStructure2.value = false;
-    showH4Analyse.value = false;
+    for (const a of STRUKTUR_ANALYSEN) a.on.value = false;
     showRsiDivergence.value = false;
     showRsiDivergenceHistory.value = false;
     showLiquidity.value = true;
@@ -1643,7 +1644,7 @@ function closeMenusOutside(e) {
   if (!e.target.closest?.(".toggle-group")) {
     rsiMenuOpen.value = false;
     liquidityMenuOpen.value = false;
-    h4AnalyseMenuOpen.value = false;
+    for (const a of STRUKTUR_ANALYSEN) a.menuOpen.value = false;
     liquidity2MenuOpen.value = false;
     obsMenuOpen.value = false;
     rangesMenuOpen.value = false;
@@ -1965,26 +1966,26 @@ watch(selectedTradingAccountId, () => {
           <ToggleButton variant="menu" :class="{ active: showStructure2 }" @click="showStructure2 = !showStructure2">
             Struktur 2.0
           </ToggleButton>
-          <div class="toggle-group">
-            <ToggleButton variant="menu" :class="{ active: showH4Analyse }" @click="showH4Analyse = !showH4Analyse">
-              H4 Analyse
+          <div v-for="a in STRUKTUR_ANALYSEN" :key="a.tf" class="toggle-group">
+            <ToggleButton variant="menu" :class="{ active: a.on.value }" @click="a.on.value = !a.on.value">
+              {{ a.name }}
             </ToggleButton>
             <ToggleButton
               variant="caret"
-              :class="{ open: h4AnalyseMenuOpen }"
+              :class="{ open: a.menuOpen.value }"
               title="Untermenü"
-              @click="h4AnalyseMenuOpen = !h4AnalyseMenuOpen"
+              @click="a.menuOpen.value = !a.menuOpen.value"
             >
               ▾
             </ToggleButton>
-            <div v-if="h4AnalyseMenuOpen" class="toggle-dropdown">
-              <ToggleButton variant="menu" :class="{ active: showH4Pivots }" :disabled="!showH4Analyse" :title="showH4Analyse ? '4H-Pivots wie bei Struktur 2.0' : 'Braucht H4 Analyse'" @click="showH4Pivots = !showH4Pivots">
+            <div v-if="a.menuOpen.value" class="toggle-dropdown">
+              <ToggleButton variant="menu" :class="{ active: a.pivots.value }" :disabled="!a.on.value" :title="a.on.value ? `${a.tf}-Pivots` : `Braucht ${a.name}`" @click="a.pivots.value = !a.pivots.value">
                 Pivots
               </ToggleButton>
-              <ToggleButton variant="menu" :class="{ active: showH4Zigzag }" :disabled="!showH4Analyse" :title="showH4Analyse ? 'Trend-Ranges als ZigZag mit Fib 0,5/0,382' : 'Braucht H4 Analyse'" @click="showH4Zigzag = !showH4Zigzag">
+              <ToggleButton variant="menu" :class="{ active: a.zigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'Trend-Ranges als ZigZag mit Fib 0,5/0,382' : `Braucht ${a.name}`" @click="a.zigzag.value = !a.zigzag.value">
                 ZigZag
               </ToggleButton>
-              <ToggleButton v-for="t in H4_LABEL_TOGGLES" :key="t.label" variant="menu" :class="{ active: t.ref.value }" :disabled="!showH4Analyse" :title="showH4Analyse ? t.title : 'Braucht H4 Analyse'" @click="t.ref.value = !t.ref.value">
+              <ToggleButton v-for="t in a.labels" :key="t.key" variant="menu" :class="{ active: t.ref.value }" :disabled="!a.on.value" :title="a.on.value ? t.title : `Braucht ${a.name}`" @click="t.ref.value = !t.ref.value">
                 {{ t.label }}
               </ToggleButton>
             </div>
@@ -2510,12 +2511,7 @@ watch(selectedTradingAccountId, () => {
     :show-ema="showEma"
     :show-rsi="showRsi"
     :show-structure2="showStructure2"
-    :show-h4-analyse="showH4Analyse"
-    :show-h4-pivots="showH4Pivots"
-    :show-h4-zigzag="showH4Zigzag"
-    :show-h4-protected="showH4Protected"
-    :show-h4-choch="showH4Choch"
-    :show-h4-trend="showH4Trend"
+    :struktur-analysen="strukturAnalysen"
     :show-rsi-divergence="showRsiDivergence"
     :show-rsi-divergence-history="showRsiDivergenceHistory"
     :rsi-divergence-history-count="rsiDivergenceHistoryCount"

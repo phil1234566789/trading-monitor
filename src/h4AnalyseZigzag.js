@@ -16,12 +16,13 @@ export function h4ZigzagLinien(ranges, { candles = [], sec = 14400 } = {}) {
   });
 }
 
-export function renderH4Zigzag(series, ranges, primitives, candles) {
+// sec: Kerzenlänge der Ebene (4H oder 1H).
+export function renderH4Zigzag(series, ranges, primitives, candles, sec = 14400) {
   for (const p of primitives) series.detachPrimitive(p);
   primitives.length = 0;
   if (!ranges || !candles.length) return;
   const fib = { color: cssColor("rangeFib"), lineWidth: lineWidth("rangeFib") };
-  for (const l of h4ZigzagLinien(ranges, { candles })) {
+  for (const l of h4ZigzagLinien(ranges, { candles, sec })) {
     const linie = new RangeLinePrimitive([l.start, l.extrem], { color: cssColor(l.richtung === "up" ? "structurePhaseUp" : "structurePhaseDown"), lineWidth: 1 });
     // at = Anteil vom Extrem aus, damit der Strich auf der Linie liegt.
     const striche = l.fibs.map(({ f, price }) => new FibTickPrimitive({ a: l.extrem, b: l.start, price }, { ...fib, at: f }));

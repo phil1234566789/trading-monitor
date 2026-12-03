@@ -3,4 +3,4 @@
 export { analyzeLevel } from './level.js';
 export { analyzeChain, phaseAt, DEFAULT_CHAIN, DEFAULT_PERIODEN } from './chain.js';
 export { structureContext, zielErreicht, messFelder } from './context.js';
-export { h4Analyse } from './h4Analyse.js';
+export { h4Analyse, strukturAnalyse, KIND_TF } from './h4Analyse.js';
