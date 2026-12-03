@@ -156,16 +156,17 @@ export function h4Analyse(chain, { asOf, pip = instrumentConfig(chain.instrument
   const prot = protectedVerlauf(L, asOf);
   const ranges = trendRanges(L, asOf);
   const c4 = geschlossen(L, asOf);
-  // LS aus früheren Schenkeln nur, wenn das Level hält (trading 03-htf-bias.md: bleibt der Kurs jenseits, ist es nur angelaufen): kein 4H-Schluss
-  // jenseits ab der Kerze nach dem Sweep bis vor den ersten Gegen-OB (Umkehr bestätigt, liquidität.md), ohne ihn bis asOf. Die LS-Reaktion
-  // des LQ-Algos (evaluateLiquiditySweepReaction) passt auf 4H nicht: Regel A verwirft GBP 04.11. am bullischen OB 04.11. 23:00.
+  // Ein LS zählt nur, wenn das Level hält (trading 03-htf-bias.md: bleibt der Kurs jenseits, ist es nur angelaufen): kein 4H-Schluss jenseits
+  // ab der Kerze nach dem Sweep bis vor den ersten Gegen-OB (Umkehr, liquidität.md), ohne ihn bis asOf. Die LS-Reaktion des DOB
+  // (evaluateLiquiditySweepReaction, Sweep-Extrem/Umkehr-OB) passt auf 4H nicht: ohne Umkehr-OB bleibt sie offen (GBP 24.07.: Low 08.07.
+  // angelaufen, 05.11.: High 16.09. gehalten, beide ohne Umkehr-OB), und Regel A verwirft 04.11. am bullischen OB 04.11. 23:00.
   const obs4H = chain.zones.filter(z => z.tf === '4H' && z.knownAt <= asOf);
   const gehalten = l => {
     const d = l.typ === 'high' ? 1 : -1;
     const umkehr = Math.min(...obs4H.filter(z => z.dir === -d && z.startTime > l.sweepZeit).map(z => z.startTime));
     return schlussZurueck(c4, l.sweepZeit + L.sec, l.preis, -d, umkehr - 1) == null;
   };
-  const ls = alleLs(L, c4, asOf).filter(l => !l.frueherSchenkel || gehalten(l));
+  const ls = alleLs(L, c4, asOf).filter(gehalten);
   if (!trend) return { asOf, trend: null, ls, ob4H: null, retests: [], sweep: null, ob1H: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
