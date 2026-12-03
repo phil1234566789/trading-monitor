@@ -3,12 +3,12 @@
 // Imports mit Endung. Vorher hatte jede Laufzeit ihre Kopie: das Backend nahm seit dem 28.07. noch
 // rohe H1-Fraktale (Periode 10) und nur das neueste Setup, der Chart die Marktstruktur-Pivots und
 // alle Setups — Chart und Telegram meldeten monatelang Verschiedenes (test/setup1ParityGuard.test.js).
-import { detectLiquidityLevels, detectOrderBlockLiquidityLevels } from './liquidityDetection.js';
+import { detectLiquidityLevels, detectOrderBlockLiquidityLevels } from './chartTechnik/index.ts';
 import { detectSetupObs, detectTradeSetups } from './tradeSetup.js';
 import { tradeSetupParameters } from './tradeSetupParameters.js';
 import { obMinimum } from './instrumentConfig.js';
 import { TRADE_SETUP_M5_FRACTAL_PERIOD, TRADE_SETUP_M5_CANDLE_COUNT, RANGES_CANDLE_BUFFER } from './priceChartConstants.js';
-import { buildMarketStructureState, computeRangesPivots } from './marketStructureAnalysis.ts';
+import { buildMarketStructureState, computeRangesPivots } from './chartTechnik/index.ts';
 import { collectStructureLqLevels } from './structureLiquidityLevels.ts';
 
 export { TRADE_SETUP_M5_FRACTAL_PERIOD, TRADE_SETUP_M5_CANDLE_COUNT };

@@ -1,5 +1,5 @@
 import {closedChecklistCandles,closedReplayEvaluationTime} from './tradeSetupChecklistTimeBasis.js';
-import {candleTouchesOrderBlock} from './orderBlockDetection.js';
+import {candleTouchesOrderBlock} from './chartTechnik/index.ts';
 
 export function journalTpLines(trade) {
  // Legacy-Ziele ohne Chartquelle werden auch vom bestehenden Target-Renderer ausgelassen.

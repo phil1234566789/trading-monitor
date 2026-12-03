@@ -14,7 +14,8 @@
   },
   "include": [
     "src/pivotMarkers.ts",
-    "src/marketStructureAnalysis.ts",
+    "src/chartTechnik/marketStructureAnalysis.ts",
+    "src/chartTechnik/index.ts",
     "src/marketStructureRendering.ts",
     "test/tdd_mit_claude/ranges/tdd_mit_claude.ts"
   ]

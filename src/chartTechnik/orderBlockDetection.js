@@ -4,9 +4,17 @@
 // import.meta.env) mitzuschleppen. Gleicher Schnitt wie bei liquidity.js → liquidityDetection.js
 // (siehe dort/CLAUDE.md "MCP-Server") — orderBlocks.js selbst importiert detectOrderBlocks jetzt
 // von hier und re-exportiert es, damit sich an dessen öffentlicher API nichts ändert.
-import { PIP_SIZE } from "../_shared/pipConfig.js";
-import { applyPendingEdge, c1EdgeCandidate } from "../_shared/obSessionEdge.js";
-import { FOREX_MIN_FVG_PIPS } from "../_shared/instrumentConfig.js";
+//
+// ACHTUNG DRITTE KOPIE (Bug-Report Philip 2026-09-05, beim Fix hier zunächst übersehen): Supabase
+// Edge Functions bündeln nur Dateien innerhalb von supabase/functions/, ein Import von hier aus
+// dem MCP-Server war deshalb nie möglich — es existiert eine physische Kopie in
+// supabase/functions/trading-monitor-mcp/orderBlockDetection.js (von dataExport.ts/
+// findTargetCandidates.js/backfillObZones.ts genutzt) UND die typisierte Variante
+// supabase/functions/_shared/orderBlocks.ts (von poi-watcher/tradeSetup.ts genutzt). Bei
+// Änderungen an der Erkennungslogik selbst IMMER ALLE DREI nachziehen.
+import { PIP_SIZE } from "../pipConfig.js";
+import { applyPendingEdge, c1EdgeCandidate } from "./obSessionEdge.js";
+import { FOREX_MIN_FVG_PIPS } from "../instrumentConfig.js";
 
 export function candleTouchesOrderBlock(candle, zone) {
   return candle.low <= zone.top && candle.high >= zone.bottom;
@@ -26,6 +34,7 @@ const IRRELEVANT_PCT = 0.05; // Gap kleiner als das wird gar nicht erst als Zone
 // enger Range (~1.3) für M5-Lücken viel zu grob ist (0,05% sind hier ~6-7 Pip).
 // M5 auf 0,5 Pip abgesenkt (Bug-Report Philip 2026-07-28: eine 0,7-Pip-FVG um 12:30 EURUSD wurde
 // vom 1-Pip-Minimum verschluckt) — M1/M3 bleiben bei 1 Pip, da nicht Anlass des Reports.
+// M5 auf 0,4 Pip: EURUSD-Short-OB 20.11.2026 10:50 hatte eine 0,4-Pip-FVG (test/lsReactionEurM5SmallFvg).
 const LOWER_TF_LABELS = new Set(["1m", "3m", "5m"]);
 
 // HTF (1H/4H) Pip-Minimum NUR für Forex (Bug-Report Philip 2026-07-30: eine 4,5-Pip-1H-FVG bei
@@ -39,7 +48,9 @@ const HTF_FOREX_LABELS = new Set(["15M", "1H", "4H"]);
 // 1H von 4 auf 1.5 gesenkt (Bug-Report Philip 2026-08-11: eine 1,5-Pip-1H-FVG bei GBPUSD am 10.08.
 // 07:00 wurde vom alten 4-Pip-Minimum verschluckt). 4H von 8 auf 4 gesenkt: 8 Pip lag sogar ueber
 // der abgeloesten Prozentschwelle (0,05% sind bei EURUSD ~5,7 Pip) und verschluckte tradebare
-// 4H-Zonen, zuletzt eine 6,1-Pip-FVG bei EURUSD.
+// 4H-Zonen, zuletzt eine 6,1-Pip-FVG bei EURUSD. 15M: Startwert zwischen M5 (0,5) und 1H, ungemessen.
+// 1H auf 3 Pip (Philip 22.11.2026): mit 1 Pip verdreifachten sich die DOB-Forex-Trades über die vielen kleinen 1H-POIs; die
+// 1,3-Pip-FVG vom 20.11. 06:00 bildet damit bewusst keinen OB mehr (test/orderBlocksForexH1Minimum).
 // Werte in FOREX_MIN_FVG_PIPS (_shared/instrumentConfig.js), damit obMinimum und dieser Default nie auseinanderlaufen.
 
 // Bug-Report Philip 2026-08-11, direkt im Anschluss an die 1,5-Pip-Absenkung oben: genau die Zone,
@@ -89,6 +100,8 @@ export function orderBlockState(timeframe,isForex,minGapOverride) {
       ? FOREX_MIN_FVG_PIPS[timeframe] * PIP_SIZE
       : null);
 
+  // live: nicht invalidierte Zonen (nur die prüft die Kerzenschleife), active: aktive Zonen je Richtung. Beides nur Index über zones,
+  // gleiches Ergebnis wie die volle Schleife; ohne lief jede Kerze über jede je erkannte Zone (dob-watcher Edge-CPU, 15000 M5).
   return {zones:[],live:[],active:{1:[],[-1]:[]},isLowerTf,minGapAbs};
 }
 
@@ -224,3 +237,9 @@ export function orderBlockSnapshot(candles,state) {
   return zones;
 }
 
+
+// Prüft eine bekannte, persistierte Box (z.B. trade_setups-Zeile) gegen spätere Kerzen, ohne Zonen neu zu erkennen;
+// dieselbe Wick-Regel wie candleInvalidatesOrderBlock. candles nur NACH Boxentstehung übergeben.
+export function isBoxInvalidated(candles, box, dir) {
+  return candles.some((c) => candleInvalidatesOrderBlock(c, { ...box, dir }));
+}

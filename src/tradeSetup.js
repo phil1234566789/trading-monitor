@@ -6,12 +6,12 @@
 // CE10088) — hier nicht nötig, daher eine einzige, dir-parametrisierte Version. Bei Änderungen
 // an der Setup-Logik im Indikator diese Kopie (und die Deno-Kopie in
 // supabase/functions/_shared/tradeSetup.ts) mitziehen.
-import { detectOrderBlocks } from "./orderBlockDetection.js";
+import { detectOrderBlocks } from "./chartTechnik/index.ts";
 import { businessSecondsBetween } from "./chartTimeUtils.js";
-import { detectOrderBlockLiquidityLevels } from "./liquidityDetection.js";
+import { detectOrderBlockLiquidityLevels } from "./chartTechnik/index.ts";
 import { hasUninterruptedSweepReaction } from "./liquiditySweepReaction.js";
 import {evaluateSweepConfirmation,sweepSourceKey} from './tradeSetupSweepSources.js';
-import {orderBlockRecognitionTimes} from './orderBlockRecognitionTime.js';
+import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
 
 // Bei Regeländerungen beide Detektorkopien versionieren; Herkunft bleibt beim ersten Insert.
 export const TRADE_SETUP_DETECTOR_VERSION = 'setup1-fxcm-uninterrupted-sweep-v3';

@@ -1,6 +1,6 @@
 // Künstliche XAU-Kerzen für Philips LS-Reaktion-Wurzel-Skizze: ein D1-Hoch als Anker, danach eine LL/LH-Wurzel abwärts,
 // am Ende die Szene der Skizze. Wegpunkte [Bar, Preis]; Dochte {wick} sind Sweeps, die per Schluss zurückkommen.
-import {detectLiquidityLevels} from '../../src/liquidityDetection.js';
+import {detectLiquidityLevels} from '../../src/chartTechnik/index.ts';
 
 const START=Date.UTC(2026,10,2)/1000,BAR=300;
 // Anstieg bis zum D1-Hoch (Tag 9 Mittag, die D1-Erkennung braucht 8 Tage davor), danach Wurzel mit Beinen -12/+6 bis Tag 15.

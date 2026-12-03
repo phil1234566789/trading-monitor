@@ -5,7 +5,7 @@
 // gegen den Trend, Trend-Seite mit dem Trend. Entgegengesetzte Kräfte in derselben Kerze ergeben keine.
 // Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
-import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
+import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../chartTechnik/index.ts';
 import { zoneZu } from './zoneEdge.js';
 import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneHinten, zoneVorne } from './h4Targets.js';
 

@@ -2,7 +2,7 @@
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { SESSION_ROW_COLUMNS, sessionFromRow } from '../src/sessionOccurrences.js';
+import { SESSION_ROW_COLUMNS, sessionFromRow } from '../src/chartTechnik/index.ts';
 
 export function dobCandleCache({ outDir, symbol, refresh, defaultStartSec, startSec, fetchInitialCandles, supabase }) {
   const write = async (file, data) => {

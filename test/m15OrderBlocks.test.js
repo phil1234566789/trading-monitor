@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { dropLowerTimeframeDuplicates, WATCHED_OB_TIMEFRAMES } from '../supabase/functions/_shared/obTimeframes.js';
-import { detectOrderBlocks as detectFrontend } from '../src/orderBlockDetection.js';
-import { detectOrderBlocks as detectMcp } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import { detectOrderBlocks as detectFrontend } from '../src/chartTechnik/index.ts';
+import { detectOrderBlocks as detectMcp } from '../src/chartTechnik/index.ts';
 import { detectOrderBlocks as detectShared } from '../supabase/functions/_shared/orderBlocks.ts';
 import { collectObsZones, obBoxTouchState } from '../src/priceChartObZones.js';
 import { unprocessedTimeframes } from '../supabase/functions/poi-watcher/fxcmRefresh.js';

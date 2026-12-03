@@ -1,4 +1,4 @@
-import {pivotTimeOf,collectNestedChain} from './marketStructureAnalysis';
+import {pivotTimeOf,collectNestedChain} from './chartTechnik/index.ts';
 import {structureInWindow,dobTrendVerdict} from './dobM5Trend.js';
 export {dobCounterDobs} from './dobCounterDob.js';
 

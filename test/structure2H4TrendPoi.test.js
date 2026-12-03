@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
 import { poiStand } from '../src/structure2/h4Poi.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
-import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];

@@ -1,7 +1,7 @@
-import { markIgnoredCandles, htfObCandles } from './sessionOccurrences.js';
+import { markIgnoredCandles, htfObCandles } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { collectObsZones, filterHistorical } from './priceChartObZones.js';
-import { computeRangesPivots,buildMarketStructureState } from './marketStructureAnalysis';
+import { computeRangesPivots,buildMarketStructureState } from './chartTechnik/index.ts';
 import { detectOrderBlocks } from './orderBlocks.js';
 import { obMinimum } from './instrumentConfig.js';
 import { buildSnapshotM5 } from './tradeSetup2SnapshotIndicators.js';

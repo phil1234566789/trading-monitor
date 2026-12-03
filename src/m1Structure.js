@@ -1,6 +1,6 @@
 import {entryPatternVersion} from './entryPattern.js';
 import { setup2EntrySearchEnded } from './setup2EntrySearch.js';
-import { collectNestedChain, computeRangesPivots } from './marketStructureAnalysis';
+import { collectNestedChain, computeRangesPivots } from './chartTechnik/index.ts';
 import { buildStructureWithPhases } from './trendPhases.js';
 import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
 import { hasConfirmedChecklistAbc } from './tradeSetupChecklistGates.js';

@@ -1,8 +1,8 @@
 import {legacyOrderBlockSnapshot} from './helpers/legacyOrderBlockSnapshot.js';
 import {describe,it,expect} from 'vitest';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {createIncrementalOrderBlockDetector} from '../src/incrementalOrderBlocks.js';
-import {detectOrderBlocks as mcpOrderBlocks} from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import {detectOrderBlocks as mcpOrderBlocks} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks as edgeOrderBlocks} from '../supabase/functions/_shared/orderBlocks.ts';
 import {detectOrderBlocks as previousOrderBlocks} from './fixtures/orderBlockDetectionBeforePerformanceH.js';
 import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';

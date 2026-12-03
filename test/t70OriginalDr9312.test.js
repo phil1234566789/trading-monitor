@@ -13,7 +13,7 @@ import {evaluateM1Checklist} from '../src/m1Checklist.js';
 import {createSetup2Entry} from '../src/tradeSetup2EntryGate.js';
 import {buildTradeSetup2Snapshot} from '../src/tradeSetup2Snapshot.js';
 import {sizeSimulation} from '../src/tradeSetupSimulation.js';
-import {markIgnoredCandles} from '../src/sessionOccurrences.js';
+import {markIgnoredCandles} from '../src/chartTechnik/index.ts';
 import {berlinOffsetMinutes,formatDatedTime} from '../src/berlinTime.js';
 const closeReactionCache=createCloseReactionCache(),entryProgress={};
 function evaluate(at,rows=candles.m1Candles,version=ENTRY_PATTERN_1_VERSION){

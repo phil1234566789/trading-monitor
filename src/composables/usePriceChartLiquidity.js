@@ -18,7 +18,7 @@ import {
 } from "../liquidity.js";
 import { mergePinnedLevels, computeHtfLiquidityLevels, mergeDbLiquidityLevels } from "../priceChartLiquidity.js";
 import { currentPriceEstimate } from "../priceChartObZones.js";
-import { pivotForDisplay } from "../marketStructureAnalysis";
+import { pivotForDisplay } from "../chartTechnik/index.ts";
 import { fmtPrice, pricePrecisionForInstrument } from "../format.js";
 import { createSessionBonusResolver } from "../sessionBonus.js";
 import { markIgnored } from "../ignoredCandles.js";

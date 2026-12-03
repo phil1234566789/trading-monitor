@@ -1,9 +1,9 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {assertNativeReferenceCandles} from './helpers/nativeReferenceFixture.js';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {obMinimum} from '../src/instrumentConfig.js';
-import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
+import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
 
 const load=name=>JSON.parse(readFileSync(new URL(`./fixtures/dob-native/${name}.json`,import.meta.url),'utf8'));

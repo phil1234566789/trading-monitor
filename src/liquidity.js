@@ -7,7 +7,7 @@ import { businessSecondsBetween, formatAge, ageReferenceTime } from "./chartTime
 import { cssColor } from "./chartColors.js";
 import { lineWidth } from "./chartLineWidths.js";
 import { canShowLabels } from "./chartZoom.js";
-import { classifyAge } from "./ageTier";
+import { classifyAge } from "./chartTechnik/index.ts";
 import { drawIconLabel } from "./chartIconLabel.js";
 import { CATEGORY_ICON } from "./priceChartConstants.js";
 import { chartObjectCoordinate } from './chartEventCoordinate.js';
@@ -22,7 +22,7 @@ import {
   detectLiquidityLevels,
   filterRelevantLevels,
   selectRelevantHtfLevels,
-} from "./liquidityDetection.js";
+} from "./chartTechnik/index.ts";
 
 export { LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT, detectLiquidityLevels, filterRelevantLevels, selectRelevantHtfLevels };
 

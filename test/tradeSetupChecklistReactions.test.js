@@ -4,7 +4,7 @@ import { evaluateChecklistSweeps } from '../src/tradeSetupChecklistSweeps.js';
 import { sameChecklistSweep } from '../src/tradeSetupChecklistReactions.js';
 import { detectChecklistReactions } from '../src/tradeSetupChecklistReactions.js';
 import { detectSetupObs } from '../src/tradeSetup.js';
-import { markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const at = s => Date.parse(s) / 1000;

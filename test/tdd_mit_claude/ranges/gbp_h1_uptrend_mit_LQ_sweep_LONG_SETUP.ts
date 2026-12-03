@@ -1,4 +1,4 @@
-import { Pivot, PivotHigh, PivotLow, MarketStructureState } from "../../../src/range.type";
+import { Pivot, PivotHigh, PivotLow, MarketStructureState } from "../../../src/chartTechnik/index.ts";
 
 /** GBPUSD H1-Periode-5 Pivots ab 01.07.2026 10:00 bis 09.07.2026 12:00 (test/fixtures/gbpusd-h1-trend.json,
  * exakt wie detectLiquidityLevels/buildLevel in src/liquidity.js erkannt+getoucht) — etwas weiter gefasst

@@ -1,5 +1,5 @@
 import {entryPatternVersion} from './entryPattern.js';
-import { collectNestedChain } from './marketStructureAnalysis';
+import { collectNestedChain } from './chartTechnik/index.ts';
 import { deriveM5CloseReaction } from './m5CloseReaction.js';
 import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
 import { M1_STRUCTURE_PERIOD } from './m1Structure.js';

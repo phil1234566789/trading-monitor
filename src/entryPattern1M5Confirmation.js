@@ -1,7 +1,7 @@
 import {entryPattern1M5Bos,entryPattern1CountertrendState} from './entryPattern1M5Bos.js';
 import {p2PreliminaryM5Bos,P2_PRELIMINARY_M5_BOS_VERSION} from './p2PreliminaryM5Bos.js';
-import {detectLiquidityLevels} from './liquidityDetection.js';
-import {computeRangesPivots,buildMarketStructureState} from './marketStructureAnalysis';
+import {detectLiquidityLevels} from './chartTechnik/index.ts';
+import {computeRangesPivots,buildMarketStructureState} from './chartTechnik/index.ts';
 import {ENTRY_PATTERN_1_VERSION} from './entryPattern1Conditions.js';
 
 const m5ConfirmationDependencies={detectLiquidityLevels,computeRangesPivots,buildMarketStructureState,entryPattern1CountertrendState};

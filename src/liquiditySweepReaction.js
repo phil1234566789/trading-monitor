@@ -1,6 +1,6 @@
 // LS-Reaktion (Gruppe POI): Ist die Preisreaktion an einem LQ-Level gut? Welche Level in Frage kommen, entscheidet der LQ-Algo,
 // welche Range gilt, der Struktur-Algo. Gegenstück zu evaluateOrderBlockReaction() (orderBlockReaction.js).
-import {liquidityTouch} from './liquidityDetection.js';
+import {liquidityTouch} from './chartTechnik/index.ts';
 
 // Sweep-Extrem = erster M5-Pivot ab dem Touch, mit der inneren Strukturperiode (P2) des LQ-Algos.
 export const LS_REACTION_EXTREME_PERIOD=2;

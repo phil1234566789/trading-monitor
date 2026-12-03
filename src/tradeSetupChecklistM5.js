@@ -1,4 +1,4 @@
-import { buildMarketStructureState, computeRangesPivots, innermostStructureStart } from './marketStructureAnalysis';
+import { buildMarketStructureState, computeRangesPivots, innermostStructureStart } from './chartTechnik/index.ts';
 import { deriveM5CloseReaction } from './m5CloseReaction.js';
 import { buildStructureWithPhases } from './trendPhases.js';
 import { formatBerlinTime } from './berlinTime.js';

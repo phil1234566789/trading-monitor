@@ -4,7 +4,7 @@
 // auf demselben Chart sieht. Eigene Datei statt Anhängsel an sessions.js (schon ~400 Zeilen) oder
 // sessionBonus.js (das macht Labels, nicht Kerzen).
 import { sessions } from "./sessions.js";
-import { markIgnoredCandles, htfObCandles } from "./sessionOccurrences.js";
+import { markIgnoredCandles, htfObCandles } from "./chartTechnik/index.ts";
 
 const tzOffsetMinutes = (utcSec) => -new Date(utcSec * 1000).getTimezoneOffset();
 

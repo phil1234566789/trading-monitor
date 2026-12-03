@@ -1,5 +1,5 @@
-import {detectOrderBlocks} from './orderBlockDetection.js';
-import {aggregateCandles,candlesInWindow} from './atr.js';
+import {detectOrderBlocks} from './chartTechnik/index.ts';
+import {aggregateCandles,candlesInWindow} from './chartTechnik/index.ts';
 import {instrumentConfig,obMinimum,FOREX_MIN_FVG_PIPS} from './instrumentConfig.js';
 
 // FVG/OB-Anti-Confluence „breit“ (analysis/lq2-sweeps, „SL statt Sperre“): eine Gegen-Zone (bullisch gegen Short, bärisch gegen Long)

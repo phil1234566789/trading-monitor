@@ -10,7 +10,7 @@
 // `sessions`-Singleton bzw. eine fest verdrahtete Berlin-Funktion vorauszusetzen — sonst wäre eine
 // der beiden Browser-Abhängigkeiten (sessions.js' localStorage-Singleton) wieder mit drin.
 
-import { PIP_SIZE } from "./pipConfig.js";
+import { PIP_SIZE } from "../pipConfig.js";
 
 const DAY_SEC = 24 * 3600;
 

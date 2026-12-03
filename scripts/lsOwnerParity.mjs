@@ -13,7 +13,7 @@ const server=await createServer({root,envDir,server:{middlewareMode:true,hmr:fal
 try{
  const load=p=>server.ssrLoadModule(p);
  const [{fetchInitialCandles},{supabase},{SESSION_ROW_COLUMNS,sessionFromRow}]=await Promise.all(
-  ['/src/forexCandles.js','/src/supabaseClient.js','/src/sessionOccurrences.js'].map(load));
+  ['/src/forexCandles.js','/src/supabaseClient.js','/src/chartTechnik/index.ts'].map(load));
  const fresh=await import(pathToFileURL(path.join(root,'src/lsReactionRows.js')).href);
  const old=await import(pathToFileURL(path.join(root,'.debug/ls-owner-old/src/lsReactionRows.js')).href);
  await fs.mkdir(out,{recursive:true});

@@ -1,5 +1,5 @@
 import {aggregateDobRoutes} from '../scripts/dobWinrateAggregate.mjs';
-import {sessionOccurrences} from './sessionOccurrences.js';
+import {sessionOccurrences} from './chartTechnik/index.ts';
 import {berlinDateStrFor,berlinOffsetMinutes,berlinWeekday} from './berlinTime.js';
 import {narrowByEntryPrice} from './simulationPinMatching.js';
 

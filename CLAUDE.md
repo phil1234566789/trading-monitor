@@ -24,9 +24,9 @@ rule below if needed.
 - `npm run test` — run all tests once (Vitest)
 - `npm run test:watch` — Vitest watch mode
 - `npx vitest run test/<file>.test.js` — run a single test file
-- `npm run typecheck` — `tsc` — **only checks the 3 files listed in `tsconfig.json`'s `include`**
-  (`src/pivotMarkers.ts`, `src/marketStructureAnalysis.ts`,
-  `test/tdd_mit_claude/ranges/tdd_mit_claude.ts`). Nothing else in the repo (not `.vue`, not
+- `npm run typecheck` — `tsc` — **only checks the files listed in `tsconfig.json`'s `include`**
+  (`src/pivotMarkers.ts`, `src/chartTechnik/marketStructureAnalysis.ts`, `src/chartTechnik/index.ts`,
+  `src/marketStructureRendering.ts`, `test/tdd_mit_claude/ranges/tdd_mit_claude.ts`). Nothing else in the repo (not `.vue`, not
   `.js`, not `supabase/functions/**`) is type-checked by this command.
 
 CI (`.github/workflows/ci.yml`: typecheck, test, build) runs on every branch push and PR, and
@@ -48,11 +48,14 @@ Supabase (edge functions + DB), via `npx supabase` (no global install in this re
 
 ### Two runtimes, one detection
 
-Chart and alarms must detect identically. Setup 1 and the fractal core are shared code: edge
-functions import `src/setup1Detection.js` / `src/liquidityDetection.js` directly (the `_shared/`
-files are typed re-exports; list such functions in `SRC_DEPENDENT`, `scripts/edgeFunctionsToDeploy.mjs`).
-Order blocks are still copies (`src/orderBlockDetection.js`, `_shared/orderBlocks.ts`) — a fix lands
-in both. Guards: `test/setup1ParityGuard.test.js`, `test/obDetectionParityGuard.test.js`. The
+Chart and alarms must detect identically. Every chart-technical definition (OB, fractal/LS, structure 1.0,
+candle patterns, RSI/EMA, sessions, age tier) lives once in `src/chartTechnik/`; everything else (frontend, edge
+functions, scripts, tests) imports only `src/chartTechnik/index.ts`. Lib modules stay pure and Deno-loadable (no
+Vue/DOM/Supabase/localStorage, explicit extensions). Edge functions import `src/` directly; `_shared/` files are typed
+re-exports (`orderBlocks.ts`, `liquidityDetection.ts`) — list such functions in `SRC_DEPENDENT`,
+`scripts/edgeFunctionsToDeploy.mjs`. Guards: `test/chartTechnikImportGuard.test.js` (import boundary, known
+duplicates), `test/chartTechnikSnapshot.test.js` (characterization; red = behavior changed),
+`test/setup1ParityGuard.test.js`, `test/obDetectionParityGuard.test.js`. The
 Pine Script source of truth for the trade-setup tuning constants lives in a sibling
 `tv-indikator` project (`tv-indikator/src/inputs.pine`), referenced in comments but not in this
 repo.

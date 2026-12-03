@@ -2,10 +2,10 @@
 // die OB entsteht um 05:15, Asia endet erst 07:00. Bis dahin c2-Kante, danach das Asia-Low.
 import { describe, expect, it } from 'vitest';
 import rows from './fixtures/pin603-eurusd-m15.json';
-import { htfObCandles } from '../supabase/functions/_shared/sessionOccurrences.js';
+import { htfObCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../supabase/functions/_shared/berlinTime.ts';
-import { detectOrderBlocks as detectFrontend } from '../src/orderBlockDetection.js';
-import { detectOrderBlocks as detectMcp } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import { detectOrderBlocks as detectFrontend } from '../src/chartTechnik/index.ts';
+import { detectOrderBlocks as detectMcp } from '../src/chartTechnik/index.ts';
 import { detectOrderBlocks as detectShared } from '../supabase/functions/_shared/orderBlocks.ts';
 import { createIncrementalOrderBlockDetector } from '../src/incrementalOrderBlocks.js';
 

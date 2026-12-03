@@ -6,7 +6,7 @@ import { m1LoadStart } from './m1StructureStart.js';
 import { evaluateM1Checklist } from './m1Checklist.js';
 import { buildTradeSetup2Snapshot, buildTradeSetup2CandidateSnapshot } from './tradeSetup2Snapshot.js';
 import { evaluateDealingRange } from './tradeSetup2DealingRange.js';
-import { markIgnoredCandles } from './sessionOccurrences.js';
+import { markIgnoredCandles } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { historicalSettingsAt } from './tradeSetup2Anchors.js';
 import { createCloseReactionCache } from './m5CloseReactionHistory.js';

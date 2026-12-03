@@ -4,9 +4,9 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain } from '../src/structure2/structure2.js';
 import { zoneZu } from '../src/structure2/zoneEdge.js';
-import { detectOrderBlocks, detectOrderBlocksWithEdge } from '../src/orderBlockDetection.js';
+import { detectOrderBlocks, detectOrderBlocksWithEdge } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
-import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const offset = sec => berlinOffsetMinutes(sec * 1000);

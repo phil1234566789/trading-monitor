@@ -8,7 +8,7 @@
 // sichert das für den Outer-Pfad in BEIDEN Richtungen ab, analog zu den längst bestehenden
 // Inner-Pivot-Tests (marketStructureAnalysisInnerPivots.test.js: rangeState2_1/rangeState1_4).
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 describe("marketStructureAnalysis: Outer-Pivot-Bestätigung respektiert Docht-vs-Bruch (evaluateConfirmingBreak, direction='up')", () => {
   const originLow = { type: "low", price: 1.0, pivotAt: "lo", pivotTime: 0, touched: false };

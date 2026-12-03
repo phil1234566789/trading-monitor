@@ -2,7 +2,7 @@ import {tradeSetupFromRow} from './tradeSetupRow.js';
 import {filterLsReactionCandidates} from './lsReaction.js';
 import {detectSetupObs,TRADE_SETUP_OB_SWEEP_PROFILE} from './tradeSetup.js';
 import {evaluateLiquiditySweepReaction} from './liquiditySweepReaction.js';
-import {markIgnoredCandles} from './sessionOccurrences.js';
+import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {obMinimum} from './instrumentConfig.js';
 import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';

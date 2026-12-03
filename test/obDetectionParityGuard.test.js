@@ -2,11 +2,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { detectOrderBlocks as frontend } from '../src/orderBlockDetection.js';
+import { detectOrderBlocks as frontend } from '../src/chartTechnik/index.ts';
 import { detectOrderBlocks as backend } from '../supabase/functions/_shared/orderBlocks.ts';
-import { detectOrderBlocks as mcp } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import { detectOrderBlocks as mcp } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../supabase/functions/_shared/instrumentConfig.js';
-import { htfObCandles, markIgnoredCandles, sessionFromRow } from '../src/sessionOccurrences.js';
+import { htfObCandles, markIgnoredCandles, sessionFromRow } from '../src/chartTechnik/index.ts';
 import { dobPoiContext } from '../src/dobHtfObPoi.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 

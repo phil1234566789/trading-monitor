@@ -2,9 +2,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { markIgnoredCandles, sessionFromRow } from '../src/sessionOccurrences.js';
+import { markIgnoredCandles, sessionFromRow } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
-import { computeRangesPivots } from '../src/marketStructureAnalysis.ts';
+import { computeRangesPivots } from '../src/chartTechnik/index.ts';
 import { createChartStructureCalculator } from '../src/chartStructureCalculation.js';
 import { collectStructureLqLevels } from '../src/marketStructureRendering';
 import { fmtDateTime } from '../src/format.js';
@@ -186,7 +186,7 @@ it('Live-Pfade nehmen die H1-LS aus der Marktstruktur, nie aus eigenen H1-Frakta
 
 it('Fraktal-Kern und Setup-Konstanten gibt es nur einmal', () => {
   // Die Kaskaden-Fraktalprüfung stand dreimal im Repo (src, _shared/liquidity.ts, _shared/liquidityDetection.ts).
-  expect(sources().filter(([, src]) => /function\s+isUpFractal\s*\(/.test(src)).map(([rel]) => rel)).toEqual(['src/liquidityDetection.js']);
+  expect(sources().filter(([, src]) => /function\s+isUpFractal\s*\(/.test(src)).map(([rel]) => rel)).toEqual(['src/chartTechnik/liquidityDetection.js']);
   for (const name of ['TRADE_SETUP_M5_FRACTAL_PERIOD', 'LIQUIDITY_FRACTAL_PERIOD'])
     expect(Object.keys(count(new RegExp(`\\b(const|let)\\s+${name}\\s*[=:]`, 'g'))), name).toHaveLength(1);
 });

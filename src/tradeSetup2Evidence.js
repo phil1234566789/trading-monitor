@@ -1,4 +1,4 @@
-import { collectNestedChain } from './marketStructureAnalysis';
+import { collectNestedChain } from './chartTechnik/index.ts';
 import { structureRangePath } from './structureRangePath.js';
 import { checklistObservationRules } from './checklistObservationRules.js';
 import {m1FvgBounds} from './orderBlockMitigation.js';

@@ -6,7 +6,7 @@ import { dealingRangeConfirmedAt } from '../src/dealingRangeConfirmationTime.js'
 import { evaluateM1Checklist } from '../src/m1Checklist.js';
 import { buildM1Structure } from '../src/m1Structure.js';
 import * as m5 from '../src/tradeSetupChecklistM5.js';
-import * as obs from '../src/orderBlockDetection.js';
+import * as obs from '../src/chartTechnik/index.ts';
 import candles from './fixtures/gbpusd-m1-dr114-p5.json';
 const at=clock=>Date.parse(`2026-09-09T${clock}:00+02:00`)/1000;
 

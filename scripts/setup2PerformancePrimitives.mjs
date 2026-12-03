@@ -13,7 +13,7 @@ const source=f=>JSON.stringify(path.resolve(f).replaceAll('\\','/'));
 await writeFile(input,[`export * from ${source('src/m1ScanPrefix.js')};`,
   `export * from ${source('src/candleTimeIndex.js')};`,`export * from ${source('src/orderBlockMitigation.js')};`,
   `export * from ${source('src/closedCandlePrefix.js')};`,
-  `export * from ${source('src/orderBlockDetection.js')};`,
+  `export * from ${source('src/chartTechnik/orderBlockDetection.js')};`,
   `export * from ${source('src/incrementalOrderBlocks.js')};`,
   `export {detectOrderBlocks as previousOrderBlocks} from ${source('test/fixtures/orderBlockDetectionBeforePerformanceH.js')};`,
   `export * from ${source('src/tradeSetupChecklistTimeBasis.js')};`].join('\n'));

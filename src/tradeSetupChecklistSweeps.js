@@ -1,8 +1,8 @@
 import { collectChecklistH1Sweeps } from './tradeSetupChecklistH1Sweeps.js';
-import { classifyAge } from './ageTier';
+import { classifyAge } from './chartTechnik/index.ts';
 import { compareSweepAge, sweepAgeSec, detectSetupObs, deriveSetupEntryInvalidation } from './tradeSetup.js';
 import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
-import { orderBlockRecognitionTimes, orderBlockFollowsSweep } from './orderBlockRecognitionTime.js';
+import { orderBlockRecognitionTimes, orderBlockFollowsSweep } from './chartTechnik/index.ts';
 import { detectChecklistReactions, sameChecklistSweep } from './tradeSetupChecklistReactions.js';
 import { obMinimum } from './instrumentConfig.js';
 import { toPips } from './pipConfig.js';

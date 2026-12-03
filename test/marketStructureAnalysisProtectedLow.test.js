@@ -9,7 +9,7 @@
 // Pullbacks überhaupt in Betracht zu ziehen (obwohl deren Touch zeitlich erst NACH der Bestätigung
 // liegen kann, siehe isUntouchedAsOf in marketStructureAnalysis.ts).
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 describe("marketStructureAnalysis: zeitbewusste Pullback-Auswahl für protected-low (tryConfirmUptrend)", () => {
   it("ein Pullback, der schon VOR dem Bestätigungsmoment getoucht wurde, scheidet aus — der jüngste der verbleibenden UNGETOUCHTEN gewinnt", () => {

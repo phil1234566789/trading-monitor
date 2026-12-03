@@ -1,10 +1,10 @@
-import {candleDirection,candlePatternsIn} from './candlePatterns.js';
+import {candleDirection,candlePatternsIn} from './chartTechnik/index.ts';
 
 // Konfig-Merkmale je DOB-Trade (Philip): eine jsonb-Spalte features in dob_trade_setups statt einer Spalte je Merkmal. Schreiben
 // (Fill, Setup im Watcher) und Lesen (dobGuardrails, Statistikseite) laufen nur über diese Datei, die Schlüsselnamen stehen hier.
 // Deno-tauglich (Watcher-Bundle): nur relative Importe mit Dateiendung.
 export const DOB_FEATURE_KEYS=Object.freeze({counterCandles3:'counter_candles_3',counterCandles5:'counter_candles_5'});
-// Gegen-Price-Action (src/candlePatterns.js): je Mustertyp die Zahl der Muster gegen den Trade in den letzten k=1..5 geschlossenen M5.
+// Gegen-Price-Action (src/chartTechnik/candlePatterns.js): je Mustertyp die Zahl der Muster gegen den Trade in den letzten k=1..5 geschlossenen M5.
 export const DOB_COUNTER_PA_KEY='counter_pa',DOB_COUNTER_PA_WINDOW=5;
 const M5=300;
 

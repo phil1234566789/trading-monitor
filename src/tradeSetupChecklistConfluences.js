@@ -1,10 +1,10 @@
-import { detectRsiDivergenceHistory, DEFAULT_DIVERGENCE_FRACTAL_PERIOD, DEFAULT_RSI_PERIOD } from './rsi.js';
-import { detectOrderBlocks, candleTouchesOrderBlock } from './orderBlockDetection.js';
+import { detectRsiDivergenceHistory, DEFAULT_DIVERGENCE_FRACTAL_PERIOD, DEFAULT_RSI_PERIOD } from './chartTechnik/index.ts';
+import { detectOrderBlocks, candleTouchesOrderBlock } from './chartTechnik/index.ts';
 import { obMinimum } from './instrumentConfig.js';
 import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
 import { barSecondsForTimeframeCi } from './timeframes.js';
 import { formatDatedTime, formatBerlinTime } from './berlinTime.js';
-import { orderBlockRecognitionTimes } from './orderBlockRecognitionTime.js';
+import { orderBlockRecognitionTimes } from './chartTechnik/index.ts';
 import { firstTouchAfter } from './structurePivotTime';
 import { pricePrecisionForInstrument } from './format.js';
 import { finalObservation } from './setup2Memo.js';

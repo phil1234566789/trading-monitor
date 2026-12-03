@@ -1,6 +1,6 @@
 // Messung DOB-EMA-GATE (noch keine Regel, Philips Idee für v3): Short nur unter der EMA200, Long nur darüber.
 // Auf den Läufen v0 (alle DOB-Setups), v1 (POI ohne Retest) und v2 (POI mit Retest), gleiches Raster wie die Statistik.
-// EMA200 = computeEma (src/ema.js, wie der Chart) auf M5/M15/H1/H4 zum OB2-Retest (Alarmzeit) und zum Entry, nur geschlossene Kerzen.
+// EMA200 = computeEma (src/chartTechnik/ema.js, wie der Chart) auf M5/M15/H1/H4 zum OB2-Retest (Alarmzeit) und zum Entry, nur geschlossene Kerzen.
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -15,7 +15,7 @@ while (!existsSync(path.join(envDir, '.env')) && path.dirname(envDir) !== envDir
 
 const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 try {
-  const { computeEma } = await server.ssrLoadModule('/src/ema.js');
+  const { computeEma } = await server.ssrLoadModule('/src/chartTechnik/index.ts');
   const { runs, m1All, m5All, h1All, h4All, dataEnd, poiContext, h1AtrAt, berlinDateStrFor, stats, summary, sampleTrade, gitHash }
     = await loadDobRuns(server, root);
 
@@ -43,7 +43,7 @@ try {
     symbol: SYMBOL, dataEnd, dataEndBerlin: berlinDateStrFor(dataEnd), breakEvenWinrate: 33.3,
     methodology: ['Trades: einmalige Trades wie die Statistikläufe (dobSetupGrid, jeder M5-Schluss im Live-Fenster, Dedup Richtung/Entry/SL).',
       'v0 = alle DOB-Setups, v1 = POI ohne Retest-Pflicht, v2 = mit Retest (Produkt).',
-      'EMA200 = computeEma (src/ema.js) über die Schlusskurse ab Archivbeginn; Wert der letzten geschlossenen Kerze vor dem Zeitpunkt, erste 200 Kerzen verworfen.',
+      'EMA200 = computeEma (src/chartTechnik/ema.js) über die Schlusskurse ab Archivbeginn; Wert der letzten geschlossenen Kerze vor dem Zeitpunkt, erste 200 Kerzen verworfen.',
       'M15 aus je drei nativen M5 zusammengesetzt (kein 15m im Archiv). Preis: Retest = Schluss der letzten geschlossenen M1 bei bekanntem OB2-Kontakt, Entry = Entry-Preis.',
       'Mit dem Trend: Short Preis < EMA, Long Preis > EMA. Abstand in H1-ATR(14) nur zur Info.',
       'n = Win + Loss; ΣR = 2·Win − Loss; Halbjahre nach Berliner Entry-Monat; smallN = n < 50.'],

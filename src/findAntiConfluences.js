@@ -1,8 +1,8 @@
 import { fromPips } from "./pipConfig.js";
 import { strategyDistance } from './instrumentConfig.js';
-import { detectRsiDivergenceHistory } from "./rsi.js";
+import { detectRsiDivergenceHistory } from "./chartTechnik/index.ts";
 import { businessSecondsBetween } from "./chartTimeUtils.js";
-import { classifyAge } from "./ageTier";
+import { classifyAge } from "./chartTechnik/index.ts";
 import { berlinDateStrFor } from "./berlinTime.js";
 
 // find_anti_confluences-Algorithmus, Browser-Kopie (Chat 2026-08-30) — bewusste FE/BE-

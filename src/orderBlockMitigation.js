@@ -1,7 +1,7 @@
-import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from './orderBlockDetection.js';
+import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from './chartTechnik/index.ts';
 import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
-import {confirmedM1Fvg} from './m1FairValueGap.js';
-export {m1FvgBounds} from './m1FairValueGap.js';
+import {confirmedM1Fvg} from './chartTechnik/index.ts';
+export {m1FvgBounds} from './chartTechnik/index.ts';
 
 export function orderBlockMitigationFvg(rows,direction,end=rows.length,start=0) {
   const window=rows.slice(Math.max(start,end-4),end);

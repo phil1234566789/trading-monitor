@@ -1,4 +1,4 @@
-import type { Pivot } from './range.type';
+import type { Pivot } from './chartTechnik/index.ts';
 
 export function candleTouchesPrice(candle: { low: number; high: number }, price: number, below: boolean): boolean {
   return below ? candle.low <= price : candle.high >= price;

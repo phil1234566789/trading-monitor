@@ -1,6 +1,6 @@
 import {berlinOffsetMinutes,berlinDateStrFor} from './berlinTime.js';
 import {dobMaxR} from './dobMaxR.js';
-import {candlesInWindow} from './atr.js';
+import {candlesInWindow} from './chartTechnik/index.ts';
 import {dobSlAlgoActive,dobHasSwingStopVariant} from './dobTradeStatistics.js';
 
 // Zusätzliche Messgröße „Ziel bis Tagesende erreicht“ (nur Intraday-Wins zählen). Kein Filter, max_r/sl_hit bleiben wie gemessen.

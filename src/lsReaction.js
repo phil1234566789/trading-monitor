@@ -2,7 +2,7 @@ import {lsReactionSourceTimes} from './lsReactionContext.js';
 import {createM5StructureContextResolver} from './m5StructureContext.js';
 import {assessLiquiditySourceValidity} from './liquiditySourceOwnership.js';
 import {createCloseReactionCache} from './m5CloseReactionHistory.js';
-import {detectLiquidityLevels} from './liquidityDetection.js';
+import {detectLiquidityLevels} from './chartTechnik/index.ts';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
 import {detectSetupObs,TRADE_SETUP_OB_SWEEP_PROFILE} from './tradeSetup.js';
 import {confirmedOrderBlockSweepSource,evaluateSweepConfirmation,sweepSourceKey} from './tradeSetupSweepSources.js';

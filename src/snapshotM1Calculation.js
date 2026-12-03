@@ -1,5 +1,5 @@
 import {buildM1Structure} from './m1Structure.js';
-import {markIgnoredCandles} from './sessionOccurrences.js';
+import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 
 export function calculateSnapshotM1({rows,anchor,at,sessions,instrument}) {

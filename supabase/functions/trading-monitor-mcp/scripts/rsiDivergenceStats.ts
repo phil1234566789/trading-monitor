@@ -32,9 +32,9 @@
 // ../sessionOccurrences.js), sonst unverändert.
 import { supabase } from "../supabaseClient.ts";
 import { berlinOffsetMinutes, berlinDateStrFor, berlinDateTimeStrFor } from "../../_shared/berlinTime.ts";
-import { detectRsiDivergenceHistory, DEFAULT_DIVERGENCE_LOOKBACK_BARS } from "../rsi.js";
-import { classifyDivergenceOutcome, DEFAULT_DIVERGENCE_OUTCOME_LOOKFORWARD_BARS } from "../rsiDivergenceOutcome.js";
-import { sessionOccurrences } from "../../_shared/sessionOccurrences.js";
+import { detectRsiDivergenceHistory, DEFAULT_DIVERGENCE_LOOKBACK_BARS } from "../../../../src/chartTechnik/index.ts";
+import { classifyDivergenceOutcome, DEFAULT_DIVERGENCE_OUTCOME_LOOKFORWARD_BARS } from "../../../../src/chartTechnik/index.ts";
+import { sessionOccurrences } from "../../../../src/chartTechnik/index.ts";
 
 interface CandleRow {
   time: number;

@@ -18,8 +18,8 @@ const server = await createServer({ root, envDir, server: { middlewareMode: true
 try {
   const L = p => server.ssrLoadModule(p);
   const [{ supabase }, { fetchInitialCandles }, { fetchAllRows }, st, bt, { markIgnoredCandles, sessionOccurrences }, atrM, fvgM, { dobIntradayEnd }] = await Promise.all([
-    '/src/supabaseClient.js', '/src/forexCandles.js', '/src/dbReadPaging.js', '/src/dobTradeStatistics.js', '/src/berlinTime.js', '/src/sessionOccurrences.js',
-    '/src/atr.js', '/src/dobOb2Fvg.js', '/src/dobIntraday.js'].map(L));
+    '/src/supabaseClient.js', '/src/forexCandles.js', '/src/dbReadPaging.js', '/src/dobTradeStatistics.js', '/src/berlinTime.js', '/src/chartTechnik/index.ts',
+    '/src/chartTechnik/index.ts', '/src/dobOb2Fvg.js', '/src/dobIntraday.js'].map(L));
   const offset = sec => bt.berlinOffsetMinutes(sec * 1000);
   const hourOf = s => new Date((s + offset(s) * 60) * 1000).getUTCHours();
   const pct = (a, b) => b ? Math.round(1000 * a / b) / 10 : null, r2 = v => v == null ? null : Math.round(v * 100) / 100;

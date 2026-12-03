@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {orderBlockFollowsSweep,orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
+import {orderBlockFollowsSweep,orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 
 it('separates September 30 first OB recognition from the 11:55 Berlin sweep',()=>{
   const at=clock=>Date.parse(`2026-09-30T${clock}:00+02:00`)/1000;

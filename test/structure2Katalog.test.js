@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { analyzeLevel, analyzeChain, phaseAt, structureContext, zielErreicht } from '../src/structure2/structure2.js';
 import { candlesFromPts, timeAtX, mirrorPts, mirrorPhase } from './helpers/structure2Synthetic.js';
-import { aggregateCandles as aggregate } from '../src/atr.js';
+import { aggregateCandles as aggregate } from '../src/chartTechnik/index.ts';
 
 const END = Number.POSITIVE_INFINITY;
 const M5 = { barsPerX: 2, barSec: 300 };

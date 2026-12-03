@@ -1,4 +1,4 @@
-import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './orderBlockDetection.js';
+import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
 import {measureOrderBlockPenetration} from './orderBlockPenetration.js';
 import {m1FvgEntryCandidates} from './m1FvgEntrySelection.js';
 import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult,m1FvgFullyFilled,priceRoundingTolerance} from './m1FvgEntrySequence.js';

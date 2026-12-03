@@ -19,18 +19,11 @@ import { expect, it } from "vitest";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
 // VOLL-Kopien: derselbe Code zweimal, nur fuer die andere Runtime. Eine Aenderung an der einen
-// Seite gehoert IMMER auch in die andere. Am 23.09.2026 waren alle sieben nach der Normalisierung
-// unten deckungsgleich (0 abweichende Code-Zeilen).
+// Seite gehoert IMMER auch in die andere. Chart-Technik (OB, Struktur, RSI, EMA, Sessions) hat keine Kopien
+// mehr: Edge Functions importieren src/chartTechnik/index.ts direkt (test/chartTechnikImportGuard.test.js).
 const VOLL_KOPIEN = [
   ["src/fxcmGoldCalendar.js", "supabase/functions/_shared/fxcmGoldCalendar.js"],
   ["src/instrumentConfig.js", "supabase/functions/_shared/instrumentConfig.js"],
-  ["src/marketStructureAnalysis.ts", "supabase/functions/trading-monitor-mcp/marketStructureAnalysis.ts"],
-  ["src/candleCloseWindow.ts", "supabase/functions/trading-monitor-mcp/candleCloseWindow.ts"],
-  ["src/rsi.js", "supabase/functions/trading-monitor-mcp/rsi.js"],
-  ["src/sessionOccurrences.js", "supabase/functions/_shared/sessionOccurrences.js"],
-  ["src/orderBlockDetection.js", "supabase/functions/trading-monitor-mcp/orderBlockDetection.js"],
-  ["src/rsiDivergenceOutcome.js", "supabase/functions/trading-monitor-mcp/rsiDivergenceOutcome.js"],
-  ["src/ema.js", "supabase/functions/trading-monitor-mcp/ema.js"],
   ["src/pipConfig.js", "supabase/functions/_shared/pipConfig.js"],
 ];
 
@@ -40,6 +33,8 @@ const VOLL_KOPIEN = [
 // Diese Liste ist kein Freibrief, sondern die Aussage "hier ist Abweichung erwartet" — sie haelt
 // den Vollstaendigkeits-Test unten scharf, damit eine NEUE, unbemerkte Voll-Kopie auffaellt.
 const TEILPORTS = [
+  // Einstiegsdateien: index.ts jeder Edge Function und die Lib-API src/chartTechnik/index.ts, kein Code-Duplikat.
+  "index",
   // Browser ergänzt Labels/Chips, Deno nur den validierten Pin-Typvertrag; Verhalten geprüft in pinType.test.js.
   "pinType",
   "ageTier",
@@ -113,7 +108,7 @@ for (const [vorne, hinten] of VOLL_KOPIEN) {
 // durch beide Implementierungen zu schicken prueft genau das, worauf es ankommt.
 it("liquidityDetection: beide Runtimes erkennen dieselben Pivots", async () => {
   const [vorne, hinten] = await Promise.all([
-    import("../src/liquidityDetection.js"),
+    import("../src/chartTechnik/index.ts"),
     import("../supabase/functions/_shared/liquidityDetection.ts"),
   ]);
 

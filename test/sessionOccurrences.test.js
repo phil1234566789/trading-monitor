@@ -8,7 +8,7 @@
 // 4-Level-Fall (siehe sessionOccurrences.js: SESSION_MID_TOLERANCE_RATIO) plus den Fallback ohne
 // candles-Parameter (Altverhalten).
 import { describe, expect, it } from "vitest";
-import { buildSessionContextLookup, bonusLabelForPivot, contextForPivot } from "../src/sessionOccurrences.js";
+import { buildSessionContextLookup, bonusLabelForPivot, contextForPivot } from "../src/chartTechnik/index.ts";
 
 const DAY = 24 * 3600;
 const DAY_START = Date.UTC(2026, 6, 6, 0, 0, 0) / 1000; // Montag 06.07.2026 00:00 UTC

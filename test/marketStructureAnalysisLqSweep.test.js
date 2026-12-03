@@ -6,7 +6,7 @@
 // Kerzenbereich bräuchte — die Regel selbst ist gegen die echten Kerzen bereits per Skript geprüft
 // (siehe Kommentar über rangeState1_1 in der Testdatei).
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 const origin = {
   low: { type: "low", price: 1.0, pivotAt: "a", pivotTime: 0, touched: false },

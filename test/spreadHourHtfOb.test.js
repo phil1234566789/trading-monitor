@@ -2,8 +2,8 @@
 // XAU 4H 29.01. 23:00 (bis 03:00) ist C1 der FVG des bärischen 4H-OB 30.01. 03:00 (5.278,86–5.312,30).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { markIgnoredCandles, htfObCandles } from '../src/sessionOccurrences.js';
-import { detectOrderBlocks } from '../src/orderBlockDetection.js';
+import { markIgnoredCandles, htfObCandles } from '../src/chartTechnik/index.ts';
+import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 

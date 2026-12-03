@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/chartStructureWorkerClient.js', () => import('./helpers/inlineChartStructureWorker.js'));
 import archive from './fixtures/gbpusd-m5-dr114-close-reaction.json';
-import { computeRangesPivots } from '../src/marketStructureAnalysis';
+import { computeRangesPivots } from '../src/chartTechnik/index.ts';
 import { buildStructureWithPhases } from '../src/trendPhases.js';
 import { renderLowerStructure } from '../src/structureOverlay.js';
 import { usePriceChartMarketStructure } from '../src/composables/usePriceChartMarketStructure.js';

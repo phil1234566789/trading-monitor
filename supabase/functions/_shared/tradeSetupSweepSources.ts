@@ -3,7 +3,7 @@
 import type {Candle} from './orderBlocks.ts';
 import type {LiquidityLevel} from './liquidityDetection.ts';
 import * as core from '../../../src/tradeSetupSweepSources.js';
-import {orderBlockRecognitionTimes as recognitionTimes} from '../../../src/orderBlockRecognitionTime.js';
+import {orderBlockRecognitionTimes as recognitionTimes} from '../../../src/chartTechnik/index.ts';
 export {TRADE_SETUP_M5_FRACTAL_PERIOD} from '../../../src/priceChartConstants.js';
 export const sweepSourceKey = core.sweepSourceKey;
 

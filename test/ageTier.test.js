@@ -3,7 +3,7 @@
 // auf Handelszeit, Backend 24h/120h auf Wandzeit), sodass dasselbe Level im Chart "Medium" und im
 // Winrate-Filter "Major" hieß. Dieser Test hält beide Kopien deckungsgleich.
 import { describe, expect, it } from "vitest";
-import { classifyAge, MINOR_MAX_SECONDS, MAJOR_MIN_SECONDS } from "../src/ageTier.ts";
+import { classifyAge, MINOR_MAX_SECONDS, MAJOR_MIN_SECONDS } from "../src/chartTechnik/index.ts";
 import {
   classifyAge as classifyAgeBackend,
   businessSecondsBetween as businessSecondsBackend,

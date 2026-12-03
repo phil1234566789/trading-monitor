@@ -1,4 +1,4 @@
-import { barSecondsForTimeframeCi } from './timeframes.js';
+import { barSecondsForTimeframeCi } from '../timeframes.js';
 
 // OB-startTime bezeichnet c2; erst die nächste tatsächlich vorhandene Kerze
 // bestätigt die FVG bei ihrem Schluss. Zeitlücken dürfen nicht über Addition geraten werden.

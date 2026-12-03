@@ -9,8 +9,8 @@
 // denselben Pivots stehen und der Vorher/Nachher-Vergleich nur die Auswahl zeigt.
 // Mustertrade-Pins vom Typ liquidity2_ls sind Spezifikation: ein Umbau dieser Regel darf keinen davon verlieren
 // (test/liquidity2ModelPins.test.js). Wird die Wache rot, Philip fragen, nicht den Test anpassen.
-import { detectLiquidityLevels, LIQUIDITY_FRACTAL_PERIOD } from "./liquidityDetection.js";
-import { closedHourAtrResolver } from "./atr.js";
+import { detectLiquidityLevels, LIQUIDITY_FRACTAL_PERIOD } from "./chartTechnik/index.ts";
+import { closedHourAtrResolver } from "./chartTechnik/index.ts";
 import { toPips } from "./pipConfig.js";
 import { fmtPrice, pricePrecisionForInstrument } from "./format.js";
 import { registerChartObjectType } from "./chartObjectRegistry.js";

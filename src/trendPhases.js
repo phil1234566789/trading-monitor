@@ -1,10 +1,10 @@
 // Trendphasen ("ab wann bis wann welcher Trend") für die M5-Hintergrundbänder (PLAN-m5-trend.md).
 // buildMarketStructureState liefert nur den Endzustand — die Sequenz kommt über dessen onStep-
 // Protokoll, damit die Merge-Schleife nicht ein zweites Mal nachgebaut wird.
-import { buildMarketStructureState, collectNestedChain, pivotTimeOf } from "./marketStructureAnalysis";
+import { buildMarketStructureState, collectNestedChain, pivotTimeOf } from "./chartTechnik/index.ts";
 import { firstTouchAfter } from "./structurePivotTime";
 import { deriveM5CloseReaction } from "./m5CloseReaction.js";
-import { withCandleCloseWindow } from "./candleCloseWindow";
+import { withCandleCloseWindow } from "./chartTechnik/index.ts";
 
 // Phase = Trend der innersten bestätigten Ebene. Voll = Haupttrend ODER ein CHoCH-Trend, der sich
 // schon einmal fortgesetzt hat (tieferes Hoch + Bruch des Tiefs = ein protected-Punkt, der NACH der

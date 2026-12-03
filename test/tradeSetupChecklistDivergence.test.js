@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fixture from './fixtures/gbpusd-m5-dr114-session-targets.json';
 import { evaluateChecklistConfluences } from '../src/tradeSetupChecklistConfluences.js';
-import { markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const at = s => Date.parse(s) / 1000;

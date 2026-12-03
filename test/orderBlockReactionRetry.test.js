@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {createOrderBlockReactionContext,evaluateOrderBlockReaction,reactionBreaksOrderBlock} from '../src/orderBlockReaction.js';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
-import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
+import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
 
 // Philips bestätigter Retry-Vertrag vom 16.11.2026: neuer Versuch erst nach Ablehnung bekannt;

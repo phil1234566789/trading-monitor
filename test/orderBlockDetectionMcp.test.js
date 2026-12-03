@@ -1,11 +1,11 @@
 // Regressionstest für die DRITTE, unabhängige Kopie von detectOrderBlocks (siehe Kopfkommentar in
-// supabase/functions/trading-monitor-mcp/orderBlockDetection.js und src/orderBlockDetection.js:
+// supabase/functions/trading-monitor-mcp/orderBlockDetection.js und src/chartTechnik/orderBlockDetection.js:
 // "ACHTUNG DRITTE KOPIE") — diese Kopie hatte den Wick-Invalidierungs-Fix vom 05.09.2026
 // (test/orderBlocks.test.js) zunächst NICHT mitbekommen, weil dataExport.ts/get_data_snapshot aus
 // dieser MCP-lokalen Datei importieren, nicht aus _shared/orderBlocks.ts. Bewusst dieselben
 // Testfälle wie dort, damit ein künftiges Auseinanderdriften der drei Kopien sofort auffällt.
 import { describe, expect, it } from "vitest";
-import { detectOrderBlocks } from "../supabase/functions/trading-monitor-mcp/orderBlockDetection.js";
+import { detectOrderBlocks } from "../src/chartTechnik/index.ts";
 
 describe("detectOrderBlocks (MCP-lokale Kopie) — Invalidierung (Wick genügt, kein Kerzenschluss nötig)", () => {
   it("bullische Zone: ein Low-Wick unter die Zone invalidiert sie, auch wenn die Kerze darüber schließt", () => {

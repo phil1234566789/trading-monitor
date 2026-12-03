@@ -5,7 +5,7 @@ import { isWatchedObTimeframe } from "../../_shared/obTimeframes.js";
 // Reine Trend-Mathematik (siehe CLAUDE.md "MCP-Server") — seit dem Split von marketStructureAnalysis.ts
 // (Chat 2026-07-31, Rendering lebt jetzt separat in marketStructureRendering.ts) frei von Browser-
 // Abhängigkeiten und direkt aus dem Frontend-Quellbaum importierbar, kein dritter Algorithmus-Port.
-import { computeRangesPivots, buildMarketStructureState, summarizeMarketStructureState, deriveTrendReaction, innermostStructureStart } from "../marketStructureAnalysis.ts";
+import { computeRangesPivots, buildMarketStructureState, summarizeMarketStructureState, deriveTrendReaction, innermostStructureStart } from "../../../../src/chartTechnik/index.ts";
 // M5-Liquidity/M5-OB werden von KEINEM Backend persistiert (poi-watcher speichert liquidity_levels
 // nur 1H, ob_zones nur 1H/4H, siehe CLAUDE.md poi-watcher-Throttling) — Lana bekam sie bisher gar
 // nicht (Bug-Report Philip 2026-08-02: "Lana braucht mehr Daten ... M5 LQ-Levels/M5 OBs genau die
@@ -18,7 +18,7 @@ import { computeRangesPivots, buildMarketStructureState, summarizeMarketStructur
 // extrahiert (aus orderBlocks.js, das über chartColors.js/chartZoom.js Browser-Only-Imports zieht).
 import { detectLiquidityLevels, filterRelevantLevels, LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT } from "../../_shared/liquidityDetection.ts";
 import { markIgnored, withoutIgnored } from "../../_shared/ignoredCandles.ts";
-import { detectOrderBlocks } from "../orderBlockDetection.js";
+import { detectOrderBlocks } from "../../../../src/chartTechnik/index.ts";
 import { PIP_SIZE } from "../../_shared/pipConfig.js";
 // Dieselbe Preis-/Zeit-Relevanzlogik wie get_near_relevant_liquidity_levels/get_near_relevant_ob_zones
 // (siehe filterRelevantObZoneRows dort) — Bug-Report Philip 2026-08-30: get_data_export gab obZones
@@ -36,7 +36,7 @@ import { formatKontext } from "../kontextLabel.ts";
 // Session-Kontext ("asia high" etc., siehe src/dataExport.js) — sessionOccurrences.js ist seit
 // Chat 2026-08-02 dependency-frei (aus sessions.js extrahiert, dessen `sessions`-Singleton
 // localStorage anfasst), deshalb direkt cross-directory importierbar wie oben.
-import { buildSessionContextLookup, contextForPivot, bonusLabelForPivot } from "../../_shared/sessionOccurrences.js";
+import { buildSessionContextLookup, contextForPivot, bonusLabelForPivot } from "../../../../src/chartTechnik/index.ts";
 
 // Asia-Session laut Philip: 00:00-07:00 Europe/Berlin, separat ausgewertet — siehe
 // src/dataExport.js ASIA_SESSION_END_HOUR (dieselbe Konvention, hier dupliziert statt importiert,

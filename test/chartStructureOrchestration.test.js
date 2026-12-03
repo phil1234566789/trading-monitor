@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import h1 from './fixtures/gbpusd-h1-2026-07-08-long-setup.json';
 import { usePriceChartMarketStructure } from '../src/composables/usePriceChartMarketStructure.js';
 import { createChartStructureCalculator } from '../src/chartStructureCalculation.js';
-import { innermostStructureStart } from '../src/marketStructureAnalysis';
+import { innermostStructureStart } from '../src/chartTechnik/index.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 function setup() {

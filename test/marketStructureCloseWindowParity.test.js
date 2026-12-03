@@ -1,8 +1,8 @@
 import { assumeFixtureH1Direction } from './helpers/fixtureH1Direction.js';
 assumeFixtureH1Direction('downtrend', true);
 import { expect, it, vi } from 'vitest';
-import * as queries from '../src/candleCloseWindow';
-import { buildMarketStructureState, computeRangesPivots } from '../src/marketStructureAnalysis';
+import * as queries from '../src/chartTechnik/index.ts';
+import { buildMarketStructureState, computeRangesPivots } from '../src/chartTechnik/index.ts';
 import { scanTradeSetup2Window } from '../src/tradeSetup2Scan.js';
 import h1 from './fixtures/gbpusd-h1-dr114-lifecycle.json';
 import m5 from './fixtures/gbpusd-m5-dr114-close-reaction.json';

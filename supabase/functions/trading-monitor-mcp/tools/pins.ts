@@ -89,7 +89,7 @@ export function registerPinTools(server: McpServer) {
         "_pivot_time); bei kind='rsi_divergence': reiner Rohdaten-Snapshot eines RSI(14)-Divergenz-" +
         "Konnektors (rsi_divergence_instrument/_type ['bearish'|'bullish']/_from_time/_to_time/" +
         "_from_price/_to_price/_from_rsi/_to_rsi) — Divergenzen werden nie persistiert " +
-        "(detectRsiDivergence()/detectRsiDivergenceHistory() in src/rsi.js rechnen live) — bei " +
+        "(detectRsiDivergence()/detectRsiDivergenceHistory() in src/chartTechnik/rsi.js rechnen live) — bei " +
         "allen drei Snapshot-Arten können touched/invalidated bzw. die aktuelle RSI-Lage seit dem " +
         "Snapshot-Zeitpunkt abgewichen sein, da es keine spätere Aktualisierung gibt; bei " +
         "kind='chart_object': generischer Chartobjekt-Pin ohne eigene Tabelle, chart_object_type sagt die Art " +

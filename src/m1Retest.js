@@ -1,5 +1,5 @@
-import { detectOrderBlocks, candleTouchesOrderBlock } from './orderBlockDetection.js';
-import { orderBlockRecognitionTimes } from './orderBlockRecognitionTime.js';
+import { detectOrderBlocks, candleTouchesOrderBlock } from './chartTechnik/index.ts';
+import { orderBlockRecognitionTimes } from './chartTechnik/index.ts';
 
 export function m1RetestAfterReaction(rows, primary, evaluatedAt) {
   const empty = { status: 'unknown', retest: null, fvg: null };

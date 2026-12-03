@@ -1,8 +1,8 @@
-import { detectLiquidityLevels } from './liquidityDetection.js';
+import { detectLiquidityLevels } from './chartTechnik/index.ts';
 import { detectTradeSetups, deriveSetupEntryInvalidation } from './tradeSetup.js';
 import { tradeSetupParameters } from './tradeSetupParameters.js';
 import { TRADE_SETUP_M5_FRACTAL_PERIOD } from './priceChartConstants.js';
-import { orderBlockRecognitionTimes, orderBlockFollowsSweep } from './orderBlockRecognitionTime.js';
+import { orderBlockRecognitionTimes, orderBlockFollowsSweep } from './chartTechnik/index.ts';
 
 export function sameChecklistSweep(a, b) {
   return a.timeframe === b.timeframe && ['dir', 'pivotTime', 'price', 'touchedTime'].every(key => a.level[key] === b.level[key]);

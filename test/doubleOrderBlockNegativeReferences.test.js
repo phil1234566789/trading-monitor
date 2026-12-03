@@ -5,7 +5,7 @@ import {measureOrderBlockPenetration} from '../src/orderBlockPenetration.js';
 import {evaluateDoubleOrderBlockRetestDay} from '../src/doubleOrderBlockRetestDay.js';
 import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/orderBlockRetestHold.js';
 import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {obMinimum} from '../src/instrumentConfig.js';
 import {evaluateDoubleOrderBlockPriceGap} from '../src/doubleOrderBlockPriceGap.js';
 

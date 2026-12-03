@@ -1,5 +1,5 @@
 import { CHECKLIST_RULE_VERSION, evaluateChecklistLifecycle } from './tradeSetupChecklistLifecycle.js';
-import { markIgnoredCandles } from './sessionOccurrences.js';
+import { markIgnoredCandles } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 
 export function checklistStatisticsConfiguration(settings = {}, sessions = [], instrument) {

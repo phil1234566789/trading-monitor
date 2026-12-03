@@ -2,8 +2,8 @@
 // Gegenbewegung = Extrem gegen die Trade-Richtung (Long: höchstes Hoch, Short: tiefstes Tief) der M5-Kerzen ab OB2-Start bis vor
 // den Entry, von dort bis zum Entry-Preis. Philip: „Longen wir, obwohl der letzte Pivot total weit oben ist … keine Struktur,
 // sondern impulsiv“ → Kandidaten (A) lastP5H1Atr ≥ 2, (B) distH1Atr ≥ 2 ohne Zwischen-P5. Messung: analysis/dob-setup/lab-counter-move-2026.json.
-import { detectLiquidityLevels } from './liquidityDetection.js';
-import { closedHourAtrResolver, candlesInWindow } from './atr.js';
+import { detectLiquidityLevels } from './chartTechnik/index.ts';
+import { closedHourAtrResolver, candlesInWindow } from './chartTechnik/index.ts';
 
 // m5: nach Zeit sortiert, mit markIgnoredCandles markiert; ignored-Kerzen zählen wie bei den Fraktalen nicht (Spread-Hour-Dochte).
 // Die Reihe sollte ≥ 1 Tag vor OB2 beginnen, damit das letzte P5-Gegen-Pivot auch vor OB2 liegen darf.

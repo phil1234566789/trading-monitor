@@ -1,7 +1,7 @@
 import { isCountertrendRangeCourseVersion } from './countertrendLifecycle.js';
 import { groupSetupSnapshots } from './tradeSetup2Review.js';
 import { evaluateChecklistLifecycle } from './tradeSetupChecklistLifecycle.js';
-import { markIgnoredCandles } from './sessionOccurrences.js';
+import { markIgnoredCandles } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 
 export const RANGE_COURSE_VERSION = 'first-validation-frozen-levels-m5-v1';
