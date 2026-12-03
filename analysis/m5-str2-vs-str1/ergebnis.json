@@ -1,0 +1,1050 @@
+[
+ {
+  "symbol": "GBPUSD",
+  "schluesse": 7341,
+  "mitStr1Zustand": 7341,
+  "kausalStichprobeStr2": 0,
+  "quoten": {
+   "hauptrichtung": 54.3,
+   "angezeigteRichtung": 45.6,
+   "protected": 18.6,
+   "protectedIrgendeineEbene": 19.3
+  },
+  "events": [
+   {
+    "name": "CHoCH (Name gleich): Str2 choch ↔ Str1 CHoCH-Label",
+    "n2": 111,
+    "n1": 72,
+    "str2InStr1": 0.9,
+    "str1InStr2": 1.4
+   },
+   {
+    "name": "BOS (Name gleich): Str2 bos ↔ Str1 BOS-Label",
+    "n2": 224,
+    "n1": 130,
+    "str2InStr1": 23.2,
+    "str1InStr2": 50.8
+   },
+   {
+    "name": "Schluss hinter Protected (Bedeutung gleich): Str2 choch ↔ Str1 BOS-Label",
+    "n2": 111,
+    "n1": 130,
+    "str2InStr1": 18,
+    "str1InStr2": 15.4
+   }
+  ],
+  "pivots": {
+   "n": {
+    "str2": 1830,
+    "str1P2": 1856,
+    "str1P5": 816
+   },
+   "str2InStr1P2": 95.6,
+   "str1P2InStr2": 94.3,
+   "str1P5InStr2": 92.6
+  },
+  "nurStr1P2": [
+   {
+    "t": 1767672000,
+    "typ": "low",
+    "preis": 1.3557299999999999,
+    "berlin": "2026-01-06 05:00"
+   },
+   {
+    "t": 1767687300,
+    "typ": "high",
+    "preis": 1.35662,
+    "berlin": "2026-01-06 09:15"
+   },
+   {
+    "t": 1767701700,
+    "typ": "high",
+    "preis": 1.35286,
+    "berlin": "2026-01-06 13:15"
+   },
+   {
+    "t": 1767709500,
+    "typ": "low",
+    "preis": 1.3515,
+    "berlin": "2026-01-06 15:25"
+   },
+   {
+    "t": 1767726600,
+    "typ": "low",
+    "preis": 1.3492,
+    "berlin": "2026-01-06 20:10"
+   }
+  ],
+  "nurStr2": [
+   {
+    "t": 1767651300,
+    "typ": "low",
+    "preis": 1.35368,
+    "berlin": "2026-01-05 23:15"
+   },
+   {
+    "t": 1767736800,
+    "typ": "low",
+    "preis": 1.3492199999999999,
+    "berlin": "2026-01-06 23:00"
+   },
+   {
+    "t": 1767737400,
+    "typ": "high",
+    "preis": 1.35018,
+    "berlin": "2026-01-06 23:10"
+   },
+   {
+    "t": 1767737700,
+    "typ": "low",
+    "preis": 1.34884,
+    "berlin": "2026-01-06 23:15"
+   },
+   {
+    "t": 1767739800,
+    "typ": "low",
+    "preis": 1.3497599999999998,
+    "berlin": "2026-01-06 23:50"
+   }
+  ],
+  "abweichungsStrecken": 487,
+  "ersteAbweichungen": [
+   {
+    "berlin": "2026-01-05 23:05",
+    "T": 1767650700,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-29 23:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 0,
+     "prot": null
+    },
+    "str2": {
+     "phase": "unbestaetigt",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1767642600,
+      "preis": 1.3540299999999998
+     }
+    },
+    "prot1Berlin": null,
+    "prot2Berlin": "2026-01-05 20:50"
+   },
+   {
+    "berlin": "2026-01-05 23:05",
+    "T": 1767650700,
+    "merkmal": "protected",
+    "anker": "2025-12-29 23:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 0,
+     "prot": null
+    },
+    "str2": {
+     "phase": "unbestaetigt",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1767642600,
+      "preis": 1.3540299999999998
+     }
+    },
+    "prot1Berlin": null,
+    "prot2Berlin": "2026-01-05 20:50"
+   },
+   {
+    "berlin": "2026-01-06 00:05",
+    "T": 1767654300,
+    "merkmal": "hauptrichtung",
+    "anker": "2025-12-30 00:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 0,
+     "prot": null
+    },
+    "str2": {
+     "phase": "down",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767648000,
+      "preis": 1.35479
+     }
+    },
+    "prot1Berlin": null,
+    "prot2Berlin": "2026-01-05 22:20"
+   },
+   {
+    "berlin": "2026-01-06 01:15",
+    "T": 1767658500,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-30 01:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 0,
+     "prot": null
+    },
+    "str2": {
+     "phase": "down",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767648000,
+      "preis": 1.35479
+     }
+    },
+    "prot1Berlin": null,
+    "prot2Berlin": "2026-01-05 22:20"
+   },
+   {
+    "berlin": "2026-01-06 02:10",
+    "T": 1767661800,
+    "merkmal": "protected",
+    "anker": "2025-12-30 02:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 1,
+     "prot": null
+    },
+    "str2": {
+     "phase": "unbestaetigt",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767658500,
+      "preis": 1.3534599999999999
+     }
+    },
+    "prot1Berlin": null,
+    "prot2Berlin": "2026-01-06 01:15"
+   },
+   {
+    "berlin": "2026-01-06 03:20",
+    "T": 1767666000,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-30 03:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 1,
+     "prot": null
+    },
+    "str2": {
+     "phase": "up",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1767662100,
+      "preis": 1.3531
+     }
+    },
+    "prot1Berlin": null,
+    "prot2Berlin": "2026-01-06 02:15"
+   },
+   {
+    "berlin": "2026-01-06 04:40",
+    "T": 1767670800,
+    "merkmal": "protected",
+    "anker": "2025-12-30 04:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 0,
+     "prot": {
+      "zeit": 1767666900,
+      "preis": 1.35425
+     }
+    },
+    "str2": {
+     "phase": "up",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1767669000,
+      "preis": 1.35503
+     }
+    },
+    "prot1Berlin": "2026-01-06 03:35",
+    "prot2Berlin": "2026-01-06 04:10"
+   },
+   {
+    "berlin": "2026-01-06 04:55",
+    "T": 1767671700,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-30 04:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 0,
+     "prot": {
+      "zeit": 1767666900,
+      "preis": 1.35425
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1767669000,
+      "preis": 1.35503
+     }
+    },
+    "prot1Berlin": "2026-01-06 03:35",
+    "prot2Berlin": "2026-01-06 04:10"
+   },
+   {
+    "berlin": "2026-01-06 07:25",
+    "T": 1767680700,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-30 07:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 1,
+     "prot": {
+      "zeit": 1767675900,
+      "preis": 1.3557299999999999
+     }
+    },
+    "str2": {
+     "phase": "up",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1767678600,
+      "preis": 1.3545399999999999
+     }
+    },
+    "prot1Berlin": "2026-01-06 06:05",
+    "prot2Berlin": "2026-01-06 06:50"
+   },
+   {
+    "berlin": "2026-01-06 10:15",
+    "T": 1767690900,
+    "merkmal": "hauptrichtung",
+    "anker": "2025-12-30 10:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 0,
+     "prot": {
+      "zeit": 1767678600,
+      "preis": 1.3545399999999999
+     }
+    },
+    "str2": {
+     "phase": "down",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767689100,
+      "preis": 1.35581
+     }
+    },
+    "prot1Berlin": "2026-01-06 06:50",
+    "prot2Berlin": "2026-01-06 09:45"
+   },
+   {
+    "berlin": "2026-01-06 11:30",
+    "T": 1767695400,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-30 11:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 1,
+     "prot": {
+      "zeit": 1767687300,
+      "preis": 1.35662
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767693000,
+      "preis": 1.3545
+     }
+    },
+    "prot1Berlin": "2026-01-06 09:15",
+    "prot2Berlin": "2026-01-06 10:50"
+   },
+   {
+    "berlin": "2026-01-06 12:40",
+    "T": 1767699600,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-30 12:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 1,
+     "prot": {
+      "zeit": 1767695700,
+      "preis": 1.35394
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767695700,
+      "preis": 1.35394
+     }
+    },
+    "prot1Berlin": "2026-01-06 11:35",
+    "prot2Berlin": "2026-01-06 11:35"
+   },
+   {
+    "berlin": "2026-01-06 13:10",
+    "T": 1767701400,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-30 13:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 1,
+     "prot": {
+      "zeit": 1767695700,
+      "preis": 1.35394
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767695700,
+      "preis": 1.35394
+     }
+    },
+    "prot1Berlin": "2026-01-06 11:35",
+    "prot2Berlin": "2026-01-06 11:35"
+   },
+   {
+    "berlin": "2026-01-06 13:45",
+    "T": 1767703500,
+    "merkmal": "protected",
+    "anker": "2025-12-30 13:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 1,
+     "prot": {
+      "zeit": 1767695700,
+      "preis": 1.35394
+     }
+    },
+    "str2": {
+     "phase": "down",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767699300,
+      "preis": 1.35289
+     }
+    },
+    "prot1Berlin": "2026-01-06 11:35",
+    "prot2Berlin": "2026-01-06 12:35"
+   },
+   {
+    "berlin": "2026-01-06 14:20",
+    "T": 1767705600,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2025-12-30 14:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 1,
+     "prot": {
+      "zeit": 1767701700,
+      "preis": 1.35286
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1767699300,
+      "preis": 1.35289
+     }
+    },
+    "prot1Berlin": "2026-01-06 13:15",
+    "prot2Berlin": "2026-01-06 12:35"
+   }
+  ],
+  "str2Phasen": [
+   [
+    "unbestaetigt",
+    1242
+   ],
+   [
+    "down",
+    1338
+   ],
+   [
+    "korrektur",
+    1922
+   ],
+   [
+    "up",
+    1701
+   ],
+   [
+    "konsolidierung",
+    1138
+   ]
+  ],
+  "str1Tiefe": [
+   [
+    "0",
+    2151
+   ],
+   [
+    "1",
+    2657
+   ],
+   [
+    "2",
+    1253
+   ],
+   [
+    "3",
+    737
+   ],
+   [
+    "4",
+    416
+   ],
+   [
+    "5",
+    127
+   ]
+  ]
+ },
+ {
+  "symbol": "EURUSD",
+  "schluesse": 5801,
+  "mitStr1Zustand": 5801,
+  "kausalStichprobeStr2": 0,
+  "quoten": {
+   "hauptrichtung": 66.5,
+   "angezeigteRichtung": 46.2,
+   "protected": 22.8,
+   "protectedIrgendeineEbene": 24.3
+  },
+  "events": [
+   {
+    "name": "CHoCH (Name gleich): Str2 choch ↔ Str1 CHoCH-Label",
+    "n2": 50,
+    "n1": 58,
+    "str2InStr1": 0,
+    "str1InStr2": 0
+   },
+   {
+    "name": "BOS (Name gleich): Str2 bos ↔ Str1 BOS-Label",
+    "n2": 133,
+    "n1": 106,
+    "str2InStr1": 30.1,
+    "str1InStr2": 41.5
+   },
+   {
+    "name": "Schluss hinter Protected (Bedeutung gleich): Str2 choch ↔ Str1 BOS-Label",
+    "n2": 50,
+    "n1": 106,
+    "str2InStr1": 26,
+    "str1InStr2": 12.3
+   }
+  ],
+  "pivots": {
+   "n": {
+    "str2": 1346,
+    "str1P2": 1390,
+    "str1P5": 656
+   },
+   "str2InStr1P2": 95.5,
+   "str1P2InStr2": 92.4,
+   "str1P5InStr2": 92.4
+  },
+  "nurStr1P2": [
+   {
+    "t": 1792973400,
+    "typ": "low",
+    "preis": 1.12133,
+    "berlin": "2026-10-26 01:10"
+   },
+   {
+    "t": 1793051400,
+    "typ": "high",
+    "preis": 1.11753,
+    "berlin": "2026-10-26 22:50"
+   },
+   {
+    "t": 1793051700,
+    "typ": "low",
+    "preis": 1.11728,
+    "berlin": "2026-10-26 22:55"
+   },
+   {
+    "t": 1793066100,
+    "typ": "low",
+    "preis": 1.11666,
+    "berlin": "2026-10-27 02:55"
+   },
+   {
+    "t": 1793099100,
+    "typ": "low",
+    "preis": 1.1144100000000001,
+    "berlin": "2026-10-27 12:05"
+   }
+  ],
+  "nurStr2": [
+   {
+    "t": 1793052000,
+    "typ": "high",
+    "preis": 1.11754,
+    "berlin": "2026-10-26 23:00"
+   },
+   {
+    "t": 1793052000,
+    "typ": "low",
+    "preis": 1.1172,
+    "berlin": "2026-10-26 23:00"
+   },
+   {
+    "t": 1793052900,
+    "typ": "high",
+    "preis": 1.11745,
+    "berlin": "2026-10-26 23:15"
+   },
+   {
+    "t": 1793053800,
+    "typ": "low",
+    "preis": 1.11726,
+    "berlin": "2026-10-26 23:30"
+   },
+   {
+    "t": 1793054400,
+    "typ": "high",
+    "preis": 1.11749,
+    "berlin": "2026-10-26 23:40"
+   }
+  ],
+  "abweichungsStrecken": 331,
+  "ersteAbweichungen": [
+   {
+    "berlin": "2026-10-26 00:05",
+    "T": 1792969500,
+    "merkmal": "hauptrichtung",
+    "anker": "2026-10-19 01:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 3,
+     "prot": {
+      "zeit": 1792962000,
+      "preis": 1.12229
+     }
+    },
+    "str2": {
+     "phase": "down",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1792966500,
+      "preis": 1.12147
+     }
+    },
+    "prot1Berlin": "2026-10-25 22:00",
+    "prot2Berlin": "2026-10-25 23:15"
+   },
+   {
+    "berlin": "2026-10-26 00:05",
+    "T": 1792969500,
+    "merkmal": "protected",
+    "anker": "2026-10-19 01:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 3,
+     "prot": {
+      "zeit": 1792962000,
+      "preis": 1.12229
+     }
+    },
+    "str2": {
+     "phase": "down",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1792966500,
+      "preis": 1.12147
+     }
+    },
+    "prot1Berlin": "2026-10-25 22:00",
+    "prot2Berlin": "2026-10-25 23:15"
+   },
+   {
+    "berlin": "2026-10-26 00:35",
+    "T": 1792971300,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2026-10-19 01:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 3,
+     "prot": {
+      "zeit": 1792962000,
+      "preis": 1.12229
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1792968000,
+      "preis": 1.12117
+     }
+    },
+    "prot1Berlin": "2026-10-25 22:00",
+    "prot2Berlin": "2026-10-25 23:40"
+   },
+   {
+    "berlin": "2026-10-26 03:05",
+    "T": 1792980300,
+    "merkmal": "protected",
+    "anker": "2026-10-19 04:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 4,
+     "prot": {
+      "zeit": 1792975500,
+      "preis": 1.12132
+     }
+    },
+    "str2": {
+     "phase": "up",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1792978500,
+      "preis": 1.12167
+     }
+    },
+    "prot1Berlin": "2026-10-26 01:45",
+    "prot2Berlin": "2026-10-26 02:35"
+   },
+   {
+    "berlin": "2026-10-26 03:20",
+    "T": 1792981200,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2026-10-19 04:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 4,
+     "prot": {
+      "zeit": 1792978500,
+      "preis": 1.12167
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1792978500,
+      "preis": 1.12167
+     }
+    },
+    "prot1Berlin": "2026-10-26 02:35",
+    "prot2Berlin": "2026-10-26 02:35"
+   },
+   {
+    "berlin": "2026-10-26 03:45",
+    "T": 1792982700,
+    "merkmal": "protected",
+    "anker": "2026-10-19 04:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 4,
+     "prot": {
+      "zeit": 1792978500,
+      "preis": 1.12167
+     }
+    },
+    "str2": {
+     "phase": "up",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1792981800,
+      "preis": 1.12201
+     }
+    },
+    "prot1Berlin": "2026-10-26 02:35",
+    "prot2Berlin": "2026-10-26 03:30"
+   },
+   {
+    "berlin": "2026-10-26 03:55",
+    "T": 1792983300,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2026-10-19 04:05",
+    "str1": {
+     "outer": "up",
+     "inner": "up",
+     "tiefe": 2,
+     "prot": {
+      "zeit": 1792978500,
+      "preis": 1.12167
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1792981800,
+      "preis": 1.12201
+     }
+    },
+    "prot1Berlin": "2026-10-26 02:35",
+    "prot2Berlin": "2026-10-26 03:30"
+   },
+   {
+    "berlin": "2026-10-26 05:05",
+    "T": 1792987500,
+    "merkmal": "hauptrichtung",
+    "anker": "2026-10-20 16:00",
+    "str1": {
+     "outer": "down",
+     "inner": "up",
+     "tiefe": 1,
+     "prot": {
+      "zeit": 1792978500,
+      "preis": 1.12167
+     }
+    },
+    "str2": {
+     "phase": "unbestaetigt",
+     "richtung": "up",
+     "prot": {
+      "zeit": 1792981800,
+      "preis": 1.12201
+     }
+    },
+    "prot1Berlin": "2026-10-26 02:35",
+    "prot2Berlin": "2026-10-26 03:30"
+   },
+   {
+    "berlin": "2026-10-26 07:25",
+    "T": 1792995900,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2026-10-20 16:00",
+    "str1": {
+     "outer": "down",
+     "inner": "down",
+     "tiefe": 2,
+     "prot": {
+      "zeit": 1792990800,
+      "preis": 1.12219
+     }
+    },
+    "str2": {
+     "phase": "unbestaetigt",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1792994400,
+      "preis": 1.12176
+     }
+    },
+    "prot1Berlin": "2026-10-26 06:00",
+    "prot2Berlin": "2026-10-26 07:00"
+   },
+   {
+    "berlin": "2026-10-26 08:05",
+    "T": 1792998300,
+    "merkmal": "hauptrichtung",
+    "anker": "2026-10-19 09:05",
+    "str1": {
+     "outer": "up",
+     "inner": "down",
+     "tiefe": 3,
+     "prot": {
+      "zeit": 1792990800,
+      "preis": 1.12219
+     }
+    },
+    "str2": {
+     "phase": "down",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1792995600,
+      "preis": 1.12195
+     }
+    },
+    "prot1Berlin": "2026-10-26 06:00",
+    "prot2Berlin": "2026-10-26 07:20"
+   },
+   {
+    "berlin": "2026-10-26 09:00",
+    "T": 1793001600,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2026-10-19 10:00",
+    "str1": {
+     "outer": "down",
+     "inner": "down",
+     "tiefe": 2,
+     "prot": {
+      "zeit": 1792995600,
+      "preis": 1.12195
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1792997100,
+      "preis": 1.12192
+     }
+    },
+    "prot1Berlin": "2026-10-26 07:20",
+    "prot2Berlin": "2026-10-26 07:45"
+   },
+   {
+    "berlin": "2026-10-26 09:50",
+    "T": 1793004600,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2026-10-19 10:05",
+    "str1": {
+     "outer": "down",
+     "inner": "down",
+     "tiefe": 2,
+     "prot": {
+      "zeit": 1792995600,
+      "preis": 1.12195
+     }
+    },
+    "str2": {
+     "phase": "konsolidierung",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1792997100,
+      "preis": 1.12192
+     }
+    },
+    "prot1Berlin": "2026-10-26 07:20",
+    "prot2Berlin": "2026-10-26 07:45"
+   },
+   {
+    "berlin": "2026-10-26 11:20",
+    "T": 1793010000,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2026-10-19 12:05",
+    "str1": {
+     "outer": "down",
+     "inner": "down",
+     "tiefe": 2,
+     "prot": {
+      "zeit": 1793006700,
+      "preis": 1.12159
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1793006700,
+      "preis": 1.12159
+     }
+    },
+    "prot1Berlin": "2026-10-26 10:25",
+    "prot2Berlin": "2026-10-26 10:25"
+   },
+   {
+    "berlin": "2026-10-26 11:50",
+    "T": 1793011800,
+    "merkmal": "protected",
+    "anker": "2026-10-19 12:05",
+    "str1": {
+     "outer": "down",
+     "inner": "down",
+     "tiefe": 2,
+     "prot": {
+      "zeit": 1793006700,
+      "preis": 1.12159
+     }
+    },
+    "str2": {
+     "phase": "down",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1793010600,
+      "preis": 1.12048
+     }
+    },
+    "prot1Berlin": "2026-10-26 10:25",
+    "prot2Berlin": "2026-10-26 11:30"
+   },
+   {
+    "berlin": "2026-10-26 12:05",
+    "T": 1793012700,
+    "merkmal": "angezeigteRichtung",
+    "anker": "2026-10-19 13:05",
+    "str1": {
+     "outer": "down",
+     "inner": "down",
+     "tiefe": 2,
+     "prot": {
+      "zeit": 1793006700,
+      "preis": 1.12159
+     }
+    },
+    "str2": {
+     "phase": "korrektur",
+     "richtung": "down",
+     "prot": {
+      "zeit": 1793010600,
+      "preis": 1.12048
+     }
+    },
+    "prot1Berlin": "2026-10-26 10:25",
+    "prot2Berlin": "2026-10-26 11:30"
+   }
+  ],
+  "str2Phasen": [
+   [
+    "down",
+    1420
+   ],
+   [
+    "korrektur",
+    1930
+   ],
+   [
+    "unbestaetigt",
+    725
+   ],
+   [
+    "up",
+    1059
+   ],
+   [
+    "konsolidierung",
+    667
+   ]
+  ],
+  "str1Tiefe": [
+   [
+    "0",
+    1674
+   ],
+   [
+    "1",
+    2102
+   ],
+   [
+    "2",
+    1104
+   ],
+   [
+    "3",
+    631
+   ],
+   [
+    "4",
+    290
+   ]
+  ]
+ }
+]
