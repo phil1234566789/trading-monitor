@@ -281,8 +281,10 @@ class FibTickPaneView {
     // ist optional).
     const xa = level.a.pivotTime != null ? timeScale.timeToCoordinate(level.a.pivotTime) : null;
     const xb = level.b.pivotTime != null ? timeScale.timeToCoordinate(level.b.pivotTime) : null;
+    // at: Anteil von a nach b (H4-ZigZag: 0,382 vom Extrem aus), sonst die Mitte.
+    const at = this._source._options.at ?? 0.5;
     this._point = {
-      x: xa != null && xb != null ? (xa + xb) / 2 : null,
+      x: xa != null && xb != null ? xa + at * (xb - xa) : null,
       y: series.priceToCoordinate(level.price),
     };
   }
@@ -294,12 +296,12 @@ class FibTickPaneView {
 
 export class FibTickPrimitive {
   _level: FibLevel;
-  _options: { color: string; lineWidth?: number };
+  _options: { color: string; lineWidth?: number; at?: number };
   _paneViews: FibTickPaneView[];
   _chart: any;
   _series: any;
 
-  constructor(level: FibLevel, options: { color: string; lineWidth?: number }) {
+  constructor(level: FibLevel, options: { color: string; lineWidth?: number; at?: number }) {
     this._level = level;
     this._options = options;
     this._paneViews = [new FibTickPaneView(this)];
