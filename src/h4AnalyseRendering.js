@@ -4,7 +4,7 @@ import { OrderBlockPrimitive } from "./orderBlocks.js";
 import { LiquidityLinePrimitive } from "./liquidity.js";
 import { cssColor, cssColorScaled } from "./chartColors.js";
 import { businessSecondsBetween } from "./chartTimeUtils.js";
-import { classifyAge } from "./ageTier";
+import { classifyAge } from "./chartTechnik/index.ts";
 import "./h4AnalysePins.js";
 import { TRADE_SETUP_OB_FILL_RATIO, TRADE_SETUP_OB_BORDER_RATIO } from "./priceChartConstants.js";
 
