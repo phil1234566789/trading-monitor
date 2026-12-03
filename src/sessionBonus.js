@@ -8,7 +8,7 @@
 // sie oft exakt übereinander liegen (siehe collectStructureLqLevels) — drei Kopien desselben
 // Lookup-Aufbaus wären genau der Weg, auf dem sie auseinanderlaufen.
 import { sessions } from "./sessions.js";
-import { buildSessionContextLookup, bonusLabelForPivot } from "./sessionOccurrences.js";
+import { buildSessionContextLookup, bonusLabelForPivot } from "./chartTechnik/index.ts";
 
 // tzOffsetMinutes exakt wie bei den Sessions-Bändern selbst (usePriceChartSessionsAndNews.js:
 // refreshSessions) — Browser-Lokalzeit statt eines fest verdrahteten Berlin-Intl-Offsets, damit ein

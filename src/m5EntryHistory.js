@@ -1,5 +1,5 @@
 import {berlinWallTime} from './tradeSetupChecklistTime.js';
-import {sessionOccurrences} from './sessionOccurrences.js';
+import {sessionOccurrences} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {goldWeekendGapCovered} from './goldWeekendGap.js';
 

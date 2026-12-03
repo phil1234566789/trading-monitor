@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { detectOrderBlocks } from '../../src/orderBlockDetection.js';
+import { detectOrderBlocks } from '../../src/chartTechnik/index.ts';
 import { GOLD_H4_MIN_FVG_USD } from '../../src/goldH4ObConfig.js';
 
 const base = new URL('./', import.meta.url);

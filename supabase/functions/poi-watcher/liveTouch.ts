@@ -9,7 +9,8 @@
 //
 // Datenquelle sind die M5-Kerzen, die poi-watcher ohnehin jeden Tick für die Trade-Setup-Erkennung
 // lädt — kein zusätzlicher Abruf.
-import type { Candle } from "../_shared/orderBlocks.ts";
+import { candleTouchesOrderBlock, type Candle } from "../_shared/orderBlocks.ts";
+import { liquidityTouch } from "../_shared/liquidityDetection.ts";
 
 // Nur das jüngste Kerzenfenster prüfen, nicht die vollen ~25h geladener M5-Historie: sonst kippt
 // der erste Lauf nach dem Deploy alle in dieser Zeit gestreiften Zonen auf einmal auf touched und
@@ -24,10 +25,9 @@ export function recentCandles(m5: Candle[], nowSec: number): Candle[] {
   return m5.filter((c) => c.time >= nowSec - LIVE_TOUCH_WINDOW_SEC);
 }
 
-// Dieselbe Overlap-Bedingung, die detectOrderBlocks intern für den Kerzen-Touch benutzt
-// (_shared/orderBlocks.ts).
+// Touch-Definitionen aus der Chart-Technik-Lib, damit Live-Alarm und Erkennung dieselbe Bedingung prüfen.
 export function findZoneTouch(candles: Candle[], top: number, bottom: number): Candle | null {
-  return candles.find((c) => c.low <= top && c.high >= bottom) ?? null;
+  return candles.find((c) => candleTouchesOrderBlock(c, { top, bottom })) ?? null;
 }
 
 export function findLevelTouch(
@@ -35,7 +35,7 @@ export function findLevelTouch(
   price: number,
   direction: "high" | "low",
 ): Candle | null {
-  return candles.find((c) => (direction === "high" ? c.high >= price : c.low <= price)) ?? null;
+  return candles.find((c) => liquidityTouch(c, price, direction === "high" ? 1 : -1)) ?? null;
 }
 
 // Preis, mit dem die Kerze in die Zone gelaufen ist — nicht der Tick-Preis, der im Docht-Fall

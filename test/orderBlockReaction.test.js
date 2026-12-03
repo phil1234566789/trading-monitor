@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {measureReactionContact,reactionBreaksOrderBlock,createOrderBlockReactionContext,evaluateOrderBlockReaction,evaluateReactionStop,ReactionDataError} from '../src/orderBlockReaction.js';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
-import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
+import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
 
 const days=new Map();

@@ -1,5 +1,5 @@
 import {createIncrementalOrderBlockDetector} from './incrementalOrderBlocks.js';
-import {detectOrderBlocks} from './orderBlockDetection.js';
+import {detectOrderBlocks} from './chartTechnik/index.ts';
 import {isCandleAppend} from './candleAppend.js';
 
 // Lauf-lokal: begrenzte Präfix-Snapshots erlauben interleavte DRs ohne Zeitumordnung.

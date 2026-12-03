@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildM1Structure } from '../src/m1Structure.js';
-import { computeRangesPivots } from '../src/marketStructureAnalysis';
+import { computeRangesPivots } from '../src/chartTechnik/index.ts';
 import { buildStructureWithPhases } from '../src/trendPhases.js';
 import dr114 from './fixtures/gbpusd-m1-dr114-p5.json';
 

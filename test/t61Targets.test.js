@@ -1,7 +1,7 @@
 import { beforeAll, expect, it } from 'vitest';
 import f from './fixtures/gbpusd-dr9312-targets.json';
 import { evaluateChecklistOuterM5 } from '../src/tradeSetupChecklistM5.js';
-import { markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 import { fixChecklistTargets } from '../src/tradeSetupChecklistLifecycle.js';
 import { evaluateCountertrendLifecycle } from '../src/countertrendLifecycle.js';

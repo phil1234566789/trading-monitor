@@ -3,7 +3,7 @@ import {expect,it} from 'vitest';
 import {createM5StructureContextResolver,currentM5StructureRange} from '../src/m5StructureContext.js';
 import {findLiquiditySourceOwner} from '../src/liquiditySourceOwnership.js';
 import {createCloseReactionCache} from '../src/m5CloseReactionHistory.js';
-import {detectLiquidityLevels} from '../src/liquidityDetection.js';
+import {detectLiquidityLevels} from '../src/chartTechnik/index.ts';
 import {explainLsReactionSource,lsReactionPoint} from '../src/lsReactionExplain.js';
 import {isLsReactionPin,noteLsPrice,lsReactionCaseFromPin,locateLsReactionCase,diagnoseLsReactionCase,lsReactionCaseWindow,lsReactionLeadOf,LS_REACTION_LEADS,lsReactionChainAt,lsReactionChangeTimes} from '../src/lsReactionDebugger.js';
 

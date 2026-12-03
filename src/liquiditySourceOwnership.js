@@ -2,7 +2,7 @@
 // liefert m5StructureContext.js als Eingabe; ob die Preisreaktion am Level gut ist, entscheidet liquiditySweepReaction.js.
 import {samePivot,snapshotRange,currentM5StructureRange} from './m5StructureContext.js';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
-import {detectLiquidityLevels} from './liquidityDetection.js';
+import {detectLiquidityLevels} from './chartTechnik/index.ts';
 
 // Ein LS-Pivot muss älter sein als das Extrem der aktuellen Range, an dem die Bewegung zum Sweep beginnt (Low bei Short, High bei Long),
 // auch im Trend: Philip zu P493 „nach meiner Regel ist das kein richtiger LS“ (LS 08:50 nach Low 08:35); P489 fällt damit bewusst weg.

@@ -1,6 +1,6 @@
 import {evaluateM1FvgRetestSequence,M1_FVG_RETEST_PATTERN_VERSION} from './m1FvgRetestSequence.js';
 import {entryPattern2ConditionsReady} from './entryPattern2Conditions.js';
-import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './orderBlockDetection.js';
+import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
 import {m1EntryFromFvg} from './m1Entry.js';
 import {normalizeM1ChecklistPresentation} from './m1ChecklistPresentation.js';
 import {formatDatedTime} from './berlinTime.js';

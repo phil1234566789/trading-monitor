@@ -1,8 +1,8 @@
 import { firstTouchAfter } from './structurePivotTime';
 import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
 import { findNearestLiquidityTargets } from './findTargets.js';
-import { detectLiquidityLevels, LIQUIDITY_FRACTAL_PERIOD } from './liquidityDetection.js';
-import { bonusLabelForPivot, buildSessionContextLookup, markIgnoredCandles } from './sessionOccurrences.js';
+import { detectLiquidityLevels, LIQUIDITY_FRACTAL_PERIOD } from './chartTechnik/index.ts';
+import { bonusLabelForPivot, buildSessionContextLookup, markIgnoredCandles } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { barSecondsForTimeframeCi } from './timeframes.js';
 import { ageReferenceTime, businessSecondsBetween, formatAge } from './chartTimeUtils.js';

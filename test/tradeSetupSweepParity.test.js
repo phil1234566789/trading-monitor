@@ -3,7 +3,7 @@ import * as frontend from '../src/tradeSetupSweepSources.js';
 import * as backend from '../supabase/functions/_shared/tradeSetupSweepSources.ts';
 import {detectTradeSetup as backendDetect} from '../supabase/functions/_shared/tradeSetup.ts';
 import {detectSetupObs,detectTradeSetups,TRADE_SETUP_OB_SWEEP_PROFILE} from '../src/tradeSetup.js';
-import {detectLiquidityLevels,detectOrderBlockLiquidityLevels} from '../src/liquidityDetection.js';
+import {detectLiquidityLevels,detectOrderBlockLiquidityLevels} from '../src/chartTechnik/index.ts';
 import {detectOrderBlockLiquidityLevels as backendObLevels} from '../supabase/functions/_shared/liquidityDetection.ts';
 import {tradeSetupParameters} from '../src/tradeSetupParameters.js';
 import {readFileSync} from 'node:fs';

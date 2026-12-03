@@ -1,5 +1,5 @@
 import {berlinOffsetMinutes,berlinDateStrFor,berlinWeekday} from './berlinTime.js';
-import {daysOrAll} from './sessionOccurrences.js';
+import {daysOrAll} from './chartTechnik/index.ts';
 import {dobFeaturesOf,dobFeature,dobPoiFeature,DOB_COUNTER_FEATURE_KEYS,DOB_OPPOSING_M1_FVG_KEY,DOB_COUNTER_PA_KEY,DOB_COUNTER_PA_WINDOW} from './dobTradeFeatures.js';
 import {DOB_LQ_MATCH_LEVELS} from './dobLqSweepPoi.js';
 import {dobPoiTypeOf} from './dobPoiType.js';
@@ -29,7 +29,7 @@ export const DOB_COUNTER_IMPULSE_DEFAULT=Object.freeze({enabled:false,atr:2,noPi
 // bzw. am Entry noch offen ist (entry) und mindestens minSize groß ist (XAU USD, Forex Pips). Sperrt auf die FVG, nicht auf Route a/b.
 export const DOB_COUNTER_FVG_WHEN=['reaction','entry'];
 export const DOB_COUNTER_FVG_DEFAULT=Object.freeze({enabled:false,when:'reaction',minSize:0});
-// counterPa (Gegen-Price-Action, src/candlePatterns.js): sperrt, wenn in den letzten window M5 vor dem Entry ein Mustertyp gegen den
+// counterPa (Gegen-Price-Action, src/chartTechnik/candlePatterns.js): sperrt, wenn in den letzten window M5 vor dem Entry ein Mustertyp gegen den
 // Trade mindestens min[typ]-mal vorkommt (0 = Typ zählt nicht). Neue Mustertypen: hier und in dobCounterPa ergänzen.
 export const DOB_COUNTER_PA_PATTERNS=[{type:'hammer',label:'Hammer',multi:true},{type:'star',label:'Morning/Evening Star',multi:false}];
 export const DOB_COUNTER_PA_DEFAULT=Object.freeze({enabled:false,window:3,min:Object.freeze({hammer:1,star:1})});

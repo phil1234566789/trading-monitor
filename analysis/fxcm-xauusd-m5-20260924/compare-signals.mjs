@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { detectOrderBlocks } from '../../src/orderBlockDetection.js';
-import { detectLiquidityLevels } from '../../src/liquidityDetection.js';
+import { detectOrderBlocks } from '../../src/chartTechnik/index.ts';
+import { detectLiquidityLevels } from '../../src/chartTechnik/index.ts';
 const root = new URL('./',import.meta.url);
 const data = JSON.parse(readFileSync(new URL('candles.json',root),'utf8'));
 const tv = JSON.parse(readFileSync(new URL('tradingview.json',root),'utf8')).bars;

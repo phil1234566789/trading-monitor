@@ -1,5 +1,5 @@
 import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
-import {candleTouchesOrderBlock} from './orderBlockDetection.js';
+import {candleTouchesOrderBlock} from './chartTechnik/index.ts';
 import {candleTimeIndex} from './candleTimeIndex.js';
 import {closedCandleEnd} from './closedCandlePrefix.js';
 

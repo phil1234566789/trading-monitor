@@ -3,9 +3,9 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
-import { detectOrderBlocks } from '../src/orderBlockDetection.js';
+import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
-import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 import { berlin, ladeKerzen } from './h4AbnahmeStand.js';
 

@@ -1,4 +1,4 @@
-import {collectNestedChain} from './marketStructureAnalysis';
+import {collectNestedChain} from './chartTechnik/index.ts';
 
 export const RELATIVE_M5_SWEEP_RANGE_VERSION='sweep-owned-relative-m5-v1';
 const samePivot=(a,b)=>Number.isFinite(a?.pivotTime)&&a.pivotTime===b?.pivotTime

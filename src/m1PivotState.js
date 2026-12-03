@@ -1,5 +1,5 @@
-import { initMarketStructureState,applyMarketStructurePivot,collectNestedChain } from './marketStructureAnalysis';
-import { withCandleCloseWindow } from './candleCloseWindow';
+import { initMarketStructureState,applyMarketStructurePivot,collectNestedChain } from './chartTechnik/index.ts';
+import { withCandleCloseWindow } from './chartTechnik/index.ts';
 
 // Nur M1 initialisiert per Dochtbruch. Spätere bestätigte P5-Pivots verwenden
 // den bestehenden Strukturkern; M5/H1 erhalten dadurch keine neue Bruchregel.

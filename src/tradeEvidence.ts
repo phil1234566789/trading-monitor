@@ -10,7 +10,7 @@
 // (ageTier.ts) mit Targets, hat aber eine eigene Tabelle (trade_evidence) und eigene Beschriftung
 // ("Sweep" statt "Pivot").
 import { businessSecondsBetween, formatAge } from "./chartTimeUtils.js";
-import { classifyAge, type AgeTier } from "./ageTier";
+import { classifyAge, type AgeTier } from "./chartTechnik/index.ts";
 import { fmtPrice, pricePrecisionForInstrument } from "./format.js";
 import { chartObjectDisplayLabel } from "./chartObjectRegistry.js";
 
@@ -39,7 +39,7 @@ export interface TradeEvidence {
   // weitergewandert ist (der ganze Grund, wieso Philip das als Trade-Evidenz festhalten will).
   rangeLow: number | null;
   rangeHigh: number | null;
-  // Nur bei kind='rsi_divergence' gesetzt (siehe src/rsi.js: detectRsiDivergence/-History) —
+  // Nur bei kind='rsi_divergence' gesetzt (siehe src/chartTechnik/rsi.js: detectRsiDivergence/-History) —
   // sourceTime/touchedTime tragen bereits fromTime/toTime, price bereits toPrice (wie 'ob' den
   // nahen Zonen-Rand als price führt); diese drei zusätzlichen Felder machen die Divergenz später
   // wieder als vollständigen Zwei-Bein-Konnektor zeichenbar (DivergenceLinePrimitive), nicht nur

@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import {evaluateSweepConfirmation,confirmedOrderBlockSweepSource} from '../src/tradeSetupSweepSources.js';
 // OB-Kanten-Level liefert seit dem LQ-Umzug der LQ-Algo; die Spezifikation hier gilt unverändert.
-import {detectOrderBlockLiquidityLevels as orderBlockSweepSources} from '../src/liquidityDetection.js';
+import {detectOrderBlockLiquidityLevels as orderBlockSweepSources} from '../src/chartTechnik/index.ts';
 import {filterLsReactionCandidates} from '../src/lsReaction.js';
 import {fixture,nativeInput,nativeSetupFor} from './helpers/lsReactionNativeFixture.js';
 import {findLiquiditySourceOwner} from '../src/liquiditySourceOwnership.js';

@@ -2,18 +2,18 @@
 // Gegenseiten-LS (M5-Fraktal P5 und OB-Kante), die vor `before` berührt wurden, jüngste Sweep-Kerze zuerst. Eine Sweep-Kerze zählt, wenn
 // mindestens ein LS an ihr gültig ist (assessLiquiditySourceValidity) und die LS-Reaktion IN ist, mit gehaltenem Extrem bis `before`.
 // Alle gültigen LS dieser Kerze kommen mit (lsCount). Kein Zeitlimit: späte Reaktionen nach NY-Schluss sind normal (Philip).
-import {detectLiquidityLevels,detectOrderBlockLiquidityLevels} from './liquidityDetection.js';
+import {detectLiquidityLevels,detectOrderBlockLiquidityLevels} from './chartTechnik/index.ts';
 import {detectSetupObs} from './tradeSetup.js';
 import {evaluateLiquiditySweepReaction,LS_REACTION_EXTREME_PERIOD} from './liquiditySweepReaction.js';
 import {assessLiquiditySourceValidity} from './liquiditySourceOwnership.js';
 import {createM5StructureContextResolver} from './m5StructureContext.js';
 import {createCloseReactionCache} from './m5CloseReactionHistory.js';
 import {buildHistoricalDailyAnchors} from './tradeSetup2Anchors.js';
-import {markIgnoredCandles} from './sessionOccurrences.js';
+import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {obMinimum} from './instrumentConfig.js';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
-import {wilderAtrValues,closedHourAtrResolver} from './atr.js';
+import {wilderAtrValues,closedHourAtrResolver} from './chartTechnik/index.ts';
 import {lsReactionRowVerdicts,lsReactionM5Start} from './lsReactionRows.js';
 import {tradeSetupToRow,tradeSetupFromRow} from './tradeSetupRow.js';
 import {lsReactionSourceTimes} from './lsReactionContext.js';

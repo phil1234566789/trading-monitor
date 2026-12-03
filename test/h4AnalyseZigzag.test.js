@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
 import { h4ZigzagLinien } from '../src/h4AnalyseZigzag.js';
 import { FibTickPrimitive } from '../src/marketStructureRendering';
-import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];

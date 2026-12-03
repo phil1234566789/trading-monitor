@@ -1,4 +1,4 @@
-import {candleTouchesOrderBlock} from './orderBlockDetection.js';
+import {candleTouchesOrderBlock} from './chartTechnik/index.ts';
 import {orderBlockPenetration} from './orderBlockPenetration.js';
 
 export const ENTRY_PATTERN_2_OB_RULE_VERSION='ob-beyond-ls-max-depth-until-entry-v1';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import candlesArchive from './fixtures/gbpusd-m5-dr114-close-reaction.json';
-import { computeRangesPivots } from '../src/marketStructureAnalysis';
+import { computeRangesPivots } from '../src/chartTechnik/index.ts';
 import { buildStructureWithPhases } from '../src/trendPhases.js';
 import { deriveM5CloseReaction } from '../src/m5CloseReaction.js';
 

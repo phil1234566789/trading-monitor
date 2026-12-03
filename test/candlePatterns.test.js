@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {candleHammer,candleStar,candlePatternsIn,candleDirection} from '../src/candlePatterns.js';
+import {candleHammer,candleStar,candlePatternsIn,candleDirection} from '../src/chartTechnik/index.ts';
 
 // Philips Beispiel: XAUUSD M5, 28.08.2026 (Berlin), vor dem Short-Entry 15:38 (fxcm_candles).
 const M5={

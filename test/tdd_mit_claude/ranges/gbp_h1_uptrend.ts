@@ -1,4 +1,4 @@
-import { Pivot, PivotHigh, PivotLow, RangeState } from "../../../src/range.type";
+import { Pivot, PivotHigh, PivotLow, RangeState } from "../../../src/chartTechnik/index.ts";
 /** GBPUSD H1-Periode-5 Pivots (Ranges-Metadaten-Panel, Lookback ab 13.07.) — pivotTime = Unix-Sekunden, +02:00 (CEST, wie TREND_ANALYSIS_ANCHOR_TIME in PriceChart.vue) */
 const pivot1: PivotLow = { type: 'low', price: 1.33667, pivotAt: '13.07.2026 03:00', pivotTime: 1783904400, touched: { price: 1.33667, touchedAt: '13.07.2026 16:00' } };
 const pivot2: PivotHigh = { type: 'high', price: 1.34115, pivotAt: '13.07.2026 10:00', pivotTime: 1783929600, touched: { price: 1.34115, touchedAt: '14.07.2026 14:00' } };

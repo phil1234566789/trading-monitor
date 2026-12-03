@@ -27,9 +27,9 @@ Philip is the only user and tests exclusively on the published site. His standin
 - `npm run test` — run all tests once (Vitest)
 - `npm run test:watch` — Vitest watch mode
 - `npx vitest run test/<file>.test.js` — run a single test file
-- `npm run typecheck` — `tsc` — **only checks the 3 files listed in `tsconfig.json`'s `include`**
-  (`src/pivotMarkers.ts`, `src/marketStructureAnalysis.ts`,
-  `test/tdd_mit_claude/ranges/tdd_mit_claude.ts`). Nothing else in the repo (not `.vue`, not
+- `npm run typecheck` — `tsc` — **only checks the files listed in `tsconfig.json`'s `include`**
+  (`src/pivotMarkers.ts`, `src/chartTechnik/marketStructureAnalysis.ts`, `src/chartTechnik/index.ts`,
+  `src/marketStructureRendering.ts`, `test/tdd_mit_claude/ranges/tdd_mit_claude.ts`). Nothing else in the repo (not `.vue`, not
   `.js`, not `supabase/functions/**`) is type-checked by this command.
 
 Supabase (edge functions + DB), via `npx supabase` (no global install in this repo):

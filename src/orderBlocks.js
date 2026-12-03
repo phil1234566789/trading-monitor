@@ -13,7 +13,7 @@ import { cssColor } from "./chartColors.js";
 import { lineWidth } from "./chartLineWidths.js";
 import { canShowLabels } from "./chartZoom.js";
 import { drawIconLabel } from "./chartIconLabel.js";
-import { detectOrderBlocks } from "./orderBlockDetection.js";
+import { detectOrderBlocks } from "./chartTechnik/index.ts";
 
 export { detectOrderBlocks };
 

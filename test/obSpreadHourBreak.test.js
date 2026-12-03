@@ -2,11 +2,11 @@
 // die Spread-Hour-Kerze selbst zählt nicht.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { detectOrderBlocks as frontend } from '../src/orderBlockDetection.js';
+import { detectOrderBlocks as frontend } from '../src/chartTechnik/index.ts';
 import { detectOrderBlocks as backend } from '../supabase/functions/_shared/orderBlocks.ts';
-import { detectOrderBlocks as mcp } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import { detectOrderBlocks as mcp } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
-import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const B = s => Date.parse(`${s}+01:00`) / 1000;

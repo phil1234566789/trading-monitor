@@ -29,7 +29,7 @@ describe('dobMaxDrawdown',()=>{
 });
 
 import {createDobCounterImpulseGate,dobCounterImpulse} from '../src/dobCounterImpulse.js';
-import {closedHourAtrResolver} from '../src/atr.js';
+import {closedHourAtrResolver} from '../src/chartTechnik/index.ts';
 describe('createDobCounterImpulseGate',()=>{
  // Short nach Abverkauf: Tief bei 90 nach OB2, Entry bei 100 → Gegenbewegung 10.
  const m5=Array.from({length:600},(_,i)=>{const time=1e6+i*300,p=i<300?100:i<400?100-(i-300)*0.1:90+(i-400)*0.05;

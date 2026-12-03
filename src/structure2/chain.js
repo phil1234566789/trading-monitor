@@ -1,7 +1,7 @@
 // Struktur 2.0: Ebenenkette top-down (marktstruktur.md, „Top-down — jede Zeitebene für sich“).
 // Jede Ebene rechnet auf eigenen Pivots; die Ebene darüber liest daraus nur die Richtung der Kind-
 // Ebene: Läuft das Kind bestätigt gegen sie, zeigt sie „Korrektur“, solange ihr Protected Pivot hält.
-import { detectOrderBlocksWithEdge } from '../orderBlockDetection.js';
+import { detectOrderBlocksWithEdge } from '../chartTechnik/index.ts';
 import { obMinimum } from '../instrumentConfig.js';
 import { analyzeLevel, ownPhaseAt, DIR } from './level.js';
 import { BAR_SEC, BAR_KEY, firstAfter } from './pivots.js';

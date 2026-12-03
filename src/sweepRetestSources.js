@@ -1,6 +1,6 @@
-import { detectLiquidityLevels,LIQUIDITY_FRACTAL_PERIOD } from './liquidityDetection.js';
-import { detectOrderBlocks,candleTouchesOrderBlock,candleInvalidatesOrderBlock } from './orderBlockDetection.js';
-import { orderBlockRecognitionTimes } from './orderBlockRecognitionTime.js';
+import { detectLiquidityLevels,LIQUIDITY_FRACTAL_PERIOD } from './chartTechnik/index.ts';
+import { detectOrderBlocks,candleTouchesOrderBlock,candleInvalidatesOrderBlock } from './chartTechnik/index.ts';
+import { orderBlockRecognitionTimes } from './chartTechnik/index.ts';
 import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
 import { instrumentConfig } from './instrumentConfig.js';
 import { M1_FVG_RETEST_PATTERN_VERSION } from './m1FvgRetestSequence.js';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { detectChecklistDivergences, detectChecklistOrderBlocks, evaluateChecklistConfluences } from '../src/tradeSetupChecklistConfluences.js';
-import { orderBlockRecognitionTimes } from '../src/orderBlockRecognitionTime.js';
+import { orderBlockRecognitionTimes } from '../src/chartTechnik/index.ts';
 
 const divergenceCandles = (duration = 300, bullish = false) =>
   [...Array.from({ length: 21 }, (_, i) => 100 + i), 119, 118, 117, 118, 119, 120, 121, 120, 119, 118]

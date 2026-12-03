@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {checkDobTradeSetup} from '../src/dobTradeSetup.js';
 import {dobPoiContext} from '../src/dobHtfObPoi.js';
-import {markIgnoredCandles,htfObCandles} from '../src/sessionOccurrences.js';
+import {markIgnoredCandles,htfObCandles} from '../src/chartTechnik/index.ts';
 import {berlinOffsetMinutes} from '../src/berlinTime.js';
 
 // Gemeinsame Fixtures der DOB-Setup-Tests (checkDobTradeSetup, Alarme).

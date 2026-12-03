@@ -1,4 +1,4 @@
-import {markIgnoredCandles} from './sessionOccurrences.js';
+import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {CHECKLIST_HISTORY_VERSION} from './tradeSetup2ChecklistHistory.js';
 import {completeDealingRangePriceObservations} from './dealingRangePriceObservation.js';

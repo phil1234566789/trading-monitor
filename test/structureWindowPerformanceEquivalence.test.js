@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {computeRangesPivots,buildMarketStructureState} from '../src/marketStructureAnalysis';
+import {computeRangesPivots,buildMarketStructureState} from '../src/chartTechnik/index.ts';
 import {computeRangesPivots as beforePivots,buildMarketStructureState as beforeState}
   from './fixtures/marketStructureAnalysisBeforePerformanceRound2';
 import fixture from './fixtures/gbpusd-m5-cd-97-105.json';

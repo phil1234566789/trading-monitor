@@ -1,5 +1,5 @@
-import { computeRangesPivots, buildMarketStructureState, deriveTrendReaction } from './marketStructureAnalysis';
-import { markIgnoredCandles } from './sessionOccurrences.js';
+import { computeRangesPivots, buildMarketStructureState, deriveTrendReaction } from './chartTechnik/index.ts';
+import { markIgnoredCandles } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { barSecondsFor } from './timeframes.js';
 import { evaluateChecklistTime } from './tradeSetupChecklistTime.js';

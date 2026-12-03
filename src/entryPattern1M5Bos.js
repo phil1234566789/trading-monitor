@@ -1,4 +1,4 @@
-import { collectNestedChain } from './marketStructureAnalysis';
+import { collectNestedChain } from './chartTechnik/index.ts';
 
 export function entryPattern1CountertrendState(primary, direction, evaluatedAt, state) {
   const check = primary?.checks?.m5Trend;

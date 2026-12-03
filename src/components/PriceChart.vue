@@ -61,7 +61,7 @@ import { sessions } from "../sessions.js";
 import { newsEvents, newsCalendar } from "../newsEvents.js";
 import { tradingSchedules } from "../tradingSchedules.js";
 import { usePriceChartSessionsAndNews } from "../composables/usePriceChartSessionsAndNews.js";
-import { summarizeMarketStructureState } from "../marketStructureAnalysis";
+import { summarizeMarketStructureState } from "../chartTechnik/index.ts";
 import { computeTrendChain } from "../tradeSetupCockpit";
 import { DivergenceLinePrimitive } from "../rsiRendering.js";
 import { usePriceChartRsi } from "../composables/usePriceChartRsi.js";
@@ -125,7 +125,7 @@ import {
   tradesVisibleForCandles,
 } from "../chartTimeUtils.js";
 import { loadCandlesAroundTrade, computeJumpViewport } from "../priceChartJumpToTime.js";
-import { classifyAge } from "../ageTier";
+import { classifyAge } from "../chartTechnik/index.ts";
 import { kindLabel as targetKindLabel } from "../tradeTargets";
 import { tradesVisible } from "../tradeVisibility.js";
 import { evidenceKindLabel, isOrderBlockEdgeSweep } from "../tradeEvidence";

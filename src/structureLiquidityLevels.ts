@@ -1,5 +1,5 @@
-import type { Pivot, MarketStructureState } from "./range.type.ts";
-import { collectNestedChain } from "./marketStructureAnalysis.ts";
+import type { Pivot, MarketStructureState } from "./chartTechnik/index.ts";
+import { collectNestedChain } from "./chartTechnik/index.ts";
 
 // Wandelt einen Pivot in die von tradeSetup.js erwartete LqLevel-Form um (siehe liquidity.js:
 // buildLevel — dieselben Felder: price/dir/pivotTime/touched/touchedTime/endTime). Bug-Report

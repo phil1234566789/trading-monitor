@@ -1,4 +1,4 @@
-import { orderBlockState,advanceOrderBlocks,orderBlockSnapshot } from "./orderBlockDetection.js";
+import { orderBlockState,advanceOrderBlocks,orderBlockSnapshot } from "./chartTechnik/index.ts";
 import { isCandleAppend } from "./candleAppend.js";
 
 // Derselbe Kerzenschritt wie im Volllauf; Korrekturen/Replay-Rücksprünge setzen zurück.

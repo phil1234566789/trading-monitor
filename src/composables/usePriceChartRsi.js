@@ -11,10 +11,10 @@
 // zurückgegeben (wird hier per push/length=0 mutiert, nie neu zugewiesen, bleibt also für den
 // Aufrufer immer aktuell, ohne dass er sie bei jedem Refresh neu abfragen müsste).
 import { LineSeries, LineStyle } from "lightweight-charts";
-import { computeEma } from "../ema.js";
-import { computeRsi, detectRsiDivergence, detectRsiDivergenceHistory, DEFAULT_RSI_PERIOD, DEFAULT_DIVERGENCE_LOOKBACK_BARS } from "../rsi.js";
+import { computeEma } from "../chartTechnik/index.ts";
+import { computeRsi, detectRsiDivergence, detectRsiDivergenceHistory, DEFAULT_RSI_PERIOD, DEFAULT_DIVERGENCE_LOOKBACK_BARS } from "../chartTechnik/index.ts";
 import { DivergenceLinePrimitive, mergePinnedDivergences } from "../rsiRendering.js";
-import { classifyDivergenceOutcome, DEFAULT_DIVERGENCE_OUTCOME_LOOKFORWARD_BARS } from "../rsiDivergenceOutcome.js";
+import { classifyDivergenceOutcome, DEFAULT_DIVERGENCE_OUTCOME_LOOKFORWARD_BARS } from "../chartTechnik/index.ts";
 import { cssColor } from "../chartColors.js";
 import { lineWidth } from "../chartLineWidths.js";
 import { fmtPrice, pricePrecisionForInstrument } from "../format.js";

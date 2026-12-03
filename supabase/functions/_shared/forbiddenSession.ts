@@ -4,7 +4,7 @@
 // einem Fenster entstanden ist, komplett raus; poi-watcher alarmierte sie trotzdem (37 von 432
 // alarmierten Zeilen im Bestand, 22.09.2026), weil er die sessions-Tabelle gar nicht kannte.
 // "caution" (z.B. MMM) zählt hier bewusst NICHT — nur ein hartes Verbot, siehe DANGER_LEVELS.
-import { sessionOccurrences } from "./sessionOccurrences.js";
+import { sessionOccurrences } from "../../../src/chartTechnik/index.ts";
 import { berlinOffsetMinutes } from "./berlinTime.ts";
 
 export interface SessionDangerConfig {

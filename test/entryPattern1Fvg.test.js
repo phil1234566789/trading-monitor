@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { entryPattern1FvgAt } from '../src/entryPattern1Progress.js';
-import { detectOrderBlocks } from '../src/orderBlockDetection.js';
+import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
 
 const rows=[
   {time:0,high:1.3485,low:1.3483,close:1.3484},

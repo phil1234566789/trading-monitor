@@ -14,10 +14,10 @@ import { buildNearRelevantLiquidityLevels, NEAR_RANGE_PIPS } from "./nearRelevan
 // Derselbe computeRsi/computeEma wie der Live-Chart (PriceChart.vue) — kein zweiter Port nötig,
 // da beide Funktionen bereits dependency-frei sind (kein localStorage/import.meta.env), siehe
 // CLAUDE.md "MCP-Server" zum selben Muster bei marketStructureAnalysis.ts. rsi.ts lebte bis
-// 2026-08-11 nur hier im MCP-Server, wurde beim Bau des Chart-RSI-Panels nach src/rsi.js
+// 2026-08-11 nur hier im MCP-Server, wurde beim Bau des Chart-RSI-Panels nach src/chartTechnik/rsi.js
 // verschoben, damit es nicht ein zweites Mal implementiert werden musste.
-import { computeRsi, rsiZone, DEFAULT_RSI_PERIOD } from "../rsi.js";
-import { computeEma } from "../ema.js";
+import { computeRsi, rsiZone, DEFAULT_RSI_PERIOD } from "../../../../src/chartTechnik/index.ts";
+import { computeEma } from "../../../../src/chartTechnik/index.ts";
 import { resolveDayWindow, fetchM5WithWarmup, isWithinDayWindow } from "../indicatorWindow.ts";
 import { getLsReactionTradeSetups } from "../lsReactionTradeSetups.ts";
 import { json } from "../jsonResponse.ts";
@@ -30,7 +30,7 @@ const EMA_WARMUP_CANDLES = 1000;
 const EMA_PERIOD_FAST = 50;
 const EMA_PERIOD_SLOW = 200;
 
-// "mehrere Vielfache der Periode" (siehe src/ema.js-Kommentar) — für RSI reicht das genauso als
+// "mehrere Vielfache der Periode" (siehe src/chartTechnik/ema.js-Kommentar) — für RSI reicht das genauso als
 // Vorlauf, bis die Wilder-Glättung eingependelt ist, bevor der erste Tagespunkt zurückgegeben wird.
 const RSI_WARMUP_MULTIPLIER = 5;
 
@@ -354,7 +354,7 @@ export function registerReadTools(server: McpServer) {
       title: "EMA 50/200 (M5, Forex)",
       description:
         "M5-EMA(50)/EMA(200) für GBPUSD/EURUSD (siehe trading/ema.md) — nutzt computeEma aus " +
-        `src/ema.js, denselben Code wie der Live-Chart-Overlay, mit ${EMA_WARMUP_CANDLES} Kerzen ` +
+        `src/chartTechnik/ema.js, denselben Code wie der Live-Chart-Overlay, mit ${EMA_WARMUP_CANDLES} Kerzen ` +
         "Vorlauf vor Tagesbeginn, bis sich EMA200 eingependelt hat (wie TREND_ANALYSIS_CANDLE_COUNT " +
         "im Frontend). Gleiche dateStr/replayUntilSec-Semantik wie get_data_export/get_forex_rsi: " +
         "ohne Angabe der aktuelle Tag live, mit dateStr ein bestimmter Europe/Berlin-Kalendertag, " +

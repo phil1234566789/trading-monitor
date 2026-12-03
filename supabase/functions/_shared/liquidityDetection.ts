@@ -1,10 +1,10 @@
-// Williams-Fraktal-Erkennung der Backend-Seite: derselbe Kern wie im Chart (src/liquidityDetection.js),
+// Williams-Fraktal-Erkennung der Backend-Seite: derselbe Kern wie im Chart (src/chartTechnik/liquidityDetection.js),
 // hier nur typisiert weitergereicht. Vorher stand er dreimal im Repo (hier, _shared/liquidity.ts und
 // im Frontend) und durfte jede Kopie für sich driften (test/setup1ParityGuard.test.js).
 import type { Candle } from "./orderBlocks.ts";
-import * as core from "../../../src/liquidityDetection.js";
+import * as core from "../../../src/chartTechnik/index.ts";
 
-export { LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT } from "../../../src/liquidityDetection.js";
+export { LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT } from "../../../src/chartTechnik/index.ts";
 
 export interface LiquidityLevel {
   price: number;

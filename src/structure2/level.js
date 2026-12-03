@@ -2,7 +2,7 @@
 // Ergebnis ist eine Liste von Phasen-Einträgen mit knownAt: Ein rückwirkender Eintrag färbt ältere
 // Zeit um, ohne den früheren Stand zu löschen. So bleibt jede Abfrage as-of (Replay, DOB).
 import { BAR_SEC, findFractals } from './pivots.js';
-import { wilderAtrValues } from '../atr.js';
+import { wilderAtrValues } from '../chartTechnik/index.ts';
 
 export const NAME = { 1: 'up', [-1]: 'down' };
 export const DIR = { up: 1, down: -1 };

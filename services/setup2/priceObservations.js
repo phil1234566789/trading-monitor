@@ -1,7 +1,7 @@
 import {priceInputHash} from './evidenceIdentity.js';
 import {observeDealingRangePrice,dealingRangeValidationPrice} from '../../src/dealingRangePriceObservation.js';
 
-import {markIgnoredCandles} from '../../src/sessionOccurrences.js';
+import {markIgnoredCandles} from '../../src/chartTechnik/index.ts';
 
 import {berlinOffsetMinutes} from '../../src/berlinTime.js';
 

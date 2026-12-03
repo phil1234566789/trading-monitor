@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { detectOrderBlocks } from '../../src/orderBlockDetection.js';
+import { detectOrderBlocks } from '../../src/chartTechnik/index.ts';
 import { GOLD_H1_MIN_FVG_USD } from '../../src/goldH1ObConfig.js';
 
 const base = new URL('./', import.meta.url);

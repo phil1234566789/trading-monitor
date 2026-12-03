@@ -1,4 +1,4 @@
-import { buildMarketStructureState, computeRangesPivots } from './marketStructureAnalysis';
+import { buildMarketStructureState, computeRangesPivots } from './chartTechnik/index.ts';
 import { buildStructureWithPhases } from './trendPhases.js';
 import { createCloseReactionCache } from './m5CloseReactionHistory.js';
 import { isCandleAppend } from './candleAppend.js';

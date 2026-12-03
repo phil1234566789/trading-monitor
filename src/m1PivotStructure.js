@@ -1,4 +1,4 @@
-import { computeRangesPivots } from './marketStructureAnalysis';
+import { computeRangesPivots } from './chartTechnik/index.ts';
 import { buildStructureWithPhases } from './trendPhases.js';
 import { M1_STRUCTURE_PERIOD } from './m1StructureSettings.js';
 import { resolveM1SweepStart, m1StructureRows } from './m1StructureStart.js';

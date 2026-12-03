@@ -231,7 +231,7 @@ const pipScaleHint =
 // der beim Editieren in Stunden umrechnet, kein eigener State.
 // Im Toolbar-Label seit Chat 2026-07-19 "Trend" statt "Ranges" (das alte, eigenständige
 // Trend/Pivots/Zigzag-Feature ist komplett raus — Ranges IST jetzt die Trendanalyse), seit Chat
-// 2026-07-20 "Structure" (passend zu src/marketStructureAnalysis.ts, vormals rangeAnalysis.ts).
+// 2026-07-20 "Structure" (passend zu src/chartTechnik/marketStructureAnalysis.ts, vormals rangeAnalysis.ts).
 // Interne Namen (rangesPeriod, showRanges, ...) bewusst NICHT mitumbenannt, um keinen reinen
 // Textumbenennungs-Diff über viele Dateien zu erzeugen — nur die sichtbaren Strings ändern sich.
 const rangesPeriod = useLocalStorageRef("rangesPeriod", SETUP1_STRUCTURE_SETTINGS.rangesPeriod);

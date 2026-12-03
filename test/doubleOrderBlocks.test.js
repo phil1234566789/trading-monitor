@@ -3,8 +3,8 @@ import {describe,expect,it} from 'vitest';
 import {detectDoubleOrderBlocks,firstRetestHoldAnchor,reactionOptionsFor} from '../src/doubleOrderBlocks.js';
 import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/orderBlockRetestHold.js';
 import {createOrderBlockReactionContext,evaluateOrderBlockReaction,exactRetestAnchor} from '../src/orderBlockReaction.js';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
-import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
+import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
 import {m1FvgFullyFilled} from '../src/m1FvgEntrySequence.js';
 

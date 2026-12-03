@@ -32,8 +32,8 @@ try {
   const [{ fetchInitialCandles }, { supabase }, { markIgnoredCandles, htfObCandles, sessionOccurrences }, { berlinDayRangeUtcMs, berlinOffsetMinutes, berlinDateStrFor },
     { detectOrderBlocks, candleTouchesOrderBlock, candleInvalidatesOrderBlock }, { detectLiquidityLevels, liquidityTouch, LIQUIDITY_FRACTAL_PERIOD },
     { orderBlockRecognitionTimes }, { obMinimum }, { dobLiveWindowStart }, { dobPoiContext, htfPoiCandidates, h1AtrAt }] = await Promise.all(['/src/forexCandles.js',
-    '/src/supabaseClient.js', '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/orderBlockDetection.js', '/src/liquidityDetection.js',
-    '/src/orderBlockRecognitionTime.js', '/src/instrumentConfig.js', '/src/dobTradeSetup.js', '/src/dobHtfObPoi.js'].map(load));
+    '/src/supabaseClient.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts',
+    '/src/chartTechnik/index.ts', '/src/instrumentConfig.js', '/src/dobTradeSetup.js', '/src/dobHtfObPoi.js'].map(load));
   const sec = day => berlinDayRangeUtcMs(day).startUtcMs / 1000;
   const cacheOf = from => dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol: SYMBOL, refresh: false,
     defaultStartSec: sec(from), startSec: sec(from), fetchInitialCandles, supabase });

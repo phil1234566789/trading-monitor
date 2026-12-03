@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { buildChecklistMarketContext, evaluateTradeSetupChecklist } from '../src/tradeSetupChecklist.js';
-import { buildMarketStructureState } from '../src/marketStructureAnalysis';
+import { buildMarketStructureState } from '../src/chartTechnik/index.ts';
 import { evaluateChecklistCandidates } from '../src/tradeSetupChecklistCandidates.js';
-vi.mock('../src/marketStructureAnalysis', async importOriginal => ({ ...await importOriginal(),
+vi.mock('../src/chartTechnik/index.ts', async importOriginal => ({ ...await importOriginal(),
   computeRangesPivots: vi.fn(() => []), buildMarketStructureState: vi.fn() }));
 vi.mock('../src/tradeSetupChecklistCandidates.js', () => ({ evaluateChecklistCandidates: vi.fn(() => ({ checks: {}, candidates: [] })) }));
 const level = (trend, nestedTrend = null) => ({ trend, nestedTrend, structurePivots: [], appliedPivots: [], closedRanges: [] });

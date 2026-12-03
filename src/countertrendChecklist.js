@@ -2,7 +2,7 @@ import { setupSourceRecognitionTime,setupSourceId,setupSourceKey,isSweepRetestSo
 import { evaluateCountertrendLifecycle } from './countertrendLifecycle.js';
 import { evaluateChecklistM5, evaluateChecklistOuterM5, unknownChecklistM5 } from './tradeSetupChecklistM5.js';
 import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
-import { markIgnoredCandles } from './sessionOccurrences.js';
+import { markIgnoredCandles } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { evaluateDealingRange, COUNTERTREND_STAGE_VERSION } from './tradeSetup2DealingRange.js';
 import { fixChecklistTargets,CHECKLIST_RULE_VERSION } from './tradeSetupChecklistLifecycle.js';

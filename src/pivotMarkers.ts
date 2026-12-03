@@ -1,6 +1,6 @@
 import { snapToBarTime } from "./chartTimeUtils.js";
 import { canShowLabels } from "./chartZoom.js";
-import type { Pivot } from "./range.type";
+import type { Pivot } from "./chartTechnik/index.ts";
 
 // Reines Chart-Rendering-Glue für die Ranges-Debug-Pivot-Marker (siehe PriceChart.vue:
 // refreshRangesMarkersInternal): Punkt + Preis-Label je erkanntem Fraktal-Pivot. Hieß bis Chat

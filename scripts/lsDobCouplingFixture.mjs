@@ -3,7 +3,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {detectSetupObs} from '../src/tradeSetup.js';
 import {obMinimum} from '../src/instrumentConfig.js';
-import {markIgnoredCandles} from '../src/sessionOccurrences.js';
+import {markIgnoredCandles} from '../src/chartTechnik/index.ts';
 import {berlinOffsetMinutes} from '../src/berlinTime.js';
 
 const root=new URL('..',import.meta.url),rd=f=>{const d=JSON.parse(readFileSync(new URL(f,root),'utf8'));return d.rows??d;};

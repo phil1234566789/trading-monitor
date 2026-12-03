@@ -8,7 +8,7 @@
 // markLqSweeps schon vorher nur indirekt getestet wurden) und die Promotion bei echter
 // Invalidierung (applyInnerMarketStructurePivot).
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 const originLow = { type: "low", price: 1.0, pivotAt: "lo", pivotTime: 0, touched: false };
 const originHigh = { type: "high", price: 1.1, pivotAt: "hi", pivotTime: 10, touched: false };

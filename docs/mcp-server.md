@@ -43,7 +43,7 @@ Struktur-Trend-Parameter (`periodOuter`/`periodInner`/`lookbackHours*`/`fixedSta
 `fixedStartActive` GAR NICHT im Aufruf steht, nicht explizit `false`) der letzte persistierte
 1D-Periode-4-Fraktal-Pivot dieses Instruments (`daily_structure_pivots`, aufgelöst über
 `structure_start_time` — siehe `daily-structure-pivots/index.ts` und
-`src/marketStructureAnalysis.notes.md`), nicht mehr ein rollierendes Zeitfenster. Nur solange für
+`src/chartTechnik/marketStructureAnalysis.notes.md`), nicht mehr ein rollierendes Zeitfenster. Nur solange für
 ein Instrument noch kein Pivot vorliegt, fällt `compute1hStructureState` auf das alte Verhalten
 zurück: 21 Tage rollierender Lookback (`STRUCTURE_LOOKBACK_HOURS` in `dataExport.ts`,
 MCP-Server-only — der Button selbst bleibt bei 7 Tagen), damit ein zu kurzes Fenster nicht den
@@ -65,9 +65,10 @@ dupliziert: `_shared/berlinTime.ts` (Berlin-Zeitzonen-Datumsmathe aus `dataExpor
 `validateAnnotations` (aus `src/annotations.js`s `validateAnnotationList`). Wird eines der
 Originale geändert, prüfen ob der Port hier denselben Fix braucht.
 
-`berlinTime.ts`/`sessionOccurrences.js`/`pipConfig.js` liegen in `_shared/`, weil mehrere Functions sie
-teilen. Erkennungscode (Setup 1/LS-Reaktion, Fraktale) importieren die Functions direkt aus `src/` (siehe
-CLAUDE.md „Two runtimes, one detection“), statt eine weitere Kopie zu führen.
+`berlinTime.ts`/`pipConfig.js` liegen in `_shared/`, weil mehrere Functions sie teilen. Chart-Technik (OB,
+Fraktale, Struktur, RSI/EMA, Sessions) und Erkennungscode (Setup 1/LS-Reaktion) importieren die Functions direkt
+aus `src/chartTechnik/index.ts` bzw. `src/` (siehe CLAUDE.md „Two runtimes, one detection“), statt eine weitere
+Kopie zu führen.
 
 ## Trade-Journal-Write-Tools (`tools/trades.ts`)
 
@@ -215,7 +216,7 @@ ist (sonst wäre die erste Stunde jedes Tages ungenau).
   berechnet — Claude vergleicht die zurückgegebene Preis+RSI-Serie selbst; der fehleranfällige Teil
   ist die Wilder-Glättung selbst (nicht zuverlässig per Auge ableitbar), nicht das
   Pattern-Matching danach.
-- `get_forex_ema`: EMA(50)/EMA(200) via `src/ema.js`s `computeEma` direkt (Cross-Directory-Import,
+- `get_forex_ema`: EMA(50)/EMA(200) via `src/chartTechnik/ema.js`s `computeEma` direkt (Cross-Directory-Import,
   dependency-frei, kein eigener Port, keine Drift-Gefahr). Warmup fix 1000 Kerzen
   (`EMA_WARMUP_CANDLES`), weil `computeEma` seine Rekursion ab der ersten Kerze seedet und
   entsprechend mehr Lead-in braucht als RSIs Wilder-Glättung, besonders für EMA(200).

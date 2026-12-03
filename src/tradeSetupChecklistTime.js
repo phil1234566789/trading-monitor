@@ -1,5 +1,5 @@
 import { formatDatedTime } from "./berlinTime.js";
-import { sessionOccurrences } from "./sessionOccurrences.js";
+import { sessionOccurrences } from "./chartTechnik/index.ts";
 import { supportsNewsInstrument } from "./newsEventRules.js";
 import { evaluateChecklistNews } from './tradeSetupChecklistNews.js';
 

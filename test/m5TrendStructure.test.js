@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import candles from "./fixtures/gbpusd-m5-2026-07-27-m5-trend.json";
 import candles0909 from "./fixtures/gbpusd-m5-2026-09-09-choch.json";
 import candles0909Day from "./fixtures/gbpusd-m5-2026-09-09-full-day.json"; // bis 18:00 Berlin, früherer Start (2600 Kerzen)
-import { computeRangesPivots, buildMarketStructureState, deriveTrendReaction, collectNestedChain, innermostStructureStart } from "../src/marketStructureAnalysis";
+import { computeRangesPivots, buildMarketStructureState, deriveTrendReaction, collectNestedChain, innermostStructureStart } from "../src/chartTechnik/index.ts";
 import { buildStructureWithPhases } from "../src/trendPhases.js";
 import { firstTouchAfter } from "../src/marketStructureRendering";
 

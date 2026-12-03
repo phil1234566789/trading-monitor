@@ -2,7 +2,7 @@ import { assumeFixtureH1Direction } from './helpers/fixtureH1Direction.js';
 assumeFixtureH1Direction();
 import { it, expect } from 'vitest';
 import { buildChecklistMarketContext, evaluateTradeSetupChecklist } from '../src/tradeSetupChecklist.js';
-import { collectNestedChain } from '../src/marketStructureAnalysis';
+import { collectNestedChain } from '../src/chartTechnik/index.ts';
 import { collectChecklistH1Sweeps } from '../src/tradeSetupChecklistH1Sweeps.js';
 import h1 from './fixtures/gbpusd-h1-dr114-lifecycle.json';
 import m5 from './fixtures/gbpusd-m5-dr114-session-targets.json';

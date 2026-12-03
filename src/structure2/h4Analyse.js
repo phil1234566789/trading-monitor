@@ -2,7 +2,7 @@
 // der Sweep eines Pivots beim Retest, der folgende Retest auf dem Kind-TF und die nächsten Targets/POIs (h4Targets.js). Kommentare unten
 // sprechen von 4H/1H; für die H1 Analyse gilt dasselbe eine Ebene tiefer (1H/M15).
 // OBs = Zonen der Kette (detectZones), mit Chart-Kante (zoneEdge.js), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
-import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
+import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../chartTechnik/index.ts';
 import { phaseAt } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';

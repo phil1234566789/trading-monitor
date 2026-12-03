@@ -5,7 +5,7 @@
 // schnellere Uptrend-Bestätigung über tryConfirmUptrend, die jetzt auch ein eingebetteter Pivot
 // auslösen kann).
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 const pivot1 = { type: "low", price: 1.32189, pivotAt: "01.07.2026 15:00", pivotTime: 1782910800, touched: false };
 const pivot2 = { type: "high", price: 1.32918, pivotAt: "01.07.2026 16:00", pivotTime: 1782914400, touched: { price: 1.32918, touchedAt: "02.07.2026 04:00" } };

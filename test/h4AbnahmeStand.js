@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
-import { detectOrderBlocks } from '../src/orderBlockDetection.js';
+import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
-import { htfObCandles, markIgnoredCandles } from '../src/sessionOccurrences.js';
+import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const DIR = new URL('./fixtures/structure2/', import.meta.url);

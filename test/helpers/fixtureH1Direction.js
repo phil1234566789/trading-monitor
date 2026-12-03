@@ -1,5 +1,5 @@
 import { beforeEach, afterEach, vi } from 'vitest';
-import * as structure from '../../src/marketStructureAnalysis';
+import * as structure from '../../src/chartTechnik/index.ts';
 import * as entryGate from '../../src/tradeSetup2EntrySizing.js';
 
 // DR114 stammt aus der früheren Outer-Regel. Tests anderer Regeln setzen A

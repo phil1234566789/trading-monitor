@@ -60,7 +60,7 @@ export type PivotLow = PivotBase<"low" | "sweeped-low">;
 export type RangeTrend = "unknown" | "uptrend" | "downtrend";
 
 // Zustand des "1h-Range"-Marktstruktur-Trendalgorithmus (siehe test/tdd_mit_claude.ts,
-// rangeState1..7, und src/marketStructureAnalysis.ts, vormals rangeAnalysis.ts/RangeState — seit
+// rangeState1..7, und src/chartTechnik/marketStructureAnalysis.ts, vormals rangeAnalysis.ts/RangeState — seit
 // Chat 2026-07-20 umbenannt, um Verwechslung mit dem gleichzeitig existierenden, aber komplett
 // anderen "Ranges"-Feature (H1-Fraktal-Pivot-Erkennung, siehe PriceChart.vue: rangesPeriod/
 // showRanges/...) zu vermeiden). currRange ist die aktuell gültige, ungeklassifizierte Grenze;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeM1ChecklistPresentation } from '../src/m1ChecklistPresentation.js';
 import { restoreTradeSetup2Snapshot } from '../src/tradeSetup2Snapshot.js';
 import { setupEntryConditions } from '../src/tradeSetup2Review.js';
-import { initMarketStructureState, applyMarketStructurePivot, collectNestedChain } from '../src/marketStructureAnalysis';
+import { initMarketStructureState, applyMarketStructurePivot, collectNestedChain } from '../src/chartTechnik/index.ts';
 
 const check = trends => ({ evaluatedAt: 600, trends,
   details: [...trends.map(() => 'Alte Trendzeile'), 'CHoCH', 'BOS', 'Retest', 'FVG'],

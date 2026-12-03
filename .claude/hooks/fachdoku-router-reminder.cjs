@@ -2,7 +2,7 @@
 // die die Router-Tabelle eine vertiefende Doku fuehrt.
 //
 // Warum: die Skill-Beschreibung nennt ihre Trigger-Dateien praezise ("sobald an
-// src/marketStructureAnalysis.ts gearbeitet wird"), aber eine Beschreibung ist nur ein Angebot —
+// src/chartTechnik/marketStructureAnalysis.ts gearbeitet wird"), aber eine Beschreibung ist nur ein Angebot —
 // wer die Datei direkt liest, ruft den Skill nicht auf und uebersieht die Doku. Genau so passiert
 // am 23.09.2026: aus dem Fehlen der Deno-Kopie in CLAUDE.md wurde auf eine Doku-Luecke geschlossen,
 // obwohl marketStructureAnalysis.notes.md sie woertlich beschreibt.
