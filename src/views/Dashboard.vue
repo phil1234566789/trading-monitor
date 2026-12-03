@@ -307,6 +307,9 @@ const showRsi = useLocalStorageRef("showRsi", false);
 const showStructure2 = useLocalStorageRef("showStructure2", false);
 // H4 Analyse: 4H-OB-Retest, Sweep, 1H-OB-Retest und Targets/POIs auf der 4H-Ebene von Struktur 2.0 (h4Analyse.js).
 const showH4Analyse = useLocalStorageRef("showH4Analyse", false);
+// Unter-Toggles der H4 Analyse, wirken nur mit ihr: 4H-Pivots (wie Struktur 2.0) und ZigZag der Trend-Ranges mit Fib 0,5/0,382.
+const showH4Pivots = useLocalStorageRef("showH4Pivots", false);
+const showH4Zigzag = useLocalStorageRef("showH4Zigzag", false);
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
 // RSI-Pane selbst, deshalb disabled statt wirkungslos anklickbar, wenn showRsi aus ist (Muster
 // wie emaDisabled oben).
@@ -1561,6 +1564,7 @@ async function stepReplayForward() {
 // Toggles selbst) — welches Dropdown gerade offen ist, ist keine Einstellung, die überdauern muss.
 const rsiMenuOpen = ref(false);
 const liquidityMenuOpen = ref(false);
+const h4AnalyseMenuOpen = ref(false);
 const liquidity2MenuOpen = ref(false);
 const obsMenuOpen = ref(false);
 const rangesMenuOpen = ref(false);
@@ -1631,6 +1635,7 @@ function closeMenusOutside(e) {
   if (!e.target.closest?.(".toggle-group")) {
     rsiMenuOpen.value = false;
     liquidityMenuOpen.value = false;
+    h4AnalyseMenuOpen.value = false;
     liquidity2MenuOpen.value = false;
     obsMenuOpen.value = false;
     rangesMenuOpen.value = false;
@@ -1952,9 +1957,27 @@ watch(selectedTradingAccountId, () => {
           <ToggleButton variant="menu" :class="{ active: showStructure2 }" @click="showStructure2 = !showStructure2">
             Struktur 2.0
           </ToggleButton>
-          <ToggleButton variant="menu" :class="{ active: showH4Analyse }" @click="showH4Analyse = !showH4Analyse">
-            H4 Analyse
-          </ToggleButton>
+          <div class="toggle-group">
+            <ToggleButton variant="menu" :class="{ active: showH4Analyse }" @click="showH4Analyse = !showH4Analyse">
+              H4 Analyse
+            </ToggleButton>
+            <ToggleButton
+              variant="caret"
+              :class="{ open: h4AnalyseMenuOpen }"
+              title="Untermenü"
+              @click="h4AnalyseMenuOpen = !h4AnalyseMenuOpen"
+            >
+              ▾
+            </ToggleButton>
+            <div v-if="h4AnalyseMenuOpen" class="toggle-dropdown">
+              <ToggleButton variant="menu" :class="{ active: showH4Pivots }" :disabled="!showH4Analyse" :title="showH4Analyse ? '4H-Pivots wie bei Struktur 2.0' : 'Braucht H4 Analyse'" @click="showH4Pivots = !showH4Pivots">
+                Pivots
+              </ToggleButton>
+              <ToggleButton variant="menu" :class="{ active: showH4Zigzag }" :disabled="!showH4Analyse" :title="showH4Analyse ? 'Trend-Ranges als ZigZag mit Fib 0,5/0,382' : 'Braucht H4 Analyse'" @click="showH4Zigzag = !showH4Zigzag">
+                ZigZag
+              </ToggleButton>
+            </div>
+          </div>
 
           <div class="toggle-dropdown-divider"></div>
 
@@ -2477,6 +2500,8 @@ watch(selectedTradingAccountId, () => {
     :show-rsi="showRsi"
     :show-structure2="showStructure2"
     :show-h4-analyse="showH4Analyse"
+    :show-h4-pivots="showH4Pivots"
+    :show-h4-zigzag="showH4Zigzag"
     :show-rsi-divergence="showRsiDivergence"
     :show-rsi-divergence-history="showRsiDivergenceHistory"
     :rsi-divergence-history-count="rsiDivergenceHistoryCount"

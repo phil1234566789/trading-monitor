@@ -9,6 +9,7 @@ import { buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../structure2/
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 import { renderH4Analyse } from "../h4AnalyseRendering.js";
+import { renderH4Zigzag } from "../h4AnalyseZigzag.js";
 import { createH4PinListen, h4PinQuellen } from "../h4AnalysePins.js";
 import { markHtfObCandles } from "../ignoredCandles.js";
 
@@ -19,11 +20,11 @@ const PIVOT_4H_MAX_BAR_SEC = 14400;
 
 export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
-  const pivotPrimitives = [], h4State = { primitives: [], pins: createH4PinListen() };
+  const pivotPrimitives = [], zigzagPrimitives = [], h4State = { primitives: [], pins: createH4PinListen() };
   let chainKey = null, chain = null, loading = null, onLoaded = null;
 
   function create(chartInstance, rerender, candleSeriesInstance) { chart = chartInstance; onLoaded = rerender; candleSeries = candleSeriesInstance; }
-  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; h4State.primitives = []; for (const l of Object.values(h4State.pins)) l.length = 0; }
+  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; pivotPrimitives.length = 0; zigzagPrimitives.length = 0; h4State.primitives = []; for (const l of Object.values(h4State.pins)) l.length = 0; }
 
   function removePane() {
     if (!series) return;
@@ -72,15 +73,18 @@ export function usePriceChartStructure2() {
 
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
-  // show = Phasen-Pane + 4H-Pivots, showH4 = H4 Analyse; beide teilen dieselbe geladene Kette.
-  function refresh({ show, showH4, symbol, candles, barSeconds, asOf }) {
+  // show = Phasen-Pane + 4H-Pivots, showH4 = H4 Analyse (h4Pivots/h4Zigzag: ihre Unter-Toggles); alle teilen dieselbe geladene Kette.
+  function refresh({ show, showH4, h4Pivots, h4Zigzag, symbol, candles, barSeconds, asOf }) {
     if (!chart) return;
     if (show) ensurePane(); else removePane();
     const bereit = (show || showH4) && candles.length && chain && chainKey?.startsWith(`${symbol}:`);
     if (show || showH4) load(symbol, Math.ceil(asOf / 300) * 300); // live je neue M5-Kerze, im Replay bis zur Replay-Zeit
-    renderDailyPivotMarkers(candleSeries, bereit && show && barSeconds <= PIVOT_4H_MAX_BAR_SEC
+    // Struktur 2.0 und H4 Analyse zeigen dieselben 4H-Pivots, einmal gezeichnet.
+    renderDailyPivotMarkers(candleSeries, bereit && (show || h4Pivots) && barSeconds <= PIVOT_4H_MAX_BAR_SEC
       ? chartPivots(chain.levels["4H"], { asOf, candles }) : [], pivotPrimitives, candles, PIVOT_4H_STYLE);
-    renderH4Analyse(candleSeries, bereit && showH4 ? h4Analyse(chain, { asOf }) : null, h4State, candles, barSeconds);
+    const analyse = bereit && showH4 ? h4Analyse(chain, { asOf }) : null;
+    renderH4Analyse(candleSeries, analyse, h4State, candles, barSeconds);
+    renderH4Zigzag(candleSeries, h4Zigzag && barSeconds <= PIVOT_4H_MAX_BAR_SEC ? analyse?.ranges : null, zigzagPrimitives, candles);
     if (!show) return;
     primitive.setData(bereit ? {
       candles, barSeconds,
