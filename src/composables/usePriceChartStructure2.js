@@ -79,8 +79,8 @@ export function usePriceChartStructure2() {
     if (show) ensurePane(); else removePane();
     const bereit = (show || showH4) && candles.length && chain && chainKey?.startsWith(`${symbol}:`);
     if (show || showH4) load(symbol, Math.ceil(asOf / 300) * 300); // live je neue M5-Kerze, im Replay bis zur Replay-Zeit
-    // Struktur 2.0 und H4 Analyse zeigen dieselben 4H-Pivots, einmal gezeichnet.
-    renderDailyPivotMarkers(candleSeries, bereit && (show || h4Pivots) && barSeconds <= PIVOT_4H_MAX_BAR_SEC
+    // Struktur 2.0 und H4 Analyse zeigen dieselben 4H-Pivots, einmal gezeichnet; mit H4 Analyse entscheidet ihr Pivots-Toggle, sonst wäre er bei aktiver Struktur 2.0 wirkungslos.
+    renderDailyPivotMarkers(candleSeries, bereit && (showH4 ? h4Pivots : show) && barSeconds <= PIVOT_4H_MAX_BAR_SEC
       ? chartPivots(chain.levels["4H"], { asOf, candles }) : [], pivotPrimitives, candles, PIVOT_4H_STYLE);
     const analyse = bereit && showH4 ? h4Analyse(chain, { asOf }) : null;
     renderH4Analyse(candleSeries, analyse, h4State, candles, barSeconds, h4Sicht);
