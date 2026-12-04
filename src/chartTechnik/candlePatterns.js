@@ -1,5 +1,5 @@
 // Kerzenmuster (Philip, DOB-PA): rein und ohne Abhängigkeiten, damit Labor, später Watcher und Chart dieselbe Definition nutzen.
-// Abgeleitet aus Philips Beispielen (XAU M5, 28.08.2026, Tests in test/candlePatterns.test.js): Die Farbe zählt beim Hammer nicht,
+// Abgeleitet aus Philips Beispielen (XAU M5, 28.08.2026, Tests in candlePatterns.cases.js): Die Farbe zählt beim Hammer nicht,
 // 15:15 ist rot und trotzdem „bullischer Hammer“, 15:05 grün und „bärischer Hammer“. Entscheidend ist der lange Docht.
 // bull = langer unterer Docht (Hammer), bear = langer oberer Docht (Shooting Star/Inverted Hammer, Philips „bärischer Hammer“).
 export const HAMMER_MAX_BODY=1/3,HAMMER_MIN_WICK=0.6,HAMMER_MAX_OTHER_WICK=0.25;
@@ -21,7 +21,7 @@ export function candleHammer(c){
 // Morning Star (bull): bärische Kerze, kleine Kerze, bullische Kerze mit Schluss über der Mitte des ersten Körpers. Evening Star gespiegelt.
 // Gold handelt durchgehend, deshalb statt Gap: Körper der Mitte liegt jenseits des Schlusses der ersten (Berühren reicht), und ihr Docht
 // gegen das Muster ist nicht länger als der dafür. Eine kleine Kerze im Körper der ersten bzw. mit Käufer-Docht im Evening Star ist nur
-// eine Pause im Rücklauf (Gegenbeispiel XAU 24.11. 11:55–12:05, test/candlePatterns.test.js).
+// eine Pause im Rücklauf (Gegenbeispiel XAU 24.11. 11:55–12:05, candlePatterns.cases.js).
 export function candleStar(c1,c2,c3){
  if(!(body(c1)>0)||body(c2)>STAR_MAX_MIDDLE_BODY*body(c1))return null;
  const mid=(c1.open+c1.close)/2,top=Math.max(c2.open,c2.close),bottom=Math.min(c2.open,c2.close),upper=c2.high-top,lower=bottom-c2.low;

@@ -1,0 +1,77 @@
+<script setup>
+// Lib-Dokumentation: jede öffentliche Funktion der Chart-Technik-Lib mit Fachbeschreibung und allen Fällen als Kerzenbild.
+// Die Fälle sind dieselben Daten, die Vitest prüft (src/libDocsCases.js); ✓/✗ rechnet die Seite hier im Browser neu.
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import * as lib from '../chartTechnik/index.ts';
+import { LIB_CASES, LIB_DOCS, TRADING_DOC_BASE, runCase } from '../libDocsCases.js';
+import { fmtDate } from '../format.js';
+import { formatBerlinTime } from '../berlinTime.js';
+import ToggleButton from '../components/ui/ToggleButton.vue';
+import LibCaseChart from '../components/LibCaseChart.vue';
+
+const route = useRoute(), router = useRouter();
+const evaluated = LIB_CASES.map((c) => {
+  let result, error = null;
+  try { result = runCase(c); } catch (e) { error = e.message; }
+  const passed = !error && JSON.stringify(result) === JSON.stringify(c.expected);
+  return { ...c, result, error, passed, overlay: !error && c.overlay && c.candles ? c.overlay(result, c.candles) : {} };
+});
+// Mit Fällen zuerst, darunter die übrigen öffentlichen Funktionen (Allowlist in test/chartTechnikCases.test.js).
+const functions = Object.keys(lib).filter((name) => typeof lib[name] === 'function').map((name) => {
+  const cases = evaluated.filter((c) => c.fn === name);
+  return { name, cases, failed: cases.filter((c) => !c.passed).length };
+}).sort((a, b) => Number(!a.cases.length) - Number(!b.cases.length));
+
+const selected = computed(() => functions.find((f) => f.name === route.query.fn) ?? functions[0]);
+const select = (name) => router.replace({ query: { fn: name } });
+const doc = computed(() => LIB_DOCS[selected.value.name]);
+
+// Zeitfelder (…Time) als Berlin-Uhrzeit; das Datum steht in der Quellzeile darüber.
+const json = (value) => JSON.stringify(value, (key, v) => (/time$/i.test(key) && typeof v === 'number' ? formatBerlinTime(v) : v));
+const symbolOf = (c) => c.source?.asset ?? (Math.abs(c.candles[0].close) < 5 ? 'GBPUSD' : 'XAUUSD');
+function sourceText({ source, candles }) {
+  const from = candles[0].time, to = candles.at(-1).time;
+  return `${source.asset} · ${source.tf} · ${fmtDate(from)} ${formatBerlinTime(from)}–${fmtDate(to) === fmtDate(from) ? '' : `${fmtDate(to)} `}${formatBerlinTime(to)}`;
+}
+</script>
+
+<template>
+  <div class="lib-doku">
+    <nav class="fn-list" aria-label="Lib-Funktionen">
+      <ToggleButton v-for="f in functions" :key="f.name" variant="menu" :class="{ active: f.name === selected.name, empty: !f.cases.length }"
+        :title="f.cases.length ? '' : 'noch kein Fall'" @click="select(f.name)">
+        {{ f.name }}
+        <span v-if="f.cases.length" :class="f.failed ? 'bad' : 'ok'">{{ f.failed ? `✗ ${f.failed}` : '✓' }} {{ f.cases.length }}</span>
+      </ToggleButton>
+    </nav>
+    <main class="detail">
+      <h2>{{ selected.name }}</h2>
+      <p v-if="doc">{{ doc.text }} <a v-if="doc.link" :href="TRADING_DOC_BASE + doc.link" target="_blank" rel="noopener">Fachdoku im trading-Repo</a></p>
+      <p v-else class="muted">Noch kein Fall und keine Fachbeschreibung.</p>
+      <section v-for="c in selected.cases" :key="c.id" class="case">
+        <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}</h3>
+        <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
+        <p v-if="c.description">{{ c.description }}</p>
+        <LibCaseChart v-if="c.candles" :candles="c.candles" :overlay="c.overlay" :symbol="symbolOf(c)" />
+        <p class="result"><span class="muted">erwartet</span> <code>{{ json(c.expected) }}</code></p>
+        <p v-if="!c.passed" class="result bad"><span>Lib liefert</span> <code>{{ c.error ?? json(c.result) }}</code></p>
+      </section>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.lib-doku { display: flex; height: calc(100vh - 60px); }
+.fn-list { width: 280px; flex: none; overflow: auto; display: flex; flex-direction: column; padding: 8px; border-right: 1px solid #2a2e39; }
+.fn-list .empty { opacity: .5; }
+.fn-list span { float: right; font-size: 11px; }
+.detail { flex: 1; overflow: auto; padding: 8px 16px; max-width: 1000px; }
+.case { margin: 16px 0 24px; }
+h3 { font-size: 14px; margin: 0 0 4px; }
+.meta, .muted { color: #787b86; font-size: 12px; }
+.result { font-size: 12px; word-break: break-all; }
+.ok { color: #26a69a; }
+.bad { color: #ef5350; }
+a { color: #2962ff; }
+</style>

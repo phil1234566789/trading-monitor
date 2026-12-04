@@ -32,6 +32,7 @@ const ALLOWED = {
   'src/sweepRetestSources.js': [1, 'instrumentConfig(instrument).minFvg = obMinimum'],
   'supabase/functions/trading-monitor-mcp/tools/dataExport.ts': [1, 'M5-Default, Funktion kennt das Instrument nicht'],
   'scripts/setup2PerformancePrimitives.mjs': [1, 'Laufzeitmessung, keine Erkennung für Alarme'],
+  'src/chartTechnik/orderBlockDetection.cases.js': [4, 'Lib-Fälle prüfen die Erkennung selbst mit ihren Default-Schwellen'],
 };
 
 function blankComments(src) {
