@@ -115,13 +115,17 @@ describe('poiStand: Retest, Bruch, Ersatz', () => {
     expect(mitLs(186, [ruhig, ruhig, ruhig])).toBeNull();
     expect(mitLs(100, [ruhig, ruhig, [90, 111, 92]])).toBeNull();
   });
-  // Philip, EUR 30.09. 19:00 (H1): „bei einem 1h-LS ist das short-target wahrscheinlicher“, „1h-short-poi sollte ab dem 1h-LS gesucht werden“.
-  it('LS in Trendrichtung ist Kraft auch unter Fib 0,382; danach ist ein flacher OB ab der Sweep-Kerze Trend-POI', () => {
+  // Philip, EUR 30.09. 19:00 (H1): „hier wird eine neue bärische verteidigung nach dem LS aufgebaut“, „Alter POI bleibt“; gilt, „bis dieser LS gebrochen ist oder das target erreicht worden ist“ (trading 03-htf-bias.md).
+  it('LS in Trendrichtung ist Kraft auch unter Fib 0,382; ab der Sweep-Kerze ist ein flacher OB Trend-POI, solange der LS lebt; der alte bleibt bis dahin', () => {
     const flach = { dir: 1, bottom: 260, top: 270, knownAt: 40, startTime: 30 }; // hintere Kante 260: Fib 0,13
-    const mitLs = (zonen, sweepZeit) => poiStand({ candles: [...Array(6)].map((_, i) => ({ time: i * sec, low: 280, high: 290, close: 285, open: 285 })),
-      sec, zonen, pip, trendAt: () => 'up', kontext, ls: [{ typ: 'low', preis: 270, sweepZeit }] });
+    const tief = { dir: 1, bottom: 150, top: 160, knownAt: 10, startTime: 0 }; // hintere Kante 150: Fib 0,5
+    const mitLs = (zonen, sweepZeit, schluss = 285) => poiStand({ candles: [...Array(6)].map((_, i) => ({ time: i * sec, low: 272, high: 290, close: i === 5 ? schluss : 285, open: 285 })),
+      sec, zonen, pip, trendAt: () => 'up', kontext, ls: [{ typ: 'low', preis: 275, sweepZeit }] });
     expect(mitLs([], 20).kraft).toBe('long');
     expect(mitLs([flach], 20).trendPoi.poi).toBe(flach);
     expect(mitLs([flach], 40).trendPoi.poi).toBeNull(); // OB vor dem LS: weiter Fib-Pflicht
+    expect(mitLs([tief], 20).trendPoi.poi).toBe(tief); // alter POI bleibt nach dem LS
+    expect(mitLs([tief, flach], 20).trendPoi.poi).toBe(flach);
+    expect(mitLs([flach], 20, 274).trendPoi.poi).toBeNull(); // Schluss unter dem LS: Ausnahme vorbei, wieder Fib-Pflicht
   });
 });
