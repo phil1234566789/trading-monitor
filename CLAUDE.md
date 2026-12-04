@@ -213,7 +213,7 @@ applies when explicitly invoked, not to every session in this repo.
   still be written in addition (context/why), but never as a substitute for the durable fix.
 - **Eine Frage („warum ist X so?“) ist kein Auftrag.** Erst erklären; einen dabei gefundenen Bug benennen
   und auf Philips Go warten, nicht selbst fixen, committen oder pushen.
-- **Den Chat nicht blockieren.** CI-/Deploy-Warten läuft im Hintergrund, kleine Umsetzungen gehen in eine eigene Session; Philip will nebenher weiterreden.
+- **Den Chat nicht blockieren.** Der Planungs-/Mainchat setzt nie selbst um, auch keinen Einzeiler-Fix: jeder Bug und jede Umsetzung geht in eine eigene Session. CI-/Deploy-Warten läuft im Hintergrund; Philip will nebenher weiterreden.
 - **Lauf-/Baustein-Messungen nach Winrate bewerten, nicht nach Summe R.** Solange TPs per Hand
   bzw. unkoordiniert sind, ist ΣR kein Gegenargument (schwache R kommen von den TPs; RR/Targets
   kommen zum Schluss, Entry-Patterns holen RR über engeren SL zurück). Tabellen und Fazit mit WR
