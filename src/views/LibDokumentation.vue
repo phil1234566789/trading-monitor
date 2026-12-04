@@ -1,15 +1,17 @@
 <script setup>
 // Lib-Dokumentation: jede öffentliche Funktion der Chart-Technik-Lib mit Fachbeschreibung und allen Fällen als Kerzenbild.
-// Die Fälle sind dieselben Daten, die Vitest prüft (src/libDocsCases.js); ✓/✗ rechnet die Seite hier im Browser neu.
+// Die Fälle und Fall-Reihen sind dieselben Daten, die Vitest prüft (src/libDocsCases.js); ✓/✗ rechnet die Seite hier im Browser neu.
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import * as lib from '../chartTechnik/index.ts';
-import { LIB_CASES, LIB_DOCS, TRADING_DOC_BASE, runCase } from '../libDocsCases.js';
+import { LIB_CASES, LIB_DOCS, LIB_SUITES, TRADING_DOC_BASE, runCase } from '../libDocsCases.js';
+import { libSuiteRun, suiteFertig } from '../composables/useLibSuite.js';
 import { fmtDate } from '../format.js';
 import { formatBerlinTime } from '../berlinTime.js';
 import { caseDiff } from '../libCaseDiff.js';
 import ToggleButton from '../components/ui/ToggleButton.vue';
 import LibCaseChart from '../components/LibCaseChart.vue';
+import LibSuiteDebugger from '../components/LibSuiteDebugger.vue';
 
 const route = useRoute(), router = useRouter();
 const evaluated = LIB_CASES.map((c) => {
@@ -21,12 +23,15 @@ const evaluated = LIB_CASES.map((c) => {
   return { ...c, result, error, passed, overlay: error ? {} : draw(result), expectedOverlay: passed ? null : draw(c.expected) };
 });
 // Mit Fällen zuerst, darunter die übrigen öffentlichen Funktionen (Allowlist in test/chartTechnikCases.test.js).
-const functions = Object.keys(lib).filter((name) => typeof lib[name] === 'function').map((name) => {
-  const cases = evaluated.filter((c) => c.fn === name);
-  return { name, cases, failed: cases.filter((c) => !c.passed).length };
-}).sort((a, b) => Number(!a.cases.length) - Number(!b.cases.length));
+// Fall-Reihen rechnen ab Seitenaufruf im Hintergrund; bis sie fertig sind, steht die Funktion auf „…“.
+const runs = Object.fromEntries(LIB_SUITES.map((s) => [s.id, libSuiteRun(s)]));
+const functions = computed(() => Object.keys(lib).filter((name) => typeof lib[name] === 'function').map((name) => {
+  const cases = evaluated.filter((c) => c.fn === name), suites = LIB_SUITES.filter((s) => s.fns.includes(name));
+  const failed = cases.filter((c) => !c.passed).length + suites.filter((s) => Object.keys(runs[s.id].diffs).length).length;
+  return { name, cases, suites, count: cases.length + suites.length, failed, pending: suites.some((s) => !suiteFertig(runs[s.id])) };
+}).sort((a, b) => Number(!a.count) - Number(!b.count)));
 
-const selected = computed(() => functions.find((f) => f.name === route.query.fn) ?? functions[0]);
+const selected = computed(() => functions.value.find((f) => f.name === route.query.fn) ?? functions.value[0]);
 const select = (name) => router.replace({ query: { fn: name } });
 const doc = computed(() => LIB_DOCS[selected.value.name]);
 
@@ -44,16 +49,17 @@ function sourceText({ source, candles }) {
 <template>
   <div class="lib-doku">
     <nav class="fn-list" aria-label="Lib-Funktionen">
-      <ToggleButton v-for="f in functions" :key="f.name" variant="menu" :class="{ active: f.name === selected.name, empty: !f.cases.length }"
-        :title="f.cases.length ? '' : 'noch kein Fall'" @click="select(f.name)">
+      <ToggleButton v-for="f in functions" :key="f.name" variant="menu" :class="{ active: f.name === selected.name, empty: !f.count }"
+        :title="f.count ? '' : 'noch kein Fall'" @click="select(f.name)">
         {{ f.name }}
-        <span v-if="f.cases.length" :class="f.failed ? 'bad' : 'ok'">{{ f.failed ? `✗ ${f.failed}` : '✓' }} {{ f.cases.length }}</span>
+        <span v-if="f.count" :class="f.failed ? 'bad' : f.pending ? 'muted' : 'ok'">{{ f.failed ? `✗ ${f.failed}` : f.pending ? '…' : '✓' }} {{ f.count }}</span>
       </ToggleButton>
     </nav>
-    <main class="detail">
+    <main class="detail" :class="{ wide: selected.suites.length }">
       <h2>{{ selected.name }}</h2>
       <p v-if="doc">{{ doc.text }} <a v-if="doc.link" :href="TRADING_DOC_BASE + doc.link" target="_blank" rel="noopener">Fachdoku im trading-Repo</a></p>
-      <p v-else class="muted">Noch kein Fall und keine Fachbeschreibung.</p>
+      <p v-else class="muted">{{ selected.count ? 'Noch keine Fachbeschreibung.' : 'Noch kein Fall und keine Fachbeschreibung.' }}</p>
+      <LibSuiteDebugger v-for="s in selected.suites" :key="s.id" :suite="s" />
       <section v-for="c in selected.cases" :key="c.id" class="case">
         <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}</h3>
         <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
@@ -75,6 +81,8 @@ function sourceText({ source, candles }) {
 .fn-list .empty { opacity: .5; }
 .fn-list span { float: right; font-size: 11px; }
 .detail { flex: 1; min-width: 0; overflow: auto; overflow-wrap: anywhere; padding: 8px 16px; max-width: 1000px; }
+/* Soll und Ist nebeneinander brauchen die volle Breite. */
+.detail.wide { max-width: none; }
 .case { margin: 16px 0 24px; }
 h3 { font-size: 14px; margin: 0 0 4px; }
 .meta, .muted { color: #787b86; font-size: 12px; }
