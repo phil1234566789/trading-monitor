@@ -115,4 +115,13 @@ describe('poiStand: Retest, Bruch, Ersatz', () => {
     expect(mitLs(186, [ruhig, ruhig, ruhig])).toBeNull();
     expect(mitLs(100, [ruhig, ruhig, [90, 111, 92]])).toBeNull();
   });
+  // Philip, EUR 30.09. 19:00 (H1): „bei einem 1h-LS ist das short-target wahrscheinlicher“, „1h-short-poi sollte ab dem 1h-LS gesucht werden“.
+  it('LS in Trendrichtung ist Kraft auch unter Fib 0,382; danach ist ein flacher OB ab der Sweep-Kerze Trend-POI', () => {
+    const flach = { dir: 1, bottom: 260, top: 270, knownAt: 40, startTime: 30 }; // hintere Kante 260: Fib 0,13
+    const mitLs = (zonen, sweepZeit) => poiStand({ candles: [...Array(6)].map((_, i) => ({ time: i * sec, low: 280, high: 290, close: 285, open: 285 })),
+      sec, zonen, pip, trendAt: () => 'up', kontext, ls: [{ typ: 'low', preis: 270, sweepZeit }] });
+    expect(mitLs([], 20).kraft).toBe('long');
+    expect(mitLs([flach], 20).trendPoi.poi).toBe(flach);
+    expect(mitLs([flach], 40).trendPoi.poi).toBeNull(); // OB vor dem LS: weiter Fib-Pflicht
+  });
 });
