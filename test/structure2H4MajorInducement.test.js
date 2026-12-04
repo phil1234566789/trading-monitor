@@ -1,6 +1,6 @@
 // Spezifikation „H4 Analyse: LS aus früheren Schenkeln, Major Inducement“ an GBP 4H. Nie aufweichen.
 // Ein ungeholtes Pivot aus einem früheren Schenkel bleibt LS-Kandidat, auch wenn der laufende Schenkel gegenläuft; Regel des
-// Schenkels: vor dessen Extrem. Ab 5 Handelstagen Alter heißt der LS „Major Inducement“ (trading/liquidität.md). Vorerst nur Anzeige.
+// Schenkels: vor dessen Extrem. Ab 5 Handelstagen Alter heißt der LS „4H Major Inducement“ (trading/liquidität.md).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
@@ -24,10 +24,10 @@ for (const [seite, rows, typ, preis] of [['Short', g, 'high', 1.3498], ['Long (g
       expect(ls.preis).toBeCloseTo(preis, 6);
     });
 
-    it('gezeichnet als „Major Inducement“ vom Pivot bis zur Sweep-Kerze', () => {
+    it('gezeichnet als „4H Major Inducement“ vom Pivot bis zur Sweep-Kerze', () => {
       const out = [];
       renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, rows.filter(c => c.time < ASOF), 14400);
-      const linie = out.find(p => p._level?.pivotTime === PIVOT && p._options.label === 'Major Inducement');
+      const linie = out.find(p => p._level?.pivotTime === PIVOT && p._options.label === '4H Major Inducement');
       expect(linie?._level.endTime).toBe(SWEEP);
     });
   });

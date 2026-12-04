@@ -20,7 +20,7 @@ const STRUKTUR_BAUSTEIN = 'Baustein der Struktur 1.0, Fälle kommen mit buildMar
 const KEIN_FACHBEGRIFF = 'Hilfsfunktion ohne eigene Fachdefinition (Zeit-/Kerzen-Werkzeug, Formatierung oder Zustand)';
 const CASE_ALLOWLIST = Object.fromEntries(Object.entries({
   [NOCH_KEIN_FALL]: ['wilderAtrValues', 'closesPastLevel', 'computeEma', 'detectOrderBlockLiquidityLevels', 'filterRelevantLevels', 'selectRelevantHtfLevels', 'm1FvgBounds', 'confirmedM1Fvg', 'isUntouchedAsOf', 'computeRangesPivots', 'buildMarketStructureState', 'deriveTrendReaction', 'c1EdgeCandidate', 'applyPendingEdge', 'detectOrderBlocksWithEdge', 'isBoxInvalidated', 'orderBlockRecognitionTimes', 'orderBlockFollowsSweep', 'computeRsi', 'rsiZone', 'detectRsiDivergenceHistory', 'classifyDivergenceOutcome', 'summarizeDivergenceOutcomes', 'sessionOccurrences', 'markIgnoredCandles', 'markSessionExtremes', 'htfObCandles', 'contextForPivot', 'bonusLabelForPivot'],
-  [BAUSTEIN]: ['confirmedLiquidityLevels', 'advanceLiquidityTouches', 'orderBlockState', 'advanceOrderBlocks', 'orderBlockSnapshot'],
+  [BAUSTEIN]: ['businessSecondsBetween', 'confirmedLiquidityLevels', 'advanceLiquidityTouches', 'orderBlockState', 'advanceOrderBlocks', 'orderBlockSnapshot'],
   [STRUKTUR_BAUSTEIN]: ['initMarketStructureState', 'applyMarketStructurePivot', 'applyInnerMarketStructurePivot'],
   [KEIN_FACHBEGRIFF]: ['aggregateCandles', 'closedHourAtrResolver', 'candlesInWindow', 'withCandleCloseWindow', 'pivotTimeOf', 'collectNestedChain', 'innermostStructureStart', 'pivotForDisplay', 'summarizeMarketStructureState', 'daysOrAll', 'sessionFromRow', 'buildSessionContextLookup'],
 }).flatMap(([reason, names]) => names.map((name) => [name, reason])));

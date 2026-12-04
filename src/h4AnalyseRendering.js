@@ -3,8 +3,7 @@
 import { OrderBlockPrimitive } from "./orderBlocks.js";
 import { LiquidityLinePrimitive } from "./liquidity.js";
 import { cssColor, cssColorScaled } from "./chartColors.js";
-import { businessSecondsBetween } from "./chartTimeUtils.js";
-import { classifyAge } from "./chartTechnik/index.ts";
+import { lsInducementTier } from "./chartTechnik/index.ts";
 import { pinTyp } from "./h4AnalysePins.js";
 import { KIND_TF } from "./structure2/h4Analyse.js";
 import { TRADE_SETUP_OB_FILL_RATIO, TRADE_SETUP_OB_BORDER_RATIO } from "./priceChartConstants.js";
@@ -26,9 +25,10 @@ export function gezeichneteLs(ls) {
   return [bester("high", (x, y) => x > y), bester("low", (x, y) => x < y)].filter(Boolean);
 }
 
-// Ab 5 Handelstagen Alter beim Sweep heißt der LS „Major Inducement“ (trading/liquidität.md); vorerst nur Anzeige.
-// liquidität.md: Inducement gilt auf 4h und 1h gleich.
-const lsLabel = (p, tf) => (classifyAge(businessSecondsBetween(p.zeit, p.sweepZeit)) === "major" ? "Major Inducement" : `${tf}-LS`);
+// 4H/1H-LS heißt nach seiner Inducement-Stufe (trading/liquidität.md), mit Ebene davor, weil H4 und H1 Analyse gleichzeitig laufen.
+// M5 kennt laut Handbuch kein Inducement und bleibt „M5-LS“.
+const STUFE = { minor: "Minor", medium: "Medium", major: "Major" };
+const lsLabel = (p, tf) => (tf === "M5" ? "M5-LS" : `${tf} ${STUFE[lsInducementTier(p.zeit, p.sweepZeit)]} Inducement`);
 
 // sicht: Unter-Toggles für die Beschriftung von Protected, CHoCH und Trend-Start/-Extrem; fehlt ein Schlüssel, wird beschriftet.
 export function renderH4Analyse(series, analyse, state, candles, barSeconds, sicht = {}) {

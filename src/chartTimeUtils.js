@@ -46,26 +46,8 @@ export function nextCandleAfter(candles, afterSec) {
   return found ? found.time : null;
 }
 
-// Für die "Alter"-Anzeige an LQ-Leveln/TSC-Zeilen (Chat 2026-07-22: "1h LQ-Sweep (1d 3h alt)",
-// "Wochenende nicht mitzählen") — zählt nur die tatsächliche Marktzeit zwischen startSec und
-// endSec, Samstag/Sonntag (UTC-Kalendertage) fallen komplett raus. Grobe, aber für eine reine
-// Alters-ANZEIGE ausreichende Näherung (UTC-Kalendertag statt exakter Forex-Handelszeiten
-// Fr ~22:00–So ~22:00) — iteriert Tag für Tag, zählt Werktage komplett bzw. anteilig am
-// ersten/letzten Tag, Wochenendtage gar nicht.
-export function businessSecondsBetween(startSec, endSec) {
-  if (endSec == null || startSec == null || endSec <= startSec) return 0;
-  const DAY = 86400;
-  let total = 0;
-  let cursor = startSec;
-  while (cursor < endSec) {
-    const dayStart = Math.floor(cursor / DAY) * DAY;
-    const segmentEnd = Math.min(dayStart + DAY, endSec);
-    const isWeekend = [0, 6].includes(new Date(dayStart * 1000).getUTCDay());
-    if (!isWeekend) total += segmentEnd - cursor;
-    cursor = segmentEnd;
-  }
-  return total;
-}
+// Alters-Zählung ohne Wochenende liegt in der Lib; hier nur weitergereicht, damit die bisherigen Importe bleiben.
+export { businessSecondsBetween } from "./chartTechnik/index.ts";
 
 // Bug-Report Philip 2026-07-27 (tradeSetupCockpit.ts, damals lokal gefixt): "bei dem Alter gehts
 // nicht um die Zeit bis jetzt, sondern die Zeit, bis der Pivot durch eine andere Candle gesweept

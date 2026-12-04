@@ -1,5 +1,5 @@
 // Fälle der Liquiditäts-Level (Williams-Fraktal). Format: test/chartTechnikCases.test.js.
-import { detectLiquidityLevels, LIQUIDITY_FRACTAL_PERIOD, liquidityTouch } from './index.ts';
+import { detectLiquidityLevels, LIQUIDITY_FRACTAL_PERIOD, liquidityTouch, lsInducementTier } from './index.ts';
 import { GBPUSD_M5_2026_09_09 } from './caseCandles/gbpusdM5_2026_09_09.js';
 
 // Synthetisch: je Kerze [high, low], Körper dazwischen.
@@ -18,9 +18,16 @@ const touchLevels = (levels) => (r, c) => ({ levels: levels.map(([dir, price], i
 
 const REAL = GBPUSD_M5_2026_09_09.slice(36); // ab 08:00 Berlin
 const berlin = (hhmm) => Date.parse(`2026-09-09T${hhmm}:00+02:00`) / 1000;
+// Inducement-Fälle: Berlin-Zeit mit Offset.
+const B = (s) => Date.parse(s) / 1000;
 
 export default {
   docs: {
+    lsInducementTier: {
+      text: 'Inducement-Stufe eines 4h-/1h-LS nach dem Alter des gesweepten Levels beim Sweep, in Handelstagen ohne Wochenende: '
+        + 'unter 1 Tag Minor, 1 bis unter 5 Medium, ab 5 Major.',
+      link: 'liquidität.md#inducement--klassifizierung-nach-alter',
+    },
     detectLiquidityLevels: {
       text: 'Hoch/Tief als Liquiditäts-Level, wenn es ein Williams-Fraktal ist: die n Kerzen danach strikt niedriger (Tief: höher), '
         + 'die n davor ebenfalls, wobei bis zu 4 direkt vorangehende Kerzen gleich hoch sein dürfen. Das Level gilt als berührt, '
@@ -65,5 +72,13 @@ export default {
       run: (c) => [liquidityTouch(c[1], 17, -1)], expected: [true],
       overlay: touchLevels([[-1, 17]]),
     },
+    { fn: 'lsInducementTier', name: 'Minor: am selben Tag gesweept', description: 'Hoch Di 10:00, Sweep Di 18:00 Berlin, 8 h.',
+      run: () => lsInducementTier(B('2026-09-29T10:00+02:00'), B('2026-09-29T18:00+02:00')), expected: 'minor' },
+    { fn: 'lsInducementTier', name: 'Medium: EURUSD-Hoch 1,1374', description: 'Hoch Di 29.09. 00:00, Sweep Mi 30.09. 14:00 Berlin, rund 1,6 Handelstage.',
+      run: () => lsInducementTier(B('2026-09-29T00:00+02:00'), B('2026-09-30T14:00+02:00')), expected: 'medium' },
+    { fn: 'lsInducementTier', name: 'Major: Montagmittag bis Mittwoch der Folgewoche', description: 'Kalendarisch 9 Tage, ohne Wochenende 7 Handelstage.',
+      run: () => lsInducementTier(B('2026-09-28T12:00+02:00'), B('2026-10-07T12:00+02:00')), expected: 'major' },
+    { fn: 'lsInducementTier', name: 'Wochenende zählt nicht', description: 'Fr 22:00 bis Mo 10:00 Berlin: kalendarisch 2,5 Tage, gezählt 12 h, Minor. Fr 12:00 bis Mo 12:00: gezählt 1 Tag, Medium.',
+      run: () => [lsInducementTier(B('2026-10-02T22:00+02:00'), B('2026-10-05T10:00+02:00')), lsInducementTier(B('2026-10-02T12:00+02:00'), B('2026-10-05T12:00+02:00'))], expected: ['minor', 'medium'] },
   ],
 };

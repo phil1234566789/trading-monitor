@@ -38,7 +38,7 @@ describe("H4 Analyse pinnen", () => {
 
   it("alle Arten: 4H-/1H-Retest, POI-OB, LS, Trend-Range, Protected/CHoCH, Targets, POI", () => {
     const labels = new Set(["2026-01-30T11:00", "2026-02-02T15:00", "2026-02-09T15:00"].flatMap((r) => alle(zeichne(r)).map((o) => o.obj.label)));
-    for (const l of ["4H-OB Retest", "1H-OB Retest", "4H-LS", "Uptrend.low", "Uptrend.high", "Protected", "Long-Target", "Short-Target", "Short-POI"]) expect(labels).toContain(l);
+    for (const l of ["4H-OB Retest", "1H-OB Retest", "4H Medium Inducement", "Uptrend.low", "Uptrend.high", "Protected", "Long-Target", "Short-Target", "Short-POI"]) expect(labels).toContain(l);
     expect([...labels].some((l) => l === "CHoCH" || l.endsWith("· CHoCH"))).toBe(true);
   });
 
@@ -67,8 +67,8 @@ describe("H4 Analyse pinnen", () => {
       expect(finde(a, l).key).not.toBe(finde(b, l).key);
       expect(finde(a, l).obj.price ?? finde(a, l).obj.top).toBe(finde(b, l).obj.price ?? finde(b, l).obj.top);
     }
-    // Die LS-Linie hier ist das Low 26.01. 07:00, beim Sweep 5 Handelstage alt: „Major Inducement“.
-    for (const l of ["Major Inducement", "Uptrend.low"]) expect(finde(a, l).key).toBe(finde(b, l).key);
+    // Die LS-Linie hier ist das Low 26.01. 07:00, beim Sweep 5 Handelstage alt: „4H Major Inducement“.
+    for (const l of ["4H Major Inducement", "Uptrend.low"]) expect(finde(a, l).key).toBe(finde(b, l).key);
   });
 
   it("Pin-Menü: nächstes Objekt zuerst, Filter und Typname greifen", () => {
@@ -100,7 +100,7 @@ describe("H4 Analyse pinnen", () => {
     expect(rollen.map((q) => q.type)).not.toContain("h4_analyse_ob");
     const quelle = rollen.filter((q) => q.type === target.type).map((q) => ({ ...q, primitives: [{ h4Pin: target.obj, distanceTo: () => 2 }] }));
     expect(chartObjectRoleTarget(0, 0, quelle, ctx, 6)).toMatchObject({ kind: "chart_object", price: expect.closeTo(1.36425, 6), sourceTime: z.asOf, touchedTime: null });
-    const ls = finde(z, "4H-LS");
+    const ls = finde(z, "4H Medium Inducement");
     expect(chartObjectItem({ type: ls.type, snapshot: ls.obj, timeframe: "4h" }).touchedTime).toBe(ls.obj.to);
   });
 

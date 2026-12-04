@@ -1,28 +1,11 @@
 // Alters-Einstufung kommt aus der Chart-Technik-Lib (src/chartTechnik/ageTier.ts). Hier bleiben nur die Backend-Helfer
-// drumherum: Business-Sekunden (chartTimeUtils.js ist nicht Deno-ladbar) und die Stunden-Schwellen für db.ts.
-import { MAJOR_MIN_SECONDS, MINOR_MAX_SECONDS } from "../../../src/chartTechnik/index.ts";
+// drumherum: die Stunden-Schwellen für db.ts und das Sweep-Alter in Stunden.
+import { businessSecondsBetween, MAJOR_MIN_SECONDS, MINOR_MAX_SECONDS } from "../../../src/chartTechnik/index.ts";
 
-export { classifyAge, MAJOR_MIN_SECONDS, MINOR_MAX_SECONDS, type AgeTier } from "../../../src/chartTechnik/index.ts";
+export { businessSecondsBetween, classifyAge, MAJOR_MIN_SECONDS, MINOR_MAX_SECONDS, type AgeTier } from "../../../src/chartTechnik/index.ts";
 
-const DAY_SECONDS = 24 * 60 * 60;
 export const MINOR_MAX_HOURS = MINOR_MAX_SECONDS / 3600;
 export const MAJOR_MIN_HOURS = MAJOR_MIN_SECONDS / 3600;
-
-// Zeichengleiche Portierung von businessSecondsBetween (src/chartTimeUtils.js) — Sa/So nach
-// UTC-Kalendertag fallen komplett raus.
-export function businessSecondsBetween(startSec: number, endSec: number): number {
-  if (endSec == null || startSec == null || endSec <= startSec) return 0;
-  let total = 0;
-  let cursor = startSec;
-  while (cursor < endSec) {
-    const dayStart = Math.floor(cursor / DAY_SECONDS) * DAY_SECONDS;
-    const segmentEnd = Math.min(dayStart + DAY_SECONDS, endSec);
-    const isWeekend = [0, 6].includes(new Date(dayStart * 1000).getUTCDay());
-    if (!isWeekend) total += segmentEnd - cursor;
-    cursor = segmentEnd;
-  }
-  return total;
-}
 
 // Wie lange das gesweepte Level (ls_pivot_time) schon bestand, BEVOR es tatsächlich gesweept wurde
 // (ls_touched_time) — ein frisch entstandenes Level, das sofort fällt, gegen ein altes, das erst

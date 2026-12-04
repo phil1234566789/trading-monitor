@@ -2,6 +2,7 @@
 // und Backend (Deno importiert diese Datei über _shared/liquidityDetection.ts). Deshalb nur Deno-sichere Imports
 // mit Endung, nie chartColors.js/supabaseClient.js (localStorage/import.meta.env).
 import { orderBlockRecognitionTimes } from './orderBlockRecognitionTime.js';
+import { businessSecondsBetween, classifyAge } from './ageTier.ts';
 
 const RECENT_SWEEP_COUNT = 2; // siehe markTopKRecentTouches in liquidity.pine
 
@@ -242,4 +243,10 @@ export function selectRelevantHtfLevels(levels, currentPrice, { untouchedAbove =
     .sort((a, b) => b.touchedTime - a.touchedTime)
     .slice(0, recentSwept);
   return [...above, ...below, ...swept];
+}
+
+// Inducement-Stufe eines LS: Alter des gesweepten Levels beim Sweep in Handelstagen, Wochenende zählt nicht
+// (trading liquidität.md#inducement--klassifizierung-nach-alter). Gilt laut Handbuch nur auf 4h und 1h; die Ebene prüft der Aufrufer.
+export function lsInducementTier(pivotTime, sweepTime) {
+  return classifyAge(businessSecondsBetween(pivotTime, sweepTime));
 }

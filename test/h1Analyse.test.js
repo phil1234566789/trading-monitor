@@ -38,9 +38,10 @@ describe('H1 Analyse', () => {
     }
   });
 
-  it('Labels mit TF: 1H-LS, 1H-OB Retest; keine 4H-Beschriftung', () => {
+  it('Labels mit TF: 1H … Inducement, 1H-OB Retest; keine 4H-Beschriftung', () => {
     const labels = new Set(staende.flatMap(({ a, c1 }) => zeichne(a, c1, 3600).primitives.map(p => p.h4Pin.label)));
-    for (const l of ['1H-LS', '1H-OB Retest', 'Uptrend.low', 'Downtrend.high', 'Protected', 'CHoCH', 'Long-Target', 'Short-Target']) expect(labels).toContain(l);
+    expect([...labels].some(l => /^1H (Minor|Medium|Major) Inducement$/.test(l))).toBe(true);
+    for (const l of ['1H-OB Retest', 'Uptrend.low', 'Downtrend.high', 'Protected', 'CHoCH', 'Long-Target', 'Short-Target']) expect(labels).toContain(l);
     expect([...labels].filter(l => l.startsWith('4H'))).toEqual([]);
   });
 
