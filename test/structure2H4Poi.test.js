@@ -2,7 +2,7 @@
 // MEZ +01:00). Replay-Zeit = gezeigte Kerze, gerechnet mit ihrem Schluss. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import { analyse, kette, ladeKerzen, zeitpunkte } from './h4AbnahmeStand.js';
-import { POI_RETEST_TOLERANZ_PIPS, poiStand } from '../src/structure2/h4Poi.js';
+import { POI_RETEST_TOLERANZ_PIPS, poiStand } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 
 const B = s => Date.parse(`${s}+01:00`) / 1000;

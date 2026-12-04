@@ -3,7 +3,7 @@
 // Schenkels: vor dessen Extrem. Ab 5 Handelstagen Alter heißt der LS „4H Major Inducement“ (trading/liquidität.md).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
+import { analyzeChain, h4Analyse } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];

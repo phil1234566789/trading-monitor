@@ -3,9 +3,8 @@
 // Kante, weil die Skizzen die Kanten von Hand setzen. Vorlauf (x < 0) baut nur den Kontext auf,
 // den das Bild voraussetzt (Trend und Protected Pivot links vom Bildrand). Nie aufweichen.
 import { describe, it, expect } from 'vitest';
-import { analyzeLevel, analyzeChain, phaseAt, structureContext, zielErreicht } from '../src/structure2/structure2.js';
+import { analyzeLevel, analyzeChain, phaseAt, structureContext, zielErreicht, aggregateCandles as aggregate } from '../src/chartTechnik/index.ts';
 import { candlesFromPts, timeAtX, mirrorPts, mirrorPhase } from './helpers/structure2Synthetic.js';
-import { aggregateCandles as aggregate } from '../src/chartTechnik/index.ts';
 
 const END = Number.POSITIVE_INFINITY;
 const M5 = { barsPerX: 2, barSec: 300 };

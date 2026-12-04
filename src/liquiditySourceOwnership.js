@@ -2,15 +2,7 @@
 // liefert m5StructureContext.js als Eingabe; ob die Preisreaktion am Level gut ist, entscheidet liquiditySweepReaction.js.
 import {samePivot,snapshotRange,currentM5StructureRange} from './m5StructureContext.js';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
-import {detectLiquidityLevels} from './chartTechnik/index.ts';
-
-// Ein LS-Pivot muss älter sein als das Extrem der aktuellen Range, an dem die Bewegung zum Sweep beginnt (Low bei Short, High bei Long),
-// auch im Trend: Philip zu P493 „nach meiner Regel ist das kein richtiger LS“ (LS 08:50 nach Low 08:35); P489 fällt damit bewusst weg.
-export const rangeOriginTime=(current,expectedTrend)=>(expectedTrend==='downtrend'?current?.low:current?.high)?.pivotTime;
-export const pivotBeforeRangeOrigin=(current,expectedTrend,pivotTime)=>{
- const origin=rangeOriginTime(current,expectedTrend);
- return Number.isFinite(origin)&&pivotTime<origin;
-};
+import {detectLiquidityLevels,pivotBeforeRangeOrigin,rangeOriginTime} from './chartTechnik/index.ts';
 
 export function findLiquiditySourceOwner({setup,context,resolveContext,expectedTrend,current}) {
  if(setup.ls.sourceKind==='orderBlock'){

@@ -4,7 +4,7 @@
 // Öffnungszeit; asOf = Zeitpunkt, bis zu dem Kerzen abgeschlossen sein müssen. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, phaseAt, structureContext, messFelder } from '../src/structure2/structure2.js';
+import { analyzeChain, phaseAt, structureContext, messFelder } from '../src/chartTechnik/index.ts';
 
 const fx = name => JSON.parse(fs.readFileSync(new URL(`./fixtures/structure2/${name}.json`, import.meta.url)));
 const B = s => Date.parse(s) / 1000;

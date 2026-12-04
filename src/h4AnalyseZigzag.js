@@ -1,7 +1,7 @@
 // ZigZag der H4 Analyse: je Trend-Range (analyse.ranges) eine Linie Start → Extrem, darauf Fib 0,5 und 0,382 als Strich.
 // Retracement vom Extrem aus gemessen; der Strich sitzt auf der Linie an der Stelle seines Preises.
 import { RangeLinePrimitive, FibTickPrimitive } from "./marketStructureRendering";
-import { chartPivots } from "./structure2/timeline.js";
+import { chartPivots } from "./chartTechnik/index.ts";
 import { cssColor } from "./chartColors.js";
 import { lineWidth } from "./chartLineWidths.js";
 

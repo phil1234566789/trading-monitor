@@ -2,15 +2,11 @@
 // und Pivots (XAU-Fixture 22.10.2026, Zeiten Berlin, MESZ).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, strukturAnalyse } from '../src/structure2/structure2.js';
-import { FENSTER_SEC } from '../src/structure2/h4Analyse.js';
+import { analyzeChain, strukturAnalyse, FENSTER_SEC, m5Zonen, h4Targets, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { createH4PinListen, h4PinQuellen } from '../src/h4AnalysePins.js';
 import { chartObjectPinCandidates } from '../src/chartObjectRegistry.js';
 import { analysePivots } from '../src/composables/usePriceChartStructure2.js';
-import { m5Zonen } from '../src/structure2/chain.js';
-import { h4Targets } from '../src/structure2/h4Targets.js';
-import { markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-10-22.json', import.meta.url)));

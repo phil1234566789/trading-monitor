@@ -3,7 +3,7 @@
 // Sonst sähe Replay/DOB rückwirkende Umfärbungen aus der Zukunft. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, phaseAt, structureContext } from '../src/structure2/structure2.js';
+import { analyzeChain, phaseAt, structureContext } from '../src/chartTechnik/index.ts';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-10-16.json', import.meta.url)));
 const B = s => Date.parse(s) / 1000;

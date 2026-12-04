@@ -3,13 +3,10 @@
 // 04.03. 11:00; 10.03. 16:00 Retest des bärischen 1H-OB 03.03. 12:00.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, h4Analyse, phaseAt } from '../src/structure2/structure2.js';
-import { lsGueltig, trendLiefWeiter } from '../src/structure2/h4Analyse.js';
+import { analyzeChain, h4Analyse, phaseAt, lsGueltig, trendLiefWeiter, htfObCandles, markIgnoredCandles, buildPaneRows } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { analyse, kette, ladeKerzen } from './h4AbnahmeStand.js';
-import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
-import { buildPaneRows } from '../src/structure2/timeline.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026.json', import.meta.url)));
 const B = s => Date.parse(s) / 1000;

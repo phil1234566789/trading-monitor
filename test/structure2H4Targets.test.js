@@ -2,14 +2,9 @@
 // Die 4H-OBs folgen der Chart-Geometrie (Star-/Session-Kante), auch für Bruch und Touch.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
-import { lsGueltig } from '../src/structure2/h4Analyse.js';
-import { h4Targets } from '../src/structure2/h4Targets.js';
+import { analyzeChain, h4Analyse, lsGueltig, h4Targets, htfObCandles, markIgnoredCandles, zoneZu, candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
-import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
-import { zoneZu } from '../src/structure2/zoneEdge.js';
-import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../src/chartTechnik/index.ts';
 import { closedReplayEvaluationTime } from '../src/closedCandleTimeBasis.js';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];

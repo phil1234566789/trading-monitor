@@ -66,8 +66,8 @@ const NAME_DUPLICATES = {};
 // Abweichungsliste und Philips Ja (Brain-Task chart-technik-lib). Die Datei muss existieren, damit die Liste
 // nicht veraltet: wird eine Kopie gelöscht, fliegt ihr Eintrag hier mit raus.
 const KNOWN_DUPLICATES = {
-  'src/structure2/pivots.js': 'Fraktal-Pivots von Struktur 2.0, Baustelle außerhalb der Lib bis 2.0 fertig ist',
-  'src/structure2/structure2.js': 'Struktur 2.0, ersetzt marketStructureAnalysis erst nach Abnahme',
+  'src/chartTechnik/structure2/pivots.js': 'Fraktal-Pivots von Struktur 2.0 neben liquidityDetection isUp/DownFractal',
+  'src/chartTechnik/structure2/structure2.js': 'Struktur 2.0 neben Struktur 1.0 (marketStructureAnalysis), ersetzt sie erst nach Abnahme',
   'supabase/functions/_shared/forbiddenSession.ts': 'Session-Verbot neben sessions.js isForbiddenAt (sessions.js liest localStorage, nicht Deno-ladbar)',
   'src/sessions.js': 'isForbiddenAt, Gegenstück zu _shared/forbiddenSession.ts',
   'src/liquiditySweepReaction.js': 'Sweep-Haltecheck neben structure2 schlussZurueck',

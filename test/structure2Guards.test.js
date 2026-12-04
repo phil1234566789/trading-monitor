@@ -1,7 +1,7 @@
 // Guards Struktur 2.0 aus dem Review: Schreibreihenfolge gleichzeitiger Einträge und Eingabefehler,
 // die sonst still falsche Phasen liefern statt zu scheitern.
 import { describe, it, expect } from 'vitest';
-import { analyzeLevel, analyzeChain, phaseAt, structureContext } from '../src/structure2/structure2.js';
+import { analyzeLevel, analyzeChain, phaseAt, structureContext } from '../src/chartTechnik/index.ts';
 
 describe('Struktur 2.0 Guards', () => {
   it('gleiches knownAt: der zuletzt geschriebene Eintrag gewinnt, auch mit kleinerem von', () => {

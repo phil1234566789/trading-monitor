@@ -3,7 +3,7 @@
 // des 4H-POI-Retests ließ sie auf M5 schon zählen. Replay „15:05“ zeigt die 15:05-Kerze komplett, asOf ist ihr Schluss.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, strukturAnalyse } from '../src/structure2/structure2.js';
+import { analyzeChain, strukturAnalyse } from '../src/chartTechnik/index.ts';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/eurusd-2026-11-02.json', import.meta.url)));
 const B = s => Date.parse(`2026-11-02T${s}+01:00`) / 1000;

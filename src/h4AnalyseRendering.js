@@ -1,11 +1,10 @@
-// Zeichnung „H4/H1 Analyse“ (src/structure2/h4Analyse.js, Ebene aus state.tf, Standard 4H): retestete 4H-/1H-OBs als Box bis zum Retest,
+// Zeichnung „H4/H1 Analyse“ (src/chartTechnik/structure2/h4Analyse.js, Ebene aus state.tf, Standard 4H): retestete 4H-/1H-OBs als Box bis zum Retest,
 // je Seite der jüngste gültige 4H-LS als Strecke vom Pivot bis zur Sweep-Kerze, jedes Protected Pivot bis es nachrückt („Protected“) oder bricht („CHoCH“). Targets rechts der letzten Kerze, je Seite der POI-OB als Box bis zum Ende der Target-Strecke (gold nach dem Retest). Ersetzt bei jedem Aufruf die vorige Zeichnung.
 import { OrderBlockPrimitive } from "./orderBlocks.js";
 import { LiquidityLinePrimitive } from "./liquidity.js";
 import { cssColor, cssColorScaled } from "./chartColors.js";
-import { lsInducementTier } from "./chartTechnik/index.ts";
+import { lsInducementTier, KIND_TF } from "./chartTechnik/index.ts";
 import { pinTyp } from "./h4AnalysePins.js";
-import { KIND_TF } from "./structure2/h4Analyse.js";
 import { TRADE_SETUP_OB_FILL_RATIO, TRADE_SETUP_OB_BORDER_RATIO } from "./priceChartConstants.js";
 
 // Länge der Target-Strecke und Überstand der POI-Box in Chart-Kerzen, beginnend eine Kerze rechts der letzten.

@@ -1,7 +1,7 @@
 // H1 Analyse: dieselbe Analyse wie H4 eine Ebene tiefer, mit eigenen Labels, Pin-Typen und Unter-Toggles (GBP, Kerzen der H4-Abnahme, Zeiten Berlin, MEZ).
 import { describe, it, expect } from 'vitest';
 import { kette, ladeKerzen } from './h4AbnahmeStand.js';
-import { h4Analyse, strukturAnalyse } from '../src/structure2/structure2.js';
+import { h4Analyse, strukturAnalyse } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { createH4PinListen, h4PinQuellen } from '../src/h4AnalysePins.js';
 import { chartObjectPinCandidates } from '../src/chartObjectRegistry.js';

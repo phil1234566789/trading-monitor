@@ -1,8 +1,7 @@
 // Phasen-Pane-Daten Struktur 2.0: Intervalle und Zickzack stimmen mit phaseAt überein und sind as-of.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, phaseAt } from '../src/structure2/structure2.js';
-import { phaseIntervals, zigzag } from '../src/structure2/timeline.js';
+import { analyzeChain, phaseAt, phaseIntervals, zigzag, buildPaneRows, PANE_LOAD, chartPivots } from '../src/chartTechnik/index.ts';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-10-16.json', import.meta.url)));
 const B = s => Date.parse(s) / 1000;
@@ -40,7 +39,6 @@ describe('Struktur 2.0 Timeline', () => {
 
 // Pane-Ladeplan und Replay an XAU 2026, 4H als oberste Ebene mit 1H als Kind-Ebene. Die 4H-Erwartungen
 // stammen aus der 4H-Rechnung (Kette ohne D1, 01.12.) und warten noch auf Philips Abnahme am Chart.
-import { buildPaneRows, PANE_LOAD } from '../src/structure2/timeline.js';
 const jahr = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026.json', import.meta.url)));
 const SEC = { '4h': 14400, '1h': 3600 };
 const jahrBars = (plan, asOf) => ({ instrument: 'XAUUSD',
@@ -103,7 +101,6 @@ describe('Struktur 2.0 Pane XAU 4H Replay 06.03. 17:44', () => {
 });
 
 // 4H-Pivots auf dem Hauptchart (Philip, 01.12.): dieselben Pivots wie analyzeLevel, as-of, auf der Extrem-Kerze.
-import { chartPivots } from '../src/structure2/timeline.js';
 describe('Struktur 2.0 4H-Pivots fürs Chart', () => {
   const lvl = ch.levels['4H'];
   const asOf = B('2026-10-16T14:38+02:00');

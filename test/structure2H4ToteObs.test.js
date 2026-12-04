@@ -2,10 +2,8 @@
 // Chart-Erkennung (detectOrderBlocks mit Session-Markierung) zu diesem Zeitpunkt gebrochen hat oder nicht kennt.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
-import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
+import { analyzeChain, h4Analyse, detectOrderBlocks, htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
-import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 import { berlin, ladeKerzen } from './h4AbnahmeStand.js';
 

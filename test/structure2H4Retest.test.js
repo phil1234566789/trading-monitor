@@ -2,7 +2,7 @@
 // target angelaufen wurde. mit einer zweiten OB hat das nix zu tun“. Replay-Zeit = gezeigte Kerze, gerechnet mit ihrem Schluss.
 import { describe, it, expect } from 'vitest';
 import { analyse, kette, ladeKerzen } from './h4AbnahmeStand.js';
-import { poiStand } from '../src/structure2/h4Poi.js';
+import { poiStand } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 
 const B = s => Date.parse(`${s}+01:00`) / 1000;

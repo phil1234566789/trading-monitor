@@ -2,7 +2,7 @@
 // der Sweep eines Pivots beim Retest, der folgende Retest auf dem Kind-TF und die nächsten Targets/POIs (h4Targets.js). Kommentare unten
 // sprechen von 4H/1H; für die H1 Analyse gilt dasselbe eine Ebene tiefer (1H/M15), für M5 ohne Kind-Retest.
 // OBs = Zonen der Kette (detectZones), mit Chart-Kante (zoneEdge.js), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
-import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../chartTechnik/index.ts';
+import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
 import { phaseAt, m5Zonen } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
@@ -10,8 +10,8 @@ import { BAR_SEC, firstAfter, schlussZurueck } from './pivots.js';
 import { h4Targets, zoneVorne } from './h4Targets.js';
 import { zoneZu } from './zoneEdge.js';
 import { poiStand } from './h4Poi.js';
-import { instrumentConfig } from '../instrumentConfig.js';
-import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
+import { instrumentConfig } from '../../instrumentConfig.js';
+import { pivotBeforeRangeOrigin } from '../rangeOrigin.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
 

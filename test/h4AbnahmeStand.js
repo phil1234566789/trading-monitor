@@ -1,11 +1,9 @@
 // Rechenweg des eingefrorenen Stands „H4 Analyse“ GBP 05.01.–09.02.2026, gemeinsam für den Regressionstest
 // (structure2H4Abnahme.test.js) und das Erzeugen der Fixture (scripts/h4AbnahmeFixture.mjs). Kein Test, keine Regeln.
 import fs from 'node:fs';
-import { analyzeChain, h4Analyse } from '../src/structure2/structure2.js';
+import { analyzeChain, h4Analyse, detectOrderBlocks, htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
-import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
-import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const DIR = new URL('./fixtures/structure2/', import.meta.url);

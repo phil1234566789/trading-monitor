@@ -4,9 +4,7 @@
 import { LineSeries } from "lightweight-charts";
 import { fetchCandlesCached } from "../candleCache.js";
 import { fetchInitialCandles } from "../forexCandles.js";
-import { analyzeChain, strukturAnalyse } from "../structure2/structure2.js";
-import { BAR_SEC } from "../structure2/pivots.js";
-import { buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../structure2/timeline.js";
+import { analyzeChain, strukturAnalyse, BAR_SEC, buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../chartTechnik/index.ts";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 import { renderH4Analyse } from "../h4AnalyseRendering.js";

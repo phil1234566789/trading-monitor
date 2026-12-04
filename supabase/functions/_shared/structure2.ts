@@ -1,7 +1,7 @@
 // Struktur 2.0 für Edge Functions (dob-watcher, trading-monitor-mcp): derselbe Kern wie im Chart
-// (src/structure2/), hier nur typisiert weitergereicht, damit Chart und Messung identisch rechnen.
+// (src/chartTechnik/structure2/), hier nur typisiert weitergereicht, damit Chart und Messung identisch rechnen.
 import type { Candle } from "./orderBlocks.ts";
-import * as core from "../../../src/structure2/structure2.js";
+import * as core from "../../../src/chartTechnik/index.ts";
 
 export type Phase = "up" | "down" | "korrektur" | "konsolidierung" | "unbestaetigt";
 export type Zeitebene = "4H" | "1H" | "M15" | "M5";
