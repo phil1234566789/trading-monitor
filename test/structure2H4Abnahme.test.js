@@ -27,6 +27,8 @@
 // c2ce622c (LS nur, wenn das Level hält; LS aus früheren Schenkeln; „Major Inducement“ ab 5 Handelstagen; Fixture davor in 05d8a128): von Philip
 // am 03.12. entschieden („Das High 16.01. 11:00 wird gebrochen … das ist kein LS“, weitergereicht), am Chart NOCH NICHT GEPRÜFT. Nur ls und
 // zeichnung an 96 Ständen: weg High 16.01. 11:00, Low 27.01. 07:00, Low 26.01. 07:00 ab 04.02. 23:00; neu High 14.01. 15:00 und 13.01. 11:00.
+// ae59fb3d (LS-Label nach Inducement-Stufe mit TF, Lib lsInducementTier): von Philip am 04.12. freigegeben („Mit TF, Go“, weitergereicht), am
+// Chart NOCH NICHT GEPRÜFT. Nur LS-Labels in zeichnung: 86× „4H-LS“ → „4H Medium Inducement“, 1× → „4H Minor Inducement“, 14× „Major Inducement“ → „4H Major Inducement“.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -42,7 +44,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('034cc88346226ff7dfb277308596b87fe2909660ad0e4d64ed8e0d0171161b25');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('8fd5aec8abe27c7135128786523cfb50377d9a8f44f61c4db4cd351ac24ce089');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
