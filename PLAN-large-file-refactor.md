@@ -15,7 +15,7 @@ siehe Commit-Historie für die tatsächliche Aufteilung je Phase.
 ## Ausgangslage
 
 `src/components/PriceChart.vue` ist mit 3801 Zeilen (~217KB) die mit Abstand größte Datei im
-Repo — mehr als das Doppelte der nächstgrößeren (`Dashboard.vue`, 1935 Zeilen). Das
+Repo — mehr als das Doppelte der nächstgrößeren (`Chart.vue`, 1935 Zeilen). Das
 Read-Tool-Default-Limit (2000 Zeilen) schneidet sie beim Volleinlesen ab, ein Agent braucht
 mehrere Reads nur um die Datei zu sehen, geschweige denn zu ändern.
 
@@ -141,7 +141,7 @@ beurteilen als jetzt. Kein Commitment in diesem Plan, ob/wann das angegangen wir
 - Kein Verhalten ändern, keine Bugs "nebenbei" fixen, keine Vereinfachung der Fachlogik — reines
   Verschieben + Parametrisieren. Jeder Bug-Report-Kommentar wandert mit der Funktion mit.
 - Template/Style bleiben unangetastet (reine `<script setup>`-Extraktion).
-- `Dashboard.vue` (1935 Zeilen, zweitgrößte Datei) ist NICHT Teil dieses Plans — andere Struktur
+- `Chart.vue` (1935 Zeilen, zweitgrößte Datei) ist NICHT Teil dieses Plans — andere Struktur
   (mehr reines Props-Durchreichen an Kindkomponenten, weniger lightweight-charts-Kopplung), eigene
   Analyse wert, falls das nach PriceChart.vue noch relevant ist.
 

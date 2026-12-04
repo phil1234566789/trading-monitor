@@ -27,7 +27,7 @@ export interface TradeEvidence {
   // Bis Migration 20260828130000 eine generierte Spalte (1:1 aus kind abgeleitet) — seit
   // Anti-Confluences (derselbe kind-Satz, aber je nach Klick-Button eine andere category, z.B. ein
   // gegenläufiger OB als Confirmation ODER Anti-Confluence) eine normale Spalte, vom Arm-Zustand in
-  // Dashboard.vue explizit gesetzt (siehe tradeIntake.js: insertConfirmation).
+  // Chart.vue explizit gesetzt (siehe tradeIntake.js: insertConfirmation).
   category: TradeEvidenceCategory;
   historicalOnly?: boolean;
   sourceContext?: {role: 'orderBlockEdgeSweep'; level: Record<string, unknown>; timeframe: string};

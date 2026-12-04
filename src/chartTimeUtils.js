@@ -151,7 +151,7 @@ export function tradesVisibleForCandles(trades, candles) {
   return trades.filter((t) => t.entryTime <= lastTime);
 }
 
-// PriceChart.vue: defineExpose().nextReplayTime — für den "+1 Kerze"-Button in Dashboard.vue.
+// PriceChart.vue: defineExpose().nextReplayTime — für den "+1 Kerze"-Button in Chart.vue.
 // `after == null` (noch kein Replay aktiv) liefert die älteste geladene Kerze, damit der Button
 // auch aus Live heraus sofort funktioniert.
 // Seit Chat 2026-07-19 (Bug-Report: Button tat einfach nichts) BEWUSST NICHT rein arithmetisch,

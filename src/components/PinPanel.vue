@@ -17,14 +17,14 @@ import {COPIED_FEEDBACK_MS} from '../priceChartConstants.js';
 
 // Pin-Kontext-Modal (Chat 2026-08-01) — "genau wie bei Metadaten" (Philip), daher derselbe
 // MetadataPanel.vue-Rahmen (Drag/Resize/Close) wie beim Debug-Metadaten-Panel. kind="trade_position"
-// wird gegen die in Dashboard.vue bereits geladenen `trades` gekreuzt (kein Zweit-Fetch nötig,
+// wird gegen die in Chart.vue bereits geladenen `trades` gekreuzt (kein Zweit-Fetch nötig,
 // siehe dort); kind="ob_zone" bringt seine Anzeige-Felder schon über den Eintrag selbst mit
-// (pinContext.js embedded ob_zones direkt in fetchPinContext, da es dafür in Dashboard.vue
+// (pinContext.js embedded ob_zones direkt in fetchPinContext, da es dafür in Chart.vue
 // keine bereits geladene reaktive Liste gibt wie bei trades).
 const props = defineProps({
   entries: { type: Array, required: true },
   trades: { type: Array, required: true },
-  // { entryId, message } | null (Chat 2026-08-18, siehe Dashboard.vue: onSelectPin) — kurzer
+  // { entryId, message } | null (Chat 2026-08-18, siehe Chart.vue: onSelectPin) — kurzer
   // Hinweis unter EINER Zeile, wenn ein Klick nicht zum Chart springen konnte, weil Instrument/
   // Timeframe gerade nicht passen (Philip-Entscheidung: kein automatischer Wechsel, siehe Task
   // "Pin-Kontext: Listen-Hover hebt Chart-Highlight hervor, Klick springt hin").
@@ -32,7 +32,7 @@ const props = defineProps({
   currentSymbol: { type: String, default: null },
 });
 // "hover" (Chat 2026-08-18): row.entry oder null bei mouseleave — treibt den Auswahl-Halo im Chart
-// (siehe Dashboard.vue: onPinHover/hoveredPin*-Props an PriceChart.vue). "select": Klick auf eine
+// (siehe Chart.vue: onPinHover/hoveredPin*-Props an PriceChart.vue). "select": Klick auf eine
 // Zeile (außerhalb von Notiz-Textarea/🗑-Button, siehe onEntryClick) — springt im Chart hin.
 const emit = defineEmits(["remove", "update-note", "update-type", "hover", "select"]);
 
@@ -293,7 +293,7 @@ function onEntryClick(event, entry) {
 }
 
 /* Hover/Klick (Chat 2026-08-18) — leichte Aufhellung, damit erkennbar ist, dass eine Zeile
-   interaktiv ist (treibt den Auswahl-Halo im Chart, siehe Dashboard.vue: onPinHover/onSelectPin). */
+   interaktiv ist (treibt den Auswahl-Halo im Chart, siehe Chart.vue: onPinHover/onSelectPin). */
 .pin-panel-entry:hover {
   background: #1c2030;
 }

@@ -21,13 +21,13 @@ const props = defineProps({
 // Klickrisiko" zurückgemeldet hat (siehe Memory feedback_trade_editing_ui.md).
 // "hover-trade" (Chat 2026-08-01, Philips Wunsch für bessere Live-Kommunikation mit Lana): beim
 // Hover einer Zeile soll die zugehörige trade_position im Chart hervorgehoben werden, ohne wie
-// "select" auch noch hinzuscrollen (siehe onHoverTrade in Dashboard.vue) — null bei mouseleave,
+// "select" auch noch hinzuscrollen (siehe onHoverTrade in Chart.vue) — null bei mouseleave,
 // damit die Hervorhebung wieder verschwindet.
-// "pin-context-menu" (Chat 2026-08-01): Rechtsklick auf eine Zeile öffnet direkt Dashboard.vue's
+// "pin-context-menu" (Chat 2026-08-01): Rechtsklick auf eine Zeile öffnet direkt Chart.vue's
 // Notiz-Popup (siehe dort: onPinContextMenu) — passiert serverseitig nichts hier, TradesTable.vue
 // kennt den Pin-Store nicht direkt. Gleicher Event-Name UND Payload-Shape
 // { candidates: [...], x, y } wie PriceChart.vue's Chart-Marker/OB-Zonen-Rechtsklick (siehe dort),
-// hier immer genau EIN Kandidat (eine Tabellenzeile ist nie mehrdeutig), damit Dashboard.vue EINEN
+// hier immer genau EIN Kandidat (eine Tabellenzeile ist nie mehrdeutig), damit Chart.vue EINEN
 // gemeinsamen Handler nutzen kann.
 const emit = defineEmits(["select", "edit-request", "hover-trade", "pin-context-menu", "isolate-request"]);
 

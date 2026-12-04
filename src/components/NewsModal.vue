@@ -19,7 +19,7 @@ const newTitle = ref("");
 const saving = ref(false);
 
 // <input type="datetime-local"> liefert "YYYY-MM-DDTHH:mm" in Browser-Lokalzeit — new Date(v)
-// parst das wieder als Lokalzeit (derselbe Roundtrip wie replayInputValue in Dashboard.vue), kein
+// parst das wieder als Lokalzeit (derselbe Roundtrip wie replayInputValue in Chart.vue), kein
 // eigenes Zeitzonen-Handling nötig, solange der Rechner auf Europe/Berlin steht.
 async function submit() {
   if (!newDateTime.value || !newTitle.value.trim()) return;

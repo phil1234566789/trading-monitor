@@ -24,7 +24,7 @@ export function dobCandleCache({ outDir, symbol, refresh, defaultStartSec, start
     await write(file, cache);
     return cache.rows;
   };
-  // Gleiche Ignore-Fenster wie markIgnored() im Dashboard.
+  // Gleiche Ignore-Fenster wie markIgnored() auf der Chart-Seite.
   const sessions = async () => {
     // v2: ältere Cache-Dateien haben kein highLowRelevant und würden die Session-Kante weiter still abschalten.
     const file = path.join(outDir, `sessions-v2-${symbol}.json`);

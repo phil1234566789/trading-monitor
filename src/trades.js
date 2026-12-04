@@ -14,7 +14,7 @@ export {computeTradeStats} from './tradeStats.js';
 // CLAUDE.md: Trade-Journal-Umbau).
 // Bringt eine per liquidity_level_id eingebettete liquidity_levels-Zeile (Task "1H-Struktur-Pivots
 // auf kanonische liquidity_levels-ID konsolidieren", 2026-08-24/25) in genau die Form, die
-// Dashboard.vue für pinnedLiquidityLevels/renderLiquidityLevels erwartet (dir als 1/-1 statt
+// Chart.vue für pinnedLiquidityLevels/renderLiquidityLevels erwartet (dir als 1/-1 statt
 // "high"/"low", Unix-Sekunden statt ISO) — so kann ein Target/eine Bestätigung/eine Invalidierung
 // mit liquidity_level_id im Chart über denselben nativen Pin-Highlight-Mechanismus gerendert werden
 // statt über einen eigenen Zeichenpfad (siehe PriceChart.vue: refreshTradeTargetLinksInternal).
@@ -53,7 +53,7 @@ export function toInvalidationItem(range) {
   if (!level && !zone && !chartObject) return null;
   // category/dealingRangeId gehören mit ins Item: der Chart leitet daraus Icon+Farbe ab
   // (priceChartConstants.js: CATEGORY_ICON) und der Zeilen-Hover findet darüber die Range, deren
-  // Invalidierung gerade hervorgehoben werden soll (Dashboard.vue: hoveredInvalidationRangeId).
+  // Invalidierung gerade hervorgehoben werden soll (Chart.vue: hoveredInvalidationRangeId).
   const common = { category: "invalidation", dealingRangeId: range.id, price: range.invalidation };
   if (chartObject) return { ...common, ...chartObjectItem(chartObject), price: range.invalidation };
   if (level) {
@@ -89,7 +89,7 @@ function groupBy(rows, key) {
 }
 
 // accountId (Chat 2026-07-30, Trading-Konten-Trennung): null/undefined = ungefiltert (z.B. bevor
-// die Konten geladen sind) — Dashboard.vue übergibt hier IMMER das gerade ausgewählte Konto, sonst
+// die Konten geladen sind) — Chart.vue übergibt hier IMMER das gerade ausgewählte Konto, sonst
 // würde die Trades-Liste versehentlich alle Konten mischen, sobald mehrere existieren.
 // ALL_ACCOUNTS_ID (Bug-Report Philip 2026-07-31: eine kontolose Lana-Idee war strukturell
 // unsichtbar, egal welches Konto gewählt war) ist eine EXPLIZITE "zeig alles"-Wahl im Switcher,

@@ -15,7 +15,7 @@ import { CHART_MODES, chartMode, chartHint } from "./chartModes.js";
 const newSha = useNewVersion();
 const loadNewVersion = () => window.location.assign(reloadUrl(window.location, newSha.value));
 const PAGES = [
-  { to: "/", label: "Dashboard", icon: "dashboard" },
+  { to: "/", label: "Chart", icon: "chart" },
   { to: "/protokoll", label: "Protokoll", icon: "protokoll" },
   { to: "/dob-statistik", label: "DOB-Statistik", icon: "dob-statistik" },
   { to: "/alarme", label: "Alarme", icon: "alarme" },
@@ -57,7 +57,7 @@ const statusText = computed(() => {
   return isFresh.value ? "Live" : "Verbindung tot";
 });
 // Was der nächste Chart-Klick tut: der Hinweis des laufenden Modus, überschrieben von einem
-// scharf gemachten Klick aus dem Dashboard (Target/Bestätigung/… an einem bestimmten Trade).
+// scharf gemachten Klick von der Chart-Seite (Target/Bestätigung/… an einem bestimmten Trade).
 const activeHint = computed(() => chartHint.value ?? CHART_MODES.find((m) => m.id === chartMode.value)?.hint ?? null);
 const lastUpdateText = computed(() =>
   pageStatus.value ? (pageStatus.value.updatedAt ? `Brokerstand: ${new Date(pageStatus.value.updatedAt).toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin'})}` : '') : statisticsView.value || lastSuccessAt.value == null ? "" : `Letztes Update: ${new Date(lastSuccessAt.value).toLocaleTimeString("de-DE")}`,
@@ -117,7 +117,7 @@ const lastUpdateText = computed(() =>
     <div class="app-body">
       <nav class="page-nav" aria-label="Seiten">
         <!-- exact-active-class statt active-class: "/" ist Praefix jeder Route, mit dem
-             normalen (nicht-exakten) active-Matching waere "Dashboard" immer aktiv. -->
+             normalen (nicht-exakten) active-Matching waere "Chart" immer aktiv. -->
         <RouterLink v-for="page in PAGES" :key="page.to" :to="page.to" exact-active-class="active" :aria-label="page.label">
           <Icon :name="page.icon" :size="18" />
           <!-- Eigener Tooltip statt title: der native erscheint erst nach rund einer Sekunde. -->

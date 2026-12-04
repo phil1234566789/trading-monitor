@@ -48,7 +48,7 @@ export async function fetchAlarmSettings() {
   if (error) throw error;
   const enabledByKey = new Map(data.map((row) => [row.key, row.enabled]));
   // Fail-open (fehlende Zeile = an) — konsistent mit dem Fallback im poi-watcher, damit
-  // Dashboard-Anzeige und tatsächliches Alarm-Verhalten nie auseinanderlaufen.
+  // Chart-Anzeige und tatsächliches Alarm-Verhalten nie auseinanderlaufen.
   return ALARM_TYPES.map((type) => ({ ...type, enabled: enabledByKey.get(type.key) ?? true }));
 }
 

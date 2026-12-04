@@ -97,7 +97,7 @@ function draw(){
  // Sichtbereich erst nach setData setzen, sonst wirft lightweight-charts 'Value is null'.
  if(fitPending){fitPending=false;chart.timeScale().setVisibleRange({from:steps.value.from-1800,to:steps.value.through});}
  overlayPrimitives.forEach(p=>series.detachPrimitive(p));overlayPrimitives=[];
- // Ein bestätigtes Paar bekommt die Dashboard-DOB-Boxen, vorher die normalen M5-OB-Boxen.
+ // Ein bestätigtes Paar bekommt die Chart-DOB-Boxen, vorher die normalen M5-OB-Boxen.
  const known=orderBlocks.filter(o=>o.orderBlock).map(o=>o.orderBlock);
  if(pair){renderPersistedZones(series,[],zonePrimitives,candles);overlayPrimitives=renderDoubleOrderBlocks(series,[pair],candles,at).map(i=>i.primitive);}
  else renderPersistedZones(series,known,zonePrimitives,candles);

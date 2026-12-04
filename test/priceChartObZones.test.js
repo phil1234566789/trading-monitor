@@ -60,7 +60,7 @@ describe("currentPriceEstimate", () => {
   });
 });
 
-// "Historische OBs"-Toggle (Dashboard-Toolbar) — invalidierte Zonen bleiben davon unabhängig
+// "Historische OBs"-Toggle (Chart-Toolbar) — invalidierte Zonen bleiben davon unabhängig
 // IMMER ausgeblendet (eigene, ältere Filterung, hier nicht Teil von filterHistorical selbst).
 describe("filterHistorical", () => {
   const zones = [

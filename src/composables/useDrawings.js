@@ -10,15 +10,15 @@ import {
 } from "../drawingsStore.js";
 
 // Modul-weiter Singleton (wie useStatusBar.js) — geteilt zwischen App.vue (Toggle-Button +
-// Import-Modal, global in der Status-Leiste) und Dashboard.vue/
+// Import-Modal, global in der Status-Leiste) und Chart.vue/
 // PriceChart.vue (rendert die Annotationen). Seit Chat 2026-07-28 in Supabase persistiert
 // (claude_annotations, siehe drawingsStore.js) statt nur In-Memory — vorher ging beim
 // erneuten Öffnen des Modals die zuletzt gepastete Zeichnung "verloren" (leeres Textfeld), und ein
 // neuer Paste ERSETZTE die vorherige Zeichnung komplett, statt über einen Chat-Verlauf hinweg
 // mehrere Zeichnungen desselben Tages zu akkumulieren.
 //
-// instrument/dateStr sind bewusst hier zentralisiert (nicht mehr separat in Dashboard.vue
-// berechnet) — dieselben Keys/Defaults wie Dashboard.vue (currentSymbol/replayTime/replayActive),
+// instrument/dateStr sind bewusst hier zentralisiert (nicht mehr separat in Chart.vue
+// berechnet) — dieselben Keys/Defaults wie Chart.vue (currentSymbol/replayTime/replayActive),
 // damit Store-Fetch, Rendering (annotationsDate-Prop) und die Anzeige im Modal garantiert
 // denselben Tag/Instrument meinen. "Der aktuelle Chart-Zeitpunkt, oder der Backtest-Tag, falls
 // Replay/Backtest aktiv ist" (Philip 2026-07-28) — exakt dieselbe Herleitung wie

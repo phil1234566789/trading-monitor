@@ -4,7 +4,7 @@ import Icon from './ui/Icon.vue';
 import MmtTargetEditor from './MmtTargetEditor.vue';
 import {executionPositionId,findOrderPosition} from '../milkyMetaTraderMonitoring.js';
 import {nearestTradeIdea,chartInstrument} from '../tradeIdeas.js';
-import {useDashboardMmt} from '../composables/useDashboardMmt.js';
+import {useChartMmt} from '../composables/useChartMmt.js';
 import MmtBatchEntrySearch from './MmtBatchEntrySearch.vue';
 import {mmtSearchFeedback} from '../mmtChartStatus.js';
 import ActionButton from './ui/ActionButton.vue';
@@ -14,7 +14,7 @@ import {collectMmtBrokerPositions,projectBrokerPositions} from '../mmtBrokerPosi
 import '../milkyMetaTrader.css';
 const props=defineProps({symbol:String,annotations:Array,lastCandleTime:Number,replay:Boolean,enabled:{type:Boolean,default:true}});
 const emit=defineEmits(['broker-positions']);
-const mmt=useDashboardMmt(toRef(props,'symbol'),()=>props.enabled);
+const mmt=useChartMmt(toRef(props,'symbol'),()=>props.enabled);
 const {api,status,orders,accounts,accountStatuses,activeId,account,snapshot,brokerQuote,activeOrders,entryTimeFor,error,key,now,refresh,cancel}=mmt;
 const nearest=computed(()=>nearestTradeIdea(props.annotations??[],props.lastCandleTime));
 const ambiguity=computed(()=>nearest.value.reason==='tie');

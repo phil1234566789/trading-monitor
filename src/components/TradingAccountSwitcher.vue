@@ -4,7 +4,7 @@ import Icon from "./ui/Icon.vue";
 import { accounts, selectedTradingAccountId, ALL_ACCOUNTS_ID } from "../tradingAccounts.js";
 
 // Konto-Umschalter im Trades-Panel (Chat 2026-07-30) — eigener, in sich geschlossener Klick-außen-
-// Handler statt Dashboard.vue's gemeinsamem closeMenusOutside/.toggle-group (das gehört zur Toolbar,
+// Handler statt Chart.vue's gemeinsamem closeMenusOutside/.toggle-group (das gehört zur Toolbar,
 // dieses Bauteil sitzt im Trades-Panel daneben und soll unabhängig davon öffnen/schließen).
 const open = ref(false);
 const wrapperRef = ref(null);

@@ -25,7 +25,7 @@ export function usePriceChartSessionsAndNews() {
     // gerade angezeigten Symbols rendern, nicht die anderer Instrumente.
     const symbolSessions = sessions.filter((s) => s.instrument === symbol);
     // Auf 4h/1D-Kerzen liegen mehrere Sessions in einer einzigen Kerze, die Bänder werden zu
-    // bedeutungslosem Gematsche — Dashboard.vue disabled den Toggle-Button dafür bereits
+    // bedeutungslosem Gematsche — Chart.vue disabled den Toggle-Button dafür bereits
     // (sessionsDisabled), hier zusätzlich gegen currentBar geprüft, analog zu refreshEmaInternal
     // (Chat 2026-07-31: "genauso wie bei EMA").
     const sessionsAllowedHere = currentBar !== "4h" && currentBar !== "1D";

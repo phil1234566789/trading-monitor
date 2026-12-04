@@ -7,7 +7,7 @@ import {useDealingRangeExecutions} from '../src/composables/useDealingRangeExecu
 let scope;
 afterEach(()=>{scope?.stop();vi.resetAllMocks();});
 const flush=async()=>{await Promise.resolve();await nextTick();};
-it('loads every account of the same DR, preserves loaded siblings when dashboard account filters differ, and orders by persistent ID',async()=>{
+it('loads every account of the same DR, preserves loaded siblings when chart page account filters differ, and orders by persistent ID',async()=>{
  const one={id:151,dealingRangeId:128,instrument:'XAUUSD',tradingAccountId:5};
  const two={...one,id:152,tradingAccountId:7,brokerPrivate:true};
  api.fetchTrades.mockResolvedValue([two,one]);const trade=ref(one),available=ref([one]);scope=effectScope();

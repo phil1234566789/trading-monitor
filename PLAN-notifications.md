@@ -93,7 +93,7 @@ Beobachtung (nicht 24/7 durchlaufend) ca. $15-35/Monat.
       API lässt sich nicht sinnvoll deklarativ abbilden) — inkl. sauberem Dispose bei
       Routenwechsel (`onUnmounted`: Timer clearen, `ResizeObserver` trennen, `chart.remove()`,
       Guards gegen "Object is disposed" bei noch laufenden Async-Loads). Neue Struktur:
-      `App.vue` (Status-Leiste+Nav), `views/Dashboard.vue`+`views/Protokoll.vue`,
+      `App.vue` (Status-Leiste+Nav), `views/Chart.vue`+`views/Protokoll.vue`,
       `components/PriceChart.vue`+`Gauge.vue`+`TradesTable.vue`+`TradeStats.vue`+
       `ProtokollTable.vue`, `composables/useStatusBar.js`+`usePolledFetch.js` (einzige zwei
       Composables — Candles/CVD/Gauges bewusst NICHT extrahiert, da Single-Consumer und eng
@@ -269,7 +269,7 @@ aufzulösen. `Deno.connectTls` brauchte (anders als ein simples Node-`tls.connec
 `minVersion:"TLSv1.2"` im Test mit ECONNRESET reagierte) keine Sonderbehandlung.
 
 **Dashboard:** Symbol-Switcher (BTC-USDT/GBPUSD) in der Toolbar, `PriceChart.vue` bekommt
-`symbol`-Prop, `Dashboard.vue` rendert es mit `:key="symbol"` (voller Remount statt
+`symbol`-Prop, `Chart.vue` rendert es mit `:key="symbol"` (voller Remount statt
 Laufzeit-Umschaltung — einfacher als dynamisches Umbauen von Chart-Panes). Für GBPUSD:
 keine CVD-Pane/-Gauges (nur für BTC/Binance-Futures sinnvoll), keine Trades/OB-Zonen (die
 Forex-OB-Erkennung läuft weiterhin nicht über diese Codebase, siehe TradingView-Webhook-Plan
@@ -527,7 +527,7 @@ Philip wollte stattdessen den zuletzt gebildeten 1D-Periode-4-Fraktal-Pivot als 
   eine dritte Kopie für die neue Function hätte die "DRY within a single runtime"-Regel verletzt.
 - Default-Einspeisung bleibt umschaltbar: MCP-Server (`compute1hStructureState`) nutzt den neuesten
   Pivot nur, wenn `structureConfig.fixedStartActive` GAR NICHT übergeben wird (nicht `false`),
-  Fallback aufs alte 21-Tage-Fenster ohne Pivot. Frontend (`Dashboard.vue`) füllt `rangesFixedStartTime`/
+  Fallback aufs alte 21-Tage-Fenster ohne Pivot. Frontend (`Chart.vue`) füllt `rangesFixedStartTime`/
   `-Active` einmalig automatisch vor, nur wenn Philip diesen Toggle in diesem Browser noch nie
   angefasst hat (roher `localStorage`-Check) — ein späteres manuelles Zurückschalten auf
   rollierenden Lookback bleibt danach dauerhaft unangetastet.

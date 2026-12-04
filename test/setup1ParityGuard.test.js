@@ -195,11 +195,11 @@ it('Chart-Hinweis "Struktur weicht vom Alarm ab" folgt derselben Konstante wie d
   expect(structureDeviatesFromAlarm({ ...SETUP1_STRUCTURE_SETTINGS })).toBe(false);
   for (const [key, value] of Object.entries({ rangesPeriod: 4, ranges2Period: 3, rangesStartMode: 'days', rangesLookbackHours: 100, ranges2LookbackHours: 100 }))
     expect(structureDeviatesFromAlarm({ ...SETUP1_STRUCTURE_SETTINGS, [key]: value }), key).toBe(true);
-  // Der Alarm rechnet mit genau diesen Perioden/dem Lookback (setup1H1Structure), keine zweite Kopie im Dashboard.
+  // Der Alarm rechnet mit genau diesen Perioden/dem Lookback (setup1H1Structure), keine zweite Kopie auf der Chart-Seite.
   expect([SETUP1_STRUCTURE_SETTINGS.rangesPeriod, SETUP1_STRUCTURE_SETTINGS.ranges2Period]).toEqual([SETUP1_H1_STRUCTURE.periodOuter, SETUP1_H1_STRUCTURE.periodInner]);
-  const dashboard = readFileSync(join(ROOT, 'src/views/Dashboard.vue'), 'utf8');
+  const chartView = readFileSync(join(ROOT, 'src/views/Chart.vue'), 'utf8');
   for (const key of Object.keys(SETUP1_STRUCTURE_SETTINGS))
-    expect(dashboard, key).toContain(`useLocalStorageRef("${key}", SETUP1_STRUCTURE_SETTINGS.${key})`);
+    expect(chartView, key).toContain(`useLocalStorageRef("${key}", SETUP1_STRUCTURE_SETTINGS.${key})`);
 });
 
 it('TS1.0 ist abgebaut: kein eigener Setup-1-Alarm, Setup-Listen zeigen nur LS-Reaktion-Urteile', () => {

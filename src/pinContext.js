@@ -2,7 +2,7 @@
 // 20260801130000_laniakea_context_ob_zones.sql): Dinge, die Philip per Rechtsklick (Trades-Tabelle/
 // Chart-Marker/OB-Zonen-Box) "an Lana übergeben" hat — schlanker Supabase-Wrapper wie
 // drawingsStore.js, kein localStorage-Sync nötig (das hier sind Live-Daten, keine
-// Einstellung). Reaktives Halten der Liste übernimmt der Aufrufer (Dashboard.vue) via
+// Einstellung). Reaktives Halten der Liste übernimmt der Aufrufer (Chart.vue) via
 // usePolledFetch, wie bei fetchTrades.
 //
 // Polymorph seit der zweiten bis sechsten Migration: kind = "trade_position" | "ob_zone" |
@@ -10,8 +10,8 @@
 // "rsi_divergence", genau eine der fünf *_id-Spalten (oder bei den beiden m5/rsi-Snapshot-Kinds die
 // jeweiligen Rohdaten-Spalten) ist gesetzt (DB-CHECK-Constraint erzwingt das). ob_zones/
 // trade_setups/trade_evidence/liquidity_levels werden hier direkt mit eingebettet (anders als
-// trade_position, das gegen Dashboard.vue's bereits geladene `trades` gekreuzt wird, siehe
-// PinPanel.vue) — es gibt sonst keine reaktive Liste dieser Arten in Dashboard.vue, ein Zweit-Fetch
+// trade_position, das gegen Chart.vue's bereits geladene `trades` gekreuzt wird, siehe
+// PinPanel.vue) — es gibt sonst keine reaktive Liste dieser Arten in Chart.vue, ein Zweit-Fetch
 // für die paar Anzeige-Felder ist hier einfacher als eine. Seit Task "Chart-Objekte: OBs auf
 // kanonische ob_zones-ID konsolidieren", Punkt 6 (Migration 20260823120000) läuft ein M5-OB-Pin
 // über dasselbe kind="ob_zone" wie 1H/4H (find-or-create in ob_zones beim Pinnen, siehe
@@ -462,7 +462,7 @@ export function obZoneEntryNaturalKey(obZone) {
 // Analog zu obZoneEntryNaturalKey, für ein 1H/4H-Liquiditäts-Level (row.liquidityLevel, echte DB-
 // Zeile) — dieselbe Formel wie liquidity.js: liquidityLevelNaturalKey, hier auf der Embed-Zeile
 // statt dem live erkannten Level. timeframe bewusst NICHT Teil des Strings (siehe dortiger
-// Kommentar) — Dashboard.vue filtert vorher per pinVisibleOnCurrentTf(e.liquidityLevel.timeframe),
+// Kommentar) — Chart.vue filtert vorher per pinVisibleOnCurrentTf(e.liquidityLevel.timeframe),
 // bevor diese Keys in die Menge gemischt werden, die an renderLiquidityLevels' pinKeys-Parameter geht.
 export function liquidityLevelEntryNaturalKey(liquidityLevel) {
   const pivotTimeUnixSec = Math.floor(new Date(liquidityLevel.pivotTime).getTime() / 1000);
@@ -471,7 +471,7 @@ export function liquidityLevelEntryNaturalKey(liquidityLevel) {
 
 // Analog zu liquidityLevelEntryNaturalKey, für ein Liquiditäts-Level auf einem Nicht-1h-Timeframe
 // (row.m5Liquidity, reiner Rohdaten-Snapshot, siehe addPinM5LiquidityEntry) — derselbe
-// timeframe-lose String-Schlüssel wie beim 1H-Fall, da Dashboard.vue schon vorher nach
+// timeframe-lose String-Schlüssel wie beim 1H-Fall, da Chart.vue schon vorher nach
 // e.m5Liquidity.timeframe === currentBar filtert (immer nur EIN Timeframe gleichzeitig sichtbar).
 export function m5LiquidityEntryNaturalKey(m5Liquidity) {
   const pivotTimeUnixSec = Math.floor(new Date(m5Liquidity.pivotTime).getTime() / 1000);

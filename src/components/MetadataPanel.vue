@@ -60,7 +60,7 @@ onMounted(() => {
     if (!entry) return;
     // NICHT entry.contentRect verwenden — das ist ohne Border, während die per :style gebundene
     // width/height (bei globalem box-sizing:border-box, siehe style.css) die Größe INKLUSIVE
-    // Border meint. Gleicher Bug wie bei tradesPanelHeight in Dashboard.vue (dort dokumentiert:
+    // Border meint. Gleicher Bug wie bei tradesPanelHeight in Chart.vue (dort dokumentiert:
     // contentRect zurückgeschrieben schrumpft die Größe bei jedem Observer-Tick, bis sie an
     // min-width/min-height clamped) — borderBoxSize ist die korrekte Alternative.
     const w = Math.round(entry.borderBoxSize?.[0]?.inlineSize ?? entry.target.getBoundingClientRect().width);

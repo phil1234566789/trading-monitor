@@ -5,14 +5,14 @@ import ToggleButton from "../components/ui/ToggleButton.vue";
 import { fetchAlarmLog } from "../alarmLog.js";
 import { usePolledFetch } from "../composables/usePolledFetch.js";
 
-// Gleiche Instrument-Liste wie im Dashboard-Symbol-Switcher.
+// Gleiche Instrument-Liste wie im Symbol-Switcher der Chart-Seite.
 const SYMBOLS = ["GBPUSD", "EURUSD", "XAUUSD"];
 const POLL_MS = 15_000;
 
 const currentSymbol = ref("GBPUSD");
 const { data: rows, refresh } = usePolledFetch(() => fetchAlarmLog(currentSymbol.value), { intervalMs: POLL_MS });
 // Symbolwechsel soll sofort die neuen Daten laden, statt bis zu POLL_MS lang das alte
-// Instrument anzuzeigen (gleiches Muster wie Dashboard.vue).
+// Instrument anzuzeigen (gleiches Muster wie Chart.vue).
 watch(currentSymbol, refresh);
 </script>
 

@@ -38,7 +38,7 @@ try {
     const { startUtcMs, endUtcMs } = berlinDayRangeUtcMs(FIXTURE_DAY), [from, to] = [startUtcMs / 1000, endUtcMs / 1000];
     const pick = rows => rows.filter(c => c.time >= from && c.time < to).map(({ time, open, high, low, close, volume }) => ({ time, open, high, low, close, volume }));
     const fixture = { schemaVersion: 1, instrument: SYMBOL,
-      provenance: { source: 'native FXCM Bid via forex_candles (fetchInitialCandles, wie Dashboard)', query: { from, to, bounds: 'from inclusive, to exclusive' } },
+      provenance: { source: 'native FXCM Bid via forex_candles (fetchInitialCandles, wie die Chart-Seite)', query: { from, to, bounds: 'from inclusive, to exclusive' } },
       timeSemantics: { timezone: 'Europe/Berlin', candleTimestamp: 'bar open in epoch seconds' },
       candles: { m1: pick(m1All), m5: pick(m5All) } };
     const file = path.join(root, 'test', 'fixtures', 'dob-native', `${FIXTURE_DAY}.json`);
@@ -81,7 +81,7 @@ try {
     + (execSync('git status --porcelain', { cwd: root }).toString().trim() ? '-dirty' : '');
   const report = { version: BASE_VERSION, git: gitHash, symbol: SYMBOL, from: START_DAY, dataEnd, dataEndBerlin: berlinDateStrFor(dataEnd),
     methodology: [
-      'Kerzen: native forex_candles über fetchInitialCandles wie das Dashboard, gecacht in .debug/dob-setup; Session-Ignore wie markIgnored.',
+      'Kerzen: native forex_candles über fetchInitialCandles wie die Chart-Seite, gecacht in .debug/dob-setup; Session-Ignore wie markIgnored.',
       'Raster: jeder M5-Schluss ab Start, Eingabe = dobLiveWindowInput (Live-Fenster seit letztem Marktschluss + 1 h Vorlauf) wie der spätere Watcher.',
       'Setups: checkDobTradeSetup mit recognizedAt ab Start, letzte Sichtung je ID; Ausgang je Entry neu bis Datenende über alle M1.',
       'Gegenprobe: je Sessionende Live-Fenster gegen 3 Tage Eingabe (wideWindowMismatches).',

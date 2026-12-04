@@ -38,8 +38,8 @@ function onNotesBlur(account, event) {
     <h2 class="konten-title">Konten</h2>
     <p class="konten-hint">
       Trennung zwischen Demo-/Test- und echten Trading-Konten (Chat 2026-07-30) — jeder Trade kann optional
-      einem Konto zugeordnet werden (Bearbeiten-Modal), die Trades-Liste zeigt immer nur das aktuell im
-      Dashboard ausgewählte Konto.
+      einem Konto zugeordnet werden (Bearbeiten-Modal), die Trades-Liste zeigt immer nur das aktuell auf der
+      Chart-Seite ausgewählte Konto.
     </p>
 
     <div class="konten-add-row">

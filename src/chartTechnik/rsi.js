@@ -252,7 +252,7 @@ export function detectRsiDivergence(candles, period = DEFAULT_DIVERGENCE_FRACTAL
   return result;
 }
 
-export const DEFAULT_DIVERGENCE_HISTORY_COUNT = 5; // je Richtung, wie tradeSetupHistoryCount in Dashboard.vue
+export const DEFAULT_DIVERGENCE_HISTORY_COUNT = 5; // je Richtung, wie tradeSetupHistoryCount in Chart.vue
 
 // Läuft chronologisch durch alle Swings und merkt sich den jeweils "regierenden" Extrempunkt
 // (den bisher höchsten Swing-Hoch bzw. tiefsten Swing-Tief seit dem letzten Ereignis) — ein

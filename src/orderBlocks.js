@@ -307,7 +307,7 @@ export function obZoneNaturalKey(timeframe, dir, startTime) {
 // Timeframe erkannt wurden als dem gerade angezeigten Chart. pinKeys (Chat 2026-08-01,
 // optional): Set von obZoneNaturalKey-Strings, die dauerhaft hervorgehoben werden sollen.
 // hoveredKey (Chat 2026-08-18, optional): EIN obZoneNaturalKey-String, der zusätzlich per
-// Auswahl-Rahmen hervorgehoben wird (PinPanel.vue-Zeilen-Hover, siehe Dashboard.vue:
+// Auswahl-Rahmen hervorgehoben wird (PinPanel.vue-Zeilen-Hover, siehe Chart.vue:
 // hoveredPinObZoneKey).
 // style: optionale Zusatz-Optionen je Primitive, Objekt oder Funktion der Zone (Soll-Zonen der Lib-Dokumentation).
 export function renderPersistedZones(series, zones, existingPrimitives, candles, pinKeys, hoveredKey, style = null) {

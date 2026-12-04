@@ -189,7 +189,7 @@ export function registerTradeTools(server: McpServer) {
         "einer einzelnen trade_position ('GO für diesen Entry', level='position', id=trade_position_id) " +
         "hinzu. Bei level='range' OHNE id: instrument mitgeben — bootstrapped automatisch (bereits " +
         "offene Range fürs Instrument wiederverwenden, sonst neu anlegen), genau wie im Chart ein " +
-        "einzelner Klick auf die erste Bestätigung selbst schon eine Range mit anlegt (Dashboard.vue: " +
+        "einzelner Klick auf die erste Bestätigung selbst schon eine Range mit anlegt (Chart.vue: " +
         "tscBootstrapArmed) — Philip sieht dort auch keinen separaten 'Range anlegen'-Schritt, dieses " +
         "Tool muss also ebenfalls keinen brauchen (Bug-Report Philip 2026-08-30). Die Richtung der " +
         "NEU angelegten Range kommt dabei aus DIESER Bestätigung: bei kind='ob' aus obDirection, bei " +

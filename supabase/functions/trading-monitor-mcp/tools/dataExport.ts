@@ -62,7 +62,7 @@ export const M5_BAR_SECONDS = 300;
 // (dessen STRUCTURE_LOOKBACK_HOURS bleibt bei 7 Tagen) — ein zu kurzes Fenster ließ mehrstufig
 // verschachtelte Trends (siehe marketStructureAnalysis.rules.md, "beliebige Verschachtelungstiefe")
 // beim Laniakea-Backtest gar nicht erst entstehen, weil der Ursprung der äußersten Ebene oft schon
-// außerhalb von 7 Tagen liegt. Philips TATSÄCHLICH im Dashboard eingestellte Werte (falls
+// außerhalb von 7 Tagen liegt. Philips TATSÄCHLICH auf der Chart-Seite eingestellte Werte (falls
 // abweichend, z.B. "fixer Start") leben nur in seinem Browser-localStorage (siehe CLAUDE.md-Notiz)
 // — dafür nimmt get_data_export optionale structureConfig-Parameter entgegen, die L bei Bedarf von
 // Philip erfragen kann, statt sie zu erraten.

@@ -144,13 +144,13 @@ const props = defineProps({
   // dauerhaften pinObZoneKeys/pinTradeSetupIds/…-Highlight EIN kurzzeitig hervorgehobenes Objekt,
   // damit Philip einer langen Pin-Liste die einzelnen Chart-Highlights zuordnen kann. Analog zu
   // hoveredTradeId, aber EIN Prop pro Pin-Art; kind='trade_position' läuft bewusst über das
-  // bestehende hoveredTradeId statt eines eigenen Props (siehe Dashboard.vue: onPinHover).
+  // bestehende hoveredTradeId statt eines eigenen Props (siehe Chart.vue: onPinHover).
   hoveredPinObZoneKey: { type: String, default: null },
   hoveredPinTradeSetupId: { type: [String, Number], default: null },
   hoveredPinTradeConfirmationId: { type: [String, Number], default: null },
   // Analog zu hoveredPinTradeConfirmationId, aber für Targets (trade_targets.id) — kein Pin-Panel-
   // Ursprung (Pin kennt keinen eigenen "trade_target"-kind), nur TSC-/TradeEditModal-Zeilen-Hover
-  // (Chat 2026-08-30, siehe Dashboard.vue: hoveredTradeTargetId).
+  // (Chat 2026-08-30, siehe Chart.vue: hoveredTradeTargetId).
   hoveredTradeTargetId: { type: [String, Number], default: null },
   hoveredPinLiquidityLevelKey: { type: String, default: null },
   hoveredPinRsiDivergenceKey: { type: String, default: null },
@@ -160,16 +160,16 @@ const props = defineProps({
   // trotzdem ein Chart-Objekt zum Anheften (siehe mergePinnedZones/-Levels in refreshPoiZonesInternal/
   // refreshLiquidityInternal/refreshTradeSetupLinksInternal/refreshRsiDivergenceInternal).
   // touched===null (nur M5-ob_zones-Zeilen/m5_liquidity_level, reiner Snapshot ohne Live-Status,
-  // siehe Dashboard.vue: pinnedObZones-Kommentar) wird anhand der geladenen Kerzen self-geheilt.
+  // siehe Chart.vue: pinnedObZones-Kommentar) wird anhand der geladenen Kerzen self-geheilt.
   pinnedObZones: { type: Array, default: () => [] },
   // Task "Chart-Objekte: OBs auf kanonische ob_zones-ID konsolidieren", Punkt 7 — die von
-  // poi-watcher persistierten 1H/4H-Zonen (src/obZones.js: fetchObZones, in Dashboard.vue gepollt),
+  // poi-watcher persistierten 1H/4H-Zonen (src/obZones.js: fetchObZones, in Chart.vue gepollt),
   // ungefiltert über alle Instrumente, siehe filterDbObZones/collectObsZones unten für die
   // Instrument-/Replay-Filterung. Ersetzt dort den bisherigen Live-Recompute, der auf ein fest
   // begrenztes Kerzenfenster begrenzt war und ältere Zonen strukturell nie fand.
   dbObZones: { type: Array, default: () => [] },
   // Task "Chart zeichnet die persistierten Trade-Setups" — die von poi-watcher persistierten
-  // trade_setups (src/tradeSetups.js: fetchTradeSetups, in Dashboard.vue je Instrument + Replay-
+  // trade_setups (src/tradeSetups.js: fetchTradeSetups, in Chart.vue je Instrument + Replay-
   // Stand gepollt), gemischt mit der Live-Erkennung statt sie zu ersetzen (siehe
   // computeTradeSetups). Grund: Alarm und Chart laufen auf zwei getrennt portierten Kopien, nichts
   // prüft sie gegeneinander — so zeigt der Chart per Konstruktion, was alarmiert hat.
@@ -193,7 +193,7 @@ const props = defineProps({
   pinTradeConfirmationIds: { type: Set, default: () => new Set() },
   // Pin-Kontext für Liquiditäts-Level (Chat 2026-08-17) — Set von liquidityLevelNaturalKey-Strings
   // (siehe liquidity.js), analog zu pinObZoneKeys. Deckt kind='liquidity_level' (1H, echte DB-
-  // Zeile) UND kind='m5_liquidity_level' (Nicht-1h-Snapshot) ab — Dashboard.vue mischt beide je
+  // Zeile) UND kind='m5_liquidity_level' (Nicht-1h-Snapshot) ab — Chart.vue mischt beide je
   // nach aktuellem Timeframe in dieselbe Menge, da hier immer nur EIN Timeframe sichtbar ist.
   pinLiquidityLevelKeys: { type: Set, default: () => new Set() },
   // Journal-Rollen je LQ-Natural-Key: auch M5-Level brauchen ohne Debug ein erkennbares Symbol.
@@ -232,12 +232,12 @@ const props = defineProps({
   showHistoricalObs: { type: Boolean, default: false },
   showLiquidity: { type: Boolean, default: true },
   // Die von poi-watcher persistierten HTF-Level (1H+4H, siehe src/liquidityLevels.js:
-  // fetchLiquidityLevelsHtf, in Dashboard.vue gepollt), unabhängig vom Chart-Timeframe. Seit
+  // fetchLiquidityLevelsHtf, in Chart.vue gepollt), unabhängig vom Chart-Timeframe. Seit
   // 2026-08-23 Teil von showLiquidity statt eigenem Toggle (kein zusätzlicher Klick nötig, siehe
   // computeHtfLiquidityLevels/refreshLiquidityInternal).
   dbLiquidityLevelsHtf: { type: Array, default: () => [] },
   // 1D-Periode-4-Struktur-Pivots (Task "Market-Structure-Startpunkt: 1D-Periode-4-Pivots", siehe
-  // src/dailyPivots.js: fetchDailyStructurePivots, in Dashboard.vue gepollt) — immer sichtbar
+  // src/dailyPivots.js: fetchDailyStructurePivots, in Chart.vue gepollt) — immer sichtbar
   // (kein eigener Toggle), über alle Timeframes hinweg, siehe usePriceChartDailyPivots.js.
   dbDailyPivots: { type: Array, default: () => [] },
   showPivotSweeps: { type: Boolean, default: false },
@@ -320,7 +320,7 @@ const props = defineProps({
   showNews: { type: Boolean, default: false },
   // Sessions-Indikator (Chat 2026-07-22) — Sichtbarkeit der Hintergrundbänder; die Session-Liste
   // selbst kommt nicht als Prop, sondern direkt aus dem sessions.js-Store (siehe deep watch unten,
-  // analog zu chartColors: der Store ist die Quelle der Wahrheit, nicht Dashboard.vue).
+  // analog zu chartColors: der Store ist die Quelle der Wahrheit, nicht Chart.vue).
   showSessions: { type: Boolean, default: true },
   // Replay-Modus (siehe Chat 2026-07-19): unix Sekunden, ab denen alles nach "Zeit X" ausgeblendet
   // wird — null = live (kein Clipping). Zum visuellen Prüfen des Ranges-Algos, ohne Zukunft zu
@@ -328,7 +328,7 @@ const props = defineProps({
   replayUntil: { type: Number, default: null },
   // Trade-Setup-Cockpit (siehe Chat 2026-07-19: "wir wollen jetzt step by step alles
   // zusammenstöpseln") — bündelt H1-Range-Analyse + M5-Trade-Setups. Die Karte selbst
-  // (TradeSetupCockpit.vue) lebt seit Chat 2026-08-28 in Dashboard.vue als eigene Sidebar-Spalte,
+  // (TradeSetupCockpit.vue) lebt seit Chat 2026-08-28 in Chart.vue als eigene Sidebar-Spalte,
   // nicht mehr hier im Chart-Overlay (Philip: "übersichtlicher, wenn der TSC nicht mehr über dem
   // Chart liegt") — dieser Toggle steuert seitdem nur noch die TSC-Range-Zeichnung AUF dem
   // Candlestick-Chart selbst (siehe renderTradeSetupsInternal weiter unten).
@@ -337,7 +337,7 @@ const props = defineProps({
   // von dem was ich in TradingView sehe hier schreiben muss") — Toolbar-Unterpunkt bei "Debug".
   showDebugMetadata: { type: Boolean, default: false },
   // Zeichnungen (siehe annotations.js) — Liste geparster Annotationen +
-  // der Berlin-Kalendertag, gegen den ihre "HH:mm"-Zeitangaben aufgelöst werden (Dashboard.vue
+  // der Berlin-Kalendertag, gegen den ihre "HH:mm"-Zeitangaben aufgelöst werden (Chart.vue
   // leitet das aus dem Replay-Zeitpunkt ab).
   annotations: { type: Array, default: () => [] },
   annotationsDate: { type: String, default: null },
@@ -355,9 +355,9 @@ const props = defineProps({
   journalTpSelection: {type:Object,default:null},
   // Ziel-Modus (Chat 2026-07-27: "einem Trade ein Target hinzufügen ... die Linien klickbar
   // machen") — nur innerhalb von tradeModeActive relevant, schaltet den Klick-Handler von
-  // "Trade-Setup-OB anklicken" auf "Pivot/OB als Target anklicken" um (siehe Dashboard.vue: targetAddTrade).
+  // "Trade-Setup-OB anklicken" auf "Pivot/OB als Target anklicken" um (siehe Chart.vue: targetAddTrade).
   targetModeActive: { type: Boolean, default: false },
-  // Bestätigungs-Modus (Chat 2026-07-30, siehe Dashboard.vue: confirmationAddTrade) — Teilmenge
+  // Bestätigungs-Modus (Chat 2026-07-30, siehe Chart.vue: confirmationAddTrade) — Teilmenge
   // von targetModeActive (beide setzen tradeModeActive). Nimmt ein komplettes Setup (LS+OB,
   // siehe findClickedSetup) oder eine RSI-Divergenz als GO-Bestätigung an.
   confirmationModeActive: { type: Boolean, default: false },
@@ -378,7 +378,7 @@ const props = defineProps({
   // confluenceModeActive, die jeweils nur eine Hälfte des Kind-Satzes zulassen.
   antiConfluenceModeActive: { type: Boolean, default: false },
   // TSC-Dealing-Range (Chat 2026-08-26, TSC-Neuaufbau) — null solange die TSC noch keine Range
-  // angelegt hat. Seit Chat 2026-08-28 (TSC-Karte zog in eine eigene Dashboard.vue-Sidebar-Spalte
+  // angelegt hat. Seit Chat 2026-08-28 (TSC-Karte zog in eine eigene Chart.vue-Sidebar-Spalte
   // um, siehe TradeSetupCockpit.vue) nur noch für die Range-Zeichnung AUF dem Candlestick-Chart
   // selbst gebraucht (renderTradeSetupsInternal) und für TargetPickerModal (direction), nicht mehr
   // für die Karte.
@@ -431,7 +431,7 @@ const { refreshSessions, refreshNewsMarkers } = usePriceChartSessionsAndNews();
 const priceChartRsi = usePriceChartRsi();
 const priceChartStructure2 = usePriceChartStructure2();
 // TSC-Zustandsberechnung (siehe usePriceChartCockpit.js, Phase 6c) — die TSC-Karte selbst liest
-// das seit Chat 2026-08-28 (Umzug in eine eigene Dashboard.vue-Sidebar-Spalte) nicht mehr, cockpitState
+// das seit Chat 2026-08-28 (Umzug in eine eigene Chart.vue-Sidebar-Spalte) nicht mehr, cockpitState
 // bleibt aber Quelle fürs Debug-Metadaten-Panel (cockpitMetadata unten) — deshalb weiterhin berechnet.
 const { cockpitMetadata, refreshCockpit } = usePriceChartCockpit();
 // Zeichnungen-Zeichnung (siehe usePriceChartDrawings.js, Phase 6d).
@@ -509,7 +509,7 @@ const {
 const { create: createDailyPivots, dispose: disposeDailyPivots, refresh: refreshDailyPivots } = usePriceChartDailyPivots();
 
 const chartContainerRef = ref(null);
-// Chart-Höhe (siehe Dashboard.vue: tradesPanelHeight, dieselbe Begründung) — useTabScopedRef statt
+// Chart-Höhe (siehe Chart.vue: tradesPanelHeight, dieselbe Begründung) — useTabScopedRef statt
 // useLocalStorageRef: pro Tab verstellbar, ein frischer Tab startet beim zuletzt benutzten Wert.
 // Ein einziger Key (nicht pro Symbol) — Philip will EINE konsistente Höhe unabhängig vom Symbol-Tab.
 const chartWrapperHeight = useTabScopedRef("chartWrapperHeight", 675);
@@ -904,7 +904,7 @@ function obZoneCtx() {
 // Bestätigungen blieben unsichtbar, weil "Trades" ausgeschaltet war — Philip: "Trades > Trades
 // hab ich deaktiviert, weil das ja die Zeichnungen von der Trade-Liste sind"; Folge-Korrektur:
 // "toggle für die TSC Visualisierungen sollte Trades > TSC sein") — showTradeSetupCockpit ist
-// exakt dieser Menüpunkt (Dashboard.vue: "Trades"-Dropdown, Button "TSC").
+// exakt dieser Menüpunkt (Chart.vue: "Trades"-Dropdown, Button "TSC").
 function tradeLikeEntriesForCandles(candles) {
   const trades = tradesVisible(props.showTradeSetups, props.showTrades) ? tradesVisibleForCandles(props.trades, candles) : [];
   const tsc = props.showTradeSetupCockpit && props.tscRange ? [props.tscRange] : [];
@@ -975,7 +975,7 @@ function refreshTradeTargetLinksInternal() {
       }
       // Ein Pivot-Target mit liquidity_level_id (Task "1H-Struktur-Pivots auf kanonische
       // liquidity_levels-ID konsolidieren", 2026-08-24/25) wird NICHT mehr hier eigenständig
-      // gezeichnet — dasselbe Level läuft bereits über renderLiquidityLevels (Dashboard.vue:
+      // gezeichnet — dasselbe Level läuft bereits über renderLiquidityLevels (Chart.vue:
       // pinnedLiquidityLevels/pinLiquidityLevelKeys hängen es dort mit Pin-Halo ein), Philip:
       // "soll einfach das LQ-Chartobjekt selbst sein, nur gehighlighted" statt einer eigenen,
       // abweichenden Linie. Alt-Targets ohne liquidity_level_id (vor der Migration) fallen
@@ -1062,9 +1062,9 @@ function refreshTradeConfirmationLinksInternal() {
       // Zeichenpfade unten (Divergenz-Konnektor/OB-Box/generische Linie) wiederverwendet, statt wie
       // vorher nur im OB-Zweig. Quelle ist props.hoveredPinTradeConfirmationId, das seit demselben
       // Task NEBEN dem bisherigen PinPanel-Hover auch TSC-/Modal-Zeilen-Hover einschließt (siehe
-      // Dashboard.vue).
+      // Chart.vue).
       // Der Pivot-Fall braucht keinen eigenen Halo (er highlightet über das native LQ-Level, siehe
-      // Dashboard.vue: hoveredPinLiquidityLevelKey).
+      // Chart.vue: hoveredPinLiquidityLevelKey).
       const isSelectedPin = isTradeConfirmationSelected(confirmation);
       // RSI-Divergenz-Bestätigungen als echter Zwei-Bein-Konnektor (dieselbe DivergenceLinePrimitive
       // wie die live erkannten Divergenzen, siehe refreshRsiDivergenceInternal) statt nur einer
@@ -1264,7 +1264,7 @@ const targetPickerHoveredLiquidityKey = ref(null);
 const targetPickerHoveredObKey = ref(null);
 // Wohin eine Picker-Auswahl geschrieben wird (Chat 2026-08-30, TradeEditModal.vue bekam dieselben
 // Lupe-Buttons wie die TSC) — range-Parameter statt hart props.tscRange, isTsc steuert nur noch,
-// ob Dashboard.vue nach dem Insert refreshTscRange() oder refreshTrades() aufruft.
+// ob Chart.vue nach dem Insert refreshTscRange() oder refreshTrades() aufruft.
 const targetPickerRangeContext = ref(null);
 function openTargetPicker(range = props.tscRange, isTsc = true) {
   if (!range) return;
@@ -1743,7 +1743,7 @@ function findClickedChartObject(point) {
 // direction (Chat 2026-08-26, TSC-Bootstrap: "als erstes kommt der LQ-Sweep, vielleicht bildet
 // sich eine OB danach" — Philip-Korrektur, ein Sweep ist der eigentliche erste Trigger, nicht der
 // OB) — Sweep eines Tiefs (dir=-1) impliziert bullische Reversal-Erwartung (Long), Sweep eines
-// Hochs (dir=1) bärische (Short); nur für Dashboard.vue: tscBootstrapArmed gebraucht.
+// Hochs (dir=1) bärische (Short); nur für Chart.vue: tscBootstrapArmed gebraucht.
 //
 // levelDirection/instrument/timeframe (Chat 2026-08-27, Bug-Report Philip: eine TSC-Sweep-
 // Bestätigung zeichnete eine zweite, dickere Linie statt das bestehende LQ-Chartobjekt zu
@@ -2160,7 +2160,7 @@ onMounted(() => {
       return;
     }
     // Ziel-Modus (Chat 2026-07-27/28): Klick auf ein Pivot (Linie) oder eine OB-Zone (Box) -> ans
-    // Dashboard durchreichen, das den Preis als Target zum gerade "scharfen" Trade hinzufügt.
+    // Chart-Seite durchreichen, das den Preis als Target zum gerade "scharfen" Trade hinzufügt.
     // Eigener Modus statt einfach zusätzlich zum Setup-Klick zu testen, damit ein Klick nie
     // mehrdeutig ist (Setup-OB-Box vs. Ziel-Pivot/-OB könnten sich sonst überlappen).
     if (props.targetModeActive) {
@@ -2196,7 +2196,7 @@ onMounted(() => {
       const target = findClickedChartObject(param.point) ?? findClickedTarget(param);
       if (target) emit("select-target", target);
     }
-    // Ein Trade-Modus OHNE scharfe Aktion gibt es nicht mehr (Dashboard.vue: armChartClick setzt
+    // Ein Trade-Modus OHNE scharfe Aktion gibt es nicht mehr (Chart.vue: armChartClick setzt
     // beides zusammen), deshalb auch kein Zweig mehr dahinter — der frühere "OB-Box anklicken ->
     // Trade-übernehmen-Dialog" ist am 23.09.2026 entfallen, alles läuft über die TSC.
   });
@@ -2407,7 +2407,7 @@ watch(() => props.pinnedTradeSetups, refreshTradeSetupLinksInternal);
 watch(() => props.pinnedRsiDivergences, refreshRsiDivergenceInternal);
 watch(() => props.annotations, refreshDrawingsInternal);
 // M5/1H/4H unabhängig an-/ausschaltbar (Chat 2026-07-30) — siehe collectObsZones. Seit Punkt 7 der
-// ob_zones-Konsolidierung (2026-08-22) kommen 1H/4H per DB-Read (dbObZones-Prop, in Dashboard.vue
+// ob_zones-Konsolidierung (2026-08-22) kommen 1H/4H per DB-Read (dbObZones-Prop, in Chart.vue
 // gepollt), brauchen also keine eigene Poll-Pipeline/Kerzen-Abhängigkeit mehr — nur M5 läuft weiter
 // live auf tradeSetupM5Candles, das ohnehin immer geladen ist. Alle drei Toggles daher einheitlich
 // nur ein Neuzeichnen.
@@ -2560,7 +2560,7 @@ watch(() => props.showTradeSetupCockpit, () => {
   // ForCandles) — dieser Watcher rief bisher nur refreshCockpitInternal() (die alte Callout-Karte)
   // auf, nicht die eigentlichen Ziel-/Bestätigungs-/Marker-Zeichenpfade, die jetzt an
   // showTradeSetupCockpit hängen. Die native Pivot-/Sweep-Hervorhebung (pinnedLiquidityLevels)
-  // brauchte das nicht extra, weil sie über einen reaktiven Dashboard.vue-computed läuft.
+  // brauchte das nicht extra, weil sie über einen reaktiven Chart.vue-computed läuft.
   refreshTradeMarkersInternal();
   refreshTradeTargetLinksInternal();
   refreshTradeConfirmationLinksInternal();
@@ -2603,7 +2603,7 @@ watch(() => props.replayUntil, (until, previous) => {
     refreshChart({ structure: false });
   }, REPLAY_FETCH_DEBOUNCE_MS);
 });
-// StyleModal (Dashboard.vue) schreibt direkt in den chartColors-Singleton — Serien-OPTIONEN
+// StyleModal (Chart.vue) schreibt direkt in den chartColors-Singleton — Serien-OPTIONEN
 // (Candles/EMA) werden von refreshChart() nicht angefasst (das setzt nur setData), deshalb
 // hier explizit; alle Primitive-basierten Farben (Liquidität/OB/Ranges/Trade-Setups/
 // Trade-Marker) lesen chartColors ohnehin live bei jedem Render-Aufruf, ein refreshChart() reicht
@@ -2680,7 +2680,7 @@ defineExpose({
     ]);
     return results.every(Boolean);
   },
-  // Für die TSC-Karte in Dashboard.vue (Chat 2026-08-29) — Dashboard.vue liest das reaktiv über
+  // Für die TSC-Karte in Chart.vue (Chat 2026-08-29) — Chart.vue liest das reaktiv über
   // einen eigenen computed (priceChartRef.value?.trendChain), analog zum bereits etablierten
   // Muster, refs über defineExpose auf den public instance zu legen statt einen eigenen Emit-Zyklus
   // für reine Zustands-Weiterreichung zu bauen.
@@ -2719,7 +2719,7 @@ defineExpose({
 
   // Für den Klick auf eine Zeile in TradesTable.vue (Chat 2026-07-27: TSC-Fokus soll auch für
   // einen Trade aus der Liste funktionieren, nicht nur für einen frisch im Trade-Modus
-  // angeklickten Live-Setup) — Dashboard.vue reicht hier ein bereits ins m5Setup-Format gebrachtes
+  // angeklickten Live-Setup) — Chart.vue reicht hier ein bereits ins m5Setup-Format gebrachtes
   // Objekt rein (siehe tradeIntake.js/shapeTradeSetupRow), computeCockpitState liest beide Quellen
   // identisch.
   focusTradeSetup(setup) {
@@ -2732,10 +2732,10 @@ defineExpose({
   },
 
   // Seit Chat 2026-08-28: der 🔎-Target-Vorschläge-Button sitzt in der TSC-Karte, die jetzt in
-  // Dashboard.vue als eigene Sidebar-Spalte lebt (siehe TradeSetupCockpit.vue) — die eigentliche
+  // Chart.vue als eigene Sidebar-Spalte lebt (siehe TradeSetupCockpit.vue) — die eigentliche
   // Picker-Logik (Kandidaten sammeln, Chart-Hover-Highlight) bleibt hier, weil sie tief an
   // chart-internen Funktionen hängt (clipReplay, currentPriceEstimate, getCurrentLiquidityLevels,
-  // refreshLiquidityInternal/refreshPoiZonesInternal fürs Hover). Dashboard.vue ruft das nur noch
+  // refreshLiquidityInternal/refreshPoiZonesInternal fürs Hover). Chart.vue ruft das nur noch
   // per Ref auf, statt es über den jetzt entfallenen tsc-*-Event-Relay zu bekommen.
   openTargetPicker,
   openAntiConfluencePicker,
@@ -2890,7 +2890,7 @@ defineExpose({
 
 .chart-wrapper {
   position: relative;
-  /* Vorher flex:1;min-height:0 — teilte sich die Höhe mit .trades-panel (Dashboard.vue) innerhalb
+  /* Vorher flex:1;min-height:0 — teilte sich die Höhe mit .trades-panel (Chart.vue) innerhalb
      einer exakt Viewport-hohen (100vh), nie scrollenden Seite (App.vue): je mehr Platz das
      Trades-Panel brauchte, desto weniger blieb für den Chart übrig (Bug-Report Philip 2026-07-30,
      "je mehr Trades in der Liste, desto kleiner wird der Chart"). Zwischenstand war eine feste

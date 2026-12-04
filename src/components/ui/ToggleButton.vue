@@ -3,7 +3,7 @@
 // kommt weiterhin als durchgereichte class="active" vom Aufrufer — so bleibt :class="{ active: … }"
 // an den ~50 Fundstellen unverändert.
 // variant trägt nur die Geometrie (Padding/Schriftgröße/Ausrichtung), das Farbschema ist für alle
-// Varianten dasselbe; ohne diese Varianten stünde dieselbe Optik wieder viermal in Dashboard.vue.
+// Varianten dasselbe; ohne diese Varianten stünde dieselbe Optik wieder viermal in Chart.vue.
 defineProps({
   // plain = Toolbar, menu = Dropdown-Eintrag, caret = ▾-Anhängsel, bordered = Kopfleiste
   variant: { type: String, default: "plain" },

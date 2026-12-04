@@ -350,7 +350,7 @@ export function formatLiquidityLevelLabel(lvl, { bonus, nowSec, formatPrice, inc
 // zusätzliches HTF-Level eingeblendet wurde, nicht vom tatsächlichen Timeframe) richtet sich der
 // Style-Key jetzt nach `lvl.timeframe` selbst: bei den persistierten HTF-Leveln (computeHtfLiquidityLevels)
 // schon '1H'/'4H', bei live erkannten (refreshLiquidityInternal: highs/lows) und bei gepinnten
-// Leveln (Dashboard.vue: pinnedLiquidityLevels) der jeweils aktuelle Chart-Timeframe zum
+// Leveln (Chart.vue: pinnedLiquidityLevels) der jeweils aktuelle Chart-Timeframe zum
 // Pin-/Erkennungs-Zeitpunkt (z.B. "1h"/"5m"/"15m") — Groß-/Kleinschreibung ist dabei uneinheitlich
 // zwischen DB-Werten ('1H') und currentBar-Werten ('1h'), deshalb hier per .toUpperCase()
 // vereinheitlicht statt an zwei Stellen verschieden zu schreiben. Alles außer exakt 1H/4H (also
@@ -417,7 +417,7 @@ function levelOptions(lvl, { debugPrices, formatPrice, nowSec, inPinContext, isS
 // Timeframe bewusst NICHT Teil des Strings (anders als obZoneNaturalKey/orderBlocks.js) — diese
 // Funktion baut den Schlüssel nur für die Level des GERADE angezeigten Chart-Timeframes (siehe
 // renderLiquidityLevels-Aufrufer in PriceChart.vue: es existiert immer nur eine currentBar-Menge
-// gleichzeitig), Dashboard.vue filtert schon vorher nach Timeframe/kind (liquidity_level=1H vs.
+// gleichzeitig), Chart.vue filtert schon vorher nach Timeframe/kind (liquidity_level=1H vs.
 // m5_liquidity_level=aktueller Nicht-1h-Timeframe), bevor beide Kind-Arten in DIESELBE Pin-Keys-
 // Menge gemischt werden — pinContext.js: liquidityLevelEntryNaturalKey/m5LiquidityEntryNaturalKey
 // bauen denselben String aus der DB-Zeile/dem Rohdaten-Snapshot.
@@ -427,11 +427,11 @@ export function liquidityLevelNaturalKey(dir, pivotTime) {
 
 // Zeichnet die übergebenen Level neu (komplettes Ersetzen der bisherigen Primitives) —
 // analog zu renderPersistedZones in orderBlocks.js. `debugPrices`/`formatPrice` steuern das
-// Preis-Label am Pivot-Ursprung (Debug-Toggle im Dashboard) — ohne `formatPrice` bleibt es aus.
+// Preis-Label am Pivot-Ursprung (Debug-Toggle auf der Chart-Seite) — ohne `formatPrice` bleibt es aus.
 // `pinKeys` (Chat 2026-08-17, analog zu renderPersistedZones' pinKeys-Parameter): Set von
 // liquidityLevelNaturalKey-Strings, die dauerhaft hervorgehoben werden sollen. `hoveredKey`
 // (Chat 2026-08-18, optional): EIN liquidityLevelNaturalKey-String, der zusätzlich per
-// Auswahl-Halo hervorgehoben wird (PinPanel.vue-Zeilen-Hover, siehe Dashboard.vue:
+// Auswahl-Halo hervorgehoben wird (PinPanel.vue-Zeilen-Hover, siehe Chart.vue:
 // hoveredPinLiquidityLevelKey).
 // `journalCategories` erhält alle Rollen je Natural Key, statt verknüpfte Level doppelt zu zeichnen.
 // `invalidationKeys` (Philip 22.09.2026, analog dazu): die Level, die die Invalidierung einer

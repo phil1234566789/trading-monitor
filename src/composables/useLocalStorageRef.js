@@ -3,13 +3,13 @@ import { effectScope, ref, watch } from "vue";
 const STORAGE_PREFIX = "trading-monitor:";
 // Cache je Key (Chat 2026-07-28) — ohne den erzeugte jeder Aufrufer eine EIGENE, unabhängige ref-
 // Instanz auf demselben localStorage-Key: solange nur EIN Ort einen Key liest (die meisten
-// Dashboard-Toggles), unsichtbar, aber sobald zwei Stellen denselben Key lesen (z.B. currentSymbol
-// in Dashboard.vue UND useDrawings.js), sah die zweite Stelle Änderungen der ersten nie —
+// Chart-Toggles), unsichtbar, aber sobald zwei Stellen denselben Key lesen (z.B. currentSymbol
+// in Chart.vue UND useDrawings.js), sah die zweite Stelle Änderungen der ersten nie —
 // kein Storage-Event-Listener, nur Write-Through. Jetzt EINE geteilte reaktive ref pro Key,
 // unabhängig davon, wie oft/wo useLocalStorageRef(key, ...) aufgerufen wird.
 const cache = new Map();
 
-// Persistiert einen ref-Wert in localStorage (JSON-serialisiert) — für die Dashboard-Toggles
+// Persistiert einen ref-Wert in localStorage (JSON-serialisiert) — für die Chart-Toggles
 // (Historische OBs, Liquidität, Trendanalyse, ...), die ihren Zustand über Reloads hinweg
 // behalten sollen, statt bei jedem Neuladen auf die Default-Werte zurückzuspringen.
 // legacyKey: alter Name eines umbenannten Toggles; sein Wert wird einmal übernommen, damit die Einstellung bleibt.

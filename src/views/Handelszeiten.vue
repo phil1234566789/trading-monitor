@@ -9,7 +9,7 @@ const INSTRUMENTS = ["GBPUSD", "EURUSD", "XAUUSD"];
   <div class="handelszeiten-wrapper">
     <h2 class="handelszeiten-title">Handelszeiten</h2>
     <p class="handelszeiten-hint">
-      Referenz-Zeiten je Instrument (Europe/Berlin, wie überall sonst im Dashboard) — "Handelsfenster" ist,
+      Referenz-Zeiten je Instrument (Europe/Berlin, wie überall sonst in der App) — "Handelsfenster" ist,
       wann ein Trade eröffnet werden darf, "Alarmfenster" steuert, wann der poi-watcher (XAUUSD: der dob-watcher) dafür tatsächlich
       Telegram-Nachrichten verschickt (bewusst oft breiter, für Vorbereitungszeit). Vorsicht-/Sperr-Zeitfenster
       innerhalb eines Handelsfensters (z.B. MMM-Session) werden als Chart-Session mit "Gefahr"-Flag gepflegt,

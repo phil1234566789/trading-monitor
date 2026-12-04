@@ -3,7 +3,7 @@
 //
 // TSC-"Zeiger-Callouts" (Zeichnungen als schwebende Chips mit Zeiger-Linie, verankert an der
 // TSC-Karten-Position) sind seit Chat 2026-08-28 wieder raus — die TSC-Karte zog aus einem
-// Chart-Overlay in eine eigene Sidebar-Spalte (siehe Dashboard.vue) um, "knapp über der Karte
+// Chart-Overlay in eine eigene Sidebar-Spalte (siehe Chart.vue) um, "knapp über der Karte
 // andocken" ergab dort keinen sinnvollen Anker mehr. Philip explizit: Callouts einfach weglassen
 // statt einen neuen festen Anker zu bauen. Annotationen mit `pointer: true` (siehe
 // annotations.js: validateAnnotationList) verhalten sich seitdem wie jede andere Notiz auch

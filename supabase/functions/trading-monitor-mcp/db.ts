@@ -847,7 +847,7 @@ export async function updateDealingRange(id: number, fields: UpdateDealingRangeA
 // Port von src/tradeIntake.js: createDealingRange, fürs TSC-über-MCP-Bedienen (Philip: "jetzt
 // bereite bitte alles so vor, dass Lana ... den TSC bedienen kann"). direction kommt NICHT von
 // einem erkannten Setup, sondern von der ersten OB-Bestätigung, siehe addTradeConfirmation unten
-// (obDirection-Zweig) — analog zum Frontend-Flow (Dashboard.vue: onSelectTarget,
+// (obDirection-Zweig) — analog zum Frontend-Flow (Chart.vue: onSelectTarget,
 // tscBootstrapArmed-Zweig).
 export async function createDealingRange(instrument: string, direction: "long" | "short") {
   const { data, error } = await supabase.from("dealing_ranges").insert({ instrument, direction }).select("*").single();
@@ -1083,7 +1083,7 @@ export interface AddTradeConfirmationArgs {
 // Fehlte bisher komplett auf MCP-Seite (Bug-Report Philip 2026-08-07, siehe Migration
 // 20260807120000_backfill_range_confirmations_27_28.sql): create_trade/add_trade_position setzen
 // zwar tradeSetupId auf die dealing_range, legen aber anders als der Frontend-Chart-Klick-Weg
-// (src/views/Dashboard.vue: onSelectSetupConfirmations/tradeIntake.js: insertConfirmation) nie
+// (src/views/Chart.vue: onSelectSetupConfirmations/tradeIntake.js: insertConfirmation) nie
 // die zugehörige trade_evidence-Zeile an — ein per MCP eingepflegter, setup-verlinkter Trade
 // zeigte darum nie eine Bestätigung im Edit-Modal. Gleiche Zweigleisigkeit wie im Frontend: level
 // entscheidet, ob dealing_range_id (GO für die Idee) oder trade_position_id (GO für diesen Entry)
@@ -1204,7 +1204,7 @@ export function chartObjectArgs(chartObject: any): Partial<AddTradeConfirmationA
   };
 }
 
-// Port derselben Richtungs-Herleitung wie Dashboard.vue: onSelectTarget/onSelectSetupConfirmations
+// Port derselben Richtungs-Herleitung wie Chart.vue: onSelectTarget/onSelectSetupConfirmations
 // (tscBootstrapArmed) — Sweep eines Tiefs (direction='low') = Long-Erwartung, eines Hochs
 // (direction='high') = Short; bei kind='ob' ist obDirection bereits die Long/Short-Richtung selbst.
 function deriveBootstrapDirection(args: { kind?: string; obDirection?: string; direction?: string }): "long" | "short" {
@@ -1245,7 +1245,7 @@ export async function addTradeConfirmation(rawArgs: AddTradeConfirmationArgs) {
   // Bug-Report Philip 2026-08-30: Lana konnte level='range' keine Confirmation hinzufügen, weil
   // noch keine dealing_range existierte, und musste dafür bisher SELBST vorher create_dealing_range
   // aufrufen — ein Extra-Schritt, den Philip im Chart nie sieht (dort legt ein einziger Klick auf
-  // die erste Bestätigung die Range automatisch mit an, siehe Dashboard.vue: tscBootstrapArmed).
+  // die erste Bestätigung die Range automatisch mit an, siehe Chart.vue: tscBootstrapArmed).
   // Bootstrap hier repliziert exakt dasselbe Verhalten server-seitig: kein id, aber instrument
   // gegeben -> bereits offene Range wiederverwenden (fetchActiveTscRangeId) oder bei Bedarf neu
   // anlegen, mit der Richtung aus der ERSTEN Bestätigung selbst (Sweep-Richtung bei kind='pivot',

@@ -3,7 +3,7 @@ import {createRenderer,h,ref,nextTick} from 'vue';
 const fixture=vi.hoisted(()=>({api:vi.fn(),key:'private-key'}));
 vi.mock('../src/milkyMetaTraderClient.js',()=>({createMilkyMetaTraderClient:()=>fixture.api}));
 vi.mock('../src/milkyMetaTraderKey.js',()=>({readMilkyMetaTraderKey:()=>fixture.key}));
-import {useDashboardMmt} from '../src/composables/useDashboardMmt.js';
+import {useChartMmt} from '../src/composables/useChartMmt.js';
 import {mmtChartVisibility} from '../src/mmtChartStatus.js';
 const renderer=createRenderer({createElement:()=>({children:[]}),createText:()=>({}),createComment:()=>({}),setText:()=>{},setElementText:()=>{},patchProp:()=>{},insert:(n,p)=>p.children.push(n),remove:()=>{},parentNode:()=>null,nextSibling:()=>null});
 const accounts=[{id:'a',name:'Normal',login:1,server:'s'},{id:'b',name:'Sicher',login:2,server:'s'},{id:'archive',login:3,server:'s',archived:true}];
@@ -11,7 +11,7 @@ const position=ticket=>({ticket,symbol:'XAUUSD.gbe',type:1,opened_at_sec:100});
 const state=(login,positions=[])=>({online:true,active_account_id:'a',orders:[],bridge:{heartbeat_at:new Date().toISOString(),snapshot:{account_login:login,account_server:'s',positions}}});
 let app,mmt,doc,listeners,enabled;
 const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();await nextTick();};
-function mount(){enabled=ref(true);app=renderer.createApp({setup(){mmt=useDashboardMmt(ref('XAUUSD'),()=>enabled.value);return()=>h('div');}});app.mount({children:[]});}
+function mount(){enabled=ref(true);app=renderer.createApp({setup(){mmt=useChartMmt(ref('XAUUSD'),()=>enabled.value);return()=>h('div');}});app.mount({children:[]});}
 beforeEach(()=>{
  vi.useFakeTimers();fixture.key='private-key';listeners={};doc={visibilityState:'visible',addEventListener:vi.fn((event,fn)=>{listeners[event]=fn;}),removeEventListener:vi.fn()};vi.stubGlobal('document',doc);
  fixture.api.mockReset().mockImplementation(async(action,fields)=>{

@@ -7,7 +7,7 @@ import {addCandleCoverage,candleCoverageAt} from './candleCacheCoverage.js';
 // cTrader zu holen. Nur der potenziell neue/noch offene Teil wird frisch geholt, der Rest kommt
 // aus dem Cache (siehe fetchCandlesCached) — funktioniert sowohl im Live-Modus (Delta seit dem
 // letzten Fetch) als auch im Replay-Modus (fixer Zeitpunkt in der Vergangenheit, oft komplett aus
-// dem Cache bedienbar, siehe unten — Default-Zustand der App ist Replay AN, siehe Dashboard.vue).
+// dem Cache bedienbar, siehe unten — Default-Zustand der App ist Replay AN, siehe Chart.vue).
 // Bewusst KEIN Ablauf/keine Obergrenze für echte Historie (siehe Chat: "keine Obergrenze bauen") —
 // nur ein Sanity-Cap gegen einen Bug (z.B. eine Merge-Schleife, die nie terminiert), der den Cache
 // unbegrenzt volllaufen lassen würde.
@@ -257,7 +257,7 @@ export function cachedCandlesUpTo(cached, completeUpTo, effectiveEndSec, targetC
 // - Replay (toMs gesetzt) UND wir haben schon einmal erfolgreich bis mindestens diesen Zeitpunkt
 //   gefetcht (completeUpTo, siehe cachedCandlesUpTo) UND haben genug Tiefe -> KEIN Fetch, komplett
 //   aus dem Cache (der häufigste Fall beim TF-Wechsel während eines Replays, siehe Chat:
-//   "TF-Wechsel ist sehr laggy" — Replay ist der App-Default, siehe Dashboard.vue: replayActive
+//   "TF-Wechsel ist sehr laggy" — Replay ist der App-Default, siehe Chart.vue: replayActive
 //   Default true).
 // - Live (toMs null) UND schon was gecacht -> nur der Teil seit der letzten gecachten Kerze wird
 //   frisch geholt (Delta), Rest aus dem Cache. completeUpTo bleibt hier bewusst unangetastet (siehe

@@ -18,13 +18,13 @@ import IconButton from "./ui/IconButton.vue";
 // CrudListSection.vue wie dort. Seit 2026-08-28 zusätzlich Zusatzargumente (Confluence) und
 // Anti-Confluences als eigene Sektionen, getrennt von Bestätigungen (Confirmation) — alle drei
 // teilen dieselbe range.confirmations-Liste, nur nach category gefiltert (siehe computed unten).
-// `range` kommt von Dashboard.vue (tscRange, siehe dort) und ist null, solange noch keine Dealing
+// `range` kommt von Chart.vue (tscRange, siehe dort) und ist null, solange noch keine Dealing
 // Range über die TSC angelegt wurde. Deren Richtung entscheidet die ERSTE Bestätigung (meist ein
 // Sweep, optional ein OB — Philip: "als erstes kommt der LQ-Sweep, vielleicht bildet sich eine OB
-// danach, aber nur vielleicht", siehe Dashboard.vue: tscBootstrapArmed) — bis dahin gibt's hier
+// danach, aber nur vielleicht", siehe Chart.vue: tscBootstrapArmed) — bis dahin gibt's hier
 // keine Long/Short-Einfärbung und Targets/Zusatzargumente/Anti-Confluences bleiben gesperrt.
 //
-// Lebt seit Chat 2026-08-28 als eigene Sidebar-Spalte in Dashboard.vue (vorher ein Chart-Overlay
+// Lebt seit Chat 2026-08-28 als eigene Sidebar-Spalte in Chart.vue (vorher ein Chart-Overlay
 // INNERHALB von PriceChart.vue) — die Komponente selbst ist jetzt IMMER gerendert, kein `state`-
 // Prop/v-if-Gate mehr (das kam vorher aus PriceChart-internem cockpitState, nur um "TSC gerade
 // sichtbar" zu entscheiden — Philip: "kannst du den TSC immer sichtbar lassen, der Toggle soll nur
@@ -38,14 +38,14 @@ const props = defineProps({
   loadError: { type: String, default: "" },
   saving: { type: Boolean, default: false },
   // Trend-Kette aus dem 1h-Structure-Algo (Chat 2026-08-29, Philip: "der Trend soll rein") — kommt
-  // reaktiv von PriceChart.vue über Dashboard.vue's trendChain-computed, siehe computeTrendChain
+  // reaktiv von PriceChart.vue über Chart.vue's trendChain-computed, siehe computeTrendChain
   // in tradeSetupCockpit.ts für die volle Begründung (KEINE echte 4H/1H/M5-Mehrfach-Timeframe-
   // Berechnung, nur die rekursive Verschachtelungstiefe desselben 1H-States).
   trendChain: { type: Array, default: () => [] },
   // { trend, reaction } der M5-Struktur (PriceChart.vue defineExpose m5Trend), null solange nicht berechnet.
   m5Trend: { type: Object, default: null },
   // Welche Sektion gerade den nächsten Chart-Klick scharf hat ("confirmation"/"confluence"/
-  // "antiConfluence"/"target"/"invalidation", sonst null) — Dashboard.vue leitet das aus seinen
+  // "antiConfluence"/"target"/"invalidation", sonst null) — Chart.vue leitet das aus seinen
   // Arm-Zuständen ab (armedTscSection), hier nur noch das Highlight am Add-Button.
   armedSection: { type: String, default: null },
 });
@@ -66,7 +66,7 @@ const emit = defineEmits([
   "open-target-picker",
   "open-anti-confluence-picker",
   // Hover über eine Bestätigungs-/Zusatzargument-/Anti-Confluence- ODER Target-Zeile (Chat
-  // 2026-08-30) — highlightet das zugehörige Chart-Objekt, siehe Dashboard.vue. Zwei separate
+  // 2026-08-30) — highlightet das zugehörige Chart-Objekt, siehe Chart.vue. Zwei separate
   // Events statt eines gemeinsamen, weil trade_evidence.id und trade_targets.id unabhängige
   // Id-Räume sind (Kollisionsgefahr bei einem gemeinsamen "hover-item"-Event).
   "hover-evidence",
@@ -154,7 +154,7 @@ const trendAlignmentInfo = computed(() => (direction.value && trendAlignment.val
 const rangeOb = computed(() => goConfirmations.value.find((c) => c.kind === "ob" && c.rangeLow != null && c.rangeHigh != null) ?? null);
 const riskPips = computed(() => (rangeOb.value ? toPips(rangeOb.value.rangeHigh - rangeOb.value.rangeLow, props.instrument) : 0));
 // Sweep-Alter der Range = das der ERSTEN Sweep-Bestätigung (die, mit der die Idee angefangen hat,
-// siehe Dashboard.vue: tscBootstrapArmed) — dieselbe Einstufung wie ihr eigenes Zeilen-Label,
+// siehe Chart.vue: tscBootstrapArmed) — dieselbe Einstufung wie ihr eigenes Zeilen-Label,
 // nicht neu gerechnet (tradeEvidence.ts: evidenceAgeTier).
 const sweepTier = computed(() => {
   const sweep = goConfirmations.value.find((c) => c.kind === "pivot");
@@ -185,7 +185,7 @@ const accentStyle = computed(() => {
         <span v-if="direction" class="tsc-direction" :class="direction">{{ direction === "short" ? "Short" : "Long" }}</span>
         <!-- Reset (Chat 2026-08-27, Philip: "icon reicht, brauch den Text nicht, außer als
              Hover-Hint ... rechts neben dem Short-Label") — verwirft die ganze Idee (Range +
-             Bestätigungen + Targets), nicht nur die Anzeige, siehe Dashboard.vue: onTscReset. -->
+             Bestätigungen + Targets), nicht nur die Anzeige, siehe Chart.vue: onTscReset. -->
         <button :disabled="saving" v-if="range || fromJournal" class="tsc-reset-icon-btn" :title="fromJournal ? 'Journal-Ansicht schließen' : 'Zurücksetzen'" :aria-label="fromJournal ? 'Journal-Ansicht schließen' : 'Zurücksetzen'" @click="emit('reset')"><Icon :name="fromJournal ? 'close' : 'reset'" /></button>
       </div>
     </div>
@@ -365,7 +365,7 @@ const accentStyle = computed(() => {
 /* Bis Chat 2026-08-28 ein position:absolute-Overlay über dem Chart (siehe Git-Historie vor diesem
    Commit für den früheren rechts/vertikal-zentrierten Overlay-Stil) — Philip: "übersichtlicher,
    wenn der TSC nicht mehr über dem Chart liegt", jetzt eine eigene, statische Spalte rechts neben
-   dem Chart (siehe Dashboard.vue: .chart-tsc-row/.chart-tsc-row-tsc). Feste Breite statt der
+   dem Chart (siehe Chart.vue: .chart-tsc-row/.chart-tsc-row-tsc). Feste Breite statt der
    früheren max-width (Philip: "Chart-Breite soll sich nicht ändern" — eine feste Spaltenbreite
    erfüllt das automatisch, kein Reflow nötig). overflow-y: auto + Höhe von der Flex-Row geerbt
    (align-items: stretch, Default), damit eine lange Anti-Confluences/Zusatzargumente-Liste selbst

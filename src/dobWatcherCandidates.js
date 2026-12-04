@@ -5,7 +5,7 @@ import {dobBlockKey,dobBlockStatsText} from './dobBlockStats.js';
 import {poiMaxDistanceAtr} from './dobHtfObPoi.js';
 import {dobLsReactionLabel} from './dobPoiLabel.js';
 
-// Heutige DOB-Kandidaten eines Watcher-Laufs für das DOB-Watcher-Panel (Dashboard): der Watcher schreibt sie je Instrument nach
+// Heutige DOB-Kandidaten eines Watcher-Laufs für das DOB-Watcher-Panel (Chart-Seite): der Watcher schreibt sie je Instrument nach
 // dob_watcher_state.candidates, die Seite zeigt sie nur an. Frühe OB1-Phasen bleiben draußen (Philip), unklar zählt als „läuft“.
 // Status: retest (Retest + wartet auf Entry), entry (frischer Entry), running, win, loss, blocked (Konfig-Sperre), dropped.
 export const DOB_ENTRY_FRESH_SECONDS=15*60;

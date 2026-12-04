@@ -14,7 +14,7 @@
 // Ohne diesen Guard zeigte der Chart dort Zahlen, die für das Instrument nie gerechnet wurden.
 const QUOTEN_INSTRUMENT = "GBPUSD";
 
-// Einordnung für JEDE Anzeige dieser Zahlen (Chart-Toggle in Dashboard.vue, TSC-Block) — steht
+// Einordnung für JEDE Anzeige dieser Zahlen (Chart-Toggle in Chart.vue, TSC-Block) — steht
 // hier neben den Tabellen, damit sie beim nächsten Messlauf mit ihnen zusammen nachgezogen wird:
 // getrennt gehalten war sie genau das schon einmal nicht (der Chart-Tooltip nannte noch 915 Ranges
 // aus Jan-Sep 2026, als die Tabellen längst auf 3179 aus 2025+2026 standen).

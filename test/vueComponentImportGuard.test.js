@@ -5,7 +5,7 @@ import { expect, it } from 'vitest';
 
 // Vue meckert nicht, wenn ein PascalCase-Tag im Template zu keinem Import passt — es rendert
 // stillschweigend ein unbekanntes HTML-Element. Kein Build-Fehler, kein Test-Fehler, nur eine
-// Seite ohne jedes Styling (23.09.: <ToggleButton> in Dashboard.vue ohne Import = komplette
+// Seite ohne jedes Styling (23.09.: <ToggleButton> in Chart.vue ohne Import = komplette
 // Toolbar unformatiert, erst im Browser aufgefallen).
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 

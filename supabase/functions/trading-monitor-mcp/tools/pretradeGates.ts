@@ -31,7 +31,7 @@ export async function buildPretradeGates({ instrument, nowSec }: PretradeGatesAr
     getNewsEvents(new Date((effectiveNowSec - NEWS_FETCH_WINDOW_SEC) * 1000).toISOString(), new Date((effectiveNowSec + NEWS_FETCH_WINDOW_SEC) * 1000).toISOString()),
     getNewsEvents(new Date(startUtcMs).toISOString(), new Date(endUtcMs).toISOString()),
   ]);
-  if (!schedule) throw new Error(`Keine trading_schedules-Zeile für ${instrument} — siehe Handelszeiten-Seite im Dashboard.`);
+  if (!schedule) throw new Error(`Keine trading_schedules-Zeile für ${instrument} — siehe Handelszeiten-Seite der App.`);
 
   const newsInputs: NewsEventInput[] = windowEvents.map((e) => ({
     eventTimeSec: Math.floor(new Date(e.event_time as string).getTime() / 1000),

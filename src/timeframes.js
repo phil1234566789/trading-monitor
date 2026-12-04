@@ -18,7 +18,7 @@ export function barSecondsFor(label) {
 }
 
 // Case-insensitive Variante von BAR_SECONDS: ob_zones/liquidity_levels' eigene `timeframe`-Spalte
-// nutzt Grossbuchstaben ("1H"/"4H"/"5M"), Dashboard.vue's currentBar/m5_liquidity_level-Snapshots
+// nutzt Grossbuchstaben ("1H"/"4H"/"5M"), Chart.vue's currentBar/m5_liquidity_level-Snapshots
 // dagegen die TIMEFRAMES-Label-Schreibweise ("1h"/"4h"/"5m") — für den Pin-Kaskaden-Vergleich
 // (Bug 2026-08-21: gepinnte 1h/4h-Objekte sollen auf jedem feineren/gleichen Timeframe sichtbar
 // bleiben, nicht umgekehrt) beide Varianten gegen dieselbe Sekundenzahl auflösen.

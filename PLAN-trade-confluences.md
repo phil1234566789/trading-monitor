@@ -24,7 +24,7 @@ festgehalten.
 - [x] `trade_confirmations`-Tabelle (Pivot/Sweep oder OB, sonst wie `trade_targets` aufgebaut:
       price/source_time/touched_time)
 - [x] Klick-Mechanismus wiederverwenden (`findClickedTarget` in PriceChart.vue ist schon generisch
-      für Pivot-Linie ODER OB-Zone) — dritter Arm-Zustand in Dashboard.vue neben Link/Target
+      für Pivot-Linie ODER OB-Zone) — dritter Arm-Zustand in Chart.vue neben Link/Target
 - [x] Chart-Zeichnung (eigene Farbe, analog zu `tradeTarget`)
 - [x] TradeEditModal.vue: Abschnitt "Bestätigungen" (Liste + hinzufügen/entfernen)
 - [ ] **Später:** automatischer Übertrag statt manueller Nachpflege (Chat 2026-07-28: "ich mach

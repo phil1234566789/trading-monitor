@@ -167,7 +167,7 @@ export function dobDataAsOf(m1Candles,evaluatedAt,maxLag=180){
 }
 
 // Kerzen vor dem Schluss, die ein M5-OB/M1-FVG direkt nach dem Reopen als Vorgänger braucht: ohne sie fehlten
-// über 2026 13 Setups, die das Dashboard-Fenster zeigt. ponytail: fest 1 h, mehr nur, falls die Gegenprobe wieder abweicht.
+// über 2026 13 Setups, die das Chart-Fenster zeigt. ponytail: fest 1 h, mehr nur, falls die Gegenprobe wieder abweicht.
 const LIVE_LOOKBACK_BARS={m5:12,m1:60};
 const fromIndex=(rows,isLive)=>{const i=rows.findIndex(isLive);return i<0?rows.length:i;};
 

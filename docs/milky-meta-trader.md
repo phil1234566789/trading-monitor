@@ -1,7 +1,7 @@
 # Milky Meta Trader (MMT)
 
 MMT ergänzt den trading-monitor um private Brokerkonten und asynchrone MT5-Entry-Aufträge.
-Dashboard/Chart → private Supabase-Queue → ausgehender Python-Worker → MT5.
+Chart-Seite → private Supabase-Queue → ausgehender Python-Worker → MT5.
 Chat und MCP sind für diesen Ausführungsweg nicht erforderlich. Bei mehreren gewählten eigenen
 Konten entstehen getrennte Aufträge mit eigenen Risikobudgets und unabhängigem Ausführungsstatus.
 Die bisherigen Journal-Konten bleiben getrennt: deren öffentliche Anon-Rechte sind für
@@ -158,7 +158,7 @@ Timeouts und abgelaufene Suchen bleiben sichtbar. Pro Konto wird unabhängig rü
 ein Teilerfolg darf einen Fehler des anderen Kontos nicht verdecken. Replay oder eine geänderte
 Idee während der Vorprüfung verhindern das anschließende Enqueue.
 
-Die Dashboard-Sidebar zeigt Suchen und Positionen aller Konten und Assets mit gemeinsamer
+Die Chart-Sidebar zeigt Suchen und Positionen aller Konten und Assets mit gemeinsamer
 Konten-/Snapshot-Identitätsprüfung. Die alten TP-Verwaltungsformulare entfallen dort; unsichtbare
 Editorcontroller erhalten die Chartbedienung. Fehler beim initialen Planladen bleiben als
 kompakte Konto-/Positionsmeldung sichtbar. Broker- und Risikoguards werden nicht umgangen.
@@ -295,9 +295,9 @@ setzt den Cursor anhand der tatsaechlich gelesenen letzten ID fort und erst bei 
 Seite zurueck. Dadurch werden auch aeltere nicht abgeschlossene Abgleiche nachgefuehrt.
 
 
-## Dashboard und Tagesstopp
+## Chart-Seite und Tagesstopp
 
-**Trades → MMT** blendet die kompakte Card rechts vom vorhandenen Dashboard-Chart ein,
+**Trades → MMT** blendet die kompakte Card rechts vom vorhandenen Chart ein,
 oberhalb des TSC. Long-/Short-Ideen verwenden den Zeichnungsspeicher und bestehende Chartprimitiven.
 Der gezeichnete Entry ist ausschließlich ein Anker; er wird nie als Ausführungspreis/Trigger
 an MMT übergeben. Richtung und SL stammen aus der zeitlich nächsten sichtbaren Idee zur letzten

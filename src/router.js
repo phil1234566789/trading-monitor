@@ -6,7 +6,7 @@ import {installRouteRecovery} from './routeRecovery.js';
 export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
-    { path: "/", name: "dashboard", component: () => import("./views/Dashboard.vue") },
+    { path: "/", name: "chart", component: () => import("./views/Chart.vue") },
     { path: "/protokoll", name: "protokoll", component: () => import("./views/Protokoll.vue") },
     { path: "/dob-statistik", name: "dob-statistik", component: () => import("./views/DobStatistik.vue") },
     { path: "/alarme", name: "alarme", component: () => import("./views/Alarme.vue") },

@@ -144,7 +144,7 @@ export async function fetchTradeSetupForCockpit(tradeSetupId) {
 // Nur die Idee, OHNE gleichzeitig eine trade_positions-Ausführung — für die TSC (Chat 2026-08-26: "ich nehme oft auch manuell über den TSC Dealing Ranges
 // an"). direction kommt dort NICHT von einem erkannten Setup, sondern von der ersten OB-Bestätigung,
 // die der Nutzer im Trade-Modus anklickt (Philip: "das entscheidet eine Bestätigung, welche einen
-// OB enthält") — siehe Dashboard.vue: onSelectTarget, tscBootstrapArmed-Zweig.
+// OB enthält") — siehe Chart.vue: onSelectTarget, tscBootstrapArmed-Zweig.
 export async function createDealingRange({ instrument, direction }) {
   const { data, error } = await supabase.from("dealing_ranges").insert({ instrument, direction }).select().single();
   if (error) {
@@ -194,7 +194,7 @@ export async function deleteDealingRange(dealingRangeId) {
 //
 // triggeredAt (Bug-Report Philip 2026-08-27, Range #48/Position #76): "jetzt" ist bei einem
 // Backtest-Setup falsch — die Range entstand historisch, nicht im Moment des Button-Klicks.
-// Dashboard.vue: onTscTransferToTrades übergibt stattdessen das Datum der OB-Bestätigung (oder,
+// Chart.vue: onTscTransferToTrades übergibt stattdessen das Datum der OB-Bestätigung (oder,
 // falls keine OB dabei ist, der frühesten Bestätigung) — die genaue Uhrzeit ist hier bewusst
 // unwichtig ("Uhrzeit brauch ma für ne DR nicht"), die bekommt erst die echte Ausführung im
 // Trade-Edit-Modal. Fällt auf "jetzt" zurück, falls kein Anker übergeben wird.
@@ -400,7 +400,7 @@ export async function deleteTrade(positionId) {
 
 // Dealing-Range-CRUD, "U" — invalidation ist per Formular ODER per Chart-Klick setzbar (Chat
 // 2026-07-31, zweite Runde: "mach wieder so, dass ich es im Edit-Modal anklicken kann", siehe
-// Dashboard.vue: onSetInvalidationRequest/onSelectTarget), beides läuft über dieselbe Funktion hier.
+// Chart.vue: onSetInvalidationRequest/onSelectTarget), beides läuft über dieselbe Funktion hier.
 export async function updateDealingRange(dealingRangeId, fields) {
   const payload = {};
   if ("invalidation" in fields) {
@@ -470,7 +470,7 @@ export async function setDealingRangeInvalidation(dealingRangeId, target) {
 // confluence-und-anti-confluence--wie-eine-dealing-range-go-bekommt) lässt sich seit es
 // Anti-Confluences gibt NICHT mehr rein aus kind ableiten (derselbe kind='ob' kann je nach
 // Klick-Button Confirmation ODER Anti-Confluence sein, siehe Migration 20260828130000) — kommt
-// darum als expliziter Parameter vom Aufrufer (Dashboard.vue kennt den gerade "scharfen"
+// darum als expliziter Parameter vom Aufrufer (Chart.vue kennt den gerade "scharfen"
 // Arm-Zustand). trade_evidence ist zweigleisig (siehe Migration 20260731120000): eine Zeile hängt
 // entweder an der einzelnen Ausführung (das GO/Argument für DIESEN Entry, kann sich von anderen
 // Re-Entries unterscheiden) oder an der dealing_range (für die ganze Idee) — genau eine der beiden
@@ -517,7 +517,7 @@ async function insertConfirmation({ tradePositionId = null, dealingRangeId = nul
     return false;
   }
   // Bug-Report Philip 2026-08-27: eine per Chart-Klick einzeln hinzugefügte OB-Bestätigung (nicht
-  // über das ganze Trade-Setup, siehe onSelectSetupConfirmations/linkTradeToSetup in Dashboard.vue)
+  // über das ganze Trade-Setup, siehe onSelectSetupConfirmations/linkTradeToSetup in Chart.vue)
   // übernahm die Invalidierung bisher nicht, obwohl der Klick auf das ganze Setup das schon konnte
   // — Erwartung war "genauso wie vorhin". Dieselbe Fern-Kante-Regel wie deriveSetupEntryInvalidation
   // (Long: Unterkante, Short: Oberkante), nur auf Range-Ebene und NUR wenn noch keine Invalidierung

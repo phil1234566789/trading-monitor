@@ -201,7 +201,7 @@ function resolvePinTouch(row: PinAlarmRow, currentPriceByInstrument: Record<stri
 }
 
 // Handelszeiten/Alarmfenster kommen seit 2026-07-25 pro Instrument aus `trading_schedules`
-// (Dashboard-Seite "Handelszeiten") statt aus einem einzigen festen 8:00-17:30-Fenster — Auslöser
+// (App-Seite "Handelszeiten") statt aus einem einzigen festen 8:00-17:30-Fenster — Auslöser
 // war ein Telegram-Alarm an einem SAMSTAG (Bug-Report Philip): die alte isTradingHours() prüfte
 // nur die Uhrzeit, nie den Wochentag, und Twelve Data liefert auch am Wochenende weiter Candles.
 // Format je Zeile: {"weekday": [[fromMin,toMin], ...], "saturday": [...], "sunday": [...]}
@@ -241,7 +241,7 @@ Deno.serve(async (req) => {
   try {
     const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-    // Ein/Aus-Schalter je Alarm-Typ (siehe "Alarme"-Seite im Dashboard) — steuert NUR den
+    // Ein/Aus-Schalter je Alarm-Typ (siehe "Alarme"-Seite der App) — steuert NUR den
     // Telegram-Versand, nie die Erkennung/Persistierung selbst (siehe Kommentare unten an den
     // einzelnen shouldSend-Stellen). Fail-open (fehlende Zeile = an), falls die Migration mal
     // hinter einem neuen Key zurückhängt — ein stiller Alarm-Ausfall wäre schlimmer als ein
@@ -251,7 +251,7 @@ Deno.serve(async (req) => {
     const alarmEnabledMap = new Map((alarmRows ?? []).map((r) => [r.key, r.enabled]));
     const isAlarmOn = (key: string) => alarmEnabledMap.get(key) ?? true;
 
-    // Handelszeiten/Alarmfenster je Instrument (siehe "Handelszeiten"-Seite im Dashboard) — fail-
+    // Handelszeiten/Alarmfenster je Instrument (siehe "Handelszeiten"-Seite der App) — fail-
     // closed bei fehlender Zeile (leere Windows), anders als bei alarm_settings: ein Instrument
     // ohne Schedule-Zeile hier zu bevorzugt-an zu setzen würde denselben Wochenend-Alarm-Bug
     // riskieren, den diese Tabelle gerade beheben soll.
@@ -321,7 +321,7 @@ Deno.serve(async (req) => {
         withoutIgnored(forexBatch.candlesByTf.get("M5")!, ignoreSessions),
         Math.floor(now.getTime() / 1000),
       );
-      // Zonen werden für jedes Instrument immer erkannt/gespeichert (Dashboard-Charts brauchen
+      // Zonen werden für jedes Instrument immer erkannt/gespeichert (Charts brauchen
       // das weiterhin) — `shouldSend` entscheidet nur, ob dafür auch wirklich eine
       // Telegram-Nachricht rausgeht (nur innerhalb des Alarmfensters aus trading_schedules,
       // siehe oben).

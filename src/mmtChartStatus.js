@@ -15,7 +15,7 @@ export function mmtSearchFeedback(orders,previous,submittedIds){
  return result;
 }
 
-export function mmtDashboardOrders(accounts,status,statuses){
+export function mmtChartOrders(accounts,status,statuses){
  const known=order=>accounts.some(a=>!a.archived&&Number(a.login)===order.intent?.account_login&&a.server===order.intent?.account_server);
  const byId=new Map();
  for(const order of status?.orders??[])if(known(order))byId.set(order.id,order);

@@ -92,7 +92,7 @@ try {
   const report = { version, options, git: gitHash, symbol: SYMBOL, from: START_DAY, dataEnd, dataEndBerlin: berlinDateStrFor(dataEnd),
     methodology: [
       'Kerzen: native forex_candles über fetchInitialCandles wie useDoubleOrderBlockChart, gecacht in .debug/dob-winrate.',
-      'Raster: je Berliner Kalendertag mit M1-Daten evaluatedAt = Tagesende (zuletzt Datenende); Fenster wie Dashboard (2500 M5 / 12505 M1, closedChecklistCandles, Session-Ignore-Markierung).',
+      'Raster: je Berliner Kalendertag mit M1-Daten evaluatedAt = Tagesende (zuletzt Datenende); Fenster wie die Chart-Seite (2500 M5 / 12505 M1, closedChecklistCandles, Session-Ignore-Markierung).',
       'Paare: Mitgliedschaft aus der ersten Sichtung mit recognizedAt ab 01.10.; Routen aus der letzten Sichtung, deren M5-Fenster OB1 noch enthält.',
       'Outcome: je ready-Route neu mit evaluatedAt = Datenende über alle M1-Kerzen.',
       'Monat = Berliner Monat von pair.recognizedAt; Winrate = success/(success+loss); unknownRate = unknown/ready; R: Win +2, Loss −1.'],

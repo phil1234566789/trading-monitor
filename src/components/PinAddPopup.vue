@@ -14,7 +14,7 @@ const props = defineProps({
   label: { type: String, default: "" },
   // Chat 2026-08-01 (OB-Zonen-Erweiterung) — z.B. wenn resolveObZoneId() keine passende DB-Zeile
   // findet (poi-watcher hat die Zone noch nicht gespeichert). Popup bleibt dann offen statt sich
-  // wie bei "confirm" zu schließen, siehe Dashboard.vue: onPinAddConfirm.
+  // wie bei "confirm" zu schließen, siehe Chart.vue: onPinAddConfirm.
   error: { type: String, default: null },
 });
 const emit = defineEmits(["confirm", "cancel"]);

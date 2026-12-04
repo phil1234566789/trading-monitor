@@ -95,7 +95,7 @@ export function caseSteps(c,fixture){
 }
 
 
-// Dieselbe Eingabe wie der Dashboard-Worker (geschlossen + Session-Ignore), dieselben Produktmodule wie Chart und Messung.
+// Dieselbe Eingabe wie der Chart-Worker (geschlossen + Session-Ignore), dieselben Produktmodule wie Chart und Messung.
 export function evaluateCase(c,fixture,evaluatedAt,options={}){
  const instrument=caseInstrument(c);
  const input=doubleOrderBlockInput({m5:fixture.candles.m5,m1:fixture.candles.m1,symbol:instrument,evaluatedAt}),m5=input.m5Candles,m1=input.m1Candles;

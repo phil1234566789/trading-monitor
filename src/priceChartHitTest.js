@@ -94,7 +94,7 @@ export function matchOBZone(zones, price, time, symbol, { allowHistorical = fals
 
 // Bestätigungs-Modus, dritte Klick-Fläche (Chat 2026-07-30, siehe collectFibLevels in
 // marketStructureAnalysis.ts) — NUR im Bestätigungs-Modus aktiv, nicht im Ziel-Modus (ein Fib ist
-// keine sinnvolle Preis-Erwartung wie Pivot/OB, siehe onSelectTarget in Dashboard.vue). Anders als
+// keine sinnvolle Preis-Erwartung wie Pivot/OB, siehe onSelectTarget in Chart.vue). Anders als
 // die Liquiditäts-Linie (horizontal, Zeitbereich [pivotTime, endTime]) ist der Fib-Tick ein PUNKT
 // (kurzer Strich in der Mitte der Fib-Spanne, siehe FibTickPrimitive) — Hit-Test vergleicht deshalb
 // den 2D-Pixel-Abstand zum exakt selben Mittelpunkt, den die Zeichnung auch benutzt, statt eines
@@ -169,7 +169,7 @@ export const PIN_MAX_CANDIDATES = 6;
 // "tu mir schwer die Box zu treffen ... lass mal die anderen Lösungsmöglichkeiten anschauen") —
 // Rechtsklick funktioniert jetzt IRGENDWO in der Nähe eines Objekts statt exakt darauf; sammelt
 // alle Trade-Marker/1H-4H-OB-Zonen im Radius um den Klick, nach Distanz sortiert (nächstes zuerst),
-// gekappt auf maxCandidates. Bei genau einem Treffer öffnet Dashboard.vue direkt das Notiz-Popup,
+// gekappt auf maxCandidates. Bei genau einem Treffer öffnet Chart.vue direkt das Notiz-Popup,
 // bei mehreren eine Auswahl-Liste (siehe dort: onPinContextMenu) — Philip wählt dann aus, statt
 // pixelgenau zielen zu müssen.
 //

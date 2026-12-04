@@ -1,7 +1,7 @@
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {markIgnored,markHtfObCandles} from './ignoredCandles.js';
 
-// Einzige Stelle, die die DOB-Eingabe baut: Dashboard (Worker) und Chart-Debugger sehen so dieselben
+// Einzige Stelle, die die DOB-Eingabe baut: Chart-Seite (Worker) und Chart-Debugger sehen so dieselben
 // geschlossenen und session-ignorierten Kerzen; ignorierte Kerzen ändern FVG-Füllung und SL.
 // h1/h4 (optional) für die POI in checkDobTradeSetup(): wie die HTF-OBs im Chart mit Session-Extremen.
 export function doubleOrderBlockInput({m5,m1,h1,h4,symbol,evaluatedAt}) {

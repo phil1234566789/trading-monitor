@@ -34,7 +34,7 @@ function coincidesWithHtf(level, htfLevels) {
 // gerendert (Task "Pin-Kontext: gepinnte Objekte direkt rendern") — bewusst auch bei
 // showLiquidity=false und UNABHÄNGIG vom aktuell gewählten currentBar (Philip 2026-08-18: ein
 // gepinntes 1H-Level soll auch sichtbar bleiben, wenn der Chart gerade auf M5/4H steht, siehe
-// Dashboard.vue: pinnedLiquidityLevels ohne currentBar-Filterung — anders als bei live/nicht
+// Chart.vue: pinnedLiquidityLevels ohne currentBar-Filterung — anders als bei live/nicht
 // gepinnten Leveln, die weiterhin nur für EINEN Timeframe gleichzeitig berechnet werden).
 // touched===null (nur bei kind='m5_liquidity_level', reiner Snapshot ohne Live-Status) wird anhand
 // der aktuell geladenen Kerzen self-geheilt, analog zu mergePinnedZones (priceChartObZones.js).

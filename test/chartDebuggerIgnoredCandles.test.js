@@ -14,18 +14,18 @@ const c={id:'ignored',day:'2026-11-09',dir:-1,orderBlocks:[1794260100]};
 beforeEach(()=>{vi.spyOn(Date.prototype,'getTimezoneOffset').mockImplementation(function(){return -berlinOffsetMinutes(this.getTime());});});
 afterEach(()=>{sessions.splice(0);vi.restoreAllMocks();});
 
-it('Debugger und Dashboard-Worker bekommen dieselben ignorierten Kerzen',async()=>{
+it('Debugger und Chart-Worker bekommen dieselben ignorierten Kerzen',async()=>{
  sessions.splice(0,0,SPREAD_HOUR);
  const fixture=await loadCaseFixture(c),at=fixture.candles.m1.at(-1).time+60;
- const dashboard=doubleOrderBlockInput({m5:fixture.candles.m5,m1:fixture.candles.m1,symbol:'XAUUSD',evaluatedAt:at});
+ const chartInput=doubleOrderBlockInput({m5:fixture.candles.m5,m1:fixture.candles.m1,symbol:'XAUUSD',evaluatedAt:at});
  const debug=evaluateCase(c,fixture,at);
- expect(debug.m1).toEqual(dashboard.m1Candles);
- expect(debug.m5).toEqual(dashboard.m5Candles);
+ expect(debug.m1).toEqual(chartInput.m1Candles);
+ expect(debug.m5).toEqual(chartInput.m5Candles);
  // 23:00 und 23:02; 23:01 fehlt in der Fixture (coverage.m1.gaps).
- expect(dashboard.m1Candles.filter(x=>x.ignored).map(x=>x.time)).toEqual([1794261600,1794261720]);
+ expect(chartInput.m1Candles.filter(x=>x.ignored).map(x=>x.time)).toEqual([1794261600,1794261720]);
 });
 
-it('ignorierte Spread-Hour-Kerzen ändern das Debugger-Ergebnis wie im Dashboard',async()=>{
+it('ignorierte Spread-Hour-Kerzen ändern das Debugger-Ergebnis wie auf der Chart-Seite',async()=>{
  const fixture=await loadCaseFixture(c),at=fixture.candles.m1.at(-1).time+60,reaction=()=>evaluateCase(c,fixture,at).orderBlocks[0].reaction;
  // Ohne Spread-Hour-Markierung gibt es die Reaktion, aber Q7: Entry a nach 22:00 ist verboten, der Marktschluss beendet Entry b.
  expect(reaction()).toMatchObject({structuralState:'true',verdict:{state:'false',reason:'marketClosed'},
@@ -42,7 +42,7 @@ it('der Vorfilter auf geschlossene Kerzen ändert die Paare nicht, auch mit lauf
  expect(detectDoubleOrderBlocks(doubleOrderBlockInput({m5,m1,symbol:'XAUUSD',evaluatedAt}))).toEqual(raw);
 });
 
-it('das Dashboard baut seine Worker-Eingabe über dieselbe Funktion',()=>{
+it('die Chart-Seite baut ihre Worker-Eingabe über dieselbe Funktion',()=>{
  const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
  expect(read('../src/doubleOrderBlockData.js')).toContain('postMessage(doubleOrderBlockInput(');
  for(const user of ['../src/composables/useDoubleOrderBlockChart.js','../src/composables/useJournalDobEntryFinder.js'])

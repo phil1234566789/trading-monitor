@@ -2,7 +2,7 @@
 // Booleans (vorher tradeModeActive/measureModeActive), damit sich zwei Modi strukturell nicht
 // gegenseitig anschalten können; die Umschalt-Watches dafür sind damit weg. Die Knöpfe sitzen
 // seit dem 23.09.2026 in der Kopfleiste (App.vue) statt in der Chart-Leiste, deshalb geteilter
-// Modul-Ref statt lokalem State in Dashboard.vue. Bewusst nicht persistiert: ein Reload startet
+// Modul-Ref statt lokalem State in Chart.vue. Bewusst nicht persistiert: ein Reload startet
 // immer im harmlosen Navigieren-Modus.
 import { ref } from "vue";
 
@@ -11,7 +11,7 @@ import { ref } from "vue";
 // man bereits echt gut steuern") — man landet nur noch darin, indem man in der TSC oder im
 // Trade-Edit-Modal einen Klick scharf macht, und kommt über denselben Knopf oder "Navigieren"
 // wieder raus. hint = was der nächste Chart-Klick tut, neben den Knöpfen sichtbar (title erscheint
-// nur beim Hovern und reicht dafür nicht); im Trade-Modus liefert Dashboard.vue ihn über chartHint,
+// nur beim Hovern und reicht dafür nicht); im Trade-Modus liefert Chart.vue ihn über chartHint,
 // weil er dort die Trade-Nummer nennt.
 export const CHART_MODES = [
   {id:'idea-long',icon:'long',label:'Long-Idee',title:'Ideen-Anker, SL und optionales Ziel anklicken',hint:'Ideen-Anker anklicken (kein Broker-Entry)'},
@@ -28,7 +28,7 @@ export const CHART_MODES = [
 
 export const chartMode = ref("navigate");
 
-// Überschreibt den hint des Modus, solange Dashboard.vue einen Klick "scharf" gemacht hat (Target/
+// Überschreibt den hint des Modus, solange Chart.vue einen Klick "scharf" gemacht hat (Target/
 // Bestätigung/Invalidierung an einem bestimmten Trade) — der Text kennt die Trade-Nummer, hängt
-// also an Dashboard-Zustand, angezeigt wird er aber oben in der Kopfleiste.
+// also an Chart-Zustand, angezeigt wird er aber oben in der Kopfleiste.
 export const chartHint = ref(null);

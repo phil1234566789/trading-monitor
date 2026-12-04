@@ -22,7 +22,7 @@ export function registerMt5ExecutionTools(server: McpServer) {
       'test_next_m1_close ist ausschließlich ein ausdrücklich beauftragter DEMO-Verbindungstest, keine Strategie. ' +
       'Konto, genaue Brokersymbolbezeichnung (inkl. Suffix), Richtung, SL, Verlustschätzung, Trigger und Ablauf müssen feststehen, nichts erfinden. ' +
       'Eine UUID pro menschlichem Auftrag erzeugen und für jeden Retry unverändert wiederverwenden; niemals nach Timeout automatisch eine neue ID senden. ' +
-      'Kein garantiert besserer Preis. Der persistente 1000-USD-Tagesstopp gilt für das aktive verbundene Konto; er ersetzt keine vollständige Challenge-/Strategieprüfung. Risky/Full werden im bestätigten Dashboard-Suchdialog gewählt. Live-Ausführung benötigt lokale UND serverseitige Freischaltung.',
+      'Kein garantiert besserer Preis. Der persistente 1000-USD-Tagesstopp gilt für das aktive verbundene Konto; er ersetzt keine vollständige Challenge-/Strategieprüfung. Risky/Full werden im bestätigten Chart-Suchdialog gewählt. Live-Ausführung benötigt lokale UND serverseitige Freischaltung.',
     inputSchema:{
       id:z.string().uuid(), account_login:z.number().int().positive(), account_server:z.string().min(1).max(100),
       mode:z.enum(['demo','live']),symbol:z.string().regex(/^[A-Za-z0-9._-]{1,64}$/),direction:z.enum(['long','short']),

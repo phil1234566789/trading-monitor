@@ -12,7 +12,7 @@ export const accountsLoaded = ref(false);
 
 // Welches Konto gerade für die Trades-Liste/neue Trades ausgewählt ist — reines UI-/Geräte-Setting
 // (wie currentSymbol), nicht in trading_accounts selbst gespeichert. null = noch keine Auswahl
-// getroffen (z.B. allererster Start) -> fällt in Dashboard.vue auf das erste geladene Konto zurück.
+// getroffen (z.B. allererster Start) -> fällt in Chart.vue auf das erste geladene Konto zurück.
 export const selectedTradingAccountId = useLocalStorageRef("selectedTradingAccountId", null);
 
 // Sentinel für "kein Konto-Filter" (Bug-Report Philip 2026-07-31: eine von Laniakea per MCP
@@ -27,7 +27,7 @@ export const ALL_ACCOUNTS_ID = "all";
 // Fehler 22P02. selectedTradingAccountId ist für LESEN (trades.js: fetchTrades) korrekt "all" ==
 // kein Filter, für ein INSERT/UPDATE gibt es aber kein Konto namens "all" — dort muss null rein
 // (= "kein Konto zugeordnet", genau wie der explizite null-Fall). Ein Computed statt an jeder
-// Schreibstelle (TakeTradeModal.vue, Dashboard.vue: onTscTransferToTrades, ...) einzeln denselben
+// Schreibstelle (TakeTradeModal.vue, Chart.vue: onTscTransferToTrades, ...) einzeln denselben
 // Vergleich zu wiederholen.
 export const writableTradingAccountId = computed(() => (selectedTradingAccountId.value === ALL_ACCOUNTS_ID ? null : selectedTradingAccountId.value));
 

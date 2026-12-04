@@ -140,7 +140,7 @@ GO) from a **Confluence** ("Zusatzargument", adds confidence but isn't a GO on i
 range-go-bekommt` for the full definition). `TradeSetupCockpit.vue` and `TradeEditModal.vue`
 (range- and position-level) render both as separate sections, sharing the same
 click-in-chart mechanism: an add button arms the next chart click (`armChartClick` in
-`Dashboard.vue`), and clicking it again disarms.
+`Chart.vue`), and clicking it again disarms.
 
 `src/trades.js`'s `fetchTrades` still returns one flat row per **position** (not per dealing
 range) with the parent range's fields embedded (`instrument`/`direction`/`invalidation`/

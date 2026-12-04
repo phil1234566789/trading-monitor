@@ -6,7 +6,7 @@ vi.mock('vue', async importOriginal => ({ ...await importOriginal(), onMounted: 
 let scope;
 afterEach(() => scope?.stop());
 
-it('skips disabled reads, rejects a late response and resumes on return to the dashboard', async () => {
+it('skips disabled reads, rejects a late response and resumes on return to the chart page', async () => {
   const enabled = ref(false);
   let finish;
   const fetch = vi.fn().mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))

@@ -104,7 +104,7 @@ export function registerReadTools(server: McpServer) {
         "Der Structure-Trend (Periode 5/2) nutzt standardmäßig den letzten persistierten " +
         "1D-Periode-4-Struktur-Pivot dieses Instruments als Startpunkt (daily_structure_pivots, " +
         "täglicher Cron) — nur solange dafür noch kein Pivot vorliegt, fällt er auf einen " +
-        "rollierenden 21-Tage-Lookback zurück. Falls Philip im Dashboard EXPLIZIT einen anderen " +
+        "rollierenden 21-Tage-Lookback zurück. Falls Philip auf der Chart-Seite EXPLIZIT einen anderen " +
         "'fixen Start' eingestellt hat (nur in seinem Browser-localStorage sichtbar, nicht von " +
         "hier aus abfragbar), frag ihn danach und gib es über structureConfig mit. structure1h (und " +
         "dessen nestedTrend-Kette) enthält NIE eine Ebene mit trend='unknown' — die wird samt allem " +
@@ -112,7 +112,7 @@ export function registerReadTools(server: McpServer) {
         "brauchbare Info). structure1h kann dadurch komplett null sein, auch wenn currRange/Pivots " +
         "technisch schon existieren — das ist kein Fehler. structurePivots ist seit 2026-08-30 je " +
         "Ebene auf die letzten 8 Einträge gekappt (4 volle Swings, reicht für Target-Suche + " +
-        "Trend-Kraft-Check) — für die vollständige Historie das Debug-Metadata-Panel im Dashboard " +
+        "Trend-Kraft-Check) — für die vollständige Historie das Debug-Metadata-Panel auf der Chart-Seite " +
         "nutzen, nicht dieses Tool. pivotAt/touchedAt sind seit 2026-08-30 Berlin-formatierte " +
         "Strings ('YYYY-MM-DD HH:mm', vorher ein roher Unix-Sekunden-String) — direkt für " +
         "post_chart_annotations' time-Feld nutzbar. structureTrendAge liefert zusätzlich " +
@@ -140,7 +140,7 @@ export function registerReadTools(server: McpServer) {
             fixedStartTime: z.number().optional().describe("Unix-Sekunden, nur relevant wenn fixedStartActive"),
           })
           .optional()
-          .describe("Nur setzen, wenn Philip explizit von den Dashboard-Defaults abweichende Structure-Settings nennt"),
+          .describe("Nur setzen, wenn Philip explizit von den Chart-Defaults abweichende Structure-Settings nennt"),
       },
     },
     async ({ instrument, dateStr, replayUntilSec, structureConfig }) =>

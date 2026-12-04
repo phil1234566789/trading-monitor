@@ -3,7 +3,7 @@ import {persistDoubleOrderBlockPin,upsertM5ObZoneId} from '../supabase/functions
 
 // Beim ersten Alarm eines DOB-Paars (Retest oder Entry) pinnt der dob-watcher den DOB und seinen POI
 // über die bestehenden Pin-Wege (dob_pin_key bzw. ob_zone_id). Ein vorhandener Pin bleibt unangetastet, damit Philips Notiz
-// nicht überschrieben wird; H1/H4-Zonen werden nur gesucht, nie angelegt (wie Dashboard und MCP).
+// nicht überschrieben wird; H1/H4-Zonen werden nur gesucht, nie angelegt (wie die Chart-Seite und MCP).
 const HTF={H1:'1H',H4:'4H'};
 const bounds=(rows,seconds)=>({from:rows[0]?.time??null,through:rows.length?rows.at(-1).time+seconds:null,count:rows.length});
 const must=({data,error})=>{if(error)throw new Error(error.message);return data;};

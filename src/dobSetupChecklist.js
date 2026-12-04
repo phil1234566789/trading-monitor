@@ -4,7 +4,7 @@ import {dobPrice,dobTpLine,dobBlockReasonText} from './dobAlarm.js';
 import {dobRowGuardrailReason} from './dobGuardrails.js';
 import {dobFeature} from './dobTradeFeatures.js';
 
-// DOB Setup Checklist (Dashboard): erklärt einen DOB-Trade aus dob_trade_setups. row = Lauf-Zeile, pair = dasselbe Paar aus
+// DOB Setup Checklist (Chart-Seite): erklärt einen DOB-Trade aus dob_trade_setups. row = Lauf-Zeile, pair = dasselbe Paar aus
 // detectDoubleOrderBlocks (OB-Grenzen, Retests, Bestätigungskerze; null, solange es rechnet oder fehlt), config/blockStats = Konfig
 // der POI-Art wie im Alarm. Abschnitte: POI, DOB, Targets, Anti-Confluences, Entry; frames = OB-Rahmen wie ChecklistOrderBlock.
 const SOURCE_KIND={liquidity:'M5-Pivot',orderBlock:'OB-Kante'};

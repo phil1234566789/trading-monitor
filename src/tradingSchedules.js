@@ -6,7 +6,7 @@ import { supabase } from "./supabaseClient.js";
 // Wochentag). Diese Datei ist der Frontend-Store für `trading_schedules` (Migration
 // 20260725120000) — analog zu chartColors.js: fester Key-Satz (Instrumente statt Farb-Keys),
 // localStorage-first + Supabase-Sync. Der poi-watcher (Deno) liest dieselbe Tabelle direkt,
-// dieser Store ist nur für die Anzeige/Bearbeitung im Dashboard.
+// dieser Store ist nur für die Anzeige/Bearbeitung in der App.
 const STORAGE_KEY = "trading-monitor:tradingSchedules";
 
 // Bewusst nur Mo-Fr/Samstag/Sonntag statt 7 einzelner Wochentage (siehe Migrations-Kommentar) —

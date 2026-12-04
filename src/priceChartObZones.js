@@ -78,7 +78,7 @@ export function filterHistorical(zones, showHistoricalObs) {
 // Eingrenzung): läuft hier client-seitig statt als SQL-WHERE, weil die Kosten bei der hier
 // vorliegenden Zeilenzahl ohnehin vernachlässigbar sind (siehe PLAN-chart-objekte-forex.md
 // Abschnitt 4a/4b) UND weil "aktueller Preis" für den Vergleich nur hier (im Chart, über die
-// gerade geladenen Kerzen) ohne Zusatz-Parameter verfügbar ist — der Dashboard-seitige Poll in
+// gerade geladenen Kerzen) ohne Zusatz-Parameter verfügbar ist — der Chart-seitige Poll in
 // obZones.js kennt keinen Preis. 200 Pips von Philip bestätigt (2026-08-22), gilt einheitlich für
 // OB-Zonen UND (Punkt 12/13) Liquidity-Level.
 export const PIP_RELEVANCE_THRESHOLD = 200 * PIP_SIZE;
@@ -184,7 +184,7 @@ export function obBoxTouchState(item, candles, ctx) {
 // gerendert (Task "Pin-Kontext: gepinnte Objekte direkt rendern"), damit ein Pin unabhängig von
 // showObsX-Toggles/showHistoricalObs/dem aktuell live neu erkannten Ergebnis trotzdem ein
 // Chart-Objekt zum Anheften bekommt. touched===null (nur bei einer M5-ob_zones-Zeile, die nie live
-// nachverfolgt wird, siehe Dashboard.vue: pinnedObZones) wird anhand der aktuell geladenen Kerzen
+// nachverfolgt wird, siehe Chart.vue: pinnedObZones) wird anhand der aktuell geladenen Kerzen
 // self-geheilt (dieselbe firstCandleTouchRange-Technik wie refreshTradeConfirmationLinksInternal)
 // — sonst würde eine längst gesweepte M5-OB-Pin-Box für immer als "aktiv" bis "jetzt" gezeichnet.
 export function mergePinnedZones(zones, pinnedZones, candles, ctx = null) {

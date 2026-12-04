@@ -256,7 +256,7 @@ Nicht "jede M5-OB der ganzen Historie persistieren", sondern:
       eigener DB-Wert. Einzige Nebenwirkung: `poi-watcher` erkennt/aktualisiert `touched`/
       `invalidated` weiterhin nur für 1H/4H live (M5 bleibt Live-Recompute-only fürs Indikator-
       Overlay, siehe Persistierungs-Umfang oben) — der Pin-Touch-Alarm (`resolvePinTouch`) und die
-      Chart-Darstellung (`Dashboard.vue`: `pinnedObZones`) behandeln eine `timeframe==='5M'`-Zeile
+      Chart-Darstellung (`Chart.vue`: `pinnedObZones`) behandeln eine `timeframe==='5M'`-Zeile
       deshalb weiterhin wie vorher den Rohdaten-Snapshot (direkter Preis-Grenzen-Vergleich bzw.
       `touched: null` zum Self-Heal gegen geladene Kerzen), statt den nie aktualisierten DB-Wert zu
       glauben.

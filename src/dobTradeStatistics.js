@@ -64,7 +64,7 @@ export function dobGroups(rows,keysOf){
  return [...groups].map(([key,list])=>({key,count:list.length,rows:list}));
 }
 
-// Sprung ins Dashboard: XAU-Chart mit DOB-Ebene, Replay am Ausgang (offen: am Entry), damit Paar, Entry und Ausgang sichtbar sind.
+// Sprung auf die Chart-Seite: XAU-Chart mit DOB-Ebene, Replay am Ausgang (offen: am Entry), damit Paar, Entry und Ausgang sichtbar sind.
 // Replay 4 h nach dem Ausgang (Philip: Nachlauf sehen), höchstens bis jetzt (volle Minute), solange die Zukunft live noch fehlt.
 export const DOB_CHART_AFTER_EXIT_SECONDS=4*3600;
 export const dobChartLink=(row,nowSec=Math.floor(Date.now()/1000))=>({path:'/',query:{dob:row.id,instrument:row.instrument,bar:'5m',

@@ -6,7 +6,7 @@ import {useJournalTpFinder} from '../composables/useJournalTpFinder.js';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {mmtChartVisibility} from '../mmtChartStatus.js';
-import DashboardMmt from '../components/DashboardMmt.vue';
+import ChartMmt from '../components/ChartMmt.vue';
 import DobWatcherPanel from '../components/DobWatcherPanel.vue';
 import {useDobWatcher} from '../composables/useDobWatcher.js';
 import PriceChart from "../components/PriceChart.vue";
@@ -607,7 +607,7 @@ function onSelectEntryFvg(result){
   entryFvgPreview.value=result;
   entryFvgMessage.value=`FVG-Impuls ${formatDatedTime(result.fvg.candleTime)}${result.retestCandleTime!=null?` · Retest ${formatDatedTime(result.retestCandleTime)}`:''} · Bestätigungskerze ${formatDatedTime(result.confirmationCandleTime)} · Entry nach Schluss ${formatDatedTime(prefill.entryTime)} · ${prefill.entryPrice}`;
 }
-// Sonst bliebe der Hinweis in der globalen Kopfleiste stehen, wenn man das Dashboard verlässt.
+// Sonst bliebe der Hinweis in der globalen Kopfleiste stehen, wenn man die Chart-Seite verlässt.
 onUnmounted(() => (chartHint.value = null));
 // Ein Weg, einen Chart-Klick scharf zu machen — vorher stand derselbe Dreizeiler achtmal da.
 // Nochmal auf denselben Knopf verlässt den Modus wieder (Philip 2026-09-23: "wenn ich nochmal auf
@@ -1716,7 +1716,7 @@ const { data: dbLiquidityLevelsHtf, refresh: refreshDbLiquidityLevelsHtf } = use
 // "1D-Pivot"-Start-Modus unten.
 const { data: dbDailyPivots, refresh: refreshDbDailyPivots } = usePolledFetch(() => fetchDailyStructurePivots(), { intervalMs: 60_000 });
 
-async function refreshDashboardData() {
+async function refreshChartData() {
   const results = await Promise.allSettled([
     refreshTrades(), reloadTscRange(), refreshPinContext(), refreshDbObZones(),
     refreshDbTradeSetups(), refreshDbLiquidityLevelsHtf(), refreshDbDailyPivots(),
@@ -2371,7 +2371,7 @@ watch(selectedTradingAccountId, () => {
       </ToggleButton>
     </div>
     </div>
-    <DataRefreshButton class="toolbar-refresh" :refresh="refreshDashboardData" />
+    <DataRefreshButton class="toolbar-refresh" :refresh="refreshChartData" />
   </div>
 
   <StyleModal v-if="showStyleModal" @close="showStyleModal = false" />
@@ -2530,7 +2530,7 @@ watch(selectedTradingAccountId, () => {
     />
     <aside v-if="mmtControllerStarted||mmtVisibility.sidebar||showDobWatcher" v-show="mmtVisibility.sidebar||showDobWatcher" class="chart-trading-sidebar">
     <DobWatcherPanel v-if="showDobWatcher" :status="dobWatcher.status.value" :candidates="dobWatcher.candidates.value" :delivery-issues="dobWatcher.deliveryIssues.value" @open-chart="openDobWatcherChart" @open-pin="openDobWatcherPin" />
-    <DashboardMmt v-if="mmtControllerStarted" v-show="mmtVisibility.panel" :enabled="mmtVisibility.controller" :symbol="currentSymbol" :annotations="visibleAnnotations" :last-candle-time="priceChartRef?.lastCandleTime" :replay="replayActive" @broker-positions="brokerPositions=$event" />
+    <ChartMmt v-if="mmtControllerStarted" v-show="mmtVisibility.panel" :enabled="mmtVisibility.controller" :symbol="currentSymbol" :annotations="visibleAnnotations" :last-candle-time="priceChartRef?.lastCandleTime" :replay="replayActive" @broker-positions="brokerPositions=$event" />
     <TradeSetupCockpit
       @setup-saved="refreshTscRange"
       v-if="showTradeSetupCockpit"

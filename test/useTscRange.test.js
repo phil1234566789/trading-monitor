@@ -23,7 +23,7 @@ beforeEach(() => {
 afterEach(() => scope.stop());
 
 describe("journal range selection", () => {
-  it("skips snapshot views and resumes loading when returning to the dashboard", async () => {
+  it("skips snapshot views and resumes loading when returning to the chart page", async () => {
     const enabled = ref(false);
     scope = effectScope();
     const state = scope.run(() => useTscRange(ref('GBPUSD'), { enabled: () => enabled.value }));

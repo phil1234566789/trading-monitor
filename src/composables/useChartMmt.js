@@ -5,7 +5,7 @@ import {useMmtUiData} from './useMmtUiData.js';
 import {findOrderPosition} from '../milkyMetaTraderMonitoring.js';
 import {mmtAccountSnapshot} from '../milkyMetaTraderPolling.js';
 import {chartInstrument} from '../tradeIdeas.js';
-export function useDashboardMmt(symbol,enabled=()=>true){
+export function useChartMmt(symbol,enabled=()=>true){
  const api=(action,fields={},options={})=>createMilkyMetaTraderClient(import.meta.env.VITE_SUPABASE_URL,readMilkyMetaTraderKey())(action,fields,options);
  const data=useMmtUiData({api,credential:readMilkyMetaTraderKey,enabled});
  const {accounts,activeId,status,accountStatuses,orders,refresh,error}=data;

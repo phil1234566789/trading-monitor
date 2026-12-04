@@ -22,7 +22,7 @@ import IconButton from "./ui/IconButton.vue";
 // Trade löschen) leben hier. Bleibt bewusst offen, während man Setup/Ziel im Chart anklickt (siehe
 // request-link/request-add-target) — MetadataPanel blockiert den Chart nicht (position: fixed,
 // kein Backdrop), das Panel zeigt den aktualisierten Stand automatisch, weil `trade` von
-// Dashboard.vue live aus der `trades`-Liste nachgereicht wird, nicht als einmalige Kopie.
+// Chart.vue live aus der `trades`-Liste nachgereicht wird, nicht als einmalige Kopie.
 const props = defineProps({
   trade: { type: Object, required: true },
   positions: {type:Array,default:()=>[]},
@@ -33,7 +33,7 @@ const props = defineProps({
   // selbst. Ohne diesen Guard würde ein offenes Modal für ein anderes Instrument als das aktuell
   // angezeigte Chart-Symbol stillschweigend falsche Preis-Level vorschlagen.
   currentSymbol: { type: String, required: true },
-  // Welcher Add-Button gerade den nächsten Chart-Klick scharf hat (Arm-Key aus Dashboard.vue:
+  // Welcher Add-Button gerade den nächsten Chart-Klick scharf hat (Arm-Key aus Chart.vue:
   // armedTradeAction, z.B. "rangeConfirmation"/"target"), sonst null — nur fürs Highlight.
   armedAction: { type: String, default: null },
   entryFvgMessage: {type:String,default:''},
@@ -46,7 +46,7 @@ const props = defineProps({
 // (dealing_range_id), die es vorher gar keinen Klick-Weg für gab. request-set-invalidation (Chat
 // 2026-07-31, zweite Runde) ist derselbe Chart-Klick-Weg fürs Invalidierungs-Preisfeld unten —
 // request-link (Setup-Verknüpfung) ist raus: das automatische Setup-Klick-zu-Bestätigungen
-// (siehe Dashboard.vue: onSelectSetupConfirmations) macht die manuelle Verknüpfung überflüssig.
+// (siehe Chart.vue: onSelectSetupConfirmations) macht die manuelle Verknüpfung überflüssig.
 const emit = defineEmits([
   "open-in-tsc",
   "close",
@@ -69,13 +69,13 @@ const emit = defineEmits([
   "remove-invalidation",
   // Hover über eine Bestätigungs-/Zusatzargument-/Anti-Confluence- ODER Target-Zeile (Chat
   // 2026-08-30, analog zu TradeSetupCockpit.vue) — highlightet das zugehörige Chart-Objekt, siehe
-  // Dashboard.vue. Range- UND Position-Ebene teilen sich dasselbe Event (der Chart kennt keinen
+  // Chart.vue. Range- UND Position-Ebene teilen sich dasselbe Event (der Chart kennt keinen
   // Unterschied zwischen beiden, nur trade_evidence.id).
   "hover-evidence",
   "hover-target",
   // Target-/Anti-Confluence-Vorschläge (Chat 2026-08-30, analog zu TradeSetupCockpit.vue) — öffnet
   // denselben Picker wie im TSC, nur für die Dealing Range dieses Trades statt der TSC-Range (siehe
-  // Dashboard.vue: onOpenTradeTargetPicker/onOpenTradeAntiConfluencePicker).
+  // Chart.vue: onOpenTradeTargetPicker/onOpenTradeAntiConfluencePicker).
   "open-target-picker",
   "open-anti-confluence-picker",
 ]);

@@ -8,7 +8,7 @@ import Icon from "./ui/Icon.vue";
 // Targets), jetzt auch in TradeSetupCockpit.vue (Bestätigungen/Targets, später vermutlich auch
 // Confluences/Anti-Confluences). "add" löst in BEIDEN Komponenten denselben Trade-Modus-
 // Chart-Klick aus (TradeSetupCockpit: ggf. zusätzlich Dealing-Range-Bootstrap, siehe
-// Dashboard.vue: onTscAddConfirmationRequest) — diese Komponente kennt nur Titel/Icon/Liste/
+// Chart.vue: onTscAddConfirmationRequest) — diese Komponente kennt nur Titel/Icon/Liste/
 // Label/Leerzustand, nicht WIE ein Eintrag zustande kommt.
 defineProps({
   title: { type: String, required: true },

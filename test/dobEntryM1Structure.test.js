@@ -15,7 +15,7 @@ describe('DOB-Entry-M1 Struktur',()=>{
   expect(r.state).not.toBeNull();
   expect(r).toHaveProperty('closeReaction');
  });
- it('M1: nur P5 wie im Dashboard, keine Pivots vor dem Anker',()=>{
+ it('M1: nur P5 wie auf der Chart-Seite, keine Pivots vor dem Anker',()=>{
   const c=zigzag(60),anchor=c[60].time,r=dobEntryM1Structure(c,'1m',anchor,'XAUUSD');
   expect(r.pivotsInner).toEqual([]);
   expect(r.pivotsOuter.length).toBeGreaterThan(0);

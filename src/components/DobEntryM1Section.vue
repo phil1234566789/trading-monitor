@@ -18,7 +18,7 @@ import {barSecondsFor} from '../timeframes.js';
 import {dobEntryM1Structure} from '../dobEntryM1Structure.js';
 import {DOB_ENTRY_M1_RUN,DOB_ENTRY_M1_CASES,DOB_ENTRY_M1_LEADS,DOB_ENTRY_M1_TAILS,dobEntryM1TailOf,dobEntryM1Window,dobEntryM1Zones,dobEntryM1Display,dobEntryM1CaseOf,dobEntryM1LeadOf} from '../dobEntryM1Cases.js';
 
-// Nur Ansicht, keine Erkennung: Trade-Zeile aus dob_trade_setups, Kerzen live aus dem Archiv wie im Dashboard.
+// Nur Ansicht, keine Erkennung: Trade-Zeile aus dob_trade_setups, Kerzen live aus dem Archiv wie auf der Chart-Seite.
 const route=useRoute(),router=useRouter();
 const GROUPS=[['Losses',DOB_ENTRY_M1_CASES.filter(c=>c.kind==='loss')],['Wins (max R ≥ 5)',DOB_ENTRY_M1_CASES.filter(c=>c.kind==='win')]];
 const tradeId=ref((dobEntryM1CaseOf(route.query.trade)??DOB_ENTRY_M1_CASES[0]).id);
@@ -89,7 +89,7 @@ function draw(){
  series.priceScale().applyOptions({autoScale:true});
  chart.timeScale().setVisibleRange({from:view.from,to:view.to});
 }
-// Debug wie im Dashboard: Pivots mit Ereignis-Labels, Range und Trend je Ebene, auf die gerade angezeigten Kerzen.
+// Debug wie auf der Chart-Seite: Pivots mit Ereignis-Labels, Range und Trend je Ebene, auf die gerade angezeigten Kerzen.
 function drawStructure(){
  if(!series)return;
  const bar=tf.value==='m1'?'1m':'5m',candles=data.value?(tf.value==='m1'?data.value.m1:data.value.m5):[];
@@ -118,7 +118,7 @@ const missingZones=computed(()=>data.value?.zones.filter(z=>!z.zone).map(z=>z.la
    <select v-model="lead" title="Vorlauf"><option v-for="[k,t] in DOB_ENTRY_M1_LEADS" :key="k" :value="k">Vorlauf {{ t }}</option></select>
    <select v-model="tail" title="Nachlauf ab Ausgang"><option v-for="[k,t] in DOB_ENTRY_M1_TAILS" :key="k" :value="k">Nachlauf {{ t }}</option></select>
    <select v-model="tf" title="Chart-Zeitrahmen"><option value="m1">M1</option><option value="m5">M5</option></select>
-   <label title="Marktstruktur-Analyse (Debug wie im Dashboard) auf die angezeigten Kerzen, Anker = Fensterbeginn"><input v-model="structure" type="checkbox"> Struktur</label>
+   <label title="Marktstruktur-Analyse (Debug wie auf der Chart-Seite) auf die angezeigten Kerzen, Anker = Fensterbeginn"><input v-model="structure" type="checkbox"> Struktur</label>
    <RouterLink v-if="row" :to="dobChartLink(row)">Im Chart öffnen</RouterLink>
    <span v-if="row" class="info"><strong>{{ current.code }}</strong> · {{ data?.targetLabel==='TP 5R' ? '5R erreicht '+formatDatedTime(data.row.exit_time)+' · ' : '' }}Entry {{ formatDatedTime(row.entry_time) }} @ {{ row.entry_price }} · SL {{ row.stop_price }} · Ausgang
     {{ row.exit_time ? formatDatedTime(row.exit_time) : 'offen' }} · max R {{ dobMaxRLabel(row.max_r) }} · SL getroffen {{ row.sl_hit ? 'ja' : 'nein' }}</span>
