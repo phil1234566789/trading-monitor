@@ -29,3 +29,11 @@ it('wenige Kerzen stehen mittig, viele mit kleinem Rand rechts', () => {
   expect(few.rightOffset * 2 + 3).toBeCloseTo((few.width - 80) / few.barSpacing);
   expect(caseChartGeometry(bars(80, 100, 101), [], 'XAUUSD').rightOffset).toBe(2);
 });
+
+it('Marker-Texte an Nachbarkerzen ziehen die Kerzen auseinander, mit Lücke weniger', () => {
+  const candles = bars(5, 100, 101), text = 'x'.repeat(10);
+  const m = (i, position = 'aboveBar') => ({ time: i, text, position });
+  expect(caseChartGeometry(candles, [], 'XAUUSD', {}, [m(0), m(1)]).barSpacing).toBe(77);
+  expect(caseChartGeometry(candles, [], 'XAUUSD', {}, [m(0), m(2)]).barSpacing).toBe(39);
+  expect(caseChartGeometry(candles, [], 'XAUUSD', {}, [m(0), m(1, 'belowBar')]).barSpacing).toBe(16);
+});

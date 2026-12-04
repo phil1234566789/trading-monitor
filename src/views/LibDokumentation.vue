@@ -32,7 +32,9 @@ const doc = computed(() => LIB_DOCS[selected.value.name]);
 
 // Zeitfelder (…Time) als Berlin-Uhrzeit; das Datum steht in der Quellzeile darüber.
 const json = (value) => JSON.stringify(value, (key, v) => (/time$/i.test(key) && typeof v === 'number' ? formatBerlinTime(v) : v));
-const symbolOf = (c) => c.source?.asset ?? (Math.abs(c.candles[0].close) < 5 ? 'GBPUSD' : 'XAUUSD');
+// Synthetische Fälle haben kein Asset: Forex-Maßstab nur bei Pip-großer Spanne, sonst Gold (sonst landen Stufen 1–5 auf 0,1 Pip/px).
+const spanOf = (candles) => Math.max(...candles.map((c) => c.high)) - Math.min(...candles.map((c) => c.low));
+const symbolOf = (c) => c.source?.asset ?? c.chart?.symbol ?? (spanOf(c.candles) < 0.1 ? 'GBPUSD' : 'XAUUSD');
 function sourceText({ source, candles }) {
   const from = candles[0].time, to = candles.at(-1).time;
   return `${source.asset} · ${source.tf} · ${fmtDate(from)} ${formatBerlinTime(from)}–${fmtDate(to) === fmtDate(from) ? '' : `${fmtDate(to)} `}${formatBerlinTime(to)}`;
@@ -72,7 +74,7 @@ function sourceText({ source, candles }) {
 .fn-list { width: 280px; flex: none; overflow: auto; display: flex; flex-direction: column; padding: 8px; border-right: 1px solid #2a2e39; }
 .fn-list .empty { opacity: .5; }
 .fn-list span { float: right; font-size: 11px; }
-.detail { flex: 1; overflow: auto; padding: 8px 16px; max-width: 1000px; }
+.detail { flex: 1; min-width: 0; overflow: auto; overflow-wrap: anywhere; padding: 8px 16px; max-width: 1000px; }
 .case { margin: 16px 0 24px; }
 h3 { font-size: 14px; margin: 0 0 4px; }
 .meta, .muted { color: #787b86; font-size: 12px; }
