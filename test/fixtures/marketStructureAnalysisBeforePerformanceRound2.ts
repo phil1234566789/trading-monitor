@@ -8,7 +8,7 @@
 // in marketStructureRendering.ts.
 import { detectLiquidityLevels } from "./liquidityDetectionBeforePerformanceRound2.js";
 import { closesPastLevel, withCandleCloseWindow } from "./candleCloseWindowBeforePerformanceRound2";
-import type { Pivot, PivotHigh, PivotLow, MarketStructureState, RangeTrend } from "../../src/range.type";
+import type { Pivot, PivotHigh, PivotLow, MarketStructureState, RangeTrend } from "../../src/chartTechnik/index.ts";
 
 // "up": bestätigt einen Uptrend (bestehendes Verhalten, Default -> ändert nichts an bisherigen
 // Aufrufern/Tests). "down": exakt gespiegelt, für den Nested-Gegentrend-Tracker (CHoCH-Erkennung,

@@ -1,6 +1,6 @@
 // Sweep-Bestätigung/Supersession der Setup-Pipeline. Die Level selbst (Pivots und OB-Kanten) liefert der LQ-Algo
 // (liquidityDetection.js); hier wird nur geprüft, ob ein Sweep als LS gilt.
-import {liquidityTouch,detectOrderBlockLiquidityLevels} from './liquidityDetection.js';
+import {liquidityTouch,detectOrderBlockLiquidityLevels} from './chartTechnik/index.ts';
 import {businessSecondsBetween} from './chartTimeUtils.js';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
 import {tradeSetupSweepSourceKey as sweepSourceKey} from '../supabase/functions/_shared/tradeSetupSourceSnapshot.js';

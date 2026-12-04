@@ -1,8 +1,8 @@
-// Domain-Typen jetzt in src/range.type.ts (siehe Chat: Algo und Testdaten sollen denselben
+// Domain-Typen jetzt in src/chartTechnik/range.type.ts (siehe Chat: Algo und Testdaten sollen denselben
 // Vertrag benutzen statt zweier Kopien, die auseinanderlaufen können). Hier nur noch Fixtures +
 // die Schritt-für-Schritt-Testzustände.
 
-import { Pivot, PivotHigh, PivotLow, MarketStructureState } from "../../../src/range.type";
+import { Pivot, PivotHigh, PivotLow, MarketStructureState } from "../../../src/chartTechnik/index.ts";
 
 /** GBPUSD M5-Periode-10 Pivots der Test-Range ab 15.07.19:30, die zum Zeitpunkt der Erkennung immer untouched sind */
 const swingHighTestRange: Pivot = { type: 'high', price: 1.35578, pivotAt: '15.07.2026 20:20', touched: false };

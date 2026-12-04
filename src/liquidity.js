@@ -7,7 +7,7 @@ import { businessSecondsBetween, formatAge, ageReferenceTime } from "./chartTime
 import { cssColor } from "./chartColors.js";
 import { lineWidth } from "./chartLineWidths.js";
 import { canShowLabels } from "./chartZoom.js";
-import { classifyAge } from "./ageTier";
+import { classifyAge } from "./chartTechnik/index.ts";
 import { drawIconLabel } from "./chartIconLabel.js";
 import { CATEGORY_ICON } from "./priceChartConstants.js";
 import { chartObjectCoordinate } from './chartEventCoordinate.js';
@@ -22,7 +22,7 @@ import {
   detectLiquidityLevels,
   filterRelevantLevels,
   selectRelevantHtfLevels,
-} from "./liquidityDetection.js";
+} from "./chartTechnik/index.ts";
 
 export { LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT, detectLiquidityLevels, filterRelevantLevels, selectRelevantHtfLevels };
 
@@ -150,6 +150,7 @@ class LiquidityLineRenderer {
             baseline: above ? "bottom" : "top",
             fontSizePx,
             fontFamily: "sans-serif",
+            bold: this._options.labelBold,
             iconScale: this._options.iconScale ?? 1,
             gapPx: 3 * scope.horizontalPixelRatio,
           });
@@ -440,7 +441,8 @@ export function renderLiquidityLevels(
   levels,
   existingPrimitives,
   candles,
-  { debugPrices, formatPrice, nowSec, pinKeys, hoveredKey, invalidationKeys, journalCategories } = {},
+  // style: optionale Zusatz-Optionen je Linie (Soll-Level der Lib-Dokumentation: gestrichelt).
+  { debugPrices, formatPrice, nowSec, pinKeys, hoveredKey, invalidationKeys, journalCategories, style } = {},
 ) {
   for (const p of existingPrimitives) series.detachPrimitive(p);
   existingPrimitives.length = 0;
@@ -452,7 +454,7 @@ export function renderLiquidityLevels(
     const isInvalidation = invalidationKeys?.has(key) ?? false;
     const primitive = new LiquidityLinePrimitive(
       lvl,
-      levelOptions(lvl, { debugPrices, formatPrice, nowSec, inPinContext, isSelectedPin, isInvalidation, journalCategories: journalCategories?.get(key) }),
+      { ...levelOptions(lvl, { debugPrices, formatPrice, nowSec, inPinContext, isSelectedPin, isInvalidation, journalCategories: journalCategories?.get(key) }), ...style },
       candles,
     );
     series.attachPrimitive(primitive);

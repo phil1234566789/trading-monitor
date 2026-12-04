@@ -5,7 +5,7 @@ import { supabase } from "./supabaseClient.js";
 // ALL_DAYS/sessionOccurrences leben seit Chat 2026-08-02 dependency-frei in sessionOccurrences.js
 // (siehe dort — gleicher Schnitt wie liquidity.js/orderBlocks.js), hier nur re-exportiert, damit
 // sich an der öffentlichen API dieses Moduls nichts ändert.
-import { ALL_DAYS, sessionOccurrences } from "./sessionOccurrences.js";
+import { ALL_DAYS, sessionOccurrences } from "./chartTechnik/index.ts";
 
 export { ALL_DAYS, sessionOccurrences };
 

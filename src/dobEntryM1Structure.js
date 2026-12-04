@@ -1,4 +1,4 @@
-import { computeRangesPivots } from './marketStructureAnalysis';
+import { computeRangesPivots } from './chartTechnik/index.ts';
 import { buildStructureWithPhases } from './trendPhases.js';
 import { withoutIgnored } from './ignoredCandles.js';
 import { barSecondsFor } from './timeframes.js';

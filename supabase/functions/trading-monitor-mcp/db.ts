@@ -58,7 +58,7 @@ export async function getObZones(instrument: string, timeframe?: string, include
 const LIQUIDITY_MAX_RELEVANT = 10; // siehe src/liquidity.js LIQUIDITY_MAX_RELEVANT
 const RECENT_SWEEP_COUNT = 2; // siehe src/liquidity.js RECENT_SWEEP_COUNT
 
-// Port von filterRelevantLevels (src/liquidityDetection.js) auf DB-Zeilen statt In-Memory-
+// Port von filterRelevantLevels (src/chartTechnik/liquidityDetection.js) auf DB-Zeilen statt In-Memory-
 // Detektionsobjekten — gleiche Auswahl-Logik (neuestes Level, unberührte Level, RECENT_SWEEP_COUNT
 // zuletzt gesweepte, insgesamt max. maxRelevant), damit "relevant" hier dasselbe bedeutet wie im
 // Live-Chart. rows müssen chronologisch aufsteigend (älteste zuerst) sortiert sein, wie levels in
@@ -1070,7 +1070,7 @@ export interface AddTradeConfirmationArgs {
   fromRsi?: number;
   toRsi?: number;
   // Nur bei kind='pivot' sinnvoll — Session-Kontext wie "Asia-Mid" (siehe
-  // src/sessionOccurrences.js: bonusLabelForPivot, src/tradeEvidence.ts). Lana müsste das aus
+  // src/chartTechnik/sessionOccurrences.js: bonusLabelForPivot, src/tradeEvidence.ts). Lana müsste das aus
   // get_data_export/get_near_relevant_liquidity_levels ableiten, wenn sie es mitgeben will.
   bonus?: string;
   // Überschreibt die kind-basierte Default-Ableitung (KIND_TO_CATEGORY unten) — vor allem für

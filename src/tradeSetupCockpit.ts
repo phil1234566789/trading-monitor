@@ -11,9 +11,9 @@
 // hier unten konsumiert. Verloren dabei: der "neben der letzten Kerze"-Positionsmodus (kein
 // Pixel-Tracking der Kerze mehr aus einer Vue-Komponente heraus sinnvoll) — Philip hat das
 // bewusst in Kauf genommen ("kann damit leben").
-import type { MarketStructureState, Pivot, RangeTrend } from "./range.type";
+import type { MarketStructureState, Pivot, RangeTrend } from "./chartTechnik/index.ts";
 import { cssColor, cssColorScaled } from "./chartColors.js";
-import type { TrendReaction } from "./marketStructureAnalysis";
+import type { TrendReaction } from "./chartTechnik/index.ts";
 import { businessSecondsBetween } from "./chartTimeUtils.js";
 
 // Locker getypt (any) statt einer eigenen TradeSetup-Interface-Kopie — die eigentliche Form kommt

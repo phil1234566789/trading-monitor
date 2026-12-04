@@ -15,24 +15,6 @@
         ]
       },
       {
-        "matcher": "Bash|Grep",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "graphify hook-guard search"
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "graphify hook-guard read"
-          }
-        ]
-      },
-      {
         "matcher": "Read|Write|Edit|Bash|Grep|Glob",
         "hooks": [
           {
@@ -48,6 +30,10 @@
           {
             "type": "command",
             "command": "node \".claude/hooks/lana-git-pull.cjs\""
+          },
+          {
+            "type": "command",
+            "command": "node \".claude/hooks/trading-rules-lookup.cjs\""
           }
         ]
       }

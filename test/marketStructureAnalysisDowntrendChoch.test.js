@@ -6,7 +6,7 @@
 // verdrahtet), dieselbe Promotion bei echter Invalidierung (invalidateDowntrend, jetzt mit
 // Promotion-Zweig analog zu invalidateUptrend).
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 const originHigh = { type: "high", price: 1.2, pivotAt: "hi", pivotTime: 0, touched: false };
 const originLow = { type: "low", price: 1.1, pivotAt: "lo", pivotTime: 10, touched: false };

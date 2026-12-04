@@ -1,4 +1,4 @@
-import {detectLiquidityLevels,confirmedLiquidityLevels,advanceLiquidityTouches} from './liquidityDetection.js';
+import {detectLiquidityLevels,confirmedLiquidityLevels,advanceLiquidityTouches} from './chartTechnik/index.ts';
 
 export function createIncrementalLiquidityDetector(period) {
   if(!Number.isInteger(period) || period<1)return rows=>detectLiquidityLevels(rows,period);

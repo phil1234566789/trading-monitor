@@ -7413,8 +7413,8 @@
    [
     -1,
     1794794400,
-    "unknown",
-    "m5AnchorHistoryMissing"
+    "passed",
+    "sourceRangeDirection"
    ],
    [
     -1,
@@ -10290,14 +10290,14 @@
    [
     1,
     1794887400,
-    "unmet",
-    "orderBlockSourceRangeNotAssociated"
+    "passed",
+    "sourceRangeDirection"
    ],
    [
     1,
     1794893700,
-    "unmet",
-    "orderBlockSourceRangeNotAssociated"
+    "passed",
+    "sourceRangeDirection"
    ],
    [
     1,
@@ -10374,8 +10374,8 @@
    [
     1,
     1794951300,
-    "unmet",
-    "orderBlockSourceRangeNotAssociated"
+    "passed",
+    "sourceRangeDirection"
    ]
   ]
  },
@@ -15961,8 +15961,8 @@
    [
     1,
     1795086000,
-    "unmet",
-    "orderBlockSourceRangeNotAssociated"
+    "passed",
+    "sourceRangeDirection"
    ],
    [
     -1,
@@ -15973,8 +15973,8 @@
    [
     -1,
     1795092300,
-    "unmet",
-    "orderBlockSourceRangeNotAssociated"
+    "passed",
+    "sourceRangeDirection"
    ],
    [
     1,
@@ -18563,8 +18563,8 @@
    [
     -1,
     1795168800,
-    "unmet",
-    "orderBlockSourceRangeNotAssociated"
+    "passed",
+    "sourceRangeDirection"
    ],
    [
     1,

@@ -3,7 +3,7 @@
 // (refreshTradeTargetLinksInternal), damit Tabellen-Text und Chart-Label/-Linienstärke aus
 // derselben Quelle kommen statt an mehreren Stellen leicht abweichend nachgebaut zu werden.
 import { businessSecondsBetween, formatAge } from "./chartTimeUtils.js";
-import { classifyAge, type AgeTier } from "./ageTier";
+import { classifyAge, type AgeTier } from "./chartTechnik/index.ts";
 import { fmtPrice, pricePrecisionForInstrument } from "./format.js";
 import { roleItemHead } from "./chartObjectRegistry.js";
 

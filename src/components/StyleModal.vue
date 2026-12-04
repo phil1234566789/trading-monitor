@@ -41,6 +41,27 @@ const GROUPS = [
     ],
   },
   {
+    title: "Struktur 2.0",
+    fields: [
+      { key: "structurePhaseUp", label: "Aufwärts" },
+      { key: "structurePhaseDown", label: "Abwärts" },
+      { key: "structurePhaseKorrektur", label: "Korrektur" },
+      { key: "structurePhaseKonsolidierung", label: "Konsolidierung" },
+      { key: "structurePhaseUnbestaetigt", label: "unbestätigt" },
+      { key: "structurePivot4hHigh", label: "4H-Pivot (High)" },
+      { key: "structurePivot4hLow", label: "4H-Pivot (Low)" },
+      { key: "structurePivot1hHigh", label: "1H-Pivot (High)" },
+      { key: "structurePivot1hLow", label: "1H-Pivot (Low)" },
+      { key: "structurePivotM5High", label: "M5-Pivot (High)" },
+      { key: "structurePivotM5Low", label: "M5-Pivot (Low)" },
+      { key: "h4AnalyseOb", label: "H4/H1/M5 Analyse: OB-Retest" },
+      { key: "h4AnalyseSweep", label: "H4/H1/M5 Analyse: Sweep" },
+      { key: "h4AnalyseChoch", label: "H4/H1/M5 Analyse: Protected, CHoCH und Trend-Range" },
+      { key: "h4AnalyseLong", label: "H4/H1/M5 Analyse: Long-Target und Long-POI" },
+      { key: "h4AnalyseShort", label: "H4/H1/M5 Analyse: Short-Target und Short-POI" },
+    ],
+  },
+  {
     title: "Liquidität — M5",
     fields: [
       { key: "liquidityHighM5", label: "High-Level" },

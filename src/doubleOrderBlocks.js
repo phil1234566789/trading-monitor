@@ -1,6 +1,6 @@
-import {detectOrderBlocks,candleInvalidatesOrderBlock} from './orderBlockDetection.js';
+import {detectOrderBlocks,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
 import {obMinimum,instrumentConfig} from './instrumentConfig.js';
-import {orderBlockRecognitionTimes} from './orderBlockRecognitionTime.js';
+import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {createOrderBlockReactionContext,reactionOrSkip,exactRetestAnchor,NEAR_TOUCH_FRACTION,TOUCH_TOLERANCE_FRACTION,ENTRY_B_MAX_ORDER_BLOCK_DEPTH} from './orderBlockReaction.js';
 import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
@@ -10,6 +10,8 @@ import {evaluateDoubleOrderBlockPriceGap} from './doubleOrderBlockPriceGap.js';
 
 export const DOUBLE_ORDER_BLOCK_VERSION='m1-reaction-exact-session-entry-sl-hold-sameday-xau-gap2-retest-extreme-touch2-opponent-terminal-entry-v11';
 
+// Maßgebliche Gegen-FVG der OB2-Reaktion (src/dobOpposingM1Fvg.js); Füllzeit nur für openAt am Entry, nie als Merkmal.
+const opposingOf=({opponentFvgs})=>(x=>x?{top:x.fvg.top,bottom:x.fvg.bottom,recognizedAt:x.fvg.recognizedAt,openAtReaction:x.openAtReaction,filledAt:x.filledAt,gapAt:x.gapAt}:null)(opponentFvgs?.find(x=>x.nearest));
 // Nur vollständige Entries bekommen ein Outcome; nach A bleibt B ausdrücklich skipped, nicht pending oder unknown.
 function pairEntries(reaction,direction,m1,evaluatedAt,instrument){
  return Object.fromEntries(Object.entries(reaction.routes).map(([variant,route])=>{
@@ -127,7 +129,8 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
    instrument,direction:sign===1?'long':'short',firstOrderBlock:a.orderBlock,secondOrderBlock:b.orderBlock,
    firstRetest:retest(a.reaction),secondRetest:retest(b.reaction),firstReaction:a.reaction.fvg,secondReaction:b.reaction.fvg,
    firstPenetration:a.reaction.penetration,secondPenetration:b.reaction.penetration,firstRetestHold,priceGap,
-   firstM5ReactionKnownAt:a.m5ReactionKnownAt,firstReactionSource:'m1',recognizedAt:b.reaction.fvg.recognizedAt,entries:b.entries});
+   firstM5ReactionKnownAt:a.m5ReactionKnownAt,firstReactionSource:'m1',recognizedAt:b.reaction.fvg.recognizedAt,entries:b.entries,
+   secondOpposingFvg:opposingOf(b.reaction)});
   }
   // Gleichzeitige Reaktionen überlappender Zonen sind getrennte belegte Partner, kein Zeit-Tiebreaker.
   // Ein Paar ohne möglichen Entry (beide Routen invalid/unknown) trägt keinen Trade und wird nur gezählt.

@@ -23,7 +23,7 @@ try {
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput },
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
     { m1GapCovered }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
-    '/src/doubleOrderBlockOutcome.js', '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/goldWeekendGap.js'].map(load));
+    '/src/doubleOrderBlockOutcome.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/goldWeekendGap.js'].map(load));
 
   // Basismessung = jedes DOB-Setup ohne POI (v0); der POI misst dobPoiMeasurement.mjs auf dieser Datei.
   const BASE_VERSION = 'dob-setup-v0';

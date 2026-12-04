@@ -1,4 +1,4 @@
-import { Pivot, PivotHigh, PivotLow, MarketStructureState } from "../../../src/range.type";
+import { Pivot, PivotHigh, PivotLow, MarketStructureState } from "../../../src/chartTechnik/index.ts";
 
 /**
  * BUG-REPORT PHILIP 2026-07-20 (Debug-Metadaten-Copy aus dem laufenden Chart, GBPUSD 1h, Replay bis

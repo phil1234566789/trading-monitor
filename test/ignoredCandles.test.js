@@ -2,9 +2,9 @@
 // 2026-09-24) — mit der einen Einschränkung, dass die FVG-Erkennung die Lücke NICHT zusammenziehen
 // darf, weil sonst die Bewegung über sie hinweg als FVG herauskäme.
 import { describe, expect, it } from "vitest";
-import { markIgnoredCandles } from "../src/sessionOccurrences.js";
-import { detectLiquidityLevels } from "../src/liquidityDetection.js";
-import { detectOrderBlocks } from "../src/orderBlockDetection.js";
+import { markIgnoredCandles } from "../src/chartTechnik/index.ts";
+import { detectLiquidityLevels } from "../src/chartTechnik/index.ts";
+import { detectOrderBlocks } from "../src/chartTechnik/index.ts";
 
 const M5 = 300;
 // Spread Hour 23:00-00:00 wie in Philips Sessions-Modal, hier UTC gerechnet (tzOffset 0).

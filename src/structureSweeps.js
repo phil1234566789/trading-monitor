@@ -1,4 +1,4 @@
-import { collectNestedChain } from './marketStructureAnalysis';
+import { collectNestedChain } from './chartTechnik/index.ts';
 
 export function structureSweepPivots(state) {
   return (state?.structurePivots ?? []).filter(p => p.type === 'LQ-sweep');

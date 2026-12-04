@@ -3,15 +3,15 @@
 import {hasUninterruptedSweepReaction} from './liquiditySweepReaction.js';
 import {detectTradeSetups,detectSetupObs,findFirstSetupObAfter,sweepBrokenByClose,
  widenObForSweep,TRADE_SETUP_OB_SWEEP_PROFILE,TRADE_SETUP_DETECTOR_VERSION} from './tradeSetup.js';
-import {detectLiquidityLevels} from './liquidityDetection.js';
+import {detectLiquidityLevels} from './chartTechnik/index.ts';
 import {tradeSetupParameters} from './tradeSetupParameters.js';
-import {markIgnoredCandles} from './sessionOccurrences.js';
+import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes,formatDatedTime} from './berlinTime.js';
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {obMinimum,instrumentConfig} from './instrumentConfig.js';
 import {isForbiddenAt} from './sessions.js';
 import {evaluateSweepConfirmation} from './tradeSetupSweepSources.js';
-import {orderBlockRecognitionTimes} from './orderBlockRecognitionTime.js';
+import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
 import {filterLsReactionCandidates} from './lsReaction.js';
 import {explainLsReactionSource,lsReactionPrice} from './lsReactionExplain.js';
 import {mergeCandles} from './candleCache.js';

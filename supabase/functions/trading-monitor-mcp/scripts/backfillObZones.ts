@@ -29,7 +29,7 @@
 //     deno run --allow-net --allow-env \
 //     supabase/functions/trading-monitor-mcp/scripts/backfillObZones.ts
 import { supabase } from "../supabaseClient.ts";
-import { detectOrderBlocks } from "../orderBlockDetection.js";
+import { detectOrderBlocks } from "../../../../src/chartTechnik/index.ts";
 import { markIgnored, markHtfObCandles } from "../../_shared/ignoredCandles.ts";
 import { obMinimum } from "../../_shared/instrumentConfig.js";
 import { isWatchedObTimeframe } from "../../_shared/obTimeframes.js";

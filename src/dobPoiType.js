@@ -5,10 +5,18 @@
 export const DOB_POI_TYPES={htf_ob:'HTF-OB',lq_sweep:'LQ-Sweep'};
 export const DOB_DEFAULT_POI_TYPE='htf_ob';
 export const dobPoiTypeLabel=poiType=>DOB_POI_TYPES[poiType]??poiType;
-// Referenzlauf je Instrument und POI-Art (Statistik der Sperren im ⛔-Alarm): HTF-OB v3, LQ-Sweep v0; XAU ohne Instrument im Namen.
+// Kopplung des dob-watchers je Instrument: 'v3' = kausale Kopplung wie Lauf v3d, 'v2' = Geometrie + kausaler LS (Rückfall, falls ein
+// Instrument das Edge-CPU-Limit reißt). Umschalten = Code-Push; Statistik und WR im Alarm folgen über dobCanonicalRunId.
+export const DOB_LQ_LIVE_COUPLING=Object.freeze({XAUUSD:'v3',GBPUSD:'v3',EURUSD:'v3'}); // 'v2' = alter Pfad als Notschalter pro Instrument (Build läuft ausgelagert, Edge-Messung 29.11.: Aufrufe 0,2–0,5 s calc).
+// Referenzlauf je Instrument und POI-Art (Statistik der Sperren im ⛔-Alarm): HTF-OB v3, LQ-Sweep nach Live-Kopplung; XAU ohne Instrument im Namen.
+// Kopplung für einen Watcher-Aufruf: live immer DOB_LQ_LIVE_COUPLING; nur ein Dry-Aufruf darf sie per Body (coupling 'v2'/'v3') übersteuern,
+// damit sich v3 auf der Edge messen lässt, während live v2 läuft.
+/** @param {string} instrument @param {{dry?: boolean, coupling?: string}} [opts] */
+export const dobLqCouplingFor=(instrument,{dry=false,coupling=undefined}={})=>dry&&(coupling==='v2'||coupling==='v3')?coupling:DOB_LQ_LIVE_COUPLING[instrument];
 export function dobCanonicalRunId(instrument,poiType){
  const suffix=instrument==='XAUUSD'?'':`-${instrument.toLowerCase()}`;
- return poiType==='lq_sweep'?`dob-lq-sweep${suffix}-v0`:`dob-setup${suffix}-v3`;
+ // LQ-Sweep: der Lauf, dessen Kopplung der dob-watcher live rechnet (Statistik und WR im Entry-Alarm), v3d bzw. v2 im Rückfall.
+ return poiType==='lq_sweep'?`dob-lq-sweep${suffix}-${DOB_LQ_LIVE_COUPLING[instrument]==='v2'?'v2':'v3d'}`:`dob-setup${suffix}-v3`;
 }
 export function dobPoiTypeOf(poiType){
  if(poiType==null)return DOB_DEFAULT_POI_TYPE;

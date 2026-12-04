@@ -7,7 +7,7 @@ import { ref } from "vue";
 import { sessions, currentSessionDanger } from "../sessions.js";
 import { newsEvents, currentNewsNoGo } from "../newsEvents.js";
 import { computeCockpitState } from "../tradeSetupCockpit";
-import { pivotForDisplay } from "../marketStructureAnalysis";
+import { pivotForDisplay } from "../chartTechnik/index.ts";
 
 export function usePriceChartCockpit() {
   // Rohes CockpitState fürs TSC-Rendering (TradeSetupCockpit.vue) — getrennt von cockpitMetadata,

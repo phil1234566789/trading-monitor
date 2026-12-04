@@ -26,7 +26,7 @@ export function usePriceChartPinnedChartObjects() {
       const to = g?.to ?? last;
       if (!g || to < first || g.from > last) continue;
       const level = { price: g.price, dir: g.dir, pivotTime: Math.max(g.from, first), endTime: Math.min(to, last), touched: g.to != null };
-      const primitive = new LiquidityLinePrimitive(level, { color: cssColor(g.styleKey), lineWidth: lineWidth(g.styleKey),
+      const primitive = new LiquidityLinePrimitive(level, { color: cssColor(g.styleKey), lineWidth: lineWidth(g.styleKey) ?? 1,
         label: chartObjectLabel(type, snapshot, instrument), labelSide: bullBearLabelSide(g.dir === 1), pinColor: cssColor("pin"), hoverColor: cssColor("tradeHover"), inPinContext: true, isSelectedPin: id === hoveredId }, candles);
       series.attachPrimitive(primitive);
       primitives.push(primitive);

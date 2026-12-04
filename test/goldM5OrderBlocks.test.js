@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import native from './fixtures/xauM5November6OrderBlock.json';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
-import {detectOrderBlocks as mcp} from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
+import {detectOrderBlocks as mcp} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks as backend} from '../supabase/functions/_shared/orderBlocks.ts';
 import {obMinimum} from '../src/instrumentConfig.js';
 import {obMinimum as backendMinimum} from '../supabase/functions/_shared/instrumentConfig.js';

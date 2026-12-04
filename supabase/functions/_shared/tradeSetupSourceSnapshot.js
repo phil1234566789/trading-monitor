@@ -57,7 +57,8 @@ const sameLevelProof=(a,b)=>['sourceKind','dir','price','pivotTime','touchedTime
 
 function assertOwnerProof(proof,dir,asOf,source) {
  const range=proof?.range??proof,expected=dir===1?'downtrend':'uptrend';
- const basis=proof?.range?['deepestRangeAtLevelBirth','rangeBoundaryBeforeSweep','protectedPivotBeforeSweep']
+ // orderBlockInRangeBeforeExtreme: OB-Kante ohne Ursprungsfraktal, OB entstand in der Range vor ihrem Extrem (liquiditySourceOwnership.js).
+ const basis=proof?.range?['deepestRangeAtLevelBirth','rangeBoundaryBeforeSweep','protectedPivotBeforeSweep','orderBlockInRangeBeforeExtreme']
   :['confirmedNestedRange','existingCloseReactionChoch'];
  if(!object(proof)||!basis.includes(proof.basis)||!time(proof.knownAt)||proof.knownAt>asOf
   // Tiefe 0 = Wurzel: seit v7 darf sie die LS belegen (findLiquiditySourceOwner, counterAfterLevel).

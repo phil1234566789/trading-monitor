@@ -1,4 +1,4 @@
-import {detectOrderBlocks} from './orderBlockDetection.js';
+import {detectOrderBlocks} from './chartTechnik/index.ts';
 import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
 import {obMinimum} from './instrumentConfig.js';
 import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';

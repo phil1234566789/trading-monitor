@@ -12,7 +12,7 @@
 // unabhängige Regeln, siehe findInvalidationObCandidates/isFreshCounterInducement).
 import { fetchForexCandles } from "./forexCandles.ts";
 import { buildCandidatePool } from "./findTargetCandidates.js";
-import { detectRsiDivergenceHistory } from "./rsi.js";
+import { detectRsiDivergenceHistory } from "../../../src/chartTechnik/index.ts";
 import { fromPips } from "../_shared/pipConfig.js";
 import { berlinDateStrFor } from "../_shared/berlinTime.ts";
 import { businessSecondsBetween, classifyAge } from "../_shared/ageTier.ts";

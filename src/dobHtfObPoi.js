@@ -1,7 +1,7 @@
-import {detectOrderBlocks,candleInvalidatesOrderBlock,candleTouchesOrderBlock} from './orderBlockDetection.js';
-import {orderBlockRecognitionTimes} from './orderBlockRecognitionTime.js';
+import {detectOrderBlocks,candleInvalidatesOrderBlock,candleTouchesOrderBlock} from './chartTechnik/index.ts';
+import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
 import {obMinimum,instrumentConfig} from './instrumentConfig.js';
-import {wilderAtrValues} from './atr.js';
+import {wilderAtrValues} from './chartTechnik/index.ts';
 
 // POI v1 (Philip, Q15/Q16): aktive H1/H4-OB-Zone in Trade-Richtung, höchstens k H1-ATR(14) von OB1 entfernt.
 // k je Instrument in instrumentConfig (dobPoiMaxAtr); nur XAU ist gemessen (analysis/dob-setup/source-g-xau-2026.json),

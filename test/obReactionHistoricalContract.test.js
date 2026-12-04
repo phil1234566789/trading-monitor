@@ -2,8 +2,8 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {describe,expect,it} from 'vitest';
 import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalFvgOpenAt} from '../src/orderBlockReaction.js';
-import {detectOrderBlocks,candleTouchesOrderBlock} from '../src/orderBlockDetection.js';
-import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
+import {detectOrderBlocks,candleTouchesOrderBlock} from '../src/chartTechnik/index.ts';
+import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 import {CHART_DEBUGGER_CASES,expectationOf,productMatches} from '../src/chartDebuggerCases.js';
 

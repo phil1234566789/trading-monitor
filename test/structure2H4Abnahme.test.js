@@ -1,0 +1,55 @@
+// Von Philip am 02.12.2026 abgenommener Stand „H4 Analyse“, GBP 4H, Replay 05.01. 23:00 bis einschließlich 09.02.2026:
+// „von poi zu target, von poi zu target. es geht alles auf! die tests sollen bitte bitte absichern, dass wir diesen stand nicht verlieren.“
+// Änderung nur mit seinem ausdrücklichen Ja. Fixture: scripts/h4AbnahmeFixture.mjs, bewusst kein Vitest-Snapshot.
+// Abgenommen ist Stand 1ce118c2 (Fixture in Commit 57946189). Die Abweichungen aus 44a826f2 (POI bleibt nach Retest, erreichte Targets
+// fallen weg) sind ausgeliefert, von Philip aber NOCH NICHT GEPRÜFT (02.12.: „einfach deployen und ich teste dann“). Replays: 08.01. 07:00,
+// 14.01. 19:00–15.01. 07:00, 21.01. 07:00–22.01. 11:00 (diese drei hat er nicht genannt) und 01.02. 23:00–04.02. 15:00. Zurück = Revert.
+// 92bd1489 (Retest-OB nur aus dem laufenden Trend, Fixture davor in d7ba587b): von Philip am 02.12. freigegeben („Ja, ausliefern“), am Chart
+// NOCH NICHT GEPRÜFT. Geändert sind nur die Boxen 4H-/1H-OB Retest an 153 Ständen.
+// 7fd09a43 (4H-OBs mit Chart-Geometrie, Fixture davor in 648dff19): von Philip am 02.12. freigegeben („Ja, ausliefern“), am Chart
+// NOCH NICHT GEPRÜFT. 77 Stände, 20 Preise: 13.01. 15:00–14.01. 03:00, 19.01. 23:00–20.01. 03:00, 05.02. 15:00–19:00, 08.02. 19:00–09.02. 07:00.
+// abde05c3 (tote 1H-OBs, Fixture davor in 0c00e405): freigegeben am 02.12. („Ja, ausliefern“), Liste ungesehen, am Chart NOCH NICHT GEPRÜFT.
+// Geändert ist nur die Box 1H-OB Retest an vier Replays: 14.01. 07:00 und 11:00, 29.01. 11:00, 09.02. 19:00; jede ersetzte Box war gebrochen.
+// 266f55df (höchstens ein bärischer und ein bullischer LS gezeichnet, Fixture davor in 04b71e59): von Philip am 02.12. beauftragt („bitte
+// anpassen“), am Chart NOCH NICHT GEPRÜFT. Weggefallen sind nur 4H-LS-Linien in zeichnung: 70 an 37 Ständen; ls selbst ist unverändert.
+// d3a24fa5 (OB-Kanten überall, Fixture davor in ac4cb56c): von Philip am 02.12. freigegeben („Ja“ zur Liste), am Chart NOCH NICHT GEPRÜFT.
+// Geändert ist nur die Box 1H-OB Retest an sechs Replays: 28.01. 23:00, 29.01. 07:00, 30.01. 11:00 und 15:00, 06.02. 03:00 und 07:00.
+// f0629aef (POI auf der Trend-Seite, Fixture davor in 5f4e2916): von Philip am 02.12. freigegeben („Ja, ausliefern“), am Chart NOCH NICHT
+// GEPRÜFT. Dazu kommen nur das Feld trendPoi (134 Stände) und in zeichnung 112 POI-Boxen, 90 POI-Linien, 44 gemeinsame Labels und 14 Stände
+// mit „(Long-Target)“ (Retest der Trend-Verteidigung als Kraft).
+// 64e669d4 (POI nur noch als Box mit Label, Fixture davor in 1c9cea74): von Philip am 02.12. beauftragt („Dann können wir uns die POI Linie
+// sogar ganz sparen“), am Chart NOCH NICHT GEPRÜFT. Nur zeichnung: 165 POI-Linien weg, 187 POI-Boxen länger und umbenannt, 22 Retest-Boxen
+// heißen „Short-POI · 4H-OB Retest“, 44 Target-Linien ohne POI-Zusatz.
+// b3b45f03 (4H-Retest mit eigenem Lebenslauf je OB, Fixture davor in e57caae7): von Philip am 02.12. freigegeben („Ja, ausliefern“, weitergereicht),
+// am Chart NOCH NICHT GEPRÜFT. ob4H an 50 Ständen anders (39 ohne), ob1H 15, sweep 1, zeichnung 66; neues Feld retests.
+// e9035773 (goldene POI-Box heißt „4H-OB Retest“, Fixture davor in 0a09d321): von Philip am 03.12. freigegeben („Ja, ausliefern“), am Chart
+// NOCH NICHT GEPRÜFT. Nur Labels in zeichnung (57 an 51 Ständen), Geometrie gleich.
+// c2ce622c (LS nur, wenn das Level hält; LS aus früheren Schenkeln; „Major Inducement“ ab 5 Handelstagen; Fixture davor in 05d8a128): von Philip
+// am 03.12. entschieden („Das High 16.01. 11:00 wird gebrochen … das ist kein LS“, weitergereicht), am Chart NOCH NICHT GEPRÜFT. Nur ls und
+// zeichnung an 96 Ständen: weg High 16.01. 11:00, Low 27.01. 07:00, Low 26.01. 07:00 ab 04.02. 23:00; neu High 14.01. 15:00 und 13.01. 11:00.
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { abweichungen, kette, KERZEN_DATEI, ladeKerzen, stand, STAND_DATEI, zeitpunkte } from './h4AbnahmeStand.js';
+
+const { staende } = JSON.parse(fs.readFileSync(STAND_DATEI));
+const kerzen = ladeKerzen();
+const pruefe = ketteZu => staende.flatMap(s => abweichungen(s, stand(ketteZu(s.asOf), kerzen['4h'], s.asOf), s.berlin));
+const keine = liste => expect(liste.slice(0, 20), `${liste.length} Abweichungen vom abgenommenen Stand (Zeit Berlin, Feld, soll → ist)`).toEqual([]);
+
+describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
+  it('Fixture unverändert: 156 Stände, jeder 4H-Schluss, gleiche Kerzen', () => {
+    expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
+    expect(staende.length).toBe(156);
+    expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('034cc88346226ff7dfb277308596b87fe2909660ad0e4d64ed8e0d0171161b25');
+  });
+
+  // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
+  it('jeder Stand wie abgenommen', () => keine(pruefe(asOf => kette(kerzen, asOf))), 120_000);
+
+  it('kein Vorgriff: mit späteren Kerzen (bis 20.02.) in der Kette derselbe Stand', () => {
+    const alle = kette(kerzen);
+    keine(pruefe(() => alle));
+  }, 120_000);
+});

@@ -2,11 +2,11 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it} from 'vitest';
 import {detectSetupObs,detectTradeSetups,TRADE_SETUP_OB_SWEEP_PROFILE} from '../src/tradeSetup.js';
-import {detectLiquidityLevels} from '../src/liquidityDetection.js';
+import {detectLiquidityLevels} from '../src/chartTechnik/index.ts';
 import {tradeSetupParameters} from '../src/tradeSetupParameters.js';
 import {filterLsReactionCandidates} from '../src/lsReaction.js';
 import {fixture,nativeInput,expectedFor} from './helpers/lsReactionNativeFixture.js';
-import {markIgnoredCandles} from '../src/sessionOccurrences.js';
+import {markIgnoredCandles} from '../src/chartTechnik/index.ts';
 import {berlinOffsetMinutes} from '../src/berlinTime.js';
 import {evaluateSweepConfirmation} from '../src/tradeSetupSweepSources.js';
 import {captureTradeSetupSourceSnapshot,restoreTradeSetupSourceSnapshot} from '../supabase/functions/_shared/tradeSetupSourceSnapshot.js';
@@ -35,7 +35,8 @@ it.each(fixture.references)('preserves original native LS_REACTION expectation f
   expect(restored.ls).toEqual(result.setups[0].ls);expect(restored.trendEvidence.goWitness).toEqual(result.setups[0].trendEvidence.goWitness);
   expect(restored.confirmationHistory).toEqual(result.setups[0].confirmationHistory);
  }
- if(ref.pin===485)expect(result.assessments[0].trendEvidence.goWitness.level.price).toBe(4179.51);
+ // Älteste bestandene Quelle, Alter egal (Philip 22.11./29.11.): seit OB-Kanten ohne Ursprungsfraktal zählen, die OB-Kante 4.181,38 (OB 02.10.).
+ if(ref.pin===485)expect(result.assessments[0].trendEvidence.goWitness.level.price).toBe(4181.38);
 });
 it('preserves native source hashes and original pins without claiming a frozen TS snapshot',()=>{
  const meta=JSON.parse(readFileSync(new URL('./fixtures/ls-reaction-ob-sweeps/provenance.json',import.meta.url)));

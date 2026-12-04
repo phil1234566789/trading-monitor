@@ -5,7 +5,7 @@
 //
 // `danger` taugt als Kriterium NICHT: Asia ist genauso 'forbidden', ihre Level sollen bleiben.
 // Deshalb die eigene Spalte ignore_liquidity (Migration 20260927150000).
-import { markIgnoredCandles, htfObCandles } from "./sessionOccurrences.js";
+import { markIgnoredCandles, htfObCandles } from "../../../src/chartTechnik/index.ts";
 import { berlinOffsetMinutes } from "./berlinTime.ts";
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 

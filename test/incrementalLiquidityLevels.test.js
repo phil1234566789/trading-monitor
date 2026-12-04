@@ -1,7 +1,7 @@
 import {it,expect} from 'vitest';
 import {createIncrementalLiquidityDetector} from '../src/incrementalLiquidityLevels.js';
 import {detectLiquidityLevels as before} from './fixtures/liquidityDetectionBeforePerformanceRound2.js';
-import {detectLiquidityLevels} from '../src/liquidityDetection.js';
+import {detectLiquidityLevels} from '../src/chartTechnik/index.ts';
 import {detectLiquidityLevels as mcp} from '../supabase/functions/_shared/liquidityDetection.ts';
 import {detectLiquidityLevels as watcher} from '../supabase/functions/_shared/liquidity.ts';
 

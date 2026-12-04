@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {detectTradeSetups,detectSetupObs} from '../../src/tradeSetup.js';
-import {detectLiquidityLevels} from '../../src/liquidityDetection.js';
+import {detectLiquidityLevels} from '../../src/chartTechnik/index.ts';
 import {tradeSetupParameters} from '../../src/tradeSetupParameters.js';
-import {markIgnoredCandles} from '../../src/sessionOccurrences.js';
+import {markIgnoredCandles} from '../../src/chartTechnik/index.ts';
 import {berlinOffsetMinutes} from '../../src/berlinTime.js';
 import {closedChecklistCandles} from '../../src/closedCandleTimeBasis.js';
 

@@ -2,9 +2,9 @@ import { expect, it } from 'vitest';
 import { reconstructObLifecycle } from '../supabase/functions/_shared/obReplayLifecycle.ts';
 import { mergePinnedZones } from '../src/priceChartObZones.js';
 import { orderBlockEndTime } from '../src/orderBlocks.js';
-import { detectOrderBlocks as mcpDetect } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import { detectOrderBlocks as mcpDetect } from '../src/chartTechnik/index.ts';
 import { detectOrderBlocks as edgeDetect } from '../supabase/functions/_shared/orderBlocks.ts';
-import { detectOrderBlocks } from '../src/orderBlockDetection.js';
+import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
 
 it.each(['1H', '4H'])('%s retains the first touch before a later invalidation, including replay rollback', async tf => {
   const duration = tf === '1H' ? 3600 : 14400;

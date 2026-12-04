@@ -1,5 +1,5 @@
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
-import {candleInvalidatesOrderBlock} from './orderBlockDetection.js';
+import {candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
 import {closedCandleEnd} from './closedCandlePrefix.js';
 import {m1GapCovered} from './goldWeekendGap.js';
 

@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {expect,it} from 'vitest';
 import {createOrderBlockReactionContext,internalOrderBlockFvgs,internalFvgOpenAt} from '../src/orderBlockReaction.js';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
-import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
+import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 
 const fixture=day=>JSON.parse(readFileSync(new URL(`./fixtures/dob-native/${day}.json`,import.meta.url),'utf8'));
 const time=(day,hm)=>Date.parse(`${day}T${hm}:00+01:00`)/1000;

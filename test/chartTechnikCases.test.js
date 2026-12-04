@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest';
+import * as lib from '../src/chartTechnik/index.ts';
+import { LIB_CASES, LIB_DOCS, runCase } from '../src/libDocsCases.js';
+
+// Fall-Dateien als Spezifikation: je Lib-Funktion src/chartTechnik/<modul>.cases.js mit
+//   export default { docs: { <fn>: { text, link? } }, cases: [{ fn, name, description?, source?: { asset, tf }, candles?, run(candles), expected, overlay?(result, candles), chart?: { barSpacing, pricePerPx } }] }
+// source nur bei echten Kerzen (Asset/TF, Zeit zeigt die Seite in Berlin-Zeit); link relativ zum trading-Repo.
+// overlay(result, candles) liefert { markers, zones, levels, divergences } NUR aus dem Ergebnis (die Seite zeichnet damit bei rotem
+// Fall Soll = overlay(expected) gestrichelt über Ist = overlay(Lib-Ergebnis)); chart überschreibt die feste Kerzengröße (src/libCaseChartGeometry.js). Fälle nie aufweichen, nur ergänzen.
+describe('Lib-Fälle', () => {
+  for (const c of LIB_CASES) it(`${c.fn}: ${c.name}`, () => expect(runCase(c)).toEqual(c.expected));
+});
+
+const PUBLIC = Object.keys(lib).filter((name) => typeof lib[name] === 'function');
+
+// Öffentliche Funktionen ohne Fall, je mit Grund. Bekommt eine einen Fall, fliegt sie hier raus (Test unten).
+const NOCH_KEIN_FALL = 'Stufe 1 deckt nur die Kernfunktionen ab; Fall folgt';
+const BAUSTEIN = 'interner Baustein einer Funktion mit Fällen, wird über deren Fälle mitgeprüft';
+const STRUKTUR_BAUSTEIN = 'Baustein der Struktur 1.0, Fälle kommen mit buildMarketStructureState';
+const KEIN_FACHBEGRIFF = 'Hilfsfunktion ohne eigene Fachdefinition (Zeit-/Kerzen-Werkzeug, Formatierung oder Zustand)';
+const CASE_ALLOWLIST = Object.fromEntries(Object.entries({
+  [NOCH_KEIN_FALL]: ['wilderAtrValues', 'closesPastLevel', 'computeEma', 'detectOrderBlockLiquidityLevels', 'filterRelevantLevels', 'selectRelevantHtfLevels', 'm1FvgBounds', 'confirmedM1Fvg', 'isUntouchedAsOf', 'computeRangesPivots', 'buildMarketStructureState', 'deriveTrendReaction', 'c1EdgeCandidate', 'applyPendingEdge', 'detectOrderBlocksWithEdge', 'isBoxInvalidated', 'orderBlockRecognitionTimes', 'orderBlockFollowsSweep', 'computeRsi', 'rsiZone', 'detectRsiDivergenceHistory', 'classifyDivergenceOutcome', 'summarizeDivergenceOutcomes', 'sessionOccurrences', 'markIgnoredCandles', 'markSessionExtremes', 'htfObCandles', 'contextForPivot', 'bonusLabelForPivot'],
+  [BAUSTEIN]: ['confirmedLiquidityLevels', 'advanceLiquidityTouches', 'orderBlockState', 'advanceOrderBlocks', 'orderBlockSnapshot'],
+  [STRUKTUR_BAUSTEIN]: ['initMarketStructureState', 'applyMarketStructurePivot', 'applyInnerMarketStructurePivot'],
+  [KEIN_FACHBEGRIFF]: ['aggregateCandles', 'closedHourAtrResolver', 'candlesInWindow', 'withCandleCloseWindow', 'pivotTimeOf', 'collectNestedChain', 'innermostStructureStart', 'pivotForDisplay', 'summarizeMarketStructureState', 'daysOrAll', 'sessionFromRow', 'buildSessionContextLookup'],
+}).flatMap(([reason, names]) => names.map((name) => [name, reason])));
+
+it('jede öffentliche Lib-Funktion hat einen Fall oder steht mit Grund in der Allowlist', () => {
+  const covered = new Set(LIB_CASES.map((c) => c.fn));
+  expect(PUBLIC.filter((name) => !covered.has(name) && !CASE_ALLOWLIST[name])).toEqual([]);
+  expect(Object.keys(CASE_ALLOWLIST).filter((name) => covered.has(name) || !PUBLIC.includes(name))).toEqual([]);
+});
+
+it('Fälle nennen nur öffentliche Funktionen, jede mit Fachbeschreibung', () => {
+  expect(LIB_CASES.filter((c) => !PUBLIC.includes(c.fn) || !LIB_DOCS[c.fn]?.text).map((c) => c.id)).toEqual([]);
+  expect(LIB_CASES.filter((c) => c.source && !c.candles?.length).map((c) => c.id)).toEqual([]);
+});

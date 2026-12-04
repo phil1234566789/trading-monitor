@@ -2,8 +2,9 @@ import {detectDoubleOrderBlocks} from './doubleOrderBlocks.js';
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {m1GapCovered} from './goldWeekendGap.js';
 import {dobPoiContext,nearestHtfPoi,poiPassed,poiMaxDistanceAtr,dobPoiZoneAgeSeconds} from './dobHtfObPoi.js';
-import {dobZoneAgeBlocked,dobEntryRule,dobCounterDobBlocked,dobCounterDobTpR,dobCounterCandlesBlocked,dobPartialPlan,DOB_DEFAULT_TP_R,dobMonthBlocked} from './dobGuardrails.js';
-import {dobTradeFeatures,dobPoiFeatures} from './dobTradeFeatures.js';
+import {dobZoneAgeBlocked,dobEntryRule,dobCounterDobBlocked,dobCounterDobTpR,dobCounterCandlesBlocked,dobCounterPaBlocked,dobCounterImpulseBlocked,dobCounterFvgBlocked,dobPartialPlan,DOB_DEFAULT_TP_R,dobMonthBlocked} from './dobGuardrails.js';
+import {dobTradeFeatures,dobPoiFeatures,dobCounterFeatures,DOB_OPPOSING_M1_FVG_KEY} from './dobTradeFeatures.js';
+import {dobOpposingM1Fvg} from './dobOpposingM1Fvg.js';
 import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
 import {dobPoiTypeOf} from './dobPoiType.js';
 import {lqSweepPoi} from './dobLqSweepPoi.js';
@@ -28,7 +29,7 @@ function phaseOf(pair,entry){
 const zoneOf=ob=>({top:ob.top,bottom:ob.bottom});
 const chartOf=(pair,time)=>({firstOrderBlockStart:pair.firstOrderBlock.startTime,secondOrderBlockStart:pair.secondOrderBlock.startTime,
  firstRetestTime:pair.firstRetest.candleTime,secondRetestTime:pair.secondRetest.candleTime,time,
- firstOrderBlock:zoneOf(pair.firstOrderBlock),secondOrderBlock:zoneOf(pair.secondOrderBlock)});
+ firstOrderBlock:zoneOf(pair.firstOrderBlock),firstOrderBlockKnown:pair.firstOrderBlock.recognizedAt??null,secondOrderBlock:zoneOf(pair.secondOrderBlock)});
 function setupOf(pair,route,entry){
  const ready=entry.status==='ready';
  return {id:`${pair.id}:${route}`,pairId:pair.id,instrument:pair.instrument,direction:pair.direction,route,...phaseOf(pair,entry),
@@ -117,6 +118,13 @@ export function checkDobTradeSetup(input){
   // Konfig-Merkmale am Entry (src/dobTradeFeatures.js), die letzten M5 vor dem Entry liegen im Live-Fenster (Vorlauf 12 M5).
   if(setup.entryTime!=null)setup.features={...dobTradeFeatures({m5Candles:input.m5Candles,entryTime:setup.entryTime,direction:setup.direction}),...dobPoiFeatures(poi)};
   if(guardrails&&setup.features&&dobCounterCandlesBlocked(guardrails,setup.features)){rejected.push({...setup,poi,reason:'counterCandles'});continue;}
+  if(guardrails&&setup.features&&dobCounterPaBlocked(guardrails,setup.features)){rejected.push({...setup,poi,reason:'counterPa'});continue;}
+  // Gegenimpuls (input.counterImpulseGate, src/dobCounterImpulse.js): Merkmal wie im Lauf, Sperre nach guardrails.counterImpulse.
+  if(input.counterImpulseGate&&setup.features)setup.features={...setup.features,...dobCounterFeatures({counterImpulse:input.counterImpulseGate({...setup,ob2Start:pair.secondOrderBlock.startTime})})};
+  if(guardrails&&setup.features&&dobCounterImpulseBlocked(guardrails,setup.features)){rejected.push({...setup,poi,reason:'counterImpulse'});continue;}
+  // Gegen-FVG M1 der OB2-Reaktion (src/dobOpposingM1Fvg.js), Größe in H1-ATR über input.h1AtrBefore (Lauf: LQ-Algo, Watcher: M5).
+  if(setup.features)setup.features={...setup.features,[DOB_OPPOSING_M1_FVG_KEY]:dobOpposingM1Fvg({...setup,fvg:pair.secondOpposingFvg,h1Atr:input.h1AtrBefore?.(setup.entryTime)})};
+  if(guardrails&&setup.features&&dobCounterFvgBlocked(guardrails,setup.features)){rejected.push({...setup,poi,reason:'counterFvg'});continue;}
   const deadTpR=guardrails&&counterDob?dobCounterDobTpR(guardrails,counterDob.status):null;
   if(rule)Object.assign(setup,withTarget(pair,setup,deadTpR?{tpR:deadTpR,window:null,source:'deadCounterDob'}:rule,input));
   // Teilprofit nur für den Alarmtext (TP1/TP2); Ziel und Ausgang des Setups bleiben beim Konfig-TP.

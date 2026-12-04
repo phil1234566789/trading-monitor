@@ -20,7 +20,7 @@ try {
   const load = p => server.ssrLoadModule(p);
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput }, { markIgnoredCandles, htfObCandles },
     { berlinDayRangeUtcMs, berlinOffsetMinutes, formatDatedTime }, { dobPoiContext }, { dobM5Trend }] = await Promise.all(['/src/forexCandles.js',
-    '/src/supabaseClient.js', '/src/dobTradeSetup.js', '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobM5Trend.js'].map(load));
+    '/src/supabaseClient.js', '/src/dobTradeSetup.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobM5Trend.js'].map(load));
   const cacheOf = day => dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol: SYMBOL, refresh: false,
     defaultStartSec: berlinDayRangeUtcMs(day).startUtcMs / 1000, startSec: berlinDayRangeUtcMs(day).startUtcMs / 1000, fetchInitialCandles, supabase });
   const ltf = cacheOf('2026-01-01'), htf = cacheOf('2025-11-15');

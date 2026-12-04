@@ -3,7 +3,8 @@
 // auf Handelszeit, Backend 24h/120h auf Wandzeit), sodass dasselbe Level im Chart "Medium" und im
 // Winrate-Filter "Major" hieß. Dieser Test hält beide Kopien deckungsgleich.
 import { describe, expect, it } from "vitest";
-import { classifyAge, MINOR_MAX_SECONDS, MAJOR_MIN_SECONDS } from "../src/ageTier.ts";
+// Einstufung selbst: src/chartTechnik/ageTier.cases.js.
+import { classifyAge, MINOR_MAX_SECONDS, MAJOR_MIN_SECONDS } from "../src/chartTechnik/index.ts";
 import {
   classifyAge as classifyAgeBackend,
   businessSecondsBetween as businessSecondsBackend,
@@ -11,25 +12,6 @@ import {
   MAJOR_MIN_SECONDS as MAJOR_MIN_BACKEND,
 } from "../supabase/functions/_shared/ageTier.ts";
 import { businessSecondsBetween } from "../src/chartTimeUtils.js";
-
-const DAY = 24 * 3600;
-
-describe("classifyAge", () => {
-  it("< 1 Handelstag -> minor", () => {
-    expect(classifyAge(0)).toBe("minor");
-    expect(classifyAge(DAY - 1)).toBe("minor");
-  });
-
-  it("1 bis unter 5 Handelstage -> medium", () => {
-    expect(classifyAge(DAY)).toBe("medium");
-    expect(classifyAge(5 * DAY - 1)).toBe("medium");
-  });
-
-  it("ab 5 Handelstagen -> major (eine volle Kalenderwoche, Wochenende rausgerechnet)", () => {
-    expect(classifyAge(5 * DAY)).toBe("major");
-    expect(classifyAge(26 * DAY)).toBe("major");
-  });
-});
 
 describe("Frontend- und Backend-Kopie stimmen überein", () => {
   it("gleiche Schwellwerte", () => {

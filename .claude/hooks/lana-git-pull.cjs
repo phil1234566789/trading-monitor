@@ -11,14 +11,8 @@
 // Repos "type": "module" setzt -- ein normaler require()-Aufruf in einer .js-Datei wuerde sonst als
 // ES-Module geladen und mit "require is not defined" abbrechen.
 const { execFileSync } = require("child_process");
-const path = require("path");
 
-// Sibling-Repo-Layout (siehe CLAUDE.md "Additional working directories") -- .claude/hooks liegt in
-// trading-monitor/.claude/hooks, drei Ebenen hoch landet im gemeinsamen Elternordner beider Repos,
-// von dort relativ ins trading-Repo. Ueberlebt so einen anderen Laufwerksbuchstaben/Benutzernamen
-// auf einem anderen Rechner, solange die Ordnerstruktur (git/trading-monitor + git/trading
-// nebeneinander) dieselbe bleibt.
-const TRADING_REPO = path.resolve(__dirname, "..", "..", "..", "trading");
+const TRADING_REPO = require("./find-trading-repo.cjs")();
 
 let data = "";
 process.stdin.on("data", (chunk) => (data += chunk));
@@ -38,7 +32,10 @@ process.stdin.on("end", () => {
   }
 
   let context;
-  try {
+  // Ohne gefundenes trading-Repo liefe der Pull sonst im aktuellen Repo.
+  if (!TRADING_REPO) {
+    context = "WARNUNG: trading-Repo nicht gefunden, Lanas .md-Dateien wurden nicht aktualisiert. Philip darauf hinweisen.";
+  } else try {
     // --no-rebase erzwingt eine Merge- statt Rebase-Pull unabhaengig von Philips globaler
     // pull.rebase-Konfiguration -- eine Rebase-Pull verweigert bei JEDER unstaged Aenderung im
     // Repo (auch in unbeteiligten Dateien), waehrend eine Merge-Pull mit --ff-only nur bei einem

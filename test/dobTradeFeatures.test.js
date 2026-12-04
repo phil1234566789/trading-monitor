@@ -10,8 +10,8 @@ const entry=Date.parse('2026-08-28T13:38:00Z')/1000;
 
 describe('Konfig-Merkmale je Trade (features)',()=>{
  it('Gegenkerzen: nur vor dem Entry geschlossene M5, Farbe gegen die Richtung',()=>{
-  expect(dobTradeFeatures({m5Candles:m5,entryTime:entry,direction:'short'})).toEqual({counter_candles_3:3,counter_candles_5:3});
-  expect(dobTradeFeatures({m5Candles:m5,entryTime:entry,direction:'long'})).toEqual({counter_candles_3:0,counter_candles_5:2});
+  expect(dobTradeFeatures({m5Candles:m5,entryTime:entry,direction:'short'})).toEqual({counter_candles_3:3,counter_candles_5:3,counter_pa:{hammer:[0,0,0,0,0],star:[0,0,0,0,1]}});
+  expect(dobTradeFeatures({m5Candles:m5,entryTime:entry,direction:'long'})).toEqual({counter_candles_3:0,counter_candles_5:2,counter_pa:{hammer:[0,0,0,0,0],star:[0,0,0,0,0]}});
   // 15:35 schließt erst um 15:40: bei Entry 15:40 zählt sie mit.
   expect(dobCounterCandles(m5,entry+120,'short',3)).toBe(3);
   expect(dobCounterCandles(m5,t0,'short',3)).toBe(0);

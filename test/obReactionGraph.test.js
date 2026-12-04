@@ -4,8 +4,8 @@ import {CHART_DEBUGGER_CASES,loadCaseFixture,evaluateCase,caseSteps} from '../sr
 import {obReactionGraph,graphChangeTimes} from '../src/obReactionGraph.js';
 import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalFvgOpenAt} from '../src/orderBlockReaction.js';
 import {reactionOptionsFor} from '../src/doubleOrderBlocks.js';
-import {detectOrderBlocks} from '../src/orderBlockDetection.js';
-import {orderBlockRecognitionTimes} from '../src/orderBlockRecognitionTime.js';
+import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
+import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 
 // Gleicher Aufruf wie ChartDebugger.vue: Rolle wählen, Partner und Paar mitgeben.
 const OB_CASES=CHART_DEBUGGER_CASES;

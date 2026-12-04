@@ -1,5 +1,5 @@
 // Regressionstest für die typisierte Backend-Kopie von detectOrderBlocks (siehe "ACHTUNG DRITTE
-// KOPIE"-Kopfkommentar in src/orderBlockDetection.js/_shared/orderBlocks.ts) — von poi-watcher/
+// KOPIE"-Kopfkommentar in src/chartTechnik/orderBlockDetection.js/_shared/orderBlocks.ts) — von poi-watcher/
 // _shared/tradeSetup.ts genutzt. Bewusst dieselben Testfälle wie test/orderBlocks.test.js und
 // test/orderBlockDetectionMcp.test.js, damit ein Auseinanderdriften der drei Kopien sofort auffällt.
 import { describe, expect, it } from "vitest";

@@ -24,9 +24,9 @@ rule below if needed.
 - `npm run test` — run all tests once (Vitest)
 - `npm run test:watch` — Vitest watch mode
 - `npx vitest run test/<file>.test.js` — run a single test file
-- `npm run typecheck` — `tsc` — **only checks the 3 files listed in `tsconfig.json`'s `include`**
-  (`src/pivotMarkers.ts`, `src/marketStructureAnalysis.ts`,
-  `test/tdd_mit_claude/ranges/tdd_mit_claude.ts`). Nothing else in the repo (not `.vue`, not
+- `npm run typecheck` — `tsc` — **only checks the files listed in `tsconfig.json`'s `include`**
+  (`src/pivotMarkers.ts`, `src/chartTechnik/marketStructureAnalysis.ts`, `src/chartTechnik/index.ts`,
+  `src/marketStructureRendering.ts`, `test/tdd_mit_claude/ranges/tdd_mit_claude.ts`). Nothing else in the repo (not `.vue`, not
   `.js`, not `supabase/functions/**`) is type-checked by this command.
 
 CI (`.github/workflows/ci.yml`: typecheck, test, build) runs on every branch push and PR, and
@@ -48,11 +48,14 @@ Supabase (edge functions + DB), via `npx supabase` (no global install in this re
 
 ### Two runtimes, one detection
 
-Chart and alarms must detect identically. Setup 1 and the fractal core are shared code: edge
-functions import `src/setup1Detection.js` / `src/liquidityDetection.js` directly (the `_shared/`
-files are typed re-exports; list such functions in `SRC_DEPENDENT`, `scripts/edgeFunctionsToDeploy.mjs`).
-Order blocks are still copies (`src/orderBlockDetection.js`, `_shared/orderBlocks.ts`) — a fix lands
-in both. Guards: `test/setup1ParityGuard.test.js`, `test/obDetectionParityGuard.test.js`. The
+Chart and alarms must detect identically. Every chart-technical definition (OB, fractal/LS, structure 1.0,
+candle patterns, RSI/EMA, sessions, age tier) lives once in `src/chartTechnik/`; everything else (frontend, edge
+functions, scripts, tests) imports only `src/chartTechnik/index.ts`. Lib modules stay pure and Deno-loadable (no
+Vue/DOM/Supabase/localStorage, explicit extensions). Edge functions import `src/` directly; `_shared/` files are typed
+re-exports (`orderBlocks.ts`, `liquidityDetection.ts`) — list such functions in `SRC_DEPENDENT`,
+`scripts/edgeFunctionsToDeploy.mjs`. Guards: `test/chartTechnikImportGuard.test.js` (import boundary, known
+duplicates), `test/chartTechnikSnapshot.test.js` (characterization; red = behavior changed),
+`test/setup1ParityGuard.test.js`, `test/obDetectionParityGuard.test.js`. The
 Pine Script source of truth for the trade-setup tuning constants lives in a sibling
 `tv-indikator` project (`tv-indikator/src/inputs.pine`), referenced in comments but not in this
 repo.
@@ -208,6 +211,19 @@ applies when explicitly invoked, not to every session in this repo.
   tool's own description, a step file in the `trading` repo, a `PreToolUse` hook, or server-side
   validation — whichever closes the root cause, not just the one symptom. A memory entry can
   still be written in addition (context/why), but never as a substitute for the durable fix.
+- **Eine Frage („warum ist X so?“) ist kein Auftrag.** Erst erklären; einen dabei gefundenen Bug benennen
+  und auf Philips Go warten, nicht selbst fixen, committen oder pushen.
+- **Den Chat nicht blockieren.** CI-/Deploy-Warten läuft im Hintergrund, kleine Umsetzungen gehen in eine eigene Session; Philip will nebenher weiterreden.
+- **Lauf-/Baustein-Messungen nach Winrate bewerten, nicht nach Summe R.** Solange TPs per Hand
+  bzw. unkoordiniert sind, ist ΣR kein Gegenargument (schwache R kommen von den TPs; RR/Targets
+  kommen zum Schluss, Entry-Patterns holen RR über engeren SL zurück). Tabellen und Fazit mit WR
+  (und Max-DD) zuerst; das gilt auch für Briefs an Mess-Sessions.
+- **„Wird X nach dem Entry noch geholt?“ misst bis zum TP, nie bis Tagesende/NY-Close.** Ein langes
+  Fenster misst nur, dass der Kurs im Tag hin und her läuft. Losses laufen mechanisch durch alles
+  zwischen Entry und SL, deshalb die Aussage aus den Wins (vor TP) ziehen, Losses nur daneben.
+- **Trades, Pins, DRs und Mustertrades Philip gegenüber nie als Nummer nennen** (`Pin 634`, `#140`, `DR #145`),
+  auch nicht, wenn eine Spec oder ein Artifact sie so führt — die UI zeigt keine Nummern. Immer Asset + Richtung + Datum +
+  Entry-Zeit (Berlin) + Chart-Link; fehlt die ID, per SQL aus `pin_context`/`dob_trade_setups` holen. Gilt für Tabellen und Briefs.
 - Prefer small, targeted edits with a comment explaining the non-obvious reasoning over
   refactoring for its own sake — this is a solo hobby project with a lot of hard-won bugfix
   history encoded in comments; don't erase that context while "cleaning up."
@@ -273,10 +289,9 @@ applies when explicitly invoked, not to every session in this repo.
 
 ## graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+`graphify-out/` holds a knowledge graph of this repo. It is optional.
 
-Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- Use `graphify query "<question>"` / `path` / `explain` only for open architecture questions where the file
+  or symbol names are unknown; otherwise search and read the source directly.
+- The graph can be stale: confirm its answers in the source. Don't run `graphify update` as part of a change;
+  Philip asks for an update when he wants one.

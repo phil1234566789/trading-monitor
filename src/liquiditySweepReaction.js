@@ -1,6 +1,6 @@
 // LS-Reaktion (Gruppe POI): Ist die Preisreaktion an einem LQ-Level gut? Welche Level in Frage kommen, entscheidet der LQ-Algo,
 // welche Range gilt, der Struktur-Algo. Gegenstück zu evaluateOrderBlockReaction() (orderBlockReaction.js).
-import {liquidityTouch} from './liquidityDetection.js';
+import {liquidityTouch} from './chartTechnik/index.ts';
 
 // Sweep-Extrem = erster M5-Pivot ab dem Touch, mit der inneren Strukturperiode (P2) des LQ-Algos.
 export const LS_REACTION_EXTREME_PERIOD=2;
@@ -31,12 +31,12 @@ export function evaluateLiquiditySweepReaction(setup,{obs=[],candles=[],pivots={
  const reaction=Number.isFinite(setup.obStartTime)?{startTime:setup.obStartTime}:firstFrom(obs,touch,'startTime',ob=>ob.dir===-setup.dir);
  if(!reaction)return {status:'pending',touchTime:touch};
  const extreme=firstFrom(setup.dir===1?pivots.highs:pivots.lows,touch,'pivotTime',()=>true);
- // Vorläufige Auslegung (Philip prüft später) — Gegen-FVG nach dem Touch und erst ab der Kerze des Sweep-Extrems: FVGs des Sweep-Schenkels selbst sind der Sweep, keine
- // Fortsetzung (Pin 641: OBs 06:45/06:50 vor dem Extrem 06:55 zählen nicht, IN 07:00). Liegt das Extrem auf der Touch-Kerze, zählt wie
- // bisher erst die Kerze danach (Pin 479).
- const counter=firstFrom(obs,Math.max(touch+1,extreme?.pivotTime??-Infinity),'startTime',ob=>ob.dir===setup.dir);
+ // Regel A (Philip 29.11., Pin 636): eine Gegen-FVG ab der Kerze nach dem Touch bricht den Sweep, auch zwischen Touch und Sweep-Extrem; nur
+ // so ist die Sweep-Price-Action sauber. Ersetzt die Auslegung „erst ab dem Extrem“ (Pin 641); LQ-Auswahl und TS1.1-Urteil prüfen damit gleich.
+ // Die Touch-Kerze selbst zählt nicht (Pin 479: Extrem auf der Touch-Kerze).
+ const counter=firstFrom(obs,touch+1,'startTime',ob=>ob.dir===setup.dir);
  if(counter&&counter.startTime<reaction.startTime)return {status:'out',reason:'sweepReactionInterrupted',touchTime:touch};
- const brokenAt=extreme?firstFrom(candles,extreme.pivotTime+1,'time',c=>setup.dir===1?c.high>extreme.price:c.low<extreme.price)?.time??null:null;
+ const brokenAt=extreme?sweepExtremeBrokenAt(candles,setup.dir,{price:extreme.price,time:extreme.pivotTime}):null;
  const base={touchTime:touch,reactionOb:reaction,extreme:extreme&&{price:extreme.price,time:extreme.pivotTime},extremeBrokenAt:brokenAt};
  // Vorläufige Auslegung (Philip prüft später): OB-Kerze exklusiv, sie macht oft selbst das Extrem (Mustertrade 49404, #143 Long).
  if(brokenAt!=null&&brokenAt<reaction.startTime)return {...base,status:'out',reason:'sweepExtremeBroken'};
@@ -51,6 +51,11 @@ function indexFrom(rows,t,key){
  while(lo<hi){const mid=(lo+hi)>>1;if(rows[mid][key]<t)lo=mid+1;else hi=mid;}
  return lo;
 }
+// Erste Kerze nach dem Sweep-Extrem, die es bricht (Short: Hoch darüber); candles ohne ignorierte. Auch der dob-watcher rechnet so nach
+// (src/dobLqCouplingCache.js), wenn das Extrem nach dem Speichern der Kandidatenliste bricht.
+export const sweepExtremeBrokenAt=(candles,dir,extreme)=>
+ firstFrom(candles,extreme.time+1,'time',c=>dir===1?c.high>extreme.price:c.low<extreme.price)?.time??null;
+
 function firstFrom(rows,t,key,match){
  for(let i=indexFrom(rows,t,key);i<rows.length;i++)if(match(rows[i]))return rows[i];
  return null;

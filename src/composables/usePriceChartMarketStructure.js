@@ -22,7 +22,7 @@
 // rangesNeedsData/scheduleNextRangesPoll/startRangesPolling/stopRangesPolling bleiben aus
 // demselben Grund ebenfalls in PriceChart.vue (hängen an withPollRetries + mehreren fremden Props).
 import { ref } from "vue";
-import { computeRangesPivots as computeRangesPivotsPure, pivotForDisplay, deriveTrendReaction, innermostStructureStart } from "../marketStructureAnalysis";
+import { computeRangesPivots as computeRangesPivotsPure, pivotForDisplay, deriveTrendReaction, innermostStructureStart } from "../chartTechnik/index.ts";
 import { renderMarketStructureAnalysis, collectFibLevels } from "../marketStructureRendering";
 import { renderPivotMarkers } from "../pivotMarkers";
 import { cssColor } from "../chartColors.js";
