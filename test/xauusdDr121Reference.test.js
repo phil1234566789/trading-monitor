@@ -2,7 +2,7 @@ import {describe,expect,it} from 'vitest';
 import fixture from './fixtures/xauusd-dr121-exploratory-short.json';
 import {assertNativeReferenceCandles} from './helpers/nativeReferenceFixture.js';
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
-import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 // Diese explorative Referenz dokumentiert bewusst den eingefrorenen Mindestgap vor v29.
 const historicalMinimum = .75;
 

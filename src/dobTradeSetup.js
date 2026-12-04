@@ -1,5 +1,5 @@
 import {detectDoubleOrderBlocks} from './doubleOrderBlocks.js';
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {m1GapCovered} from './goldWeekendGap.js';
 import {dobPoiContext,nearestHtfPoi,poiPassed,poiMaxDistanceAtr,dobPoiZoneAgeSeconds} from './dobHtfObPoi.js';
 import {dobZoneAgeBlocked,dobEntryRule,dobCounterDobBlocked,dobCounterDobTpR,dobCounterCandlesBlocked,dobCounterPaBlocked,dobCounterImpulseBlocked,dobCounterFvgBlocked,dobPartialPlan,DOB_DEFAULT_TP_R,dobMonthBlocked} from './dobGuardrails.js';

@@ -5,7 +5,6 @@ import { computed, ref, nextTick, onUnmounted } from "vue";
 import {isChartOrderBlockTimeframe} from '../chartOrderBlockPin.js';
 import {formatDatedTime} from '../berlinTime.js';
 import {dobChartLink,DOB_OUTCOME_LABELS} from '../dobTradeStatistics.js';
-import { simulationPinStageLabel, simulationPinOutcomeLabel } from "../simulationPinPresentation.js";
 import { fmtPrice, pricePrecisionForInstrument } from "../format.js";
 import PinTypeChips from './PinTypeChips.vue';
 import { chartObjectLabel } from "../chartObjectRegistry.js";
@@ -134,14 +133,7 @@ function onEntryClick(event, entry) {
           readonly :value="String(row.entry.id)" :aria-label="`Pin-ID ${row.entry.id} zum manuellen Kopieren`" />
         <small v-if="row.timeFromCreatedAt" title="Kein Objektzeitpunkt bekannt, der Datumsfilter nutzt das Anlegedatum.">Datum = angelegt</small>
       </div>
-      <template v-if="row.entry.kind?.startsWith('simulation_')">
-        <div class="pin-panel-entry-header"><Icon name="flag" /> {{ row.entry.kind === 'simulation_dr' ? 'Simulations-DR' : row.entry.kind === 'simulation_entry' ? 'Simulations-Entry' : 'Simulations-Checkpoint' }} · {{ row.entry.simulationContext?.instrument }}
-          <button class="pin-panel-remove" aria-label="Simulations-Pin entfernen" @click="emit('remove',row.entry.id)"><Icon name="trash" /></button>
-        </div>
-        <div class="pin-panel-entry-prices">Lauf {{ row.entry.simulationRunId }} · {{ simulationPinStageLabel(row.entry.simulationContext) }} · {{ simulationPinOutcomeLabel(row.entry.simulationContext) }}<br />{{ row.entry.simulationContext?.checkpoint?.label }} · {{ row.entry.simulationContext?.snapshotAt?.berlin }}</div>
-        <RouterLink v-if="row.entry.simulationContext?.chartLink" :to="row.entry.simulationContext.chartLink" @click.stop>Simulationsstand im Chart</RouterLink>
-      </template>
-      <template v-else-if="row.entry.kind === 'dob_trade'">
+      <template v-if="row.entry.kind === 'dob_trade'">
         <div class="pin-panel-entry-header">DOB-Trade {{row.entry.dobTradeContext?.direction==='long'?'Long':'Short'}} · {{row.entry.dobTradeContext?.instrument}} · Route {{row.entry.dobTradeContext?.route}}
           <button class="pin-panel-remove" aria-label="DOB-Trade-Pin entfernen" @click="emit('remove',row.entry.id)"><Icon name="trash" /></button>
         </div>

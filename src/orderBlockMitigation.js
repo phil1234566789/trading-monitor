@@ -1,5 +1,5 @@
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from './chartTechnik/index.ts';
-import { closedChecklistCandles } from './tradeSetupChecklistTimeBasis.js';
+import { closedChecklistCandles } from './closedCandleTimeBasis.js';
 import {confirmedM1Fvg} from './chartTechnik/index.ts';
 export {m1FvgBounds} from './chartTechnik/index.ts';
 

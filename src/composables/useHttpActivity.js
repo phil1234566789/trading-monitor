@@ -89,10 +89,7 @@ export function installHttpActivityTracking() {
     if (args[1]?.[HTTP_SILENT]) return originalFetch(...args);
     const url = args[0] instanceof Request ? args[0].url : args[0];
     const label = labelFor(url);
-    // Der globale Watcher liest regelmäßig nur Gesundheitsdaten; auch er ist Hintergrundarbeit.
-    const watcherPoll=String(url).includes('/functions/v1/setup2-notification-watch')
-      &&(args[1]?.method??(args[0] instanceof Request?args[0].method:'GET')).toUpperCase()==='GET';
-    const { [HTTP_BACKGROUND]: background = watcherPoll, ...init } = args[1] ?? {};
+    const { [HTTP_BACKGROUND]: background = false, ...init } = args[1] ?? {};
     const finish = beginActivity(label, { background });
     try {
       const res = await originalFetch(args[0], init);

@@ -1,7 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useRoute } from "vue-router";
-import { isTradeSetup2SnapshotView } from "./tradeSetup2Snapshot.js";
 import { useStatusBar } from "./composables/useStatusBar.js";
 import { useHttpActivity } from "./composables/useHttpActivity.js";
 import { useDrawings } from "./composables/useDrawings.js";
@@ -10,24 +9,19 @@ import DrawingsModal from "./components/DrawingsModal.vue";
 import ToggleButton from "./components/ui/ToggleButton.vue";
 import ActionButton from "./components/ui/ActionButton.vue";
 import Icon from "./components/ui/Icon.vue";
-import { useAlgoWatcher } from "./composables/useAlgoWatcher.js";
 import { useNewVersion, reloadUrl } from "./appVersion.js";
 import { CHART_MODES, chartMode, chartHint } from "./chartModes.js";
 
 const newSha = useNewVersion();
 const loadNewVersion = () => window.location.assign(reloadUrl(window.location, newSha.value));
-const { health: watcherHealth, tooltip: watcherTooltip } = useAlgoWatcher();
 const PAGES = [
   { to: "/", label: "Dashboard", icon: "dashboard" },
   { to: "/protokoll", label: "Protokoll", icon: "protokoll" },
-  { to: "/statistik", label: "Statistik", icon: "statistik" },
   { to: "/dob-statistik", label: "DOB-Statistik", icon: "dob-statistik" },
-  { to: "/setup-regeln", label: "Setup-Regeln", icon: "setup-regeln" },
   { to: "/alarme", label: "Alarme", icon: "alarme" },
   { to: "/handelszeiten", label: "Handelszeiten", icon: "handelszeiten" },
   { to: "/konten", label: "Konten", icon: "konten" },
   { to: "/milky-meta-trader", label: "Milky Meta Trader", icon: "mmt" },
-  { to: "/algo-watcher", label: "Algo Watcher", icon: "algo-watcher", watcher: true },
   { to: "/chart-debugger", label: "Chart-Debugger", icon: "chart-debugger" },
   { to: "/lib-dokumentation", label: "Lib-Dokumentation", icon: "lib-doku" },
 ];
@@ -39,10 +33,7 @@ const { visible: drawingsVisible } = useDrawings({load:false});
 
 const FRESH_MS = 30_000;
 const route = useRoute();
-const statisticsView=computed(()=>['/statistik','/dob-statistik'].includes(route.path));
-const snapshotView = computed(() => route.path === '/' && isTradeSetup2SnapshotView({
-  tradeSetup2RunId: route.query.run, selectedTradeSetup2Id: route.query.setup2,
-}));
+const statisticsView=computed(()=>route.path==='/dob-statistik');
 
 const { lastSuccessAt, pageStatuses } = useStatusBar();
 const pageStatus=computed(()=>pageStatuses.get(route.path));
@@ -58,11 +49,9 @@ onMounted(() => {
 onUnmounted(() => clearInterval(timer));
 
 const isFresh = computed(() => lastSuccessAt.value != null && now.value - lastSuccessAt.value < FRESH_MS);
-const statusDotClass = computed(() => pageStatus.value ? `status-dot ${pageStatus.value.state}` : (snapshotView.value || statisticsView.value || lastSuccessAt.value == null ? "status-dot" : `status-dot ${isFresh.value ? "ok" : "dead"}`));
+const statusDotClass = computed(() => pageStatus.value ? `status-dot ${pageStatus.value.state}` : (statisticsView.value || lastSuccessAt.value == null ? "status-dot" : `status-dot ${isFresh.value ? "ok" : "dead"}`));
 const statusText = computed(() => {
   if(pageStatus.value)return pageStatus.value.label;
-  // Gespeicherte Entries pollen absichtlich nicht; eine Pause ist kein Verbindungsfehler.
-  if (snapshotView.value) return "Gespeicherter Stand";
   if (statisticsView.value) return "Statistik";
   if (lastSuccessAt.value == null) return "Verbinde...";
   return isFresh.value ? "Live" : "Verbindung tot";
@@ -129,11 +118,10 @@ const lastUpdateText = computed(() =>
       <nav class="page-nav" aria-label="Seiten">
         <!-- exact-active-class statt active-class: "/" ist Praefix jeder Route, mit dem
              normalen (nicht-exakten) active-Matching waere "Dashboard" immer aktiv. -->
-        <RouterLink v-for="page in PAGES" :key="page.to" :to="page.to" exact-active-class="active" :aria-label="page.watcher ? `${page.label}: ${watcherHealth.label}` : page.label">
+        <RouterLink v-for="page in PAGES" :key="page.to" :to="page.to" exact-active-class="active" :aria-label="page.label">
           <Icon :name="page.icon" :size="18" />
-          <span v-if="page.watcher" class="watcher-dot" :class="[watcherHealth.state, { pulse: watcherHealth.pulse }]" aria-hidden="true"></span>
           <!-- Eigener Tooltip statt title: der native erscheint erst nach rund einer Sekunde. -->
-          <span class="nav-tip" aria-hidden="true">{{ page.watcher ? `${page.label} · ${watcherTooltip}` : page.label }}</span>
+          <span class="nav-tip" aria-hidden="true">{{ page.label }}</span>
         </RouterLink>
       </nav>
       <main class="app-main">
@@ -389,13 +377,6 @@ const lastUpdateText = computed(() =>
 .page-nav a:focus-visible .nav-tip {
   opacity: 1;
 }
-
-/* Watcher-Status als Badge oben rechts am Icon, Farben wie bisher am Nav-Eintrag. */
-.watcher-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #1e222d; background: #787b86; }
-.watcher-dot.live { background: #26a69a; } .watcher-dot.waiting, .watcher-dot.warning { background: #ffb300; } .watcher-dot.error { background: #ef5350; }
-.watcher-dot.pulse { animation: watcher-pulse 1.4s ease-in-out infinite; }
-@keyframes watcher-pulse { 50% { box-shadow: 0 0 0 4px rgba(38, 166, 154, .25); } }
-@media (prefers-reduced-motion: reduce) { .watcher-dot.pulse { animation: none; } }
 
 .app-main {
   flex: 1;

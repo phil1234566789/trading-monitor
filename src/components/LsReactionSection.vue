@@ -27,7 +27,7 @@ import ToggleButton from './ui/ToggleButton.vue';
 import DateTimeInput from './ui/DateTimeInput.vue';
 import {renderLowerStructure} from '../structureOverlay.js';
 import {lsReactionStructureOverlay} from '../lsReactionStructureOverlay.js';
-import {closedChecklistCandles} from '../tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../closedCandleTimeBasis.js';
 
 // Nur Ansicht/Diagnose: Fälle sind Philips Pins zu LS-Reaktion, neue Pins erscheinen beim nächsten Laden ohne Codeänderung.
 const route=useRoute(),router=useRouter();

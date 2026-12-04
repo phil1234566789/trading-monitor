@@ -4,10 +4,10 @@
 // kausal. Von T hängt ein Schritt aber nur über Touch- und erste Schlusszeiten seiner Pivots ab; deshalb gelten die Schritte des letzten
 // Präfixes weiter bis zum ersten Pivot, der zwischen altem und neuem T eine solche Zeit hat. Pivots aus dem Vollbestand (Touch = erster
 // überhaupt) entscheiden isUntouchedAsOf für alle Zeitpunkte ≤ T gleich wie die Präfix-Pivots.
-import {buildHistoricalDailyAnchors} from './tradeSetup2Anchors.js';
+import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 import {computeRangesPivots,initMarketStructureState,applyMarketStructurePivot,applyInnerMarketStructurePivot,
  collectNestedChain} from './chartTechnik/index.ts';
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {withCandleCloseWindow} from './chartTechnik/index.ts';

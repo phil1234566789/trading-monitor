@@ -240,7 +240,7 @@ export async function getPinContext() {
   const rows=await fetchAllRows((from, to) => supabase
     .from("pin_context")
     .select(
-      "id, kind, dob_pin_key, dob_context, trade_setup_source_snapshot_id, trade_setup_source_snapshots(payload), pin_type, note, created_at, simulation_run_id, simulation_snapshot_id, simulation_entry_snapshot_id, simulation_checkpoint_key, simulation_variant, simulation_pin_key, simulation_context, " +
+      "id, kind, dob_pin_key, dob_context, trade_setup_source_snapshot_id, trade_setup_source_snapshots(payload), pin_type, note, created_at, " +
         "trade_positions(*, dealing_ranges!inner(instrument, direction, invalidation, trade_setup_id, lesson_dealing_range_id, setup_type, trade_targets(id, price)), trade_partial_exits(price, exit_time, portion_pct)), " +
         "ob_zones(*), " +
         "trade_setups(*), " +

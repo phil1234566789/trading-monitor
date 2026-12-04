@@ -4,7 +4,7 @@ import {assertNativeReferenceCandles} from './helpers/nativeReferenceFixture.js'
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {obMinimum} from '../src/instrumentConfig.js';
 import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
-import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 
 const load=name=>JSON.parse(readFileSync(new URL(`./fixtures/dob-native/${name}.json`,import.meta.url),'utf8'));
 const manifest=load('references');

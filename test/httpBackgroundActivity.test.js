@@ -20,11 +20,6 @@ it('keeps background requests tracked without foreground spinner and still repor
  resolve(new Response('{}'));
  await foreground;
  expect(activity.isActive.value).toBe(false);
- const watcher=window.fetch('https://example.test/functions/v1/setup2-notification-watch',{method:'GET'});
- expect(activity.isActive.value).toBe(false);
- expect(activity.backgroundLabels.value).toHaveLength(1);
- resolve(new Response('{}'));
- await watcher;
  vi.unstubAllGlobals();
 });
 

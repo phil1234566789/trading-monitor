@@ -1,10 +1,11 @@
 import {checkMt5Health,sendMt5HealthTest} from '../trading-monitor-mcp/mt5Health.ts';
-import {secretMatches} from '../_shared/setup2Notifications.js';
+import {secretMatches} from '../_shared/notifications.js';
 
 Deno.serve(async req=>{
  if(req.method!=='POST')return new Response('Method not allowed',{status:405});
  const token=req.headers.get('Authorization')?.replace(/^Bearer /,'');
  const control=await secretMatches(token,Deno.env.get('MT5_CONTROL_TOKEN'));
+ // Secret-Name bewusst alt: geteiltes Vault-Secret setup2_watch_token der Cronjobs (auch dob-watcher).
  const cron=await secretMatches(token,Deno.env.get('SETUP2_WATCH_TOKEN'));
  if(!control&&!cron)return new Response('Unauthorized',{status:401});
  try {

@@ -5,9 +5,6 @@ import {detectOrderBlocks as mcp} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks as backend} from '../supabase/functions/_shared/orderBlocks.ts';
 import {obMinimum} from '../src/instrumentConfig.js';
 import {obMinimum as backendMinimum} from '../supabase/functions/_shared/instrumentConfig.js';
-import {calculateSnapshotIndicators} from '../src/snapshotIndicatorCalculation.js';
-import {buildTradeSetup2Configuration} from '../src/tradeSetup2Configuration.js';
-import {createLiveEvidence} from '../services/setup2/evidence.js';
 
 const candle=(time,low,high)=>({time,low,high,open:low,close:high});
 const rows=gap=>[candle(0,4055.06,4058.35),candle(300,4055.70,4058.84),
@@ -41,13 +38,4 @@ it('recognizes the native 18:55 OB only after its 19:05 confirmation close',()=>
     expect(detect(at(1793988299),'5m',true,obMinimum('XAUUSD','5m'))).toHaveLength(0);
     expect(detect(at(1793988300),'5m',true,obMinimum('XAUUSD','5m'))[0]).toMatchObject({startTime:1793987700,top:4058.84,bottom:4055.06});
   }
-});
-it('keeps old saved-run OB overlays at their original threshold',()=>{
-  const input={frames:{'5m':native},source:{instrument:'XAUUSD'},at:1793988300,
-    props:{showObsM5:true,showHistoricalObs:true},config:{sessions:[],setupVersion:'ls-entry-patterns-local-sweep-age-v28'}};
-  expect(calculateSnapshotIndicators(input).zones).toHaveLength(0);
-  const config=buildTradeSetup2Configuration({instrument:'XAUUSD'});
-  expect(config.m5OrderBlockMinGap).toBe(0);
-  expect(createLiveEvidence({instrument:'XAUUSD',sessions:[]},{fromTime:0,toTime:1200,startedAt:0,mode:'live'}).complete().configuration.configuration.m5OrderBlockMinGap).toBe(0);
-  expect(calculateSnapshotIndicators({...input,config}).zones).toHaveLength(1);
 });

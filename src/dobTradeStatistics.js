@@ -1,7 +1,6 @@
 import {aggregateDobRoutes} from '../scripts/dobWinrateAggregate.mjs';
 import {sessionOccurrences} from './chartTechnik/index.ts';
 import {berlinDateStrFor,berlinOffsetMinutes,berlinWeekday} from './berlinTime.js';
-import {narrowByEntryPrice} from './simulationPinMatching.js';
 
 // Gleiche Zählung wie die Messung (dobWinrateAggregate): je Route Win/Loss/offen, Winrate nur aus Win+Loss, R = 2·Win − Loss.
 // R-Ziel k aus max_r/sl_hit: src/dobTargetOutcome.js (eigene Datei, damit der dob-watcher es ohne die Statistik-Abhängigkeiten bündelt).
@@ -73,8 +72,13 @@ export const dobChartLink=(row,nowSec=Math.floor(Date.now()/1000))=>({path:'/',q
 // Laufunabhängige Trade-Identität für Pins (wie uniqueDobTrades, plus Instrument): ein Pin aus v1 erscheint in jedem Lauf mit demselben Trade.
 // Gilt für Tabellenzeilen und den eingefrorenen Pin-Kontext gleichermaßen (gleiche Feldnamen).
 export const dobTradePinKey=t=>`${t.instrument}:${t.direction}:${t.entry_time}:${t.entry_price}:${t.stop_price}`;
-// Pins laufübergreifend wie /statistik (simulationPinMatching): Instrument, Richtung, exakte Entry-Zeit aus dem eingefrorenen Kontext,
+// Pins laufübergreifend: Instrument, Richtung, exakte Entry-Zeit aus dem eingefrorenen Kontext,
 // Entry-Preis nur als Tiebreak; bleibt es mehrdeutig, wird nichts zugeordnet. SL zählt bewusst nicht, ein Lauf darf ihn verschieben.
+function narrowByEntryPrice(candidates,price,priceOf){
+ if(candidates.length<2||!Number.isFinite(price))return candidates;
+ const precise=candidates.filter(c=>priceOf(c)===price);
+ return precise.length?precise:candidates;
+}
 export function matchDobTradePins(pins,rows){
  const byTime=new Map();
  for(const row of rows){const key=`${row.instrument}:${row.direction}:${row.entry_time}`;byTime.set(key,[...byTime.get(key)??[],row]);}

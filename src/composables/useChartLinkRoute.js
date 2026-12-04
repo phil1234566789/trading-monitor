@@ -1,7 +1,7 @@
 import { watch } from 'vue';
 import { TIMEFRAMES } from '../timeframes.js';
 
-// Instrument, Timeframe und Replay aus einem Chart-Link übernehmen. Gemeinsam für DOB-, DR- und reine
+// Instrument, Timeframe und Replay aus einem Chart-Link übernehmen. Gemeinsam für DOB- und reine
 // Chart-Links (?instrument=…&bar=…&replay=…); der Link gewinnt gegen den zuletzt gespeicherten Stand.
 export function applyChartQuery(q, { currentSymbol, currentBar, replayTime, replayActive }, symbols, bar) {
   if (symbols.includes(q.instrument)) currentSymbol.value = q.instrument;
@@ -13,10 +13,10 @@ export function applyChartQuery(q, { currentSymbol, currentBar, replayTime, repl
   }
 }
 
-// Reiner Chart-Link ohne dob/setup2 (die haben eigene Routen mit fester Ebene).
+// Reiner Chart-Link ohne dob (der hat eine eigene Route mit fester Ebene).
 export function useChartLinkRoute(query, state, symbols) {
   watch(query, q => {
-    if (q.dob || q.setup2 || !(q.instrument || q.bar || q.replay)) return;
+    if (q.dob || !(q.instrument || q.bar || q.replay)) return;
     applyChartQuery(q, state, symbols, TIMEFRAMES.some(t => t.label === q.bar) ? q.bar : null);
   }, { immediate: true });
 }

@@ -2,20 +2,12 @@ import { describe,it,expect } from 'vitest';
 import original from './fixtures/xauusd-dr121-exploratory-short.json';
 import reference from './fixtures/xauusd-dr121-entry-pattern2-reference.json';
 import { evaluateM1FvgRetestSequence } from '../src/m1FvgRetestSequence.js';
-import { buildM1PivotStructure } from '../src/m1PivotStructure.js';
 
 const at=clock=>Date.parse(`2026-10-29T${clock}:00+01:00`)/1000;
 const input={candles:original.candles.m1,direction:'short',
   structureKnownAt:at('12:18'),orderBlockRetestKnownAt:at('12:10'),evaluatedAt:at('12:25')};
 
 describe('additional pattern causal M1 FVG retest sequence',()=>{
-  it('uses existing P2 wick-break semantics only for the additional pattern',()=>{
-    const primary={direction:'short',sweep:{timeframe:'5M',level:{price:4037.84,touchedTime:at('12:05')}}};
-    expect(buildM1PivotStructure(input.candles,primary,at('12:17'),2).pivotBreak).toBeNull();
-    expect(buildM1PivotStructure(input.candles,primary,at('12:18'),2).pivotBreak)
-      .toMatchObject({price:4034.38,pivotTime:at('12:12'),candleTime:at('12:17'),recognizedAt:at('12:18')});
-    expect(buildM1PivotStructure(input.candles,primary,at('12:25')).pivotBreak).toBeNull();
-  });
   it('keeps the original DR121 annotations separate and confirms only at 12:25 Berlin',()=>{
     expect(reference.sourceM1Sha256).toBe(original.provenance.manifest.m1.sha256);
     const result=evaluateM1FvgRetestSequence(input);

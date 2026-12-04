@@ -15,23 +15,17 @@ import { berlinOffsetMinutes } from '../src/berlinTime.js';
 // Philip sah einen POI im Chart, den der Alarm nicht kannte. Vorbild: supabaseRowCapGuard.test.js.
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SCAN_DIRS = ['src', 'supabase/functions', 'scripts'];
-const DETECTORS = /\b(detectOrderBlocks|createSharedOrderBlockDetector|createIncrementalOrderBlockDetector)\(/g; // ohne Leerzeichen: "detectOrderBlocks (…)" in Prosa zählt nicht
+const DETECTORS = /\b(detectOrderBlocks)\(/g; // ohne Leerzeichen: "detectOrderBlocks (…)" in Prosa zählt nicht
 
 // Aufrufe OHNE obMinimum(...) je Datei. Jeder ist begründet; ein neuer Aufruf macht den Test rot, bis er
 // obMinimum nutzt oder hier mit Grund steht. M1/M5 dürfen den Default nehmen: obMinimum ist für Forex dort
 // bewusst null (Konfig-Fingerprints), der Default liest dieselbe FOREX_MIN_FVG_PIPS, und Gold-Lücken sind
 // ≥ 0,01 USD, also über jedem Pip-Default (siehe Verhaltenstest unten).
 const ALLOWED = {
-  'src/countertrendEntryPattern1.js': [2, 'M5-Default'],
-  'src/countertrendScan.js': [1, 'reicht isForex/minGapOverride des Aufrufers durch'],
   'src/m1FvgEntrySelection.js': [1, 'M1, Schwelle kommt als Parameter'],
-  'src/m1Retest.js': [1, 'M1-Default wie Chart-M1'],
   'src/priceChartObZones.js': [2, 'Chart selbst: M1-Default, M5 mit m5MinGap-Parameter'],
-  'src/sharedOrderBlocks.js': [2, 'reicht Parameter durch'],
   'src/tradeSetup.js': [1, 'detectSetupObs, Schwelle kommt als Parameter (Aufrufer nutzen obMinimum)'],
-  'src/sweepRetestSources.js': [1, 'instrumentConfig(instrument).minFvg = obMinimum'],
   'supabase/functions/trading-monitor-mcp/tools/dataExport.ts': [1, 'M5-Default, Funktion kennt das Instrument nicht'],
-  'scripts/setup2PerformancePrimitives.mjs': [1, 'Laufzeitmessung, keine Erkennung für Alarme'],
   'src/chartTechnik/orderBlockDetection.cases.js': [3, 'Lib-Fälle prüfen die Erkennung selbst mit ihren Default-Schwellen'],
 };
 

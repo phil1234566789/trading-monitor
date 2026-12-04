@@ -3,7 +3,7 @@ import {describe,expect,it} from 'vitest';
 import {createOrderBlockReactionContext,evaluateOrderBlockReaction,evaluateReactionStop,internalOrderBlockFvgs,internalFvgOpenAt} from '../src/orderBlockReaction.js';
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
-import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 import {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_VERSION} from '../src/doubleOrderBlocks.js';
 import {m1FvgFullyFilled} from '../src/m1FvgEntrySequence.js';
 

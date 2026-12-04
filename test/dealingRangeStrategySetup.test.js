@@ -7,7 +7,6 @@ vi.mock('../src/tradingAccounts.js',()=>({ALL_ACCOUNTS_ID:'all'}));
 import {updateDealingRange} from '../src/tradeIntake.js';
 import {fetchDealingRangeCockpit} from '../src/trades.js';
 import TradeSetupCockpit from '../src/components/TradeSetupCockpit.vue';
-import SimulationComparisonFilters from '../src/components/SimulationComparisonFilters.vue';
 import {STRATEGY_SETUP_KEYS,STRATEGY_SETUP_LABELS} from '../src/strategySetupLabels.js';
 
 beforeEach(()=>{
@@ -52,9 +51,7 @@ it('offers the shared statistics setups for a legacy range, without a duplicate 
  expect(html).toMatch(/<select value="setup1"/);
  expect(html).not.toContain('value="setup2"');
  expect(html).not.toContain('value="countertrend"');
- const statistics=await renderToString(createSSRApp(SimulationComparisonFilters,{modelValue:{},runs:[],features:[]}));
  for(const key of STRATEGY_SETUP_KEYS){
   expect(html).toContain(STRATEGY_SETUP_LABELS[key]);
-  expect(statistics).toContain(STRATEGY_SETUP_LABELS[key]);
  }
 });

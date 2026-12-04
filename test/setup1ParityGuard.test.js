@@ -168,7 +168,6 @@ it('Setup-1-Erkennung läuft nur über src/setup1Detection.js oder ist begründe
     'supabase/functions/_shared/tradeSetup.ts': 1, // detectTradeSetup = neuestes von detectTradeSetups, nur Analyse-Skripte
     'src/lsReactionDebugger.js': 1, // LS-Reaktion-Debugger: native M5-Quellen eines Falls, keine Alarmquelle
     'src/lsReactionProjection.js': 1, // LS-Reaktion rechnet ein gespeichertes Setup auf seinen Erkennungsstand nach
-    'src/tradeSetupChecklistReactions.js': 1, // TS2-Checkliste: Reaktionen innerhalb einer schon bestätigten Range
     'supabase/functions/trading-monitor-mcp/scripts/setup1Replay.ts': 1, // Analyse/Backfill, H1-Fraktale P10 (Bericht 21.11.)
   };
   expect(count(/\bdetectTradeSetups?\(/g)).toEqual(ALLOWED);

@@ -5,7 +5,6 @@ import {watchM1FvgPreviewContext} from '../composables/useM1FvgPreviewContext.js
 import {useJournalTpFinder} from '../composables/useJournalTpFinder.js';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { liveMonthViewId } from "../liveWatcherMonth.js";
 import {mmtChartVisibility} from '../mmtChartStatus.js';
 import DashboardMmt from '../components/DashboardMmt.vue';
 import DobWatcherPanel from '../components/DobWatcherPanel.vue';
@@ -22,7 +21,7 @@ import NewsModal from "../components/NewsModal.vue";
 import TradeEditModal from "../components/TradeEditModal.vue";
 import {m1FvgCardPrefill} from '../m1FvgEntrySelection.js';
 import {useJournalDobEntryFinder} from '../composables/useJournalDobEntryFinder.js';
-import {formatDatedTime} from '../berlinTime.js';
+import {formatDatedTime,berlinDateStrFor,berlinDayRangeUtcMs} from '../berlinTime.js';
 import {useJournalRoute} from '../composables/useJournalRoute.js';
 import {useDobChartRoute} from '../composables/useDobChartRoute.js';
 import {useChartLinkRoute} from '../composables/useChartLinkRoute.js';
@@ -48,9 +47,6 @@ import {useDoubleOrderBlockConfirmations} from '../composables/useDoubleOrderBlo
 import {toggleIndicatorGroup} from '../indicatorGroupToggle.js';
 import { useTscRange } from "../composables/useTscRange.js";
 import { useReplayInput } from '../composables/useReplayInput.js';
-import { useTradeSetup2Route } from "../composables/useTradeSetup2Route.js";
-import { useSnapshotVisitToggle } from "../composables/useSnapshotVisitToggle.js";
-import { isTradeSetup2SnapshotView } from "../tradeSetup2Snapshot.js";
 import {
   fetchTradeSetupForCockpit,
   addTargetToTrade,
@@ -391,31 +387,12 @@ const visibleAnnotations = computed(() => (drawingsVisible.value ? annotations.v
 // Chat 2026-07-27 eine echte Vue-Komponente mit festem Platz — der frühere "neben der letzten
 // Kerze"-Positionsmodus (und sein Abstands-Regler) ist entfallen, siehe TradeSetupCockpit.vue.
 const showTradeSetupCockpit = useLocalStorageRef("showTradeSetupCockpit", true);
-const savedDobSetupChecklist = useLocalStorageRef("showDobSetupChecklist", false);
-const savedTradeSetup2 = useLocalStorageRef("showTradeSetup2", false);
-const tradeSetup2HistoryCount = useLocalStorageRef("tradeSetup2HistoryCount", 5);
-const tradeSetup2Variant = useLocalStorageRef("tradeSetup2Variant", "wide");
+const showDobSetupChecklist = useLocalStorageRef("showDobSetupChecklist", false);
 const route = useRoute();
 const router = useRouter();
-const selectedTradeSetup2Id = computed(() => typeof route.query.setup2 === "string" ? route.query.setup2 : null);
-const tradeSetup2RunId = computed(() => typeof route.query.run === "string" ? liveMonthViewId(route.query.run) : null);
-const snapshotView = computed(() => isTradeSetup2SnapshotView({
-  tradeSetup2RunId: tradeSetup2RunId.value, selectedTradeSetup2Id: selectedTradeSetup2Id.value,
-}));
-const mmtVisibility=computed(()=>mmtChartVisibility(showMmt.value,showMmtPositions.value,showTradeSetupCockpit.value,snapshotView.value));
+const mmtVisibility=computed(()=>mmtChartVisibility(showMmt.value,showMmtPositions.value,showTradeSetupCockpit.value));
 const mmtControllerStarted=ref(showMmt.value||showMmtPositions.value);
 watch(()=>mmtVisibility.value.controller,enabled=>{if(enabled)mmtControllerStarted.value=true;});
-const showDobSetupChecklist = useSnapshotVisitToggle(savedDobSetupChecklist,snapshotView);
-const showTradeSetup2 = useSnapshotVisitToggle(savedTradeSetup2,snapshotView);
-function closeTradeSetup2Selection() {
-  if(!snapshotView.value){priceChartRef.value?.clearTradeSetup2Selection();return;}
-  const {setup2,run,variant,...query}=route.query;
-  void router.replace({query});
-}
-watch(currentSymbol,symbol=>{
-  if(snapshotView.value&&route.query.instrument&&symbol!==route.query.instrument)closeTradeSetup2Selection();
-});
-const dashboardDataOptions = { enabled: () => !snapshotView.value };
 const renderedChartHeight = ref(null);
 // Style-Modal (Farben aller Chart-Indikatoren, siehe StyleModal.vue/chartColors.js) — reiner
 // Öffnen/Schließen-Zustand, NICHT in localStorage (die Farben selbst persistieren bereits über
@@ -696,7 +673,7 @@ const {
   rangeId: tscRangeId, range: tscRange, fromJournal: tscFromJournal,
   error: tscLoadError, refresh: refreshTscRange, openJournal: openJournalTscRange,
   closeJournal: closeJournalTscRange, reload: reloadTscRange,
-} = useTscRange(currentSymbol, dashboardDataOptions);
+} = useTscRange(currentSymbol);
 watch(tscRange, () => { if (tscFromJournal.value) void refreshTrades(); });
 async function onOpenJournalInTsc(trade) {
   disarmChartClick();
@@ -1524,6 +1501,21 @@ const showDebugMetadata = useLocalStorageRef("showDebugMetadata", false);
 // Test-Replay — wer aktiv testet, toggelt Replay bewusst an, das bleibt dann wie gehabt persistiert.
 const replayTime = useLocalStorageRef("replayTime", 1783011600); // 02.07.2026 19:00 (Berlin)
 const replayActive = useLocalStorageRef("replayActive", false);
+// M1-Struktur ist teuer (viele M1-Kerzen): Zeitraum per Default der Replay-Tag bzw. heute (Berlin),
+// eine eigene Eingabe gilt, bis der Replay-Tag wechselt.
+const m1StructureDay = computed(() => berlinDateStrFor(replayActive.value ? replayTime.value : Math.floor(Date.now() / 1000)));
+const m1StructureOwnRange = ref(null);
+watch(m1StructureDay, () => { m1StructureOwnRange.value = null; });
+const m1StructureDefaultRange = computed(() => {
+  const { startUtcMs, endUtcMs } = berlinDayRangeUtcMs(m1StructureDay.value);
+  return { from: startUtcMs / 1000, to: endUtcMs / 1000 - 60 };
+});
+const m1StructureRangeField = key => computed({
+  get: () => (m1StructureOwnRange.value ?? m1StructureDefaultRange.value)[key],
+  set: value => { m1StructureOwnRange.value = { ...(m1StructureOwnRange.value ?? m1StructureDefaultRange.value), [key]: value }; },
+});
+const m1StructureFrom = m1StructureRangeField('from');
+const m1StructureTo = m1StructureRangeField('to');
 const replayUntil = computed(() => (replayActive.value ? replayTime.value : null));
 watchM1FvgPreviewContext({preview:entryFvgPreview,message:entryFvgMessage,editingTradeId,symbol:currentSymbol,bar:currentBar,replayUntil,armed:armedAction,selection:entryFvgSelection,disarm:disarmChartClick});
 // Alte Ergebnisse dürfen beim Kontextwechsel nicht bis zum nächsten Chart-Event stehen bleiben.
@@ -1533,10 +1525,6 @@ watch([currentSymbol, currentBar], () => {
   currentBar.value = selection.bar;
   replayTime.value = selection.replayTime;
 }, { immediate: true, flush: 'sync' });
-useTradeSetup2Route(() => route.query, {
-  showTradeSetup2, tradeSetup2Variant,
-  currentSymbol, currentBar, replayTime, replayActive,
-}, SYMBOLS);
 const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, SYMBOLS);
 useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive}, SYMBOLS);
 const replayInputValue = useReplayInput(replayTime, toDatetimeLocal,
@@ -1662,7 +1650,7 @@ onUnmounted(() => window.removeEventListener("click", closeMenusOutside));
 // (Speichern, Symbol-/Kontowechsel, Ziel/Bestätigung im Chart hinzugefügt, siehe die
 // refreshTrades()-Aufrufe unten), kein eigenes intervalMs also kein Hintergrund-Poll (siehe
 // usePolledFetch.js). Externe Änderungen lädt der Button „Daten aktualisieren“ gezielt nach.
-const { data: trades, refresh: refreshTrades } = usePolledFetch(() => fetchTrades(currentSymbol.value, selectedTradingAccountId.value), dashboardDataOptions);
+const { data: trades, refresh: refreshTrades } = usePolledFetch(() => fetchTrades(currentSymbol.value, selectedTradingAccountId.value));
 const tpFinder=useJournalTpFinder({modal:tradeEditModalRef,bar:currentBar,symbol:currentSymbol,editing:editingTrade,
   replay:replayUntil,armed:armedAction,arm:armChartClick,disarm:disarmChartClick});
 const {selection:tpSelection,message:tpMessage,choices:tpChoices}=tpFinder;
@@ -1696,7 +1684,7 @@ function onIsolateTrade(t) {
 // vor dem Pin hängen, sobald es aus computeHtfLiquidityLevels' Top-N-"relevant"-Fenster
 // rausgefallen war (neuere Touches verdrängen ältere) und die Pin-Kopie die einzige verbliebene
 // Quelle war.
-const { data: pinContextEntries, refresh: refreshPinContext } = usePolledFetch(() => fetchPinContext(), { ...dashboardDataOptions, intervalMs: 60_000 });
+const { data: pinContextEntries, refresh: refreshPinContext } = usePolledFetch(() => fetchPinContext(), { intervalMs: 60_000 });
 // Bug-Report Philip: Pin-Visualisierung (Halos + direkt gerenderte Pin-Objekte) blieb im Chart/in
 // der Trades-Tabelle stehen, egal ob der "📌 Pins"-Button an oder aus war — analog
 // zum bereits gefixten Trades-Toggle-Bug 2026-08-25 (siehe tradeLinkedLiquidityLevels oben). Eine
@@ -1711,25 +1699,22 @@ const hoveredDoubleOrderBlockPin=computed(()=>hoveredPinEntry.value?.kind==='dou
 // Browser-Aktionen, sondern im Hintergrund durch poi-watcher (Cron alle 5min) — deshalb, anders als
 // die beiden Fälle oben, MIT intervalMs. 60s reicht: schneller als jede sinnvolle manuelle
 // Beobachtung, ohne unnötig oft zu pollen.
-const { data: dbObZones, refresh: refreshDbObZones } = usePolledFetch(() => fetchObZones(currentSymbol.value, replayUntil.value), { ...dashboardDataOptions, intervalMs: 60_000 });
+const { data: dbObZones, refresh: refreshDbObZones } = usePolledFetch(() => fetchObZones(currentSymbol.value, replayUntil.value), { intervalMs: 60_000 });
 // Von poi-watcher persistierte Trade-Setups (Task "Chart zeichnet die persistierten Trade-Setups")
 // — gleicher Cron-im-Hintergrund-Grund fürs intervalMs wie dbObZones. Anders als dort NICHT über
 // alle Instrumente: trade_setups liegt je Instrument schon nahe am PostgREST-Zeilendeckel (siehe
 // fetchTradeSetups), deshalb je Symbol + Replay-Stand geladen und bei deren Wechsel sofort neu
 // (Watcher unten), statt bis zum nächsten Poll den alten Stand über dem Chart hängen zu lassen.
-const { data: dbTradeSetups, refresh: refreshDbTradeSetups } = usePolledFetch(() => fetchTradeSetups(currentSymbol.value, replayUntil.value), {
-  ...dashboardDataOptions,
-  intervalMs: 60_000,
-});
+const { data: dbTradeSetups, refresh: refreshDbTradeSetups } = usePolledFetch(() => fetchTradeSetups(currentSymbol.value, replayUntil.value), { intervalMs: 60_000 });
 // HTF-Liquidity-Level, 1H+4H (Task "Chart-Objekte: OBs auf kanonische ob_zones-ID konsolidieren",
 // Punkt 12, seit 2026-08-23 auch 4H) — analog zu dbObZones oben, gleicher Grund für intervalMs
 // (poi-watcher-Cron im Hintergrund).
-const { data: dbLiquidityLevelsHtf, refresh: refreshDbLiquidityLevelsHtf } = usePolledFetch(() => fetchLiquidityLevelsHtf(), { ...dashboardDataOptions, intervalMs: 60_000 });
+const { data: dbLiquidityLevelsHtf, refresh: refreshDbLiquidityLevelsHtf } = usePolledFetch(() => fetchLiquidityLevelsHtf(), { intervalMs: 60_000 });
 // 1D-Periode-4-Struktur-Pivots (Task "Market-Structure-Startpunkt: 1D-Periode-4-Pivots") — analog
 // zu dbLiquidityLevelsHtf oben, gleicher Grund für intervalMs (die tägliche daily-structure-pivots-
 // Cron-Function läuft im Hintergrund). Feed für die Dreieck-Marker (PriceChart.vue) UND für den
 // "1D-Pivot"-Start-Modus unten.
-const { data: dbDailyPivots, refresh: refreshDbDailyPivots } = usePolledFetch(() => fetchDailyStructurePivots(), { ...dashboardDataOptions, intervalMs: 60_000 });
+const { data: dbDailyPivots, refresh: refreshDbDailyPivots } = usePolledFetch(() => fetchDailyStructurePivots(), { intervalMs: 60_000 });
 
 async function refreshDashboardData() {
   const results = await Promise.allSettled([
@@ -2136,22 +2121,6 @@ watch(selectedTradingAccountId, () => {
           <ToggleButton variant="menu" :class="{ active: showDobSetupChecklist }" :aria-pressed="showDobSetupChecklist" aria-controls="dob-setup-checklist" @click="showDobSetupChecklist = !showDobSetupChecklist">
             DOB Setup Checklist
           </ToggleButton>
-          <div class="toggle-dropdown-divider"></div>
-          <ToggleButton variant="menu" :class="{ active: showTradeSetup2 }" :aria-pressed="showTradeSetup2" @click="showTradeSetup2 = !showTradeSetup2">
-            Trade Setups 2.0
-          </ToggleButton>
-          <label class="ranges-lookback-field">
-            Historie 2.0
-            <input v-model.number="tradeSetup2HistoryCount" type="number" min="0" max="50" class="ranges-lookback-input" title="Anzahl vergangener Trade Setups 2.0" />
-          </label>
-          <label class="ranges-lookback-field">
-            Stoppvariante 2.0
-            <select v-model="tradeSetup2Variant" aria-label="Stoppvariante Trade Setups 2.0">
-              <option value="">Beide SL</option>
-              <option value="wide">Weiter SL</option>
-              <option value="narrow">Enger SL</option>
-            </select>
-          </label>
       </DropdownMenu>
 
       <div class="toggle-group">
@@ -2177,9 +2146,17 @@ watch(selectedTradingAccountId, () => {
           <ToggleButton variant="menu" :class="{ active: showM5Structure }" @click="showM5Structure = !showM5Structure">
             M5-Struktur
           </ToggleButton>
-          <ToggleButton variant="menu" :class="{ active: showM1Structure }" title="M1-Struktur nur mit Periode-5-Pivots, ab bestätigtem A, B und C; Styles wie M5-Struktur" @click="showM1Structure = !showM1Structure">
+          <ToggleButton variant="menu" :class="{ active: showM1Structure }" title="M1-Struktur nur mit Periode-5-Pivots im gewählten Zeitraum; Styles wie M5-Struktur" @click="showM1Structure = !showM1Structure">
             M1-Struktur
           </ToggleButton>
+          <label v-if="showM1Structure" class="ranges-period-field">
+            M1 von
+            <DateTimeInput v-model="m1StructureFrom" class="replay-input ranges-fixed-start-input" title="Ab hier zählt die M1-Struktur Pivots (Default: 00:00 des Replay-Tags bzw. heute)" />
+          </label>
+          <label v-if="showM1Structure" class="ranges-period-field">
+            M1 bis
+            <DateTimeInput v-model="m1StructureTo" class="replay-input ranges-fixed-start-input" title="Bis hier lädt die M1-Struktur Kerzen, im Replay höchstens bis zum Replay-Zeitpunkt" />
+          </label>
           <ToggleButton variant="menu" :class="{ active: showLsReactionLevels }" title="Struktur-Ebenen ab dem D1-Anker als Zeitbänder: Wurzel, T1, T2, … bis zur aktuellen Ebene" @click="showLsReactionLevels = !showLsReactionLevels">
             M5-Ebenen (Bänder)
           </ToggleButton>
@@ -2441,7 +2418,7 @@ watch(selectedTradingAccountId, () => {
     <PriceChart
       ref="priceChartRef"
       class="chart-tsc-row-chart"
-      :key="snapshotView ? `${currentSymbol}:${tradeSetup2RunId}:${selectedTradeSetup2Id}` : currentSymbol"
+      :key="currentSymbol"
       :symbol="currentSymbol"
     :current-bar="currentBar"
     :trades="isolatedTrades"
@@ -2507,6 +2484,8 @@ watch(selectedTradingAccountId, () => {
     :show-ranges-metadata="showRangesMetadata"
     :show-m5-structure="showM5Structure"
     :show-m1-structure="showM1Structure"
+    :m1-structure-from="m1StructureFrom"
+    :m1-structure-to="m1StructureTo"
     :m5-structure-period="m5StructurePeriod"
     :m5-structure2-period="m5Structure2Period"
     :show-ema="showEma"
@@ -2521,11 +2500,6 @@ watch(selectedTradingAccountId, () => {
     :show-news="showNews"
     :show-sessions="showSessions"
     :show-trade-setup-cockpit="showTradeSetupCockpit"
-    :show-trade-setup2="showTradeSetup2"
-    :trade-setup2-history-count="tradeSetup2HistoryCount"
-    :trade-setup2-variant="tradeSetup2Variant"
-    :selected-trade-setup2-id="selectedTradeSetup2Id"
-    :trade-setup2-run-id="tradeSetup2RunId"
     :replay-until="replayUntil"
     :show-debug-metadata="showDebugMetadata"
     :annotations="visibleAnnotations"
@@ -2541,7 +2515,6 @@ watch(selectedTradingAccountId, () => {
     :anti-confluence-mode-active="antiConfluenceAddTrade != null || rangeAntiConfluenceAddTrade != null"
     :tsc-range="tscRange"
     @close-ranges-metadata="showRangesMetadata = false"
-    @setup2-close="closeTradeSetup2Selection"
     @chart-height-change="renderedChartHeight = $event"
     @close-debug-metadata="showDebugMetadata = false"
     @close-rsi-divergence-stats="showRsiDivergenceStats = false"
@@ -2555,12 +2528,12 @@ watch(selectedTradingAccountId, () => {
     @add-target-from-picker="onAddTargetFromPicker"
     @add-anti-confluence-from-picker="onAddAntiConfluenceFromPicker"
     />
-    <aside v-if="mmtControllerStarted||mmtVisibility.sidebar||showDobWatcher" v-show="mmtVisibility.sidebar||(showDobWatcher&&!snapshotView)" class="chart-trading-sidebar">
-    <DobWatcherPanel v-if="showDobWatcher && !snapshotView" :status="dobWatcher.status.value" :candidates="dobWatcher.candidates.value" :delivery-issues="dobWatcher.deliveryIssues.value" @open-chart="openDobWatcherChart" @open-pin="openDobWatcherPin" />
+    <aside v-if="mmtControllerStarted||mmtVisibility.sidebar||showDobWatcher" v-show="mmtVisibility.sidebar||showDobWatcher" class="chart-trading-sidebar">
+    <DobWatcherPanel v-if="showDobWatcher" :status="dobWatcher.status.value" :candidates="dobWatcher.candidates.value" :delivery-issues="dobWatcher.deliveryIssues.value" @open-chart="openDobWatcherChart" @open-pin="openDobWatcherPin" />
     <DashboardMmt v-if="mmtControllerStarted" v-show="mmtVisibility.panel" :enabled="mmtVisibility.controller" :symbol="currentSymbol" :annotations="visibleAnnotations" :last-candle-time="priceChartRef?.lastCandleTime" :replay="replayActive" @broker-positions="brokerPositions=$event" />
     <TradeSetupCockpit
       @setup-saved="refreshTscRange"
-      v-if="showTradeSetupCockpit && !snapshotView"
+      v-if="showTradeSetupCockpit"
       class="chart-tsc-row-tsc"
       :instrument="currentSymbol"
       :now-sec="replayUntil"
@@ -2601,7 +2574,7 @@ watch(selectedTradingAccountId, () => {
     />
   </div>
 
-  <aside v-if="!snapshotView" ref="tradesPanelRef" class="trades-panel" :style="{ height: tradesPanelHeight + 'px' }">
+  <aside ref="tradesPanelRef" class="trades-panel" :style="{ height: tradesPanelHeight + 'px' }">
     <div class="trades-panel-header">
       <h2 class="trades-panel-title">Trade-Journal</h2>
       <TradingAccountSwitcher />

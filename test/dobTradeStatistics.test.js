@@ -36,7 +36,7 @@ describe('dobTradeStatistics',()=>{
   expect(dobTradePinKey({...trade,id:'dob-setup-v1:x',run_id:'dob-setup-v1'})).toBe(dobTradePinKey({...trade,id:'dob-setup-v2:x',run_id:'dob-setup-v2'}));
   expect(dobTradePinKey(trade)).toBe(`XAUUSD:short:${at}:3867.93:3875.6`);
  });
- it('ordnet Pins laufübergreifend wie /statistik zu: Zeit, Preis nur als Tiebreak, mehrdeutig = keiner',()=>{
+ it('ordnet Pins laufübergreifend zu: Zeit, Preis nur als Tiebreak, mehrdeutig = keiner',()=>{
   const base={instrument:'XAUUSD',direction:'short',entry_time:at};
   const pin=ctx=>({dobTradeContext:{...base,...ctx}});
   const rows=[{...base,id:'v2:a',entry_price:10,stop_price:12},{...base,id:'v2:b',entry_price:11,stop_price:13},{...base,id:'v2:c',entry_time:at+60,entry_price:9,stop_price:99}];

@@ -21,7 +21,6 @@ import {isChartOrderBlockTimeframe} from './chartOrderBlockPin.js';
 import { findOrCreateObZoneId, findOrCreateTradeSetupId } from "./tradeIntake.js";
 import { fetchAllRows } from './dbReadPaging.js';
 import { dobTradePinKey } from './dobTradeStatistics.js';
-import {scopePinSource} from './simulationPinSource.js';
 import { pinTypeFields } from './pinType.js';
 import {persistDoubleOrderBlockPin} from '../supabase/functions/_shared/doubleOrderBlockPinStore.js';
 import {captureCurrentTradeSetupSources,ensureTradeSetupSourceSnapshot} from './tradeSetupSourceSnapshots.js';
@@ -44,7 +43,7 @@ const ROW_COLUMNS =
   "rsi_divergence_instrument, rsi_divergence_type, rsi_divergence_from_time, rsi_divergence_to_time, " +
   "rsi_divergence_from_price, rsi_divergence_to_price, rsi_divergence_from_rsi, rsi_divergence_to_rsi, " +
   "chart_object_type, chart_object_key, chart_object_instrument, chart_object_timeframe, chart_object_snapshot, " +
-  "live_snapshot_id, live_event_id, simulation_run_id, simulation_snapshot_id, simulation_entry_snapshot_id, simulation_checkpoint_key, simulation_variant, simulation_pin_key, simulation_context, pin_type, note, created_at, " +
+  "pin_type, note, created_at, " +
   // end_time (Chat 2026-08-18, siehe Task "Pin-Kontext: gepinnte Objekte direkt rendern") — für die
   // Direkt-Rendering-Fallback-Box/-Linie eines gepinnten ob_zone/liquidity_level (siehe
   // PriceChart.vue: refreshPoiZonesInternal/refreshLiquidityInternal), dieselbe Spalte, die
@@ -70,15 +69,6 @@ function toEntry(row) {
     dobTradeContext:row.dob_trade_context??null,
     dealingRangeId:row.dealing_range_id??null,
     pinType: row.pin_type ?? null,
-    simulationRunId: row.simulation_run_id,
-    liveEventId: row.live_event_id,
-    liveSnapshotId: row.live_snapshot_id,
-    simulationSnapshotId: row.simulation_snapshot_id,
-    simulationEntrySnapshotId: row.simulation_entry_snapshot_id,
-    simulationCheckpointKey: row.simulation_checkpoint_key,
-    simulationVariant: row.simulation_variant,
-    simulationPinKey: row.simulation_pin_key,
-    simulationContext: row.simulation_context,
     tradePositionId: row.trade_position_id,
     obZoneId: row.ob_zone_id,
     tradeSetupId: row.trade_setup_id,
@@ -196,16 +186,6 @@ export async function fetchPinContext() {
   return (data ?? []).map(toEntry);
 }
 
-export async function fetchSimulationPins(runId) {
-  const {data,error}=await fetchAllRows((from,to)=>{
-    let query=supabase.from('pin_context').select(ROW_COLUMNS).in('kind',['simulation_dr','simulation_checkpoint','simulation_entry']);
-    if(runId)query=scopePinSource(query,runId);
-    return query.order('id').range(from,to);
-  });
-  if(error) throw error;
-  return data.map(toEntry);
-}
-
 export async function fetchDobTradePins(instrument) {
   const {data,error}=await fetchAllRows((from,to)=>supabase.from('pin_context').select(ROW_COLUMNS).eq('kind','dob_trade')
     .eq('dob_trade_context->>instrument',instrument).order('id').range(from,to));
@@ -228,31 +208,6 @@ export async function addDobTradePin(row,note,pinType) {
   }
   const {error}=await supabase.from('pin_context').insert({kind:'dob_trade',dob_trade_key:key,dob_trade_context:context,
     note:note || null,...pinTypeFields(pinType)});
-  if(error) throw error;
-}
-
-export async function removeSimulationPins(runId, ids) {
-  if (!runId || !ids.length) return;
-  const { error } = await scopePinSource(supabase.from('pin_context').delete(),runId)
-    .in('kind', ['simulation_dr', 'simulation_checkpoint', 'simulation_entry']).in('id', ids);
-  if (error) throw error;
-}
-
-export async function addSimulationPin({kind,key,snapshotId,entrySnapshotId,checkpointKey,variant,context},note,pinType) {
-  if(!['simulation_dr','simulation_checkpoint','simulation_entry'].includes(kind)) throw new Error('Unbekannte Simulations-Pin-Art.');
-  // Wiederholtes Pinnen ändert nur das Anliegen; der damalige Analysekontext bleibt eingefroren.
-  const {data:existing,error:readError}=await supabase.from('pin_context').select('id').eq('simulation_pin_key',key).maybeSingle();
-  if(readError) throw readError;
-  if(existing) {
-    if(!await updatePinNote(existing.id,note,pinType)) throw new Error('Pin-Notiz konnte nicht gespeichert werden.');
-    return existing.id;
-  }
-  const {error}=await supabase.from('pin_context').upsert({kind,simulation_pin_key:key,simulation_run_id:context.runId,
-    live_event_id:context.source?.kind==='live-watcher'?context.source.eventId ?? null:null,
-    live_snapshot_id:context.source?.kind==='live-watcher'?context.source.recordId ?? null:null,
-    simulation_snapshot_id:snapshotId ?? null,simulation_entry_snapshot_id:entrySnapshotId ?? null,
-    simulation_checkpoint_key:checkpointKey ?? null,simulation_variant:variant ?? null,simulation_context:context,note:note || null,...pinTypeFields(pinType)},
-    {onConflict:'simulation_pin_key',ignoreDuplicates:true});
   if(error) throw error;
 }
 

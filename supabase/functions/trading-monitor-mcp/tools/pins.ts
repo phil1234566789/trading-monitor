@@ -68,9 +68,6 @@ export function registerPinTools(server: McpServer) {
       description:
         "DOB-Pins kind='double_order_block' enthalten dob_context als eingefrorenen Paar-Snapshot: beide ursprünglichen M5-OBs mit obZoneId, Richtung, Zonen und Startzeiten, Entry/Outcome, Engineversion, sichtbarer As-of/View und geladene Datenabdeckung. Rot bedeutet Outcome Loss, nicht Short. Nicht zwei benachbarte DOB-Labels als Paar interpretieren; ausschließlich snapshot.pair.firstOrderBlock/secondOrderBlock gehören zusammen. Der Snapshot ist kein neuer Live-OHLC-Beleg. " +
         "pin_type ist observation (Beobachtung), bug, model (Mustertrade: Philips Referenz-Trade, der bei Algo-Änderungen nicht rausfallen darf) oder null (Typ fehlt). Beobachtung ist KEIN Fix- oder Änderungsauftrag ohne ausdrücklichen Nutzerauftrag, auch bei möglichen Verbesserungen. Bug bedeutet prüfen und priorisieren, keine bewiesene Ursache; verwandte Fälle bündeln, vorhandene Tasks prüfen, keinen Task automatisch pro Pin erstellen. Alt-Pins ohne Typ nicht anhand Kommentar als Bug erraten. " +
-        "Auch Statistik-Pins: kind='simulation_dr', 'simulation_checkpoint', 'simulation_entry'. " +
-        "simulation_context enthält den eingefrorenen Lauf-, Regel- und Entry Pattern-Stand, DR-Verlauf, " +
-        "Checkpoint-Werte und Belege oder beide SL-Ergebnisse, Zeiten in Berlin und UTC sowie Chart-Link. " +
         "Wenn Philip sagt 'ich habe etwas angepinnt, schau es dir an', hier den Kontext samt Anliegen lesen. " +
         "Die trade_positions, OB-Zonen, Trade-Setups, Trade-Bestätigungen, Liquiditäts-Level, " +
         "M5-OB-Boxen und RSI-Divergenz-Konnektoren, die Philip gerade per Rechtsklick " +

@@ -22,7 +22,7 @@ export function useDoubleOrderBlockChart(context) {
     const c=context();clear();series=c.series;
     const pins=c.pinnedSnapshots??[];
     const combined=[...new Map([...pins.map(p=>p.pair),...pairs,...(c.hoveredPin?[c.hoveredPin.pair]:[])].map(p=>[p.id,p])).values()];
-    if(!disposed&&series&&(c.enabled||pins.length||c.hoveredPin)&&!c.snapshot)items=renderDoubleOrderBlocks(series,combined,c.candles,c.evaluatedAt,
+    if(!disposed&&series&&(c.enabled||pins.length||c.hoveredPin))items=renderDoubleOrderBlocks(series,combined,c.candles,c.evaluatedAt,
       {selectedPairId:c.hoveredPin?.pair.id??hoveredPairId,pinnedPairIds:new Set(pins.map(p=>p.pair.id)),pairEvaluatedAt:new Map(c.hoveredPin?[[c.hoveredPin.pair.id,Math.min(c.evaluatedAt,c.hoveredPin.evaluatedAt)]]:[])});
     if(c.hoveredPin)details.value='Pin-Snapshot · '+doubleOrderBlockDetails(c.hoveredPin.pair,Math.min(c.evaluatedAt,c.hoveredPin.evaluatedAt),c.visibleRange);
   }
@@ -54,7 +54,7 @@ export function useDoubleOrderBlockChart(context) {
   function refresh() {
     const c=context();
     if(disposed)return;
-    if(c.snapshot||!c.series||!c.candles.length||!Number.isFinite(c.evaluatedAt)) {
+    if(!c.series||!c.candles.length||!Number.isFinite(c.evaluatedAt)) {
       sequence++;worker?.terminate();worker=null;key=null;pairs=[];shown=null;clear();clearTimeout(timer);timer=null;status.value='';return;
     }
     if(!c.enabled){sequence++;worker?.terminate();worker=null;key=null;pairs=[];shown=null;clearTimeout(timer);timer=null;draw();status.value=c.pinnedSnapshots?.length?'DOB: eingefrorene Pin-Snapshots.':'';return;}

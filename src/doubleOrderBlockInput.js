@@ -1,4 +1,4 @@
-import {closedChecklistCandles} from './tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {markIgnored,markHtfObCandles} from './ignoredCandles.js';
 
 // Einzige Stelle, die die DOB-Eingabe baut: Dashboard (Worker) und Chart-Debugger sehen so dieselben

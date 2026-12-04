@@ -1,5 +1,5 @@
 import {formatBerlinTime} from '../../../src/berlinTime.js';
-import {sendPushover,sendTelegramText} from './setup2Notifications.js';
+import {sendPushover,sendTelegramText} from './notifications.js';
 
 // Versand des dob-watchers als Outbox: die Erkennung legt Zeilen als pending an, flushDobOutbox() sendet danach alle parallel, damit
 // ein hängendes Telegram weder die Minute noch die anderen Instrumente aufhält. Telegram hat keinen Idempotenz-Schlüssel, eine

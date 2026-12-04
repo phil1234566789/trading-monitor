@@ -3,7 +3,7 @@ import {describe,expect,it} from 'vitest';
 import {measureReactionContact,reactionBreaksOrderBlock,createOrderBlockReactionContext,evaluateOrderBlockReaction,evaluateReactionStop,ReactionDataError} from '../src/orderBlockReaction.js';
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
-import {closedChecklistCandles} from '../src/tradeSetupChecklistTimeBasis.js';
+import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
 
 const days=new Map();
 const fixture=day=>{if(!days.has(day))days.set(day,JSON.parse(readFileSync(new URL(`./fixtures/dob-native/${day}.json`,import.meta.url),'utf8')));return days.get(day);};

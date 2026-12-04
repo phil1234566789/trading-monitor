@@ -6,17 +6,17 @@ const lq2 = { id: 1, kind: "chart_object", createdAt: "2026-11-22T09:00:00Z",
   chartObject: { type: "liquidity2_ls", instrument: "GBPUSD", timeframe: "5m", snapshot: { pivotTime: 1795000000, price: 1.3, dir: 1 } } };
 const ob = { id: 2, kind: "ob_zone", createdAt: "2026-11-01T09:00:00Z", obZone: { instrument: "XAUUSD", startTime: "2026-10-20T08:00:00Z" } };
 const dobTrade = { id: 3, kind: "dob_trade", createdAt: "2026-11-20T09:00:00Z", dobTradeContext: { instrument: "EURUSD", entry_time: "1770715380" } };
-const sim = { id: 4, kind: "simulation_entry", createdAt: "2026-10-04T09:00:00Z",
-  simulationContext: { instrument: "GBPUSD", recognizedAt: { unix: 1788770700 }, entry: { time: { unix: 1788778200 } } } };
+const dob = { id: 4, kind: "double_order_block", createdAt: "2026-10-04T09:00:00Z",
+  dobContext: { pair: { instrument: "GBPUSD", firstOrderBlock: { startTime: 1788778200 } } } };
 const trade = { id: 5, kind: "trade_position", tradePositionId: 77, createdAt: "2026-08-01T10:00:00Z" };
-const all = [lq2, ob, dobTrade, sim, trade];
+const all = [lq2, ob, dobTrade, dob, trade];
 
 describe("Pin-Liste filtern", () => {
   it("nimmt den Objektzeitpunkt je Art und fällt nur ohne ihn auf created_at zurück (gekennzeichnet)", () => {
     expect(pinTime(lq2)).toEqual({ time: 1795000000, fromCreatedAt: false });
     expect(pinTime(ob).time).toBe(Date.parse("2026-10-20T08:00:00Z") / 1000);
     expect(pinTime(dobTrade).time).toBe(1770715380);
-    expect(pinTime(sim).time).toBe(1788778200);
+    expect(pinTime(dob).time).toBe(1788778200);
     expect(pinTime(trade)).toEqual({ time: Date.parse("2026-08-01T10:00:00Z") / 1000, fromCreatedAt: true });
     expect(pinTime(trade, [{ id: 77, instrument: "EURUSD", entryTime: 1786000000 }])).toEqual({ time: 1786000000, fromCreatedAt: false });
   });

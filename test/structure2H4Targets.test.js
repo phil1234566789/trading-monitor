@@ -10,7 +10,7 @@ import { htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 import { zoneZu } from '../src/structure2/zoneEdge.js';
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../src/chartTechnik/index.ts';
-import { closedReplayEvaluationTime } from '../src/tradeSetupChecklistTimeBasis.js';
+import { closedReplayEvaluationTime } from '../src/closedCandleTimeBasis.js';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];
 const B = s => Date.parse(s) / 1000;

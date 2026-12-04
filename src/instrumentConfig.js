@@ -5,8 +5,8 @@
 // lief mit der 0,05-%-Schwelle). Herleitung der Werte: Kommentare in src/chartTechnik/orderBlockDetection.js.
 export const FOREX_MIN_FVG_PIPS = { '1m': 1, '3m': 1, '5m': 0.4, '15M': 1, '1H': 3, '4H': 4 };
 const FOREX_PIP = 0.0001;
-// obMinimum nur für HTF: M1/M5 bleiben null, weil obMinimum(…,'5m') in Konfig-Fingerprints steht (setup1Configuration,
-// TS2 m5OrderBlockMinGap); der Erkennungs-Default liest dieselbe Tabelle, die Schwelle ist also identisch.
+// obMinimum nur für HTF: M1/M5 bleiben null, weil obMinimum(…,'5m') in Konfig-Fingerprints steht
+// (setup1Configuration); der Erkennungs-Default liest dieselbe Tabelle, die Schwelle ist also identisch.
 const FOREX_MIN_FVG = Object.fromEntries(['15M', '1H', '4H'].map(tf => [tf, FOREX_MIN_FVG_PIPS[tf] * FOREX_PIP]));
 
 export function instrumentConfig(symbol) {

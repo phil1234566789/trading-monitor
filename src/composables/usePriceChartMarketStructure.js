@@ -36,7 +36,7 @@ import { RANGES_CANDLE_BUFFER } from "../priceChartConstants.js";
 import { REPLAY_LOOKAHEAD_SEC, barSecondsFor } from "../timeframes.js";
 
 import { renderLowerStructure, structureRenderOptions } from "../structureOverlay.js";
-import { checklistEvaluationTime, closedChecklistCandles } from "../tradeSetupChecklistTimeBasis.js";
+import { checklistEvaluationTime, closedChecklistCandles } from "../closedCandleTimeBasis.js";
 
 export function usePriceChartMarketStructure() {
   let chart = null;

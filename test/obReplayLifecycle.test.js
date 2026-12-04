@@ -1,6 +1,4 @@
 import { expect, it } from 'vitest';
-import { createIncrementalOrderBlockDetector } from '../src/incrementalOrderBlocks.js';
-import { createSharedOrderBlockDetector } from '../src/sharedOrderBlocks.js';
 import { reconstructObLifecycle } from '../supabase/functions/_shared/obReplayLifecycle.ts';
 import { mergePinnedZones } from '../src/priceChartObZones.js';
 import { orderBlockEndTime } from '../src/orderBlocks.js';
@@ -61,13 +59,6 @@ it.each(['5m','1H','4H'])('%s drawing ends at first contact after a later invali
   const [pinned]=mergePinnedZones([], [pin], [], ctx);
   expect(pinned).toMatchObject({invalidated:true,touchedTime:400});
   expect(orderBlockEndTime(pinned)).toBe(400);
-  for (const create of [createIncrementalOrderBlockDetector, createSharedOrderBlockDetector]) {
-    const detect = create(tf);
-    for (const end of [4,5,6,4,6]) {
-      const prefix = candles.slice(0,end);
-      expect(detect(prefix)).toEqual(detectOrderBlocks(prefix,tf));
-    }
-  }
 });
 
 it.each([
