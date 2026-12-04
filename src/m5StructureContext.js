@@ -1,9 +1,9 @@
 // Struktur-Algo: kausaler M5-Strukturkontext ab dem D1-Anker und die aktuelle (innerste) Range. Benutzt von der LS-Reaktion und dem
 // LQ-Algo (liquiditySourceOwnership.js); beide fragen hier nur, statt Struktur selbst zu bauen.
 import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
-import {computeRangesPivots,buildMarketStructureState,collectNestedChain} from './marketStructureAnalysis.ts';
+import {computeRangesPivots,buildMarketStructureState,collectNestedChain} from './chartTechnik/index.ts';
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
-import {markIgnoredCandles} from './sessionOccurrences.js';
+import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {deriveM5CloseReaction} from './m5CloseReaction.js';
 import {createM5StructurePrefixChainResolver} from './m5StructurePrefixChain.js';

@@ -4,7 +4,7 @@
 // unter currRange.low, mehrere Kerzen schließen danach tatsächlich drunter (kein bloßer Docht) —
 // der bestätigte Uptrend ist damit komplett invalidiert, nicht nur ein Sweep.
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 const originLow = { type: "low", price: 1.0, pivotAt: "lo", pivotTime: 0, touched: false };
 const originHigh = { type: "high", price: 1.1, pivotAt: "hi", pivotTime: 10, touched: false };

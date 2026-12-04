@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { detectOrderBlocks } from '../src/orderBlockDetection.js';
-import { detectOrderBlocks as mcp } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
+import { detectOrderBlocks as mcp } from '../src/chartTechnik/index.ts';
 import { detectOrderBlocks as backend } from '../supabase/functions/_shared/orderBlocks.ts';
 import { GOLD_H4_MIN_FVG_USD } from '../src/goldH4ObConfig.js';
 const candle = (time,low,high) => ({time,low,high,open:low,close:high});

@@ -6,7 +6,7 @@ import { dobTradeKey } from './dobSetupGrid.mjs';
 export async function loadDobV3Lab(server, root) {
   const load = p => server.ssrLoadModule(p);
   const [{ createDobCounterDobGate, dobPoiRetestTime }, { supabase }, g, { dobPoiZoneAgeSeconds }, { candlePatternsIn, candleDirection }] = await Promise.all(
-    ['/src/dobCounterDob.js', '/src/supabaseClient.js', '/src/dobGuardrails.js', '/src/dobHtfObPoi.js', '/src/candlePatterns.js'].map(load));
+    ['/src/dobCounterDob.js', '/src/supabaseClient.js', '/src/dobGuardrails.js', '/src/dobHtfObPoi.js', '/src/chartTechnik/index.ts'].map(load));
   const runs = await loadDobRuns(server, root);
   const { v2Carriers, m5Marked, m1Marked, dataEnd, evaluateDoubleOrderBlockOutcome, berlinDateStrFor } = runs;
   const { data: cfgRow, error } = await g.dobGuardrailsQuery(supabase, DOB_SYMBOL, 'htf_ob');

@@ -11,7 +11,7 @@ const server=await createServer({root,envDir,server:{middlewareMode:true,hmr:fal
 try{
  const load=p=>server.ssrLoadModule(p);
  const [{fetchInitialCandles},{supabase},{SESSION_ROW_COLUMNS,sessionFromRow},{lsReactionM5Start}]=await Promise.all(
-  ['/src/forexCandles.js','/src/supabaseClient.js','/src/sessionOccurrences.js','/src/lsReactionRows.js'].map(load));
+  ['/src/forexCandles.js','/src/supabaseClient.js','/src/chartTechnik/index.ts','/src/lsReactionRows.js'].map(load));
  const id=Number(process.argv[2]??69401),evaluatedAt=Number(process.argv[3]??Date.parse('2026-11-27T09:00:00Z')/1000);
  const {data:rows,error}=await supabase.from('trade_setups').select('*,trade_setup_sweeps(price,pivot_time,touched_time,timeframe,is_primary),ob_zones(top,bottom)').eq('id',id).limit(1);
  if(error)throw error;

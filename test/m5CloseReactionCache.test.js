@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeRangesPivots } from '../src/marketStructureAnalysis';
+import { computeRangesPivots } from '../src/chartTechnik/index.ts';
 import { buildStructureWithPhases } from '../src/trendPhases.js';
 import candles from './fixtures/gbpusd-m5-dr114-close-reaction.json';
 import { createCloseReactionCache } from '../src/m5CloseReactionHistory.js';

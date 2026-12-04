@@ -2,11 +2,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { detectOrderBlocks as frontend } from '../src/orderBlockDetection.js';
+import { detectOrderBlocks as frontend } from '../src/chartTechnik/index.ts';
 import { detectOrderBlocks as backend } from '../supabase/functions/_shared/orderBlocks.ts';
-import { detectOrderBlocks as mcp } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import { detectOrderBlocks as mcp } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../supabase/functions/_shared/instrumentConfig.js';
-import { htfObCandles, markIgnoredCandles, sessionFromRow } from '../src/sessionOccurrences.js';
+import { htfObCandles, markIgnoredCandles, sessionFromRow } from '../src/chartTechnik/index.ts';
 import { dobPoiContext } from '../src/dobHtfObPoi.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
@@ -26,6 +26,7 @@ const ALLOWED = {
   'src/priceChartObZones.js': [2, 'Chart selbst: M1-Default, M5 mit m5MinGap-Parameter'],
   'src/tradeSetup.js': [1, 'detectSetupObs, Schwelle kommt als Parameter (Aufrufer nutzen obMinimum)'],
   'supabase/functions/trading-monitor-mcp/tools/dataExport.ts': [1, 'M5-Default, Funktion kennt das Instrument nicht'],
+  'src/chartTechnik/orderBlockDetection.cases.js': [3, 'Lib-Fälle prüfen die Erkennung selbst mit ihren Default-Schwellen'],
 };
 
 function blankComments(src) {

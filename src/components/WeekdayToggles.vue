@@ -1,6 +1,6 @@
 <script setup>
 import { WEEKDAY_LABELS } from "../sessions.js";
-import { daysOrAll } from "../sessionOccurrences.js";
+import { daysOrAll } from "../chartTechnik/index.ts";
 
 // Wochentage an/aus, gemeinsam für Sessions-Modal und DOB-Entry-Fenster. days intern 0=So..6=Sa (Date#getDay), angezeigt Mo..So;
 // fehlende/leere days heißen „jeder Tag“, beim ersten Abwählen wird deshalb erst auf alle Tage aufgefüllt.

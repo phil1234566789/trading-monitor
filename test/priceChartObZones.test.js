@@ -252,3 +252,15 @@ describe("mergePinnedZones", () => {
     expect(result[0]).toMatchObject({ touched: true, endTime: 200 });
   });
 });
+
+// XAU 4H/1H ohne Abstandsfilter (Philip, 01.12.): 4H-OB 29.01. 15:00 (5.470,5–5.549,75) bleibt im März sichtbar.
+describe("collectObsZones: XAU 4H/1H ohne Abstandsfilter", () => {
+  it("zeigt weit entfernte 4H- und 1H-OBs, Forex filtert weiter", async () => {
+    const { collectObsZones: collect } = await import("../src/priceChartObZones.js");
+    const far = tf => ({ instrument: "XAUUSD", timeframe: tf, startTime: 0, bottom: 5470.5, top: 5549.75 });
+    const zones = collect({ showObs4h: true, showObs1h: true, dbObZones: [far("4H"), far("1H")], symbol: "XAUUSD", replayUntil: null, price: 5100 });
+    expect(zones.map(z => z.timeframe)).toEqual(["4H", "1H"]);
+    const gbp = collect({ showObs4h: true, dbObZones: [{ ...far("4H"), instrument: "GBPUSD", bottom: 1.4, top: 1.41 }], symbol: "GBPUSD", replayUntil: null, price: 1.15 });
+    expect(gbp).toEqual([]);
+  });
+});

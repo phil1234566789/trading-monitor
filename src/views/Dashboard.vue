@@ -23,6 +23,7 @@ import {useJournalDobEntryFinder} from '../composables/useJournalDobEntryFinder.
 import {formatDatedTime,berlinDateStrFor,berlinDayRangeUtcMs} from '../berlinTime.js';
 import {useJournalRoute} from '../composables/useJournalRoute.js';
 import {useDobChartRoute} from '../composables/useDobChartRoute.js';
+import {useChartLinkRoute} from '../composables/useChartLinkRoute.js';
 import {dobChartLink} from '../dobTradeStatistics.js';
 import TradingAccountSwitcher from "../components/TradingAccountSwitcher.vue";
 import MetadataPanel from "../components/MetadataPanel.vue";
@@ -84,6 +85,7 @@ import {
   liquidityLevelEntryNaturalKey,
   m5LiquidityEntryNaturalKey,
   rsiDivergenceEntryNaturalKey,
+  pinVisibleAt,
 } from "../pinContext.js";
 import { reportUiError } from "../composables/useHttpActivity.js";
 import {doubleOrderBlockPinLabel} from '../doubleOrderBlockPin.js';
@@ -225,7 +227,7 @@ const pipScaleHint =
 // der beim Editieren in Stunden umrechnet, kein eigener State.
 // Im Toolbar-Label seit Chat 2026-07-19 "Trend" statt "Ranges" (das alte, eigenständige
 // Trend/Pivots/Zigzag-Feature ist komplett raus — Ranges IST jetzt die Trendanalyse), seit Chat
-// 2026-07-20 "Structure" (passend zu src/marketStructureAnalysis.ts, vormals rangeAnalysis.ts).
+// 2026-07-20 "Structure" (passend zu src/chartTechnik/marketStructureAnalysis.ts, vormals rangeAnalysis.ts).
 // Interne Namen (rangesPeriod, showRanges, ...) bewusst NICHT mitumbenannt, um keinen reinen
 // Textumbenennungs-Diff über viele Dateien zu erzeugen — nur die sichtbaren Strings ändern sich.
 const rangesPeriod = useLocalStorageRef("rangesPeriod", SETUP1_STRUCTURE_SETTINGS.rangesPeriod);
@@ -297,6 +299,23 @@ const emaDisabled = computed(() => currentBar.value !== "5m");
 // RSI(14)-Panel (Chat 2026-08-11) — anders als EMA nicht auf M5 beschränkt (folgt dem gerade
 // gewählten Chart-Timeframe, siehe PriceChart.vue: refreshRsiInternal), daher kein *Disabled-Pendant.
 const showRsi = useLocalStorageRef("showRsi", false);
+// Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
+const showStructure2 = useLocalStorageRef("showStructure2", false);
+// H4/H1/M5 Analyse: OB-Retest, Sweep, Kind-Retest (nicht auf M5) und Targets/POIs auf der 4H-, 1H- bzw. M5-Ebene von Struktur 2.0 (h4Analyse.js).
+// Unter-Toggles wirken nur mit ihr: Pivots der Ebene, ZigZag der Trend-Ranges mit Fib 0,5/0,382 und drei Beschriftungen.
+const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf]) => ({
+  name: `${p} Analyse`, tf, on: useLocalStorageRef(`show${p}Analyse`, false), menuOpen: ref(false),
+  pivots: useLocalStorageRef(`show${p}Pivots`, false), zigzag: useLocalStorageRef(`show${p}Zigzag`, false),
+  labels: [
+    { key: "protected", label: "Protected", ref: useLocalStorageRef(`show${p}Protected`, true), title: "Protected-Beschriftung" },
+    { key: "choch", label: "CHoCH", ref: useLocalStorageRef(`show${p}Choch`, true), title: "CHoCH-Beschriftung" },
+    { key: "trend", label: "Trend-Highs/Lows", ref: useLocalStorageRef(`show${p}Trend`, true), title: "Beschriftung Uptrend/Downtrend .high/.low" },
+  ],
+}));
+const strukturAnalysen = computed(() => Object.fromEntries(STRUKTUR_ANALYSEN.map((a) => [a.tf, {
+  on: a.on.value, pivots: a.on.value && a.pivots.value, zigzag: a.zigzag.value,
+  sicht: Object.fromEntries(a.labels.map((t) => [t.key, t.ref.value])),
+}])));
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
 // RSI-Pane selbst, deshalb disabled statt wirkungslos anklickbar, wenn showRsi aus ist (Muster
 // wie emaDisabled oben).
@@ -1506,6 +1525,7 @@ watch([currentSymbol, currentBar], () => {
   replayTime.value = selection.replayTime;
 }, { immediate: true, flush: 'sync' });
 const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, SYMBOLS);
+useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive}, SYMBOLS);
 const replayInputValue = useReplayInput(replayTime, toDatetimeLocal,
   () => [currentSymbol.value, currentBar.value, replayActive.value]);
 // "+1 Kerze"-Button: den Zeitpunkt der nächsten geladenen Kerze im aktuellen Timeframe holt
@@ -1561,7 +1581,7 @@ const indikatorenMenuOpen = ref(false);
 // Sessions seit Chat 2026-07-29 NICHT mehr dabei ("ich deaktiviere gerne Indikatoren um mehr zu
 // sehen, aber Sessions eig nie — die geben mir Orientierung zur Charthistorie") — eigener,
 // permanenter Toggle links neben News statt im Sammel-Dropdown, siehe Template.
-const INDIKATOREN_REFS = [showEma, showRsi, showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks];
+const INDIKATOREN_REFS = [showEma, showRsi, showStructure2, ...STRUKTUR_ANALYSEN.map((a) => a.on), showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks];
 const indikatorenActive = computed(() => INDIKATOREN_REFS.some((r) => r.value));
 // War bis 2026-08-30 eine reine JS-Variable (nicht in localStorage) — ein Reload zwischen
 // Ausblenden und Wieder-Einblenden (z.B. Tab zu/wieder auf am nächsten Handelstag) verlor den
@@ -1575,6 +1595,8 @@ function toggleIndikatoren() {
     // fällt auf die App-Werkseinstellungen zurück (siehe useLocalStorageRef-Defaults oben).
     showEma.value = false;
     showRsi.value = false;
+    showStructure2.value = false;
+    for (const a of STRUKTUR_ANALYSEN) a.on.value = false;
     showRsiDivergence.value = false;
     showRsiDivergenceHistory.value = false;
     showLiquidity.value = true;
@@ -1610,6 +1632,7 @@ function closeMenusOutside(e) {
   if (!e.target.closest?.(".toggle-group")) {
     rsiMenuOpen.value = false;
     liquidityMenuOpen.value = false;
+    for (const a of STRUKTUR_ANALYSEN) a.menuOpen.value = false;
     liquidity2MenuOpen.value = false;
     obsMenuOpen.value = false;
     rangesMenuOpen.value = false;
@@ -1665,7 +1688,7 @@ const { data: pinContextEntries, refresh: refreshPinContext } = usePolledFetch((
 // der Trades-Tabelle stehen, egal ob der "📌 Pins"-Button an oder aus war — analog
 // zum bereits gefixten Trades-Toggle-Bug 2026-08-25 (siehe tradeLinkedLiquidityLevels oben). Eine
 // gemeinsame Quelle statt den Toggle in jedem der ~10 abgeleiteten Computeds einzeln zu prüfen.
-const visiblePinContextEntries = computed(() => (showPinHighlights.value ? pinContextEntries.value : []));
+const visiblePinContextEntries = computed(() => (showPinHighlights.value ? (pinContextEntries.value ?? []).filter((e) => pinVisibleAt(e, replayUntil.value)) : []));
 const pinnedDoubleOrderBlocks=computed(()=>visiblePinContextEntries.value.filter(e=>e.kind==='double_order_block'&&e.dobContext?.pair.instrument===currentSymbol.value).map(e=>e.dobContext));
 // DOB als Rollen-Objekt: sein Snapshot ist ein DOB-Pin-Kontext, gezeigt über den DOB-Renderer statt über eine Snapshot-Linie.
 const hoveredRoleDob=computed(()=>hoveredRoleChartObject.value?.type==='double_order_block'&&hoveredRoleChartObject.value.snapshot.pair?.instrument===currentSymbol.value?hoveredRoleChartObject.value.snapshot:null);
@@ -1922,6 +1945,33 @@ watch(selectedTradingAccountId, () => {
                 @click="showRsiDivergenceStats = !showRsiDivergenceStats"
               >
                 Statistik
+              </ToggleButton>
+            </div>
+          </div>
+          <ToggleButton variant="menu" :class="{ active: showStructure2 }" @click="showStructure2 = !showStructure2">
+            Struktur 2.0
+          </ToggleButton>
+          <div v-for="a in STRUKTUR_ANALYSEN" :key="a.tf" class="toggle-group">
+            <ToggleButton variant="menu" :class="{ active: a.on.value }" @click="a.on.value = !a.on.value">
+              {{ a.name }}
+            </ToggleButton>
+            <ToggleButton
+              variant="caret"
+              :class="{ open: a.menuOpen.value }"
+              title="Untermenü"
+              @click="a.menuOpen.value = !a.menuOpen.value"
+            >
+              ▾
+            </ToggleButton>
+            <div v-if="a.menuOpen.value" class="toggle-dropdown">
+              <ToggleButton variant="menu" :class="{ active: a.pivots.value }" :disabled="!a.on.value" :title="a.on.value ? `${a.tf}-Pivots` : `Braucht ${a.name}`" @click="a.pivots.value = !a.pivots.value">
+                Pivots
+              </ToggleButton>
+              <ToggleButton variant="menu" :class="{ active: a.zigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'Trend-Ranges als ZigZag mit Fib 0,5/0,382' : `Braucht ${a.name}`" @click="a.zigzag.value = !a.zigzag.value">
+                ZigZag
+              </ToggleButton>
+              <ToggleButton v-for="t in a.labels" :key="t.key" variant="menu" :class="{ active: t.ref.value }" :disabled="!a.on.value" :title="a.on.value ? t.title : `Braucht ${a.name}`" @click="t.ref.value = !t.ref.value">
+                {{ t.label }}
               </ToggleButton>
             </div>
           </div>
@@ -2439,6 +2489,8 @@ watch(selectedTradingAccountId, () => {
     :m5-structure2-period="m5Structure2Period"
     :show-ema="showEma"
     :show-rsi="showRsi"
+    :show-structure2="showStructure2"
+    :struktur-analysen="strukturAnalysen"
     :show-rsi-divergence="showRsiDivergence"
     :show-rsi-divergence-history="showRsiDivergenceHistory"
     :rsi-divergence-history-count="rsiDivergenceHistoryCount"

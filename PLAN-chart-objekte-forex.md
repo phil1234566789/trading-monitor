@@ -24,7 +24,7 @@ Aus einer Code-Recherche 2026-08-20 (Explore-Agent über `src/`, `supabase/funct
 
 | Objekttyp | Erzeugung | Persistierung | Rendering | Referenzierung |
 |---|---|---|---|---|
-| OB-Zone 1H/4H (Indikator) | `detectOrderBlocks()` — `src/orderBlockDetection.js` / `_shared/orderBlocks.ts`, Timeframe `1H`/`4H` | `ob_zones` (nur 1H/4H), Writer: `poi-watcher` alle 5min | `PriceChart.vue` `collectObsZones()` — für Forex live neu berechnet, nicht aus der DB gelesen | `pin_context.ob_zone_id` (FK) |
+| OB-Zone 1H/4H (Indikator) | `detectOrderBlocks()` — `src/chartTechnik/orderBlockDetection.js` / `_shared/orderBlocks.ts`, Timeframe `1H`/`4H` | `ob_zones` (nur 1H/4H), Writer: `poi-watcher` alle 5min | `PriceChart.vue` `collectObsZones()` — für Forex live neu berechnet, nicht aus der DB gelesen | `pin_context.ob_zone_id` (FK) |
 | OB M5 (Indikator-Overlay-Toggle) | dieselbe `detectOrderBlocks()`, Timeframe `"5m"` | keine (außer einmaligem Backfill-Script für Backtests, nicht laufender Cron) | gleicher Renderpfad wie 1H/4H, immer live | `pin_context.m5_ob_*` (Snapshot, keine FK) |
 | Trade-Setup-OB (Teil des M5-Setups) | seit 2026-07-29 dieselbe `detectOrderBlocks(candles,"5m")`, aufgerufen aus `detectSetupObs()` in `tradeSetup.js` — davor eigene Logik, jetzt bewusst vereinheitlicht | `trade_setups.ob_top/ob_bottom/ob_start_time` — eigene Spalten, **keine FK auf `ob_zones`**, trotz identischer Erkennungsfunktion | eigener Renderpass `tradeSetupPrimitives`/`obBox`, **plus** ein dritter Pass `tradeSetupLinkPrimitives` für bereits geloggte Trades | `pin_context.trade_setup_id` (FK), `dealing_ranges.trade_setup_id` (FK) |
 | Liquidity-Level 1H | `detectLiquidityLevels()` — `liquidityDetection.js` / `_shared/liquidity.ts` | `liquidity_levels` (nur 1H), Writer: `poi-watcher` | `filterRelevantLevels()` — reiner Anzeigefilter auf derselben Menge, kein Zweit-Query | `pin_context.liquidity_level_id` (FK) |
@@ -212,7 +212,7 @@ gesweeptes Level ist unklar, wonach sich "noch relevant" richten soll — Pip-N�
 ist hier nicht offensichtlich das richtige Kriterium wie bei unberührten Levels.
 
 - [x] **Entschieden (Philip, 2026-08-21)**: bestehendes Muster aus `filterRelevantLevels()`
-      (`src/liquidityDetection.js`, hält heute schon "alle unberührten + die letzten
+      (`src/chartTechnik/liquidityDetection.js`, hält heute schon "alle unberührten + die letzten
       `RECENT_SWEEP_COUNT=2` berührten") wird zu einer ODER-Verknüpfung erweitert: ein berührtes
       Level zählt als relevant, wenn es ENTWEDER kürzlich gesweept wurde ODER aktuell in
       Pip-Reichweite zum jetzigen Preis liegt (unabhängig vom Alter des Sweeps, z.B. Retest eines

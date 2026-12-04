@@ -1,4 +1,4 @@
-import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './orderBlockDetection.js';
+import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
 import {measureOrderBlockPenetration} from './orderBlockPenetration.js';
 import {m1FvgEntryCandidates} from './m1FvgEntrySelection.js';
 import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult,m1FvgFullyFilled,priceRoundingTolerance} from './m1FvgEntrySequence.js';
@@ -96,7 +96,8 @@ function fvgFill(context,fvg) {
  context.fills.set(fvg,result);
  return result;
 }
-const openAt=(fill,at)=>fill.filledAt!=null&&fill.filledAt<=at?false:fill.gapAt!=null&&fill.gapAt<at?null:true;
+// Offen zum Zeitpunkt at aus der ersten Füllung: kausal, solange at ≤ Auswertungszeit (spätere Füllung ändert das Urteil bei at nicht).
+export const openAt=(fill,at)=>fill.filledAt!=null&&fill.filledAt<=at?false:fill.gapAt!=null&&fill.gapAt<at?null:true;
 
 // SL zum Entry-Zeitpunkt: nur vor dem Retest bekannte interne FVGs zählen, die Reaktions-FVG nicht.
 // Philip: „entweder M5-Kante oder Extrempunkt beim Retest“ – jede offene OB-FVG, auch teilweise überlappend, gibt die M5-Kante.
@@ -134,7 +135,7 @@ function opposingFvgs(context,orderBlock,reactionAt,nose) {
   const fvg=list[i];
   if(fvg.recognizedAt>reactionAt)break;
   const fill=fvgFill(context,fvg),openAtReaction=openAt(fill,reactionAt);
-  result.push({fvg,openAtReaction,openNow:openAt(fill,context.evaluatedAt),filledAt:fill.filledAt,nearest:false,blocksEntryA:false});
+  result.push({fvg,openAtReaction,openNow:openAt(fill,context.evaluatedAt),filledAt:fill.filledAt,gapAt:fill.gapAt,nearest:false,blocksEntryA:false});
  }
  // Philip: maßgeblich ist nur die preislich nächste Gegen-FVG vor der Entry-Nase (Bestätigungspreis), auch wenn sie schon
  // gefüllt ist (P11/P13/P7: zerstörte FVG gibt a frei). Kein Preisweg-Filter: U4s FVG 10:20 liegt davor, ohne berührt zu sein.

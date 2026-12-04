@@ -1,5 +1,5 @@
-import {computeRangesPivots} from './marketStructureAnalysis.ts';
-import {aggregateCandles,candlesInWindow} from './atr.js';
+import {computeRangesPivots} from './chartTechnik/index.ts';
+import {aggregateCandles,candlesInWindow} from './chartTechnik/index.ts';
 
 // Struktur-Baustein für Swing-Abfragen anderer Bausteine (SL hinter M15-P2): bestätigte, bis asOf unberührte Pivots einer Periode
 // auf einem aus M5 gebauten Timeframe, mit pivotTime ab since. Nur Kerzen vor asOf, damit Lauf und Live-Alarm dasselbe sehen.

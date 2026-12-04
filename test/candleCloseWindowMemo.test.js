@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {closesPastLevel,withCandleCloseWindow} from '../src/candleCloseWindow';
+import {closesPastLevel,withCandleCloseWindow} from '../src/chartTechnik/index.ts';
 const linear=(rows,from,to,price,above)=>!rows.length||rows.some(c=>c.time>from&&c.time<=to&&(above?c.close>price:c.close<price));
 describe('immutable close-query windows',()=>{
  it('reuses identical queries without rereading the candle interval',()=>{

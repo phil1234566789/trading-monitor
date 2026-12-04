@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import archive from './fixtures/gbpusd-m5-dr114-close-reaction.json';
 import { createChartStructureCalculator } from '../src/chartStructureCalculation.js';
-import { computeRangesPivots, buildMarketStructureState } from '../src/marketStructureAnalysis';
+import { computeRangesPivots, buildMarketStructureState } from '../src/chartTechnik/index.ts';
 import { buildStructureWithPhases } from '../src/trendPhases.js';
 import { fmtDateTime } from '../src/format.js';
 

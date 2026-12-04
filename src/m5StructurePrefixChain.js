@@ -6,11 +6,11 @@
 // überhaupt) entscheiden isUntouchedAsOf für alle Zeitpunkte ≤ T gleich wie die Präfix-Pivots.
 import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 import {computeRangesPivots,initMarketStructureState,applyMarketStructurePivot,applyInnerMarketStructurePivot,
- collectNestedChain} from './marketStructureAnalysis.ts';
+ collectNestedChain} from './chartTechnik/index.ts';
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
-import {markIgnoredCandles} from './sessionOccurrences.js';
+import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
-import {withCandleCloseWindow} from './candleCloseWindow.ts';
+import {withCandleCloseWindow} from './chartTechnik/index.ts';
 
 const END=Number.MAX_SAFE_INTEGER;
 const countUpTo=(rows,time)=>{let lo=0,hi=rows.length;while(lo<hi){const mid=(lo+hi)>>1;if(rows[mid].time<=time)lo=mid+1;else hi=mid;}return lo;};

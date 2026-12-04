@@ -23,7 +23,8 @@ describe('DOB-Alarme',()=>{
  });
  it('meldet den Entry mit Preis, SL und TP 2R',()=>{
   const at=done.entryTime+60,entry=dobAlarmEvents(run(fixture,at),at).find(e=>e.phase==='entry');
-  expect(entry.id).toBe(`dob:entry:XAUUSD:short:${done.entryTime}:${done.entryPrice}:${done.stopPrice}`);
+  // Ein Entry = ein Alarm (dobEntryKey): die ID trägt den SL nicht mehr, mehrere Paare mit demselben Entry feuern einmal.
+  expect(entry.id).toBe(`dob:entry:XAUUSD:short:${done.entryTime}:${done.entryPrice}`);
   expect(entry.text).toContain('Entry 3.929,65');
   // POI-Zeile wie im Retest-Alarm; Zonen und Ziel stehen nicht im Entry-Alarm, das Ziel rechnet das Setup weiter.
   expect(entry.text.split('\n')[1]).toMatch(/^POI: H1-OB · /);
@@ -58,7 +59,7 @@ describe('DOB-Sperren (dob_guardrails) im Alarm',()=>{
   expect(result.setups.some(s=>s.entryTime===done.entryTime)).toBe(false);
   expect(result.rejected.find(s=>s.entryTime===done.entryTime)).toMatchObject({reason:'blockedEntryHour'});
   const entry=dobAlarmEvents(result,at).find(e=>e.phase==='entry');
-  expect(entry).toMatchObject({id:`dob:entry:XAUUSD:short:${done.entryTime}:${done.entryPrice}:${done.stopPrice}`,guardrail:'blockedEntryHour',suppressed:false});
+  expect(entry).toMatchObject({id:`dob:entry:XAUUSD:short:${done.entryTime}:${done.entryPrice}`,guardrail:'blockedEntryHour',suppressed:false});
   expect(entry.text).toContain('Entry in Sperrzeit 14:10, kein Trade');
  });
  it('Entry-Stunde mit blockedEntryAlarm none: nur Protokoll',()=>{
@@ -94,7 +95,7 @@ describe('DOB: Gegenkerzen vor Entry im Alarm',()=>{
  const fixture=load('2026-11-12');
  const at=berlin('2026-11-12','14:11'),result=run(fixture,at),done=result.setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
  it('Setup trägt die Merkmale; im Fixture nur 0 von 3 Gegenkerzen, also auch mit 3of3 kein Sperrgrund',()=>{
-  expect(done.features).toEqual({counter_candles_3:0,counter_candles_5:2});
+  expect(done.features).toEqual({counter_candles_3:0,counter_candles_5:2,counter_pa:{hammer:[0,0,0,0,0],star:[0,0,0,0,0]},opposing_m1_fvg:null});
   const gated=run(fixture,at,true,undefined,{guardrails:{...DOB_GUARDRAILS_DEFAULT,counterCandlesMode:'3of3'}});
   expect(gated.setups.some(s=>s.entryTime===done.entryTime)).toBe(true);
  });
@@ -135,4 +136,14 @@ describe('DOB v3: Gegen-DOB im Alarm',()=>{
   // Statistik ohne Konfig: Status nur vermerkt, nichts gesperrt.
   expect(entryOf(run(fixture,at,true,undefined,{counterDobGate}))).toMatchObject({counterDob:{status:'live'}});
  });
+});
+
+// Gleicher Entry aus zwei DOB-Paaren (Philips Fall Long 16.10. 18:14 @ 4.167,41): ein Alarm, das Paar mit dem hinteren OB2 (tieferer SL).
+it('zwei Paare mit demselben Entry ergeben einen Entry-Alarm mit dem hinteren OB2',()=>{
+ const entry=(id,stopPrice,ob2)=>({id,pairId:id,instrument:'XAUUSD',direction:'long',route:'a',phase:'loss',phaseSince:1792175520,entryTime:1792174440,
+  entryPrice:4167.41,stopPrice,chart:{firstOrderBlockStart:1792117500,secondOrderBlockStart:ob2,firstOrderBlock:{top:1,bottom:0},secondOrderBlock:{top:1,bottom:0}}});
+ const events=dobAlarmEvents({setups:[entry('b',4156.22,1792157700),entry('a',4154.68,1792157400)],rejected:[]},1792174500).filter(e=>e.phase==='entry');
+ expect(events).toHaveLength(1);
+ expect(events[0]).toMatchObject({setupId:'a'});
+ expect(events[0].text).toContain('SL 4.154,68');
 });

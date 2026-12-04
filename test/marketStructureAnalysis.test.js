@@ -2,7 +2,7 @@
 // (rangeState1 -> rangeState7) — verifiziert, dass initMarketStructureState/applyMarketStructurePivot
 // exakt dieselben Zustände produzieren, die er von Hand für pivot1..pivot8 hergeleitet hat.
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 const pivot1 = { type: "low", price: 1.33667, pivotAt: "13.07.2026 03:00", pivotTime: 1783904400, touched: { price: 1.33667, touchedAt: "13.07.2026 16:00" } };
 const pivot2 = { type: "high", price: 1.34115, pivotAt: "13.07.2026 10:00", pivotTime: 1783929600, touched: { price: 1.34115, touchedAt: "14.07.2026 14:00" } };

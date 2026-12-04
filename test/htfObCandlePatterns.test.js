@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { detectOrderBlocks } from '../src/orderBlockDetection.js';
-import { detectOrderBlocks as mcp } from '../supabase/functions/trading-monitor-mcp/orderBlockDetection.js';
+import { detectOrderBlocks } from '../src/chartTechnik/index.ts';
+import { detectOrderBlocks as mcp } from '../src/chartTechnik/index.ts';
 import { detectOrderBlocks as backend } from '../supabase/functions/_shared/orderBlocks.ts';
-import { markIgnoredCandles, htfObCandles } from '../src/sessionOccurrences.js';
-import * as sharedSessions from '../supabase/functions/_shared/sessionOccurrences.js';
+import { markIgnoredCandles, htfObCandles } from '../src/chartTechnik/index.ts';
+import * as sharedSessions from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const detectors = { frontend: detectOrderBlocks, mcp, backend };

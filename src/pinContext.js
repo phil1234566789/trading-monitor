@@ -166,6 +166,17 @@ function toEntry(row) {
   };
 }
 
+// Chartzeit eines Pins (Unix-Sekunden) für den Replay-Schnitt; null = ohne Zeitbezug, bleibt sichtbar.
+export function pinEntryChartTime(e) {
+  const iso = e.liquidityLevel?.pivotTime ?? e.m5Liquidity?.pivotTime ?? e.obZone?.startTime ?? e.tradeSetup?.obStartTime
+    ?? e.tradeConfirmation?.touchedTime ?? e.rsiDivergence?.fromTime;
+  if (iso != null) return Math.floor(new Date(iso).getTime() / 1000);
+  return e.dobContext?.pair?.recognizedAt ?? null;
+}
+
+// Im Replay keine Pins aus der Zukunft: sie würden an die letzte Kerze geklemmt und stauten sich dort.
+export const pinVisibleAt = (e, replayUntil) => replayUntil == null || !(pinEntryChartTime(e) > replayUntil);
+
 export async function fetchPinContext() {
   const { data, error } = await fetchAllRows((from,to)=>supabase.from("pin_context").select(ROW_COLUMNS).order("created_at", { ascending: true }).order('id').range(from,to));
   if (error) {

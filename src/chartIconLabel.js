@@ -11,11 +11,11 @@
 // icon = null/undefined lässt diese Funktion exakt wie ein normaler ctx.fillText()-Aufruf
 // verhalten (ein Draw, eine Schriftgröße) — bestehende Aufrufer (News-Marker, Targets, Trade-Setups,
 // live erkannte Divergenzen etc.), die kein Icon getrennt übergeben, sind davon unberührt.
-export function drawIconLabel(ctx, { icon, text, x, y, align, baseline, fontSizePx, fontFamily, iconScale = 1, gapPx = 3 }) {
+export function drawIconLabel(ctx, { icon, text, x, y, align, baseline, fontSizePx, fontFamily, bold = false, iconScale = 1, gapPx = 3 }) {
   ctx.textBaseline = baseline;
   if (!icon) {
     ctx.textAlign = align;
-    ctx.font = `${fontSizePx}px ${fontFamily}`;
+    ctx.font = `${bold ? "bold " : ""}${fontSizePx}px ${fontFamily}`;
     ctx.fillText(text, x, y);
     return;
   }

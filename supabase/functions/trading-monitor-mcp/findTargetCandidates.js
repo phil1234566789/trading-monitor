@@ -11,7 +11,7 @@ import { fetchForexCandles } from "./forexCandles.ts";
 import { getLiquidityLevels, getObZones, getSessions } from "./db.ts";
 import { detectLiquidityLevels, filterRelevantLevels, LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT } from "../_shared/liquidityDetection.ts";
 import { markIgnored } from "../_shared/ignoredCandles.ts";
-import { detectOrderBlocks } from "./orderBlockDetection.js";
+import { detectOrderBlocks } from "../../../src/chartTechnik/index.ts";
 import { obMinimum } from "../_shared/instrumentConfig.js";
 import { PIP_SIZE } from "../_shared/pipConfig.js";
 import { verifyLevelTouched, verifyZoneTouched } from "./verifyTouched.js";

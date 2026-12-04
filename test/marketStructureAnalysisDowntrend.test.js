@@ -9,7 +9,7 @@
 // EIGENSTÄNDIGE Downtrend-Bestätigung direkt aus 'unknown' heraus (ohne vorherigen Uptrend) und
 // deren Invalidierung — unabhängig vom Nested-CHoCH-Mechanismus in marketStructureAnalysisChoch.test.js.
 import { describe, expect, it } from "vitest";
-import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/marketStructureAnalysis";
+import { initMarketStructureState, applyMarketStructurePivot, applyInnerMarketStructurePivot } from "../src/chartTechnik/index.ts";
 
 // Bärischer Origin: High VOR Low (spiegelbildlich zum bullischen Origin Low-vor-High in den
 // übrigen Testdateien) — genau die Konstellation, die vorher permanent blockiert war.

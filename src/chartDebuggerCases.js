@@ -1,5 +1,5 @@
-import {detectOrderBlocks} from './orderBlockDetection.js';
-import {orderBlockRecognitionTimes} from './orderBlockRecognitionTime.js';
+import {detectOrderBlocks} from './chartTechnik/index.ts';
+import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
 import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
 import {obMinimum} from './instrumentConfig.js';
 import {createOrderBlockReactionContext,reactionOrSkip,internalOrderBlockFvgs} from './orderBlockReaction.js';

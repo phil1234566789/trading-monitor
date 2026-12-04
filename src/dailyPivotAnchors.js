@@ -1,4 +1,4 @@
-import { detectLiquidityLevels } from './liquidityDetection.js';
+import { detectLiquidityLevels } from './chartTechnik/index.ts';
 import { resolveStructureStartTime } from '../supabase/functions/_shared/resolveStructureStartTime.ts';
 
 // Ein D1-P4-Pivot ist erst nach vier echten D1-Schlüssen bekannt; fehlen sie, ist er es noch nicht.

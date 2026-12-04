@@ -9,7 +9,7 @@
 // 13.07.2026 07:00 UTC = window.since aus den Metadaten) als Input und prüft direkt, was die
 // PRODUKTIONS-Funktionen daraus tatsächlich berechnen — keine nachgebaute Kopie der Pipeline.
 import { describe, expect, it } from "vitest";
-import { computeRangesPivots, buildMarketStructureState } from "../src/marketStructureAnalysis";
+import { computeRangesPivots, buildMarketStructureState } from "../src/chartTechnik/index.ts";
 import candles from "./fixtures/gbpusd-h1-2026-07-23-live-metadata-snapshot.json";
 
 // aus .debug/metadata.json (Snapshot 2026-07-23, 21:51 Uhr, replay.until = 21.07.2026 20:00):

@@ -20,7 +20,7 @@ const server = await createServer({ root, envDir, server: { middlewareMode: true
 try {
   const { supabase, cfg, allowed, g, pp, bt } = await loadDobConfigTrades(server);
   const [{ fetchInitialCandles }, { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles }, { dobChartLink }, { DOB_SITE_URL }] = await Promise.all(
-    ['/src/forexCandles.js', '/src/doubleOrderBlockOutcome.js', '/src/sessionOccurrences.js', '/src/dobTradeStatistics.js', '/src/dobAlarm.js'].map(p => server.ssrLoadModule(p)));
+    ['/src/forexCandles.js', '/src/doubleOrderBlockOutcome.js', '/src/chartTechnik/index.ts', '/src/dobTradeStatistics.js', '/src/dobAlarm.js'].map(p => server.ssrLoadModule(p)));
   const startSec = bt.berlinDayRangeUtcMs('2026-01-01').startUtcMs / 1000;
   const cache = dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol: 'XAUUSD', refresh: false, defaultStartSec: startSec, startSec, fetchInitialCandles, supabase });
   const sessionsRaw = await cache.sessions(), offset = s => bt.berlinOffsetMinutes(s * 1000);

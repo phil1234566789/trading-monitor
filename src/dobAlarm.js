@@ -6,6 +6,7 @@ import {dobBlockKey,dobBlockStatsText,dobTpWinrateText} from './dobBlockStats.js
 import {instrumentConfig} from './instrumentConfig.js';
 import {slAlgoApplies} from './slAlgo.js';
 import {DOB_DEFAULT_POI_TYPE,dobPoiTypeLabel} from './dobPoiType.js';
+import {dobEntryKey,dobBackOb2} from './dobEntryKey.js';
 
 // Alarme des DOB-Live-Watchers (supabase/functions/dob-watcher) aus dem Ergebnis von checkDobTradeSetup(). Rein, damit Vitest
 // und Edge Function dieselben Schlüssel und Texte nutzen. Alarm-Zeitpunkt (Q3): OB2-Retest; zweiter Alarm beim Entry.
@@ -16,14 +17,14 @@ export const DOB_ALARM_FRESH_SECONDS=15*60;
 export const DOB_STALE_SECONDS=5*60;
 const ENTERED=new Set(['entry','win','loss','ambiguous','unknown']);
 // Sperren aus dob_guardrails: gesperrte Fälle kommen ins Protokoll (dob_alarm_events.guardrail), aber nicht als normaler Alarm.
-const GUARDRAILS=new Set(['blockedMonth','blockedZoneAge','blockedEntryHour','counterDob','counterCandles']);
+const GUARDRAILS=new Set(['blockedMonth','blockedZoneAge','blockedEntryHour','counterDob','counterCandles','counterPa','counterImpulse','counterFvg']);
 // Q23 (Philip): jede Konfig-Sperre beim Entry als ⛔ mit Grund und Statistik der Sperre, damit er dort nicht von Hand tradet.
 // 'warn' = ⛔-Alarm „kein Trade“, 'none' = nur Protokoll.
 export const DOB_BLOCKED_ENTRY_ALARM='warn';
 // v3: Entry trotz Gegen-DOB seit POI-Retest → 'warn' = „⛔ Gegen-DOB seit Retest, kein Trade“, 'none' = nur Protokoll.
 export const DOB_COUNTER_DOB_ALARM='warn';
 export const DOB_COUNTER_CANDLES_ALARM='warn';
-const WARN_TEXT={blockedEntryHour:'Entry in Sperrzeit',counterDob:'Gegen-DOB seit Retest, Entry',counterCandles:'3 Gegenkerzen vor Entry',
+const WARN_TEXT={blockedEntryHour:'Entry in Sperrzeit',counterDob:'Gegen-DOB seit Retest, Entry',counterCandles:'3 Gegenkerzen vor Entry',counterPa:'Gegen-Price-Action vor Entry',counterImpulse:'Gegenimpuls vor Entry',counterFvg:'offene Gegen-FVG M1 vor Entry',
  blockedMonth:'Monat gesperrt, Entry',blockedZoneAge:'POI-Zone jünger als das Mindestalter, Entry'};
 const clock=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 // Sperrzeit mit Fenster („Entry in Sperrzeit 10:30–12:00“), sonst der feste Text.
@@ -82,7 +83,7 @@ const obLines=({chart,instrument})=>[`OB1 ${formatBerlinTime(chart.firstOrderBlo
 // Erlaubte Setups zuerst: trägt irgendein Paar den Alarm ungesperrt, gewinnt es den Schlüssel (wie die Statistik-Dedup).
 // suppressed = nur Protokoll, nicht senden.
 export function dobAlarmEvents(result,evaluatedAt,{blockedEntryAlarm=DOB_BLOCKED_ENTRY_ALARM,counterDobAlarm=DOB_COUNTER_DOB_ALARM,counterCandlesAlarm=DOB_COUNTER_CANDLES_ALARM,poiType=DOB_DEFAULT_POI_TYPE,guardrails=null,blockStats=null}={}){
- const events=new Map();
+ const events=new Map(),entryCarrier=new Map();
  // HTF-OB behält die bisherigen IDs (Dedup gegen die Alarm-Historie), jede andere POI-Art bekommt ihren Schlüssel davor.
  const key=rest=>poiType===DOB_DEFAULT_POI_TYPE?`dob:${rest}`:`dob:${poiType}:${rest}`;
  for(const s of [...result.setups,...result.rejected.filter(r=>GUARDRAILS.has(r.reason))]){
@@ -95,14 +96,17 @@ export function dobAlarmEvents(result,evaluatedAt,{blockedEntryAlarm=DOB_BLOCKED
      dobChartUrl(id,instrument,s.phaseSince)].join('\n')});
   }
   if(ENTERED.has(s.phase)&&s.entryTime>=evaluatedAt-DOB_ALARM_FRESH_SECONDS){
-   const id=key(`entry:${instrument}:${s.direction}:${s.entryTime}:${s.entryPrice}:${s.stopPrice}`);
-   const warn=({blockedEntryHour:blockedEntryAlarm,blockedMonth:blockedEntryAlarm,blockedZoneAge:blockedEntryAlarm,counterDob:counterDobAlarm,counterCandles:counterCandlesAlarm})[guardrail]==='warn';
-   if(!events.has(id))events.set(id,{id,poiType,phase:'entry',setupId:s.id,instrument,direction:s.direction,signalAt:s.entryTime,guardrail,suppressed:!!guardrail&&!warn,
+   // Ein Entry = ein Alarm (dobEntryKey, ohne SL): von mehreren Paaren mit demselben Entry gewinnt das erlaubte, unter gleich erlaubten der
+   // hintere OB2 (dobBackOb2), wie im Lauf.
+   const id=key(`entry:${instrument}:${dobEntryKey(s)}`),prev=events.get(id);
+   const warn=({blockedEntryHour:blockedEntryAlarm,blockedMonth:blockedEntryAlarm,blockedZoneAge:blockedEntryAlarm,counterDob:counterDobAlarm,counterCandles:counterCandlesAlarm,counterPa:counterCandlesAlarm,counterImpulse:counterCandlesAlarm,counterFvg:counterCandlesAlarm})[guardrail]==='warn';
+   const kept=entryCarrier.get(id);
+   if(!prev||(!prev.guardrail===!guardrail&&kept.stopPrice!==s.stopPrice&&dobBackOb2(kept,s)===s)){entryCarrier.set(id,s);events.set(id,{id,poiType,phase:'entry',setupId:s.id,instrument,direction:s.direction,signalAt:s.entryTime,guardrail,suppressed:!!guardrail&&!warn,
     text:[warn?`⛔ DOB ${instrument} ${side(s.direction)} · ${dobWarnText(guardrail,guardrails,s.entryTime)} ${formatBerlinTime(s.entryTime)}, kein Trade${guardrails?dobBlockStatsText(blockStats,dobBlockKey(guardrails,guardrail,s.entryTime)):''}`
      :`🟢 DOB ${instrument} ${side(s.direction)} · Entry ${s.route} ${formatBerlinTime(s.entryTime)}`,
      // Die POI-Zeile zeigt auch hier die Art (Philip); OB-Zonen stehen im Retest-Alarm. TP nach Konfig nur beim echten Entry, nie bei ⛔.
      dobPoiLine(s,poiType),`Entry ${price(s.entryPrice,instrument)} · ${dobStopText({...s,instrument},guardrails,poiType)}`,...(warn?[]:[dobTpLine({...s,instrument},guardrails,blockStats)].filter(Boolean)),
-     dobChartUrl(id,instrument,s.entryTime+60)].join('\n')});
+     dobChartUrl(id,instrument,s.entryTime+60)].join('\n')});}
   }
  }
  return [...events.values()];
@@ -112,8 +116,9 @@ export function dobAlarmEvents(result,evaluatedAt,{blockedEntryAlarm=DOB_BLOCKED
 // check = checkDobTradeSetup, hereingereicht, damit dieses Modul die Erkennung nicht bündeln muss.
 // poiTypes: [{poiType, guardrails, blockStats}] (blockStats: src/dobBlockStats.js, für die Zahl im ⛔-Text).
 export function dobPoiTypeAlarmRuns({poiTypes,input,evaluatedAt,check}){
- return poiTypes.map(({poiType,guardrails,blockStats=null})=>{
-  const result=check({...input,poiType,guardrails});
+ // poiOptions je POI-Art (Watcher: LQ-Sweep-Kopplung v3), sonst die des Eingangs.
+ return poiTypes.map(({poiType,guardrails,blockStats=null,poiOptions})=>{
+  const result=check({...input,poiType,guardrails,...(poiOptions?{poiOptions}:{})});
   return {poiType,guardrails,result,events:dobAlarmEvents(result,evaluatedAt,{poiType,guardrails,blockStats})};
  });
 }

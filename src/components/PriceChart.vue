@@ -55,10 +55,11 @@ import { sessions } from "../sessions.js";
 import { newsEvents, newsCalendar } from "../newsEvents.js";
 import { tradingSchedules } from "../tradingSchedules.js";
 import { usePriceChartSessionsAndNews } from "../composables/usePriceChartSessionsAndNews.js";
-import { summarizeMarketStructureState } from "../marketStructureAnalysis";
+import { summarizeMarketStructureState } from "../chartTechnik/index.ts";
 import { computeTrendChain } from "../tradeSetupCockpit";
 import { DivergenceLinePrimitive } from "../rsiRendering.js";
 import { usePriceChartRsi } from "../composables/usePriceChartRsi.js";
+import { usePriceChartStructure2 } from "../composables/usePriceChartStructure2.js";
 import { usePriceChartCockpit } from "../composables/usePriceChartCockpit.js";
 import { chartColors, cssColor, cssColorScaled } from "../chartColors.js";
 import { tintFvgCandles } from "../fvgCandleTint.js";
@@ -116,7 +117,7 @@ import {
   tradesVisibleForCandles,
 } from "../chartTimeUtils.js";
 import { loadCandlesAroundTrade, computeJumpViewport } from "../priceChartJumpToTime.js";
-import { classifyAge } from "../ageTier";
+import { classifyAge } from "../chartTechnik/index.ts";
 import { kindLabel as targetKindLabel } from "../tradeTargets";
 import { tradesVisible } from "../tradeVisibility.js";
 import { evidenceKindLabel, isOrderBlockEdgeSweep } from "../tradeEvidence";
@@ -286,6 +287,10 @@ const props = defineProps({
   // RSI bewusst dem gerade gewählten Chart-Timeframe (allCandles), wie ein klassisches
   // Oszillator-Panel unter dem Candlestick-Chart, siehe refreshRsiInternal.
   showRsi: { type: Boolean, default: false },
+  // Struktur 2.0 Phasen-Pane (4H/1H/M5), siehe usePriceChartStructure2.js.
+  showStructure2: { type: Boolean, default: false },
+  // H4/H1/M5 Analyse auf derselben Struktur-2.0-Kette: { '4H'|'1H'|'M5': { on, pivots, zigzag, sicht } }, siehe usePriceChartStructure2.js.
+  strukturAnalysen: { type: Object, default: () => ({}) },
   // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — nur wirksam,
   // wenn showRsi auch an ist (siehe refreshRsiDivergenceInternal), da ohne RSI-Pane kein RSI-Bein
   // zum Zeichnen existiert.
@@ -423,6 +428,7 @@ const { refreshSessions, refreshNewsMarkers } = usePriceChartSessionsAndNews();
 // priceChartRsi.create(chart, candleSeries) wird in onMounted aufgerufen, priceChartRsi.dispose()
 // in onUnmounted.
 const priceChartRsi = usePriceChartRsi();
+const priceChartStructure2 = usePriceChartStructure2();
 // TSC-Zustandsberechnung (siehe usePriceChartCockpit.js, Phase 6c) — die TSC-Karte selbst liest
 // das seit Chat 2026-08-28 (Umzug in eine eigene Dashboard.vue-Sidebar-Spalte) nicht mehr, cockpitState
 // bleibt aber Quelle fürs Debug-Metadaten-Panel (cockpitMetadata unten) — deshalb weiterhin berechnet.
@@ -489,7 +495,7 @@ const {
   liquidityMetadata,
   liquidityEarliestTime,
   liquidityPrimitives,
-  chartObjectPinSources,
+  chartObjectPinSources: liquidityPinSources,
   getCurrentLiquidityLevels,
   create: createLiquidity,
   dispose: disposeLiquidity,
@@ -880,7 +886,7 @@ function obZoneCtx() {
     dbObZones: isGoldInstrument(props.symbol) ? goldNativeObZones.value : props.dbObZones,
     symbol: props.symbol,
     replayUntil: props.replayUntil,
-    price: currentPriceEstimate(allCandles),
+    price: currentPriceEstimate(clipReplay(allCandles)),
   };
 }
 
@@ -1435,7 +1441,7 @@ function onAntiConfluencePickerSelect(candidate) {
 // Dünner Wrapper um usePriceChartLiquidity's refresh() (siehe dort für die volle Bug-Historie zur
 // Erkennung/Zeichnung selbst) — übersetzt Props/lokale Refs in dessen ctx-Format.
 function refreshLiquidityInternal() {
-  refreshLiquidity(clipReplay(allCandles), allCandles, {
+  refreshLiquidity(clipReplay(allCandles), {
     showLiquidity: props.showLiquidity,
     pinnedLiquidityLevels: props.pinnedLiquidityLevels,
     pinLiquidityLevelKeys: props.pinLiquidityLevelKeys,
@@ -1457,6 +1463,7 @@ function refreshLiquidityInternal() {
 // Registry-Pins: Halo auf den gezeichneten Primitives kippen, fehlende aus dem Snapshot zeichnen. Nach jedem
 // Liquiditäts-Refresh (neue Primitives) und bei Pin-Änderung; Hover kippt nur die Optionen (applyChartObjectHover).
 const pinnedChartObjectDrawing = usePriceChartPinnedChartObjects();
+const chartObjectPinSources = [...liquidityPinSources, ...priceChartStructure2.pinSources];
 const pinnedChartObjectIds = computed(() => new Set(props.pinnedChartObjects.map((o) => o.id)));
 function chartObjectHighlightCtx() {
   return { symbol: props.symbol, currentBar: props.currentBar };
@@ -1720,7 +1727,7 @@ function findClickedDivergence(param) {
 // Registry-Objekte (chartObjectRegistry.js) in jeder TSC-Rolle, vor den FK-Arten geprüft: DOB-Boxen liegen auf M5-OB-Zonen und
 // würden sonst immer als einzelner OB treffen. Enger Radius wie bei LQ-Linien. DOB läuft nur hier über die Registry, im
 // Pin-Menü bleibt kind='double_order_block'.
-const chartObjectRoleSources=[...chartObjectPinSources,{type:'double_order_block',
+const chartObjectRoleSources=[...chartObjectPinSources.filter(s=>s.rolle!==false),{type:'double_order_block',
   candidates:(x,y,radius)=>doubleOrderBlocks.pinCandidates(x,y,radius).map(c=>({obj:c.dobContext,distance:c.distance})),
   has:(x,y,radius)=>doubleOrderBlocks.hasPinCandidate(x,y,radius)}];
 function findClickedChartObject(point) {
@@ -1802,6 +1809,29 @@ function refreshEmaInternal() {
 
 function refreshRsiInternal() {
   priceChartRsi.refreshRsi(clipReplay(allCandles), props.showRsi);
+  updateLowerPanesPx();
+}
+
+// Höhe aller Panes unter dem Kerzen-Pane (+1 px Trennlinie je Pane) für Overlays, die am Kerzen-Pane
+// hängen sollen (LS-Reaktion-Legende). Erst nach dem Layout bekannt, deshalb im nächsten Frame.
+const lowerPanesPx = ref(0);
+function updateLowerPanesPx() {
+  requestAnimationFrame(() => {
+    if (chart) lowerPanesPx.value = chart.panes().slice(1).reduce((sum, p) => sum + p.getHeight() + 1, 0);
+  });
+}
+
+function refreshStructure2Internal() {
+  if (!chart) return;
+  // Der Replay zeigt die letzte Kerze komplett, also zählt sie bis zu ihrem Schluss (GBP 4H 01.02. 19:00: OB 30.01. 19:00).
+  const now = Math.floor(Date.now() / 1000);
+  const asOf = closedReplayEvaluationTime(props.replayUntil, now, allCandles, props.currentBar) ?? props.replayUntil;
+  priceChartStructure2.refresh({
+    show: props.showStructure2, analysen: props.strukturAnalysen, symbol: props.symbol, candles: clipReplay(allCandles),
+    barSeconds: barSecondsFor(props.currentBar), asOf,
+  });
+  refreshPinnedChartObjects(); // neue Primitives der H4/H1/M5 Analyse
+  updateLowerPanesPx();
 }
 
 function refreshRsiDivergenceInternal() {
@@ -1959,6 +1989,7 @@ function refreshChart({ structure = true } = {}) {
   refreshEmaInternal();
   refreshRsiInternal();
   refreshRsiDivergenceInternal();
+  refreshStructure2Internal();
   activeMetadataSnapshot.value = buildActiveMetadataSnapshotInternal();
 }
 
@@ -2077,6 +2108,7 @@ onMounted(() => {
   // EMA-Serien + RSI-Panel-Lifecycle leben in usePriceChartRsi.js (Phase 6b) — legt hier die
   // EMA-Serien an (RSI-Series+Pane erst bei Bedarf, siehe refreshRsiInternal/priceChartRsi.refreshRsi).
   priceChartRsi.create(chart, candleSeries);
+  priceChartStructure2.create(chart, refreshStructure2Internal, candleSeries);
   createDrawings(chart, candleSeries,chartContainerRef.value);
   targetDrawing.create(chart,candleSeries,chartContainerRef.value);
   brokerPositionDrawing.create(candleSeries);
@@ -2323,6 +2355,7 @@ onUnmounted(() => {
   lsReactionLevels.clear();
   candleSeries = null;
   priceChartRsi.dispose();
+  priceChartStructure2.dispose();
 });
 
 watch(() => props.currentBar, () => {
@@ -2500,6 +2533,7 @@ watch(() => props.showRsi, () => {
   refreshRsiDivergenceInternal(); // showRsi aus -> rsiSeries verschwindet, Divergenz-Linien müssen mit
 });
 watch(() => props.showRsiDivergence, refreshRsiDivergenceInternal);
+watch(() => [props.showStructure2, props.strukturAnalysen], refreshStructure2Internal);
 watch(() => props.showRsiDivergenceHistory, refreshRsiDivergenceInternal);
 watch(() => props.rsiDivergenceHistoryCount, refreshRsiDivergenceInternal);
 watch(() => props.showRsiDivergenceOutcomeDebug, refreshRsiDivergenceInternal);
@@ -2711,7 +2745,7 @@ defineExpose({
   <div class="chart-wrapper" :style="{ height: chartWrapperHeight + 'px' }">
     <div ref="chartContainerRef" class="chart-container" @mouseleave="lsReactionHoverDetails='' "></div>
     <M5CandleClock v-if="m5ClockEnabled()" :state="m5Clock" @retry="retryM5Clock" />
-    <ChartIndicatorStatusStack>
+    <ChartIndicatorStatusStack :lower-panes-px="lowerPanesPx">
       <M1StructureStatus v-if="showM1Structure" :status="m1StructureStatus" />
       <DoubleOrderBlockStatus v-if="(showDoubleOrderBlocks || pinnedDoubleOrderBlocks.length) && dobStatus" :status="dobStatus" :details="dobDetails" />
       <DoubleOrderBlockStatus v-if="dobPositionsStatus" :status="dobPositionsStatus" />

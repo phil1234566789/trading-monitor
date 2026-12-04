@@ -1,7 +1,7 @@
 # PLAN: M5-Trend algorithmisieren
 
 Ziel: ein eigener M5-Struktur-Trend, analog zum bestehenden 1h-Struktur-Trend
-(`src/marketStructureAnalysis.ts`). Vorstufe für die geplanten M1-Funktionalitäten und
+(`src/chartTechnik/marketStructureAnalysis.ts`). Vorstufe für die geplanten M1-Funktionalitäten und
 Voraussetzung für milk-city `10-10-nur-im-m5-trend` ("nur im M5 Trend": Setups filtern,
 Handbuch-Regeln, Anti-Confluence).
 
@@ -23,11 +23,11 @@ Visualisierung — noch nicht spezifiziert, eigener Task.
 
 ### Beides existiert im Algo bereits
 
-- **BOS**: eigener Pivot-Typ `"break-of-structure"` (`src/range.type.ts:48`) — ein
+- **BOS**: eigener Pivot-Typ `"break-of-structure"` (`src/chartTechnik/range.type.ts:48`) — ein
   `protected-low`, unter dessen Kerze tatsaechlich eine Kerze geschlossen hat. Im Kommentar
   dort schon als "Break of Structure" benannt. Liegt in `structurePivots`.
 - **CHoCH**: der `nestedTrend`-Gegentrend-Tracker (`advanceNestedTrend`,
-  `src/marketStructureAnalysis.ts:980`). Ein bestaetigter nestedTrend IST ein CHoCH; das
+  `src/chartTechnik/marketStructureAnalysis.ts:980`). Ein bestaetigter nestedTrend IST ein CHoCH; das
   Rendering zeichnet dafuer heute schon ein CHoCH-Label.
 
 Was fehlt, ist nur eine kleine **Ableitungsfunktion** "State -> {trend, reaktion}". Die gehoert
@@ -101,7 +101,7 @@ ist timeframe-agnostisch — er arbeitet nur auf Pivot-Preisen, Pivot-Zeiten und
 ## Offene Punkte
 
 ### 1. `period * 3600` ist die einzige harte H1-Annahme
-`src/marketStructureAnalysis.ts:1070` und `:1073` in `buildMarketStructureState`.
+`src/chartTechnik/marketStructureAnalysis.ts:1070` und `:1073` in `buildMarketStructureState`.
 Muss `period * barSeconds` werden; `barSecondsFor()` existiert schon in
 `src/timeframes.js`. Betrifft beide Runtimes (Frontend + `trading-monitor-mcp/`).
 
@@ -235,7 +235,7 @@ geaendert, pruefen ob der Port hier denselben Fix braucht."* `_shared/` ist dabe
 Cross-Function-Grenze im Repo (eine dritte Kopie waere die Alternative gewesen)".
 
 **Die Doku ist vollstaendig — der Fachdoku-Router routet korrekt.** Trigger "Arbeit an
-`src/marketStructureAnalysis.ts`" -> `src/marketStructureAnalysis.notes.md`, und dort steht
+`src/chartTechnik/marketStructureAnalysis.ts`" -> `src/chartTechnik/marketStructureAnalysis.notes.md`, und dort steht
 woertlich "dort jetzt die alleinige Deno-Kopie in `supabase/functions/trading-monitor-mcp/`".
 Die CLAUDE.md-Tabelle listet die Kopie bewusst nicht: nach der globalen Regel "Ladekosten passend
 zur Abruf-Haeufigkeit" gehoert sie in die bei Bedarf geladene Datei, nicht in die immer geladene.

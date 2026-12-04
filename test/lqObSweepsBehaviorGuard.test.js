@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { markIgnoredCandles, sessionFromRow } from '../src/sessionOccurrences.js';
+import { markIgnoredCandles, sessionFromRow } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 import { setup1Inputs, detectSetup1, setup1H1Structure, setup1H1Levels, setup1ObLiquidityLevels, TRADE_SETUP_M5_CANDLE_COUNT } from '../src/setup1Detection.js';
 import { TRADE_SETUP_OB_SWEEP_PROFILE } from '../src/tradeSetup.js';

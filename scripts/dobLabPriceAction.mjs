@@ -1,5 +1,5 @@
 // Labor DOB-PA (Philip): kurzfristige Price Action vor dem Entry. Letzte 1/3/5 geschlossene M5-Kerzen vor dem Entry, Muster aus
-// src/candlePatterns.js. Gegenmuster = Muster gegen die Trade-Richtung (Hammer/Morning Star vor Short, gespiegelt vor Long).
+// src/chartTechnik/candlePatterns.js. Gegenmuster = Muster gegen die Trade-Richtung (Hammer/Morning Star vor Short, gespiegelt vor Long).
 // Nur Messung. Schreibt analysis/dob-setup/lab-price-action-xau-2026.json.
 import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';

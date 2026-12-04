@@ -2,7 +2,7 @@
 // liefert m5StructureContext.js als Eingabe; ob die Preisreaktion am Level gut ist, entscheidet liquiditySweepReaction.js.
 import {samePivot,snapshotRange,currentM5StructureRange} from './m5StructureContext.js';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
-import {detectLiquidityLevels} from './liquidityDetection.js';
+import {detectLiquidityLevels} from './chartTechnik/index.ts';
 
 // Ein LS-Pivot muss älter sein als das Extrem der aktuellen Range, an dem die Bewegung zum Sweep beginnt (Low bei Short, High bei Long),
 // auch im Trend: Philip zu P493 „nach meiner Regel ist das kein richtiger LS“ (LS 08:50 nach Low 08:35); P489 fällt damit bewusst weg.
@@ -23,14 +23,19 @@ export function findLiquiditySourceOwner({setup,context,resolveContext,expectedT
   const proofs=pivots.map(level=>findLiquiditySourceOwner({setup:{...setup,ls:level},context,resolveContext,expectedTrend,current}));
   const proof=proofs.find(p=>p.status==='ready');
   if(proof)return {...proof,sourceKind:'orderBlock',sourceStartTime:source.sourceStartTime};
+  // Ohne Ursprungsfraktal (Philip, Pin 632): die OB-Kante gehört zu der Range in Setup-Richtung, in der ihr OB vor dem Range-Extrem
+  // entstand (Short: zwischen range.high und range.low), gleiche Prüfzeitpunkte wie bei Pivots.
+  const start=source.sourceStartTime,pivot={price:source.price,pivotTime:start};
+  const inRange=state=>{const {low,high}=state.currRange,[from,to]=expectedTrend==='downtrend'?[high,low]:[low,high];
+   return from?.pivotTime<=start&&start<to?.pivotTime;};
+  // Gibt es ein Ursprungsfraktal, bleibt sein Urteil (auch unknown); der Ersatz gilt nur ohne.
+  const owned=!pivots.length&&Number.isFinite(source.sourceKnownAt)&&source.sourceKnownAt<=source.touchedTime
+   ?firstOwnedState({birth:source.sourceKnownAt,touchedTime:source.touchedTime,context,resolveContext,expectedTrend,owns:inRange}):null;
+  if(owned)return {status:'ready',range:snapshotRange(owned.state),depth:owned.depth,knownAt:owned.knownAt,basis:'orderBlockInRangeBeforeExtreme',
+   pivot,sourceKind:'orderBlock',sourceStartTime:start};
   return proofs.find(p=>p.status==='unknown')??{status:'unmet',reason:'orderBlockSourceRangeNotAssociated'};
  }
- const level=setup.ls,rows=context.candles,indices=new Map(rows.map((c,i)=>[c.time,i]));
- const knownAt=(pivot,period)=>{
-  const index=indices.get(pivot.pivotTime);
-  return index===undefined?null:rows[index+period]?.time+300;
- };
- const birth=knownAt(level,TRADE_SETUP_M5_FRACTAL_PERIOD);
+ const level=setup.ls,birth=pivotKnownAt(context)(level,TRADE_SETUP_M5_FRACTAL_PERIOD);
  if(!Number.isFinite(birth)||birth>level.touchedTime)return {status:'unknown',reason:'sourcePivotHistoryMissing'};
  const birthContext=resolveContext(birth);
  if(birthContext.status!=='ready')return {status:'unknown',reason:birthContext.reason};
@@ -44,18 +49,32 @@ export function findLiquiditySourceOwner({setup,context,resolveContext,expectedT
  const counterAfterLevel=!!current&&current.trend!==expectedTrend&&origin>level.pivotTime;
  if((birthDepth>0||counterAfterLevel)&&youngest.trend===expectedTrend&&members(youngest).some(p=>samePivot(p,level)))
   return proof(youngest,birthDepth,birthContext.stateKnownAt,'deepestRangeAtLevelBirth');
+ const boundary=state=>[state.currRange.low,state.currRange.high].some(p=>samePivot(p,level));
+ const owns=state=>boundary(state)||state.structurePivots.some(p=>samePivot(p,level)&&p.type===
+  (expectedTrend==='uptrend'?'protected-low':'protected-high'));
+ const hit=firstOwnedState({birth,touchedTime:level.touchedTime,context,resolveContext,expectedTrend,owns});
+ if(hit)return proof(hit.state,hit.depth,hit.knownAt,boundary(hit.state)?'rangeBoundaryBeforeSweep':'protectedPivotBeforeSweep');
+ return {status:'unmet',reason:'sourceRangeNotAssociated'};
+}
+
+// Ab wann ein Pivot (Fraktal mit `period` Kerzen rechts) im Kontext bekannt ist: Schluss der bestätigenden Kerze; null ohne Historie.
+function pivotKnownAt(context){
+ const rows=context.candles,indices=new Map(rows.map((c,i)=>[c.time,i]));
+ return (pivot,period)=>{const index=indices.get(pivot.pivotTime);return index===undefined?null:rows[index+period]?.time+300;};
+}
+
+// Erste innere Range in Setup-Richtung (tiefste zuerst, ohne Wurzel), die owns(state) erfüllt, zu den Strukturzeitpunkten zwischen
+// Entstehung des LS (birth) und Touch. Gemeinsam für Pivot- und OB-Kanten-Quellen.
+function firstOwnedState({birth,touchedTime,context,resolveContext,expectedTrend,owns}){
+ const knownAt=pivotKnownAt(context);
  const times=[...context.pivotsOuter.map(p=>knownAt(p,context.periods.outer)),
-  ...context.pivotsInner.map(p=>knownAt(p,context.periods.inner)),level.touchedTime]
-  .filter(at=>Number.isFinite(at)&&at>=birth&&at<=level.touchedTime);
+  ...context.pivotsInner.map(p=>knownAt(p,context.periods.inner)),touchedTime]
+  .filter(at=>Number.isFinite(at)&&at>=birth&&at<=touchedTime);
  const owned=prefix=>{
   if(prefix.status!=='ready')return null;
   for(let depth=prefix.chain.length-1;depth>0;depth--){
    const state=prefix.chain[depth];
-   if(state.trend!==expectedTrend)continue;
-   const boundary=[state.currRange.low,state.currRange.high].some(p=>samePivot(p,level));
-   const protectedPoint=state.structurePivots.some(p=>samePivot(p,level)&&p.type===
-    (expectedTrend==='uptrend'?'protected-low':'protected-high'));
-   if(boundary||protectedPoint)return proof(state,depth,prefix.stateKnownAt,boundary?'rangeBoundaryBeforeSweep':'protectedPivotBeforeSweep');
+   if(state.trend===expectedTrend&&owns(state))return {state,depth,knownAt:prefix.stateKnownAt};
   }
   return null;
  };
@@ -64,7 +83,7 @@ export function findLiquiditySourceOwner({setup,context,resolveContext,expectedT
   const hit=resolveContext.chainAt?(owned(resolveContext.chainAt(at))&&owned(resolveContext(at))):owned(resolveContext(at));
   if(hit)return hit;
  }
- return {status:'unmet',reason:'sourceRangeNotAssociated'};
+ return null;
 }
 
 // Gültigkeit einer LS-Quelle für ein Setup in Richtung dir (1 = Short): Range in Setup-Richtung (Trend oder Quelle gehört zu einer
@@ -77,6 +96,11 @@ export function assessLiquiditySourceValidity({setup,context,resolveContext,clos
  const owner=!withTrend||setup.ls.sourceKind==='orderBlock'?findLiquiditySourceOwner({setup,context,resolveContext,expectedTrend,current}):null;
  const ownerPivot=owner?.pivot?.pivotTime??setup.ls.pivotTime,evidence=owner?{...counterEvidence,sourceOwner:owner}:counterEvidence;
  if((withTrend||owner.status==='ready')&&!pivotBeforeRangeOrigin(current,expectedTrend,ownerPivot))return {status:'unmet',reason:'sourcePivotInCounterMove',evidence};
+ // R6 (Philip): im Trend darf der LS nicht das Extrem sein, an dem die aktuelle Range startet (Long: range.low, Short: range.high);
+ // gesweept werden nur Higher Lows bzw. Lower Highs. Pin 844: Long am Low 3.719,76, das den Uptrend erst begründet. Nur withTrend: läuft
+ // die Range gegen das Setup (Owner-Pfad), ist dieses Extrem ihr Ende, nicht ihr Start.
+ if(withTrend&&samePivot(expectedTrend==='uptrend'?current.low:current.high,owner?.pivot??setup.ls))
+  return {status:'unmet',reason:'sourceIsCurrentRangeExtreme',evidence};
  if(withTrend)return {status:'passed',reason:'currentTrendDirection',evidence};
  if(owner.status==='ready')return {status:'passed',reason:'sourceRangeDirection',evidence};
  return {status:owner.status==='unknown'?'unknown':'unmet',reason:owner.reason,evidence:{...counterEvidence,sourceOwner:owner}};

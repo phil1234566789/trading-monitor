@@ -1,9 +1,9 @@
 // EURUSD 1H 20.11.2026: bullische FVG 05:00-Hoch 1,09810 bis 07:00-Tief 1,09823 = 1,3 Pip. Seit Philips Regel vom 22.11.
 // (1H-Forex-Minimum 3 Pip) bildet sie keinen OB mehr; dieselbe Lücke auf 3,0 Pip schon. Alle drei Kopien, damit sie nicht auseinanderlaufen.
 import { expect, it } from "vitest";
-import { detectOrderBlocks as frontend } from "../src/orderBlockDetection.js";
+import { detectOrderBlocks as frontend } from "../src/chartTechnik/index.ts";
 import { detectOrderBlocks as backend } from "../supabase/functions/_shared/orderBlocks.ts";
-import { detectOrderBlocks as mcp } from "../supabase/functions/trading-monitor-mcp/orderBlockDetection.js";
+import { detectOrderBlocks as mcp } from "../src/chartTechnik/index.ts";
 
 const t = (iso) => Date.parse(iso) / 1000;
 const candles = [ // fxcm_candles EURUSD 1h, Zeiten UTC (Berlin +1)

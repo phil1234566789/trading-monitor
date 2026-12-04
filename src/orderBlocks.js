@@ -13,7 +13,7 @@ import { cssColor } from "./chartColors.js";
 import { lineWidth } from "./chartLineWidths.js";
 import { canShowLabels } from "./chartZoom.js";
 import { drawIconLabel } from "./chartIconLabel.js";
-import { detectOrderBlocks } from "./orderBlockDetection.js";
+import { detectOrderBlocks } from "./chartTechnik/index.ts";
 
 export { detectOrderBlocks };
 
@@ -22,6 +22,7 @@ export function orderBlockEndTime(zone, openEnd = Infinity) {
   return zone.touchedTime ?? (zone.touched || zone.invalidated ? zone.endTime : openEnd);
 }
 
+const LABEL_EDGE_MIN_HEIGHT = 28; // px, darunter passen Box-Label und das Label einer Linie auf der Gegenkante nicht beide in die Box
 const PIN_BORDER_INSET = 3; // px, Abstand des Pin-Rahmens nach außen von der normalen Box-Kante
 const PIN_BORDER_LINE_WIDTH = 2.5; // px
 // Auswahl-Rahmen (Chat 2026-08-18, PinPanel.vue-Hover) — weiter außen als der Pin-Rahmen, damit
@@ -65,7 +66,10 @@ class ZoneRenderer {
       // Rahmen weiter unten ihn schon korrekt anwenden. Auf HiDPI-Displays landet ein Wert unter 1
       // dadurch unter einem echten Canvas-Pixel und wird anti-aliased/transparent statt dünner.
       ctx.lineWidth = (this._options.borderWidth ?? 1) * scope.horizontalPixelRatio;
+      // dashed: Soll-Zone der Lib-Dokumentation (LibCaseChart.vue), über die Ist-Zone gelegt.
+      if (this._options.dashed) ctx.setLineDash([6 * scope.horizontalPixelRatio, 4 * scope.horizontalPixelRatio]);
       ctx.strokeRect(xPos.position, yPos.position, xPos.length, yPos.length);
+      ctx.setLineDash([]);
 
       // Permanenter Rahmen (Chat 2026-08-01, Pin-Kontext) — dieselbe Halo-Logik wie
       // tradeMarkers.js' Ring, hier als etwas nach außen versetztes gestricheltes Rechteck statt
@@ -109,6 +113,17 @@ class ZoneRenderer {
         const lines = this._options.label.split("\n");
         const lineHeight = 13 * scope.verticalPixelRatio;
         const xEnd = xPos.position + xPos.length - 4 * scope.horizontalPixelRatio;
+        // labelEdge: einzeiliges Label innen an dieser Kante; in flacher Box außen an der Gegenkante, damit es nie auf dem Label einer Linie
+        // liegt, die auf einer der beiden Kanten endet (H4-Target).
+        const edge = this._options.labelEdge, pad = 2 * scope.verticalPixelRatio;
+        if (edge) {
+          const thin = yPos.length < LABEL_EDGE_MIN_HEIGHT * scope.verticalPixelRatio, unten = yPos.position + yPos.length;
+          ctx.font = `${fontSizePx}px sans-serif`;
+          ctx.textAlign = "right";
+          ctx.textBaseline = edge === "top" ? "top" : "bottom";
+          ctx.fillText(lines[0], xEnd, edge === "top" ? (thin ? unten : yPos.position) + pad : (thin ? yPos.position : unten) - pad);
+          return;
+        }
         lines.forEach((line, i) => {
           const y = yPos.position + 2 * scope.verticalPixelRatio + i * lineHeight;
           if (i === 0 && this._options.icon) {
@@ -294,7 +309,8 @@ export function obZoneNaturalKey(timeframe, dir, startTime) {
 // hoveredKey (Chat 2026-08-18, optional): EIN obZoneNaturalKey-String, der zusätzlich per
 // Auswahl-Rahmen hervorgehoben wird (PinPanel.vue-Zeilen-Hover, siehe Dashboard.vue:
 // hoveredPinObZoneKey).
-export function renderPersistedZones(series, zones, existingPrimitives, candles, pinKeys, hoveredKey) {
+// style: optionale Zusatz-Optionen je Primitive, Objekt oder Funktion der Zone (Soll-Zonen der Lib-Dokumentation).
+export function renderPersistedZones(series, zones, existingPrimitives, candles, pinKeys, hoveredKey, style = null) {
   for (const p of existingPrimitives) series.detachPrimitive(p);
   existingPrimitives.length = 0;
 
@@ -303,7 +319,7 @@ export function renderPersistedZones(series, zones, existingPrimitives, candles,
     const key = obZoneNaturalKey(z.timeframe, z.dir, z.startTime);
     const inPinContext = pinKeys?.has(key) ?? false;
     const isSelectedPin = hoveredKey != null && hoveredKey === key;
-    const primitive = new OrderBlockPrimitive(z, zoneOptions(z, inPinContext, isSelectedPin), candles);
+    const primitive = new OrderBlockPrimitive(z, { ...zoneOptions(z, inPinContext, isSelectedPin), ...(typeof style === 'function' ? style(z) : style) }, candles);
     series.attachPrimitive(primitive);
     existingPrimitives.push(primitive);
   }

@@ -1,5 +1,5 @@
 import {detectSetupObs,detectTradeSetups,TRADE_SETUP_OB_SWEEP_PROFILE} from './tradeSetup.js';
-import {detectLiquidityLevels} from './liquidityDetection.js';
+import {detectLiquidityLevels} from './chartTechnik/index.ts';
 import {TRADE_SETUP_M5_FRACTAL_PERIOD} from './priceChartConstants.js';
 import {tradeSetupParameters} from './tradeSetupParameters.js';
 import {obMinimum} from './instrumentConfig.js';

@@ -18,7 +18,7 @@ export async function loadDobRuns(server, root, startDay = '2026-01-01', symbol 
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput }, { evaluateDoubleOrderBlockOutcome },
     { markIgnoredCandles, htfObCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes }, { dobPoiContext, h1AtrAt }]
     = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js', '/src/doubleOrderBlockOutcome.js',
-      '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/dobHtfObPoi.js'].map(load));
+      '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js'].map(load));
   const startSec = berlinDayRangeUtcMs(startDay).startUtcMs / 1000, htfStart = berlinDayRangeUtcMs('2025-11-15').startUtcMs / 1000;
   const cacheOf = from => dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol, refresh: false,
     defaultStartSec: from, startSec: from, fetchInitialCandles, supabase });

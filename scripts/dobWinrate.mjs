@@ -32,7 +32,7 @@ try {
     { closedChecklistCandles }, { markIgnoredCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
     { TRADE_SETUP_M5_CANDLE_COUNT }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js',
     '/src/doubleOrderBlocks.js', '/src/doubleOrderBlockOutcome.js', '/src/closedCandleTimeBasis.js',
-    '/src/sessionOccurrences.js', '/src/berlinTime.js', '/src/priceChartConstants.js'].map(load));
+    '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/priceChartConstants.js'].map(load));
 
   const startSec = berlinDayRangeUtcMs(START_DAY).startUtcMs / 1000;
   const cache = dobCandleCache({ outDir, symbol: SYMBOL, refresh: process.argv.includes('--refresh'),

@@ -13,24 +13,6 @@
             "command": "node 'c:\\Users\\Philip\\Documents\\git\\trading-monitor\\.codex\\hooks\\claudemd-bloat-guard.js'"
           }
         ]
-      },
-      {
-        "matcher": "Bash|Grep",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "graphify hook-guard search"
-          }
-        ]
-      },
-      {
-        "matcher": "Read|Glob",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "graphify hook-guard read"
-          }
-        ]
       }
     ],
     "UserPromptSubmit": [

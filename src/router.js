@@ -14,6 +14,7 @@ export const router = createRouter({
     { path: "/konten", name: "konten", component: () => import("./views/Konten.vue") },
     { path: "/milky-meta-trader", name: "milky-meta-trader", component: () => import("./views/MilkyMetaTrader.vue") },
     { path: "/chart-debugger", name: "chart-debugger", component: () => import("./views/ChartDebugger.vue") },
+    { path: "/lib-dokumentation", name: "lib-dokumentation", component: () => import("./views/LibDokumentation.vue") },
     // Alte Adresse aus Status-Quo- und docs/ob-reaction-Links; Query (?fall=) bleibt erhalten.
     { path: "/ob-reaktion", redirect: to => ({path: "/chart-debugger", query: to.query}) },
   ],

@@ -1,4 +1,4 @@
-import {computeRangesPivots,deriveTrendReaction} from './marketStructureAnalysis';
+import {computeRangesPivots,deriveTrendReaction} from './chartTechnik/index.ts';
 import {buildStructureWithPhases} from './trendPhases.js';
 import {fmtDateTime} from './format.js';
 

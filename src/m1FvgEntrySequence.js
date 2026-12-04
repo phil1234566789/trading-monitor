@@ -1,4 +1,4 @@
-import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './orderBlockDetection.js';
+import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
 import {m1GapCovered} from './goldWeekendGap.js';
 export const M1_FVG_MIN_RETEST_FRACTION=.5;
 

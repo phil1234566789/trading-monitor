@@ -1,7 +1,7 @@
 # Pip-/Pixel-Schwellwerte: Übersicht
 
 Verstreute Konstanten in einer Liste statt in fünf verschiedenen Dateien einzeln nachzuschlagen —
-Pointer-Stil wie [`src/marketStructureAnalysis.rules.md`](src/marketStructureAnalysis.rules.md):
+Pointer-Stil wie [`src/chartTechnik/marketStructureAnalysis.rules.md`](src/chartTechnik/marketStructureAnalysis.rules.md):
 Datei:Zeile + 1-Satz-Zweck, nicht die volle Herleitung (die steht am jeweiligen Code-Kommentar).
 Bei Zweifel zählt der Code, nicht diese Zeile.
 
@@ -17,21 +17,21 @@ Konstanten ohne zentrale Übersicht).
 
 ## Pip-Schwellen (Mindestgröße/-abstand)
 
-- **`LOWER_TF_MIN_GAP_PIPS`** — [`src/orderBlockDetection.js:21`](src/orderBlockDetection.js#L21)
+- **`LOWER_TF_MIN_GAP_PIPS`** — [`src/chartTechnik/orderBlockDetection.js:21`](src/chartTechnik/orderBlockDetection.js#L21)
   (Backend-Duplikat: [`supabase/functions/_shared/orderBlocks.ts:15`](supabase/functions/_shared/orderBlocks.ts#L15))
   — Mindest-Gap (in Pips) für eine FVG/Order-Block-Zone auf M1/M3/M5, statt der prozentualen
   `IRRELEVANT_PCT`-Schwelle (die auf Forex-Kursniveau für Intraday-TFs zu grob wäre).
-- **`HTF_FOREX_MIN_GAP_PIPS`** — [`src/orderBlockDetection.js:30`](src/orderBlockDetection.js#L30)
+- **`HTF_FOREX_MIN_GAP_PIPS`** — [`src/chartTechnik/orderBlockDetection.js:30`](src/chartTechnik/orderBlockDetection.js#L30)
   (Backend-Duplikat: [`supabase/functions/_shared/orderBlocks.ts:25`](supabase/functions/_shared/orderBlocks.ts#L25))
   — dasselbe für 1H/4H, nur bei Forex. 1H seit 2026-08-11 bei 1,5 Pip (vorher 4 — verschluckte eine
   reale GBPUSD-FVG).
   Die Erkennungslogik selbst zog seit Chat 2026-08-02 von `src/orderBlocks.js` nach
-  `src/orderBlockDetection.js` um (Node-Safety fürs MCP-Backfill-Script) — `orderBlocks.js`
+  `src/chartTechnik/orderBlockDetection.js` um (Node-Safety fürs MCP-Backfill-Script) — `orderBlocks.js`
   re-exportiert `detectOrderBlocks` nur noch, die Konstanten selbst stehen nicht mehr dort.
 - **`TRADE_SETUP_LS_MAX_DISTANCE_M5`** — [`src/components/PriceChart.vue:224`](src/components/PriceChart.vue#L224)
   — `5 * PIP_SIZE`, maximaler Preisabstand zwischen M5-Fraktal und Liquidity-Sweep für einen
   gültigen Trade-Setup-Pfad A/B (`lsMaxDistancePipsM5` im Pine-Original).
-- **`RANGE_FIB_MIN_PP_DISTANCE_PIPS`** — [`src/marketStructureAnalysis.ts:1499`](src/marketStructureAnalysis.ts#L1499)
+- **`RANGE_FIB_MIN_PP_DISTANCE_PIPS`** — [`src/chartTechnik/marketStructureAnalysis.ts:1499`](src/chartTechnik/marketStructureAnalysis.ts#L1499)
   — `50`, Mindestabstand zwischen einem `protected-low`/`-high` und der gegenüberliegenden
   Range-Kante, ab dem das "Protected-Fib" (siehe `computeFibLevels`) überhaupt gezeichnet/als
   Bestätigung angeboten wird — bei kleinerem Abstand ist ein 0,5er-Fib-Level nicht aussagekräftig.
