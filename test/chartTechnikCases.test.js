@@ -3,9 +3,9 @@ import * as lib from '../src/chartTechnik/index.ts';
 import { LIB_CASES, LIB_DOCS, runCase } from '../src/libDocsCases.js';
 
 // Fall-Dateien als Spezifikation: je Lib-Funktion src/chartTechnik/<modul>.cases.js mit
-//   export default { docs: { <fn>: { text, link? } }, cases: [{ fn, name, description?, source?: { asset, tf }, candles?, run(candles), expected, overlay?(result, candles) }] }
+//   export default { docs: { <fn>: { text, link? } }, cases: [{ fn, name, description?, source?: { asset, tf }, candles?, run(candles), expected, overlay?(result, candles), chart?: { barSpacing, pricePerPx } }] }
 // source nur bei echten Kerzen (Asset/TF, Zeit zeigt die Seite in Berlin-Zeit); link relativ zum trading-Repo.
-// overlay liefert { markers, zones, levels, divergences } für das Kerzenbild. Fälle nie aufweichen, nur ergänzen.
+// overlay liefert { markers, zones, levels, divergences } für das Kerzenbild; chart überschreibt die feste Kerzengröße (src/libCaseChartGeometry.js). Fälle nie aufweichen, nur ergänzen.
 describe('Lib-Fälle', () => {
   for (const c of LIB_CASES) it(`${c.fn}: ${c.name}`, () => expect(runCase(c)).toEqual(c.expected));
 });

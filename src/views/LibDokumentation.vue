@@ -53,7 +53,7 @@ function sourceText({ source, candles }) {
         <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}</h3>
         <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
         <p v-if="c.description">{{ c.description }}</p>
-        <LibCaseChart v-if="c.candles" :candles="c.candles" :overlay="c.overlay" :symbol="symbolOf(c)" />
+        <LibCaseChart v-if="c.candles" :candles="c.candles" :overlay="c.overlay" :symbol="symbolOf(c)" :scale="c.chart" />
         <p class="result"><span class="muted">erwartet</span> <code>{{ json(c.expected) }}</code></p>
         <p v-if="!c.passed" class="result bad"><span>Lib liefert</span> <code>{{ c.error ?? json(c.result) }}</code></p>
       </section>
