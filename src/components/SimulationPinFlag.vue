@@ -1,5 +1,6 @@
 <script setup>
 import {ref,onBeforeUnmount} from 'vue';
+import Icon from './ui/Icon.vue';
 defineProps({note:String});
 const flag=ref(null),tooltip=ref(null);
 let closeTimer;
@@ -35,7 +36,7 @@ onBeforeUnmount(hide);
 </script>
 <template>
   <span ref="flag" class="pin-flag" tabindex="0" :aria-label="note?.trim() || 'Angepinnt · keine Notiz gespeichert'"
-    @mouseenter="show" @mouseleave="leave" @focusin="show" @focusout="leave" @keydown.esc="hide">⚑
+    @mouseenter="show" @mouseleave="leave" @focusin="show" @focusout="leave" @keydown.esc="hide"><Icon name="flag" />
     <span ref="tooltip" class="pin-tooltip" popover="manual" role="tooltip" tabindex="0"
       @mouseenter="show" @mouseleave="leave">{{ note?.trim() || 'Keine Notiz gespeichert.' }}</span>
   </span>

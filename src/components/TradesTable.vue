@@ -1,5 +1,6 @@
 <script setup>
 import { fmtPrice, fmtDate, fmtTime, fmtMoney, pricePrecisionForInstrument } from "../format.js";
+import Icon from "./ui/Icon.vue";
 import { useLocalStorageRef } from "../composables/useLocalStorageRef.js";
 import { cssColorScaled } from "../chartColors.js";
 
@@ -102,7 +103,7 @@ const showCommission = useLocalStorageRef("showCommissionColumn", false);
         <th>Net P/L</th>
         <!-- Klick auf den Spaltenkopf selbst schaltet um (Chat 2026-07-31) — keine extra Checkbox. -->
         <th class="trade-commission-header" title="Klicken zum Ein-/Ausblenden" @click.stop="showCommission = !showCommission">
-          Commission {{ showCommission ? "🔓" : "🔒" }}
+          Commission <Icon :name="showCommission ? 'unlock' : 'lock'" />
         </th>
         <th>Begründung</th>
         <th></th>
@@ -120,10 +121,10 @@ const showCommission = useLocalStorageRef("showCommissionColumn", false);
         @contextmenu.prevent="emit('pin-context-menu', { candidates: [{ kind: 'trade_position', trade: t }], x: $event.clientX, y: $event.clientY })"
       >
         <td>
-          <span v-if="isFavorite(t)" class="trade-favorite-indicator" title="10/10-Trade">★</span>
+          <span v-if="isFavorite(t)" class="trade-favorite-indicator" title="10/10-Trade"><Icon name="star" fill="currentColor" /></span>
           <span class="trade-direction" :class="t.direction">{{ t.direction === "short" ? "Short" : "Long" }}</span>
           #{{ t.dealingRangeId }}
-          <span v-for="badge in lessonBadges(t)" :key="badge.key" class="trade-lesson-chip">🔗 {{ badge.label }}</span>
+          <span v-for="badge in lessonBadges(t)" :key="badge.key" class="trade-lesson-chip"><Icon name="link" :size="12" /> {{ badge.label }}</span>
         </td>
         <!-- Chat 2026-07-31: "damit ich, wenn ich das Modal öffne, besser erkennen kann, welche
              Position ich da eigentlich editiere" — matcht 1:1 den Modal-Titel "Trade #<id>
@@ -152,8 +153,8 @@ const showCommission = useLocalStorageRef("showCommissionColumn", false);
             :class="{ active: t.dealingRangeId === isolatedDealingRangeId }"
             :title="t.dealingRangeId === isolatedDealingRangeId ? 'Isolieren aufheben (alle Trades wieder im Chart zeigen)' : 'Nur diese Dealing Range im Chart zeigen'"
             @click.stop="emit('isolate-request', t)"
-          >🔍</button>
-          <button class="trade-link-btn" title="Trade bearbeiten" @click.stop="emit('edit-request', t)">✏️</button>
+          ><Icon name="search" /></button>
+          <button class="trade-link-btn" title="Trade bearbeiten" @click.stop="emit('edit-request', t)"><Icon name="edit" /></button>
         </td>
       </tr>
     </tbody>

@@ -1,5 +1,6 @@
 <script setup>
 import {computed,ref} from 'vue';
+import Icon from './ui/Icon.vue';
 import {useLocalStorageRef} from '../composables/useLocalStorageRef.js';
 import {formatBerlinTime} from '../berlinTime.js';
 import {DOB_WATCHER_SHORT} from '../dobWatcherStatus.js';
@@ -19,7 +20,7 @@ const assetFilter=useLocalStorageRef('dobWatcherAssets',ASSETS);
 const toggleAsset=a=>{assetFilter.value=assetFilter.value.includes(a)?assetFilter.value.filter(x=>x!==a):[...assetFilter.value,a];};
 
 const rows=computed(()=>(props.candidates??[]).map(c=>({...c,asset:DOB_WATCHER_SHORT[c.instrument]??c.instrument,
- statusText:c.status==='blocked'?`⛔ ${c.blockLabel}`:STATUS_TEXT[c.status],clock:formatBerlinTime(c.time)})));
+ statusText:c.status==='blocked'?c.blockLabel:STATUS_TEXT[c.status],clock:formatBerlinTime(c.time)})));
 // Offene Trades bleiben unter Aktuell bis TP oder SL, nicht nur die 15 Minuten, in denen der Entry als frisch gilt.
 const CURRENT=new Set(['retest','entry','running']);
 const current=computed(()=>rows.value.filter(r=>CURRENT.has(r.status)));
@@ -49,13 +50,13 @@ const toggleRow=key=>{openKey.value=openKey.value===key?null:key;};
     <div class="list">
       <div v-for="r in current" :key="r.key" class="item">
         <button type="button" class="row" :class="{ open: openKey === r.key }" :aria-expanded="openKey === r.key" :title="r.detail" @click="toggleRow(r.key)">
-          <svg class="chevron" aria-hidden="true" width="10" height="10" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="#9aa0ac" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <Icon name="chevron" class="chevron" :size="10" />
           <span class="asset">{{ r.asset }}</span>
-          <span class="dir" :data-dir="r.direction">{{ r.direction === 'short' ? '↘ Short' : '↗ Long' }}</span>
+          <span class="dir" :data-dir="r.direction"><Icon :name="r.direction === 'short' ? 'short' : 'long'" :size="12" /> {{ r.direction === 'short' ? 'Short' : 'Long' }}</span>
           <span class="poi">{{ r.poi }}</span>
           <span class="chip" :data-status="r.status">
-            <svg v-if="r.status === 'entry'" aria-hidden="true" width="11" height="11" viewBox="0 0 12 12"><path d="M2.5 6.5l2.3 2.3L9.5 3.8" fill="none" stroke="#5fd3b7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <svg v-if="r.status === 'retest'" aria-hidden="true" width="11" height="11" viewBox="0 0 12 12"><path d="M6 1.5a3 3 0 0 0-3 3V7L2 8.5h8L9 7V4.5a3 3 0 0 0-3-3zM5 10a1 1 0 0 0 2 0" fill="none" stroke="#f5b94e" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            <Icon v-if="r.status === 'entry'" name="check" :size="11" />
+            <Icon v-if="r.status === 'retest'" name="alert" :size="11" />
             {{ r.statusText }} · {{ r.clock }}
           </span>
         </button>
@@ -74,7 +75,7 @@ const toggleRow=key=>{openKey.value=openKey.value===key?null:key;};
 
     <div class="log">
       <button type="button" class="log-toggle" :aria-expanded="logOpen" @click="logOpen = !logOpen">
-        <svg class="chevron" :class="{ open: logOpen }" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="#9aa0ac" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <Icon name="chevron" class="chevron" :class="{ open: logOpen }" :size="12" />
         Protokoll ({{ log.length }})
       </button>
       <template v-if="logOpen">
@@ -84,11 +85,11 @@ const toggleRow=key=>{openKey.value=openKey.value===key?null:key;};
         <div class="list log-list">
           <div v-for="r in visibleLog" :key="r.key" class="item">
             <button type="button" class="row" :class="{ open: openKey === r.key }" :aria-expanded="openKey === r.key" :title="r.detail" @click="toggleRow(r.key)">
-              <svg class="chevron" aria-hidden="true" width="10" height="10" viewBox="0 0 12 12"><path d="M4 2l4 4-4 4" fill="none" stroke="#9aa0ac" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <Icon name="chevron" class="chevron" :size="10" />
               <span class="asset">{{ r.asset }}</span>
-              <span class="dir" :data-dir="r.direction">{{ r.direction === 'short' ? '↘ Short' : '↗ Long' }}</span>
+              <span class="dir" :data-dir="r.direction"><Icon :name="r.direction === 'short' ? 'short' : 'long'" :size="12" /> {{ r.direction === 'short' ? 'Short' : 'Long' }}</span>
               <span class="poi">{{ r.poi }}</span>
-              <span class="chip" :data-status="r.status">{{ r.statusText }} · {{ r.clock }}</span>
+              <span class="chip" :data-status="r.status"><Icon v-if="r.status === 'blocked'" name="blocked" :size="11" />{{ r.statusText }} · {{ r.clock }}</span>
             </button>
             <div v-if="openKey === r.key" class="details">
               <span class="head-line">{{ r.head ?? r.detail }}</span>
@@ -124,6 +125,7 @@ const toggleRow=key=>{openKey.value=openKey.value===key?null:key;};
 .item{border-top:1px solid #232733}
 .row{width:100%;min-height:36px;padding:6px 4px;border:none;background:transparent;cursor:pointer;display:grid;grid-template-columns:12px 34px 54px minmax(0,1fr) auto;column-gap:8px;align-items:center;font-size:12px;text-align:left;color:#d1d4dc;border-radius:4px}
 .row:hover,.row.open{background:#222736}
+.chevron{color:#9aa0ac}
 .row .chevron{transition:transform .1s}
 .row.open .chevron,.chevron.open{transform:rotate(90deg)}
 .asset{color:#fff;font-weight:600}

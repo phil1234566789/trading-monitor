@@ -1,5 +1,6 @@
 <script setup>
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue';
+import Icon from '../components/ui/Icon.vue';
 import {useLocalStorageRef} from '../composables/useLocalStorageRef.js';
 import {useRoute,useRouter} from 'vue-router';
 import {supabase} from '../supabaseClient.js';
@@ -311,8 +312,8 @@ const monthLabel=key=>MONTHS[Number(key.slice(5))-1];
             <td>{{ DOB_OUTCOME_LABELS[t.outcome]??t.outcome }}<template v-if="t.exit_time"> · {{ formatDatedTime(t.exit_time) }}</template></td>
             <td :class="pnlClass(configTp(t).r)" :title="`TP nach Konfig ${configTp(t).target}R`">{{ configTp(t).r==null?'–':fmtR(configTp(t).r) }}<template v-if="configTp(t).label"> ({{ configTp(t).label }})</template></td><td>{{ sessionsOf(t).join(', ') }}</td><td>{{ dobPoiLabel(t) }}</td>
             <td class="max-r"><span class="bar" :title="`Max R ${dobMaxRLabel(t.max_r)}`"><i :style="{width:`${Math.min(t.max_r??0,5)/5*100}%`}" :class="{hit:(t.max_r??0)>=2}"></i></span> {{ dobMaxRLabel(t.max_r) }}</td>
-            <td><button type="button" class="chart" :class="{seen:seenKeys.has(dobTradePinKey(t))}" :aria-label="`DOB ${formatDatedTime(t.entry_time)} im Chart öffnen${seenKeys.has(dobTradePinKey(t))?' (gesehen)':''}`" @click="openChart(t)">{{ seenKeys.has(dobTradePinKey(t))?'✓ Im Chart':'Im Chart' }}</button></td>
-            <td><button type="button" class="pin" :aria-label="`DOB ${formatDatedTime(t.entry_time)} ${pinOf(t)?'Pin bearbeiten':'anpinnen'}`" @click="openPin(t)">{{ pinOf(t)?'⚑ bearbeiten':'⚑' }}</button><span v-if="pinOf(t)?.pinType==='model'" class="model">Mustertrade{{ pinOf(t).dealingRangeId?` · DR #${pinOf(t).dealingRangeId}`:'' }}</span></td>
+            <td><button type="button" class="chart" :class="{seen:seenKeys.has(dobTradePinKey(t))}" :aria-label="`DOB ${formatDatedTime(t.entry_time)} im Chart öffnen${seenKeys.has(dobTradePinKey(t))?' (gesehen)':''}`" @click="openChart(t)"><Icon v-if="seenKeys.has(dobTradePinKey(t))" name="check" /> Im Chart</button></td>
+            <td><button type="button" class="pin" :aria-label="`DOB ${formatDatedTime(t.entry_time)} ${pinOf(t)?'Pin bearbeiten':'anpinnen'}`" @click="openPin(t)"><Icon name="flag" /><template v-if="pinOf(t)"> bearbeiten</template></button><span v-if="pinOf(t)?.pinType==='model'" class="model">Mustertrade{{ pinOf(t).dealingRangeId?` · DR #${pinOf(t).dealingRangeId}`:'' }}</span></td>
           </tr></tbody>
         </table></div>
         <button v-if="shown<listed.length" type="button" class="more" @click="shown+=PAGE">Weitere {{ Math.min(PAGE,listed.length-shown) }} anzeigen</button>

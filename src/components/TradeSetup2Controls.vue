@@ -1,5 +1,6 @@
 <script setup>
 import LiveEvidenceProvenance from './LiveEvidenceProvenance.vue';
+import Icon from './ui/Icon.vue';
 import {formatDatedTime} from '../berlinTime.js';
 import {fmtPrice,pricePrecisionForInstrument} from '../format.js';
 import {dealingRangeLabel} from '../tradeSetup2DealingRange.js';
@@ -16,7 +17,7 @@ function choose(event,positions){const p=positions.find(p=>p.id===event.target.v
     </select>
     <RouterLink v-if="snapshotView" to="/statistik">Zur Statistik</RouterLink>
     <button v-if="selected || snapshotView" @click="emit('close')">Auswahl schließen</button>
-    <button v-else :disabled="loading" @click="emit('refresh')">↻</button>
+    <button v-else :disabled="loading" @click="emit('refresh')"><Icon name="refresh" /></button>
     <small v-if="selected">Gespeicherter Stand: {{ formatDatedTime(selected.knownAt) }} Uhr{{ selected.entry?'':' · ohne Entry · Historie' }}</small>
     <small v-if="selected">{{ dealingRangeLabel(selected) }}</small><small v-if="Number.isFinite(selected?.liveDetectedAt)">Live erkannt: {{ formatDatedTime(selected.liveDetectedAt) }} · {{ selected.liveMissedReason }}</small>
     <LiveEvidenceProvenance :snapshot="selected" />

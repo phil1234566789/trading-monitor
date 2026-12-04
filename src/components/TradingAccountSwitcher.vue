@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from "vue";
+import Icon from "./ui/Icon.vue";
 import { accounts, selectedTradingAccountId, ALL_ACCOUNTS_ID } from "../tradingAccounts.js";
 
 // Konto-Umschalter im Trades-Panel (Chat 2026-07-30) — eigener, in sich geschlossener Klick-außen-
@@ -31,7 +32,7 @@ onUnmounted(() => window.removeEventListener("click", onClickOutside));
 <template>
   <div ref="wrapperRef" class="tas-wrapper">
     <button class="tas-current" title="Trading-Konto wechseln" @click="open = !open">
-      🏦 {{ currentLabel }}
+      <Icon name="bank" /> {{ currentLabel }}
     </button>
     <div v-if="open" class="tas-menu">
       <button class="tas-option" :class="{ active: selectedTradingAccountId === ALL_ACCOUNTS_ID }" @click="select(ALL_ACCOUNTS_ID)">

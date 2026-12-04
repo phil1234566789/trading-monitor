@@ -10,6 +10,7 @@
 // überschreiben. Liste unten zeigt alle Zeichnungen des aktuellen Tages mit Lösch-Button — kein
 // Editieren (Philip: "brauch ich nicht, da es ja von Claude kommt").
 import { ref } from "vue";
+import Icon from "./ui/Icon.vue";
 import MetadataPanel from "./MetadataPanel.vue";
 import { parseAnnotations } from "../annotations.js";
 import { useDrawings } from "../composables/useDrawings.js";
@@ -76,7 +77,7 @@ async function toggleDrawingVisible(d) {
 </script>
 
 <template>
-  <MetadataPanel title="🖍 Zeichnungen" @close="emit('close')">
+  <MetadataPanel title="Zeichnungen" icon="drawings" @close="emit('close')">
     <p class="drawings-hint">
       {{ instrument }} — {{ dateStr }}. JSON aus dem Claude-Project-Chat hier einfügen (siehe
       trading/chart-daten.md) und "Zeichnen" klicken — jeder Klick fügt eine weitere
@@ -123,7 +124,7 @@ async function toggleDrawingVisible(d) {
           title="Diese Zeichnung löschen"
           @click="removeDrawing(d.id)"
         >
-          🗑
+          <Icon name="trash" />
         </button>
       </li>
     </ul>

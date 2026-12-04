@@ -1,5 +1,6 @@
 <script setup>
 import {isChartOrderBlockTimeframe} from '../chartOrderBlockPin.js';
+import Icon from '../components/ui/Icon.vue';
 import {watchM1FvgPreviewContext} from '../composables/useM1FvgPreviewContext.js';
 import {useJournalTpFinder} from '../composables/useJournalTpFinder.js';
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from "vue";
@@ -2318,7 +2319,7 @@ watch(selectedTradingAccountId, () => {
           Sessions
         </ToggleButton>
         <ToggleButton variant="caret" title="Sessions verwalten" @click="showSessionsModal = true">
-          ⚙
+          <Icon name="settings" />
         </ToggleButton>
       </div>
 
@@ -2331,7 +2332,7 @@ watch(selectedTradingAccountId, () => {
           News
         </ToggleButton>
         <ToggleButton variant="caret" title="News verwalten" @click="showNewsModal = true">
-          ⚙
+          <Icon name="settings" />
         </ToggleButton>
       </div>
 
@@ -2342,17 +2343,17 @@ watch(selectedTradingAccountId, () => {
           title="Replay an/aus — Datum bleibt beim Ausschalten stehen"
           @click="replayActive = !replayActive"
         >
-          Replay ⏮
+          Replay <Icon name="replay" />
         </ToggleButton>
         <input v-model="replayInputValue" type="datetime-local" class="replay-input" title="Chart+Indikatoren nur bis zu diesem Zeitpunkt anzeigen" />
         <button class="replay-step-btn" title="+1 Kerze" :disabled="stepReplayInFlight" @click="stepReplayForward">
-          {{ stepReplayInFlight ? '…' : '▶|' }}
+          <template v-if="stepReplayInFlight">…</template><Icon v-else name="step" />
         </button>
       </div>
 
       <div class="toggle-group">
         <ToggleButton :class="{ active: showPinHighlights }" title="Angepinnte Stellen im Chart hervorheben" @click="showPinHighlights = !showPinHighlights">
-          📌 Pins
+          <Icon name="pin" /> Pins
         </ToggleButton>
         <ToggleButton
           variant="caret"
@@ -2364,7 +2365,7 @@ watch(selectedTradingAccountId, () => {
         </ToggleButton>
         <div v-if="pinMenuOpen" class="toggle-dropdown">
           <ToggleButton variant="menu" :class="{ active: showPinPanel }" @click="showPinPanel = !showPinPanel">
-            📋 Pin-Liste
+            <Icon name="list" /> Pin-Liste
           </ToggleButton>
         </div>
       </div>
@@ -2383,13 +2384,13 @@ watch(selectedTradingAccountId, () => {
         </ToggleButton>
         <div v-if="debugMenuOpen" class="toggle-dropdown">
           <ToggleButton variant="menu" :class="{ active: showDebugMetadata }" @click="showDebugMetadata = !showDebugMetadata">
-            📋 Metadaten
+            <Icon name="list" /> Metadaten
           </ToggleButton>
         </div>
       </div>
 
       <ToggleButton :class="{ active: showStyleModal }" @click="showStyleModal = !showStyleModal">
-        🎨 Style
+        <Icon name="palette" /> Style
       </ToggleButton>
     </div>
     </div>
@@ -2640,7 +2641,7 @@ watch(selectedTradingAccountId, () => {
       pinAddPopupError = null;
     "
   />
-  <MetadataPanel v-if="showPinPanel" title="📌 Pins" @close="showPinPanel = false">
+  <MetadataPanel v-if="showPinPanel" title="Pins" icon="pin" @close="showPinPanel = false">
     <PinPanel
       :entries="pinContextEntries"
       :trades="trades"

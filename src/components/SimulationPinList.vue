@@ -1,5 +1,6 @@
 <script setup>
 import LiveEvidenceProvenance from './LiveEvidenceProvenance.vue';
+import Icon from './ui/Icon.vue';
 import {isLiveWatcherMonth} from '../liveWatcherMonth.js';
 import {pinBelongsToSource} from '../simulationPinSource.js';
 import { ref, computed, watch, nextTick } from 'vue';
@@ -40,7 +41,7 @@ function removeConfirmed() {
       <h3>{{ section.label }} ({{ section.pins.length }})</h3>
       <p v-if="!section.pins.length">Keine Pins.</p>
       <ul><li v-for="pin in section.pins" :key="pin.id">
-        <strong><span class="flag">⚑</span> {{ label(pin) }} · {{ pin.simulationContext?.instrument }}</strong>
+        <strong><span class="flag"><Icon name="flag" /></span> {{ label(pin) }} · {{ pin.simulationContext?.instrument }}</strong>
         <p>{{ pin.simulationContext?.direction==='long'?'Long':'Short' }} · {{ pin.simulationContext?.entry?.time?.berlin ?? pin.simulationContext?.recognizedAt?.berlin }} · {{ simulationPinOutcomeLabel(pin.simulationContext) }}</p>
         <p>{{ pin.note || 'Kein Anliegen eingetragen.' }}</p>
         <p>Pin-Typ: {{ pinTypeLabel(pin.pinType) }}</p>

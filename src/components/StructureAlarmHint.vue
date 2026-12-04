@@ -2,6 +2,7 @@
 // Chart-Struktur ≠ Alarm-Struktur: dann sieht Philip andere H1-Sweeps als poi-watcher alarmiert.
 // Werte kommen aus SETUP1_STRUCTURE_SETTINGS, derselben Quelle, die der Alarm nutzt.
 import { computed } from "vue";
+import Icon from "./ui/Icon.vue";
 import ActionButton from "./ui/ActionButton.vue";
 import { structureDeviatesFromAlarm, SETUP1_H1_STRUCTURE as A } from "../setup1Detection.js";
 
@@ -20,7 +21,7 @@ const title = `Chart-Struktur weicht von der Einstellung der Alarme ab (Start ab
     :title="title"
     @click="$emit('reset')"
   >
-    ⚠ Struktur weicht vom Alarm ab · zurücksetzen
+    <Icon name="warning" /> Struktur weicht vom Alarm ab · zurücksetzen
   </ActionButton>
 </template>
 

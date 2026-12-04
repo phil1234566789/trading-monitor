@@ -1,5 +1,6 @@
 <script setup>
 import CopyButton from "./ui/CopyButton.vue";
+import Icon from "./ui/Icon.vue";
 import { computed, ref, nextTick, onUnmounted } from "vue";
 import {isChartOrderBlockTimeframe} from '../chartOrderBlockPin.js';
 import {formatDatedTime} from '../berlinTime.js';
@@ -134,22 +135,22 @@ function onEntryClick(event, entry) {
         <small v-if="row.timeFromCreatedAt" title="Kein Objektzeitpunkt bekannt, der Datumsfilter nutzt das Anlegedatum.">Datum = angelegt</small>
       </div>
       <template v-if="row.entry.kind?.startsWith('simulation_')">
-        <div class="pin-panel-entry-header">⚑ {{ row.entry.kind === 'simulation_dr' ? 'Simulations-DR' : row.entry.kind === 'simulation_entry' ? 'Simulations-Entry' : 'Simulations-Checkpoint' }} · {{ row.entry.simulationContext?.instrument }}
-          <button class="pin-panel-remove" aria-label="Simulations-Pin entfernen" @click="emit('remove',row.entry.id)">🗑</button>
+        <div class="pin-panel-entry-header"><Icon name="flag" /> {{ row.entry.kind === 'simulation_dr' ? 'Simulations-DR' : row.entry.kind === 'simulation_entry' ? 'Simulations-Entry' : 'Simulations-Checkpoint' }} · {{ row.entry.simulationContext?.instrument }}
+          <button class="pin-panel-remove" aria-label="Simulations-Pin entfernen" @click="emit('remove',row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div class="pin-panel-entry-prices">Lauf {{ row.entry.simulationRunId }} · {{ simulationPinStageLabel(row.entry.simulationContext) }} · {{ simulationPinOutcomeLabel(row.entry.simulationContext) }}<br />{{ row.entry.simulationContext?.checkpoint?.label }} · {{ row.entry.simulationContext?.snapshotAt?.berlin }}</div>
         <RouterLink v-if="row.entry.simulationContext?.chartLink" :to="row.entry.simulationContext.chartLink" @click.stop>Simulationsstand im Chart</RouterLink>
       </template>
       <template v-else-if="row.entry.kind === 'dob_trade'">
         <div class="pin-panel-entry-header">DOB-Trade {{row.entry.dobTradeContext?.direction==='long'?'Long':'Short'}} · {{row.entry.dobTradeContext?.instrument}} · Route {{row.entry.dobTradeContext?.route}}
-          <button class="pin-panel-remove" aria-label="DOB-Trade-Pin entfernen" @click="emit('remove',row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" aria-label="DOB-Trade-Pin entfernen" @click="emit('remove',row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div class="pin-panel-entry-prices" v-if="row.entry.dobTradeContext">gepinnt in {{row.entry.dobTradeContext.run_id}} · Entry {{formatDatedTime(row.entry.dobTradeContext.entry_time)}} · {{DOB_OUTCOME_LABELS[row.entry.dobTradeContext.outcome]??row.entry.dobTradeContext.outcome}}</div>
         <RouterLink v-if="row.entry.dobTradeContext" :to="dobChartLink(row.entry.dobTradeContext)" @click.stop>Trade im Chart</RouterLink>
       </template>
       <template v-else-if="row.entry.kind === 'double_order_block'">
         <div class="pin-panel-entry-header">DOB {{row.entry.dobContext?.pair.direction==='long'?'Long':'Short'}} · {{row.entry.dobContext?.pair.instrument}}
-          <button class="pin-panel-remove" aria-label="DOB-Pin entfernen" @click="emit('remove',row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" aria-label="DOB-Pin entfernen" @click="emit('remove',row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div class="pin-panel-entry-prices" v-if="row.entry.dobContext">
           OB1 {{formatDatedTime(row.entry.dobContext.pair.firstOrderBlock.startTime)}} · {{row.entry.dobContext.pair.firstOrderBlock.bottom}}–{{row.entry.dobContext.pair.firstOrderBlock.top}}<br>
@@ -161,7 +162,7 @@ function onEntryClick(event, entry) {
         <div class="pin-panel-entry-header">
           <span class="trade-direction" :class="row.entry.obZone?.direction">{{ row.entry.obZone?.direction === "short" ? "Short" : "Long" }}</span>
           {{ row.entry.obZone?.timeframe }}-OB ({{ row.entry.obZone?.instrument }})
-          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div v-if="row.entry.obZone" class="pin-panel-entry-prices">
           {{ fmtPrice(row.entry.obZone.bottom, pricePrecisionForInstrument(row.entry.obZone.instrument)) }}
@@ -183,7 +184,7 @@ function onEntryClick(event, entry) {
         <div class="pin-panel-entry-header">
           <span class="trade-direction" :class="row.entry.tradeSetup?.direction">{{ row.entry.tradeSetup?.direction === "short" ? "Short" : "Long" }}</span>
           Setup #{{ row.entry.tradeSetupId }} ({{ row.entry.tradeSetup?.instrument }})
-          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div v-if="row.entry.tradeSetup" class="pin-panel-entry-prices">
           M5-OB {{ fmtPrice(row.entry.tradeSetup.obBottom, pricePrecisionForInstrument(row.entry.tradeSetup.instrument)) }}
@@ -193,8 +194,8 @@ function onEntryClick(event, entry) {
       </template>
       <template v-else-if="row.entry.kind === 'trade_confirmation'">
         <div class="pin-panel-entry-header">
-          ✔ Bestätigung #{{ row.entry.tradeConfirmationId }}
-          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+          <Icon name="confirmation" /> Bestätigung #{{ row.entry.tradeConfirmationId }}
+          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div v-if="row.entry.tradeConfirmation" class="pin-panel-entry-prices">
           {{ fmtPrice(row.entry.tradeConfirmation.rangeLow, 5) }} – {{ fmtPrice(row.entry.tradeConfirmation.rangeHigh, 5) }}
@@ -207,7 +208,7 @@ function onEntryClick(event, entry) {
             {{ row.entry.liquidityLevel?.direction === "high" ? "Hoch" : "Tief" }}
           </span>
           1H LQ-Level ({{ row.entry.liquidityLevel?.instrument }})
-          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div v-if="row.entry.liquidityLevel" class="pin-panel-entry-prices">
           {{ fmtPrice(row.entry.liquidityLevel.price, pricePrecisionForInstrument(row.entry.liquidityLevel.instrument)) }}
@@ -220,7 +221,7 @@ function onEntryClick(event, entry) {
             {{ row.entry.m5Liquidity?.direction === "high" ? "Hoch" : "Tief" }}
           </span>
           {{ row.entry.m5Liquidity?.timeframe }} LQ-Level ({{ row.entry.m5Liquidity?.instrument }})
-          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div v-if="row.entry.m5Liquidity" class="pin-panel-entry-prices">
           {{ fmtPrice(row.entry.m5Liquidity.price, pricePrecisionForInstrument(row.entry.m5Liquidity.instrument)) }}
@@ -233,7 +234,7 @@ function onEntryClick(event, entry) {
             {{ row.entry.rsiDivergence?.type === "bearish" ? "Bearish" : "Bullish" }}
           </span>
           RSI-Divergenz ({{ row.entry.rsiDivergence?.instrument }})
-          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div v-if="row.entry.rsiDivergence" class="pin-panel-entry-prices">
           {{ fmtPrice(row.entry.rsiDivergence.fromPrice, pricePrecisionForInstrument(row.entry.rsiDivergence.instrument)) }}
@@ -245,7 +246,7 @@ function onEntryClick(event, entry) {
         <div class="pin-panel-entry-header">
           {{ row.entry.chartObject.timeframe }} {{ chartObjectLabel(row.entry.chartObject.type, row.entry.chartObject.snapshot, row.entry.chartObject.instrument) }}
           ({{ row.entry.chartObject.instrument }})
-          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div class="pin-panel-entry-prices">Snapshot {{ row.entry.chartObject.snapshot?.algoVersion }}, kein Live-Status</div>
       </template>
@@ -253,7 +254,7 @@ function onEntryClick(event, entry) {
         <div class="pin-panel-entry-header">
           <span class="trade-direction" :class="row.trade.direction">{{ row.trade.direction === "short" ? "Short" : "Long" }}</span>
           #{{ row.trade.dealingRangeId }} ({{ row.trade.instrument }})
-          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+          <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
         </div>
         <div class="pin-panel-entry-prices">
           Entry {{ row.trade.entryPrice != null ? fmtPrice(row.trade.entryPrice, pricePrecisionForInstrument(row.trade.instrument)) : "–" }}
@@ -263,7 +264,7 @@ function onEntryClick(event, entry) {
       </template>
       <div v-else class="pin-panel-entry-header">
         Trade #{{ row.entry.tradePositionId }} (nicht geladen)
-        <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)">🗑</button>
+        <button class="pin-panel-remove" title="Aus Pin-Kontext entfernen" @click="emit('remove', row.entry.id)"><Icon name="trash" /></button>
       </div>
       <PinTypeChips :model-value="row.entry.pinType" @update:model-value="type=>emit('update-type',row.entry.id,type)" />
       <textarea

@@ -1,5 +1,6 @@
 <script setup>
 import CopyButton from "./ui/CopyButton.vue";
+import Icon from "./ui/Icon.vue";
 import {lsReactionRequestedBoundary} from '../lsReactionContextLoader.js';
 import {closedReplayEvaluationTime} from '../tradeSetupChecklistTimeBasis.js';
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
@@ -2915,7 +2916,7 @@ defineExpose({
       <div class="metadata-subheading-row">
         <h4 class="metadata-subheading">Structure-State</h4>
         <CopyButton :disabled="!marketStructureTree" @click="copyJson('structureState', marketStructureTree)">
-          {{ copiedSection === 'structureState' ? '✓ kopiert' : '📋 kopieren' }}
+          <Icon :name="copiedSection === 'structureState' ? 'check' : 'copy'" /> {{ copiedSection === 'structureState' ? 'kopiert' : 'kopieren' }}
         </CopyButton>
       </div>
       <JsonTree v-if="marketStructureTree" :value="marketStructureTree" />
@@ -2924,7 +2925,7 @@ defineExpose({
       <div class="metadata-subheading-row">
         <h4 class="metadata-subheading">Periode {{ rangesPeriod }} (Rohdaten)</h4>
         <CopyButton :disabled="!rangesMetadata" @click="copyJson('period5', rangesMetadata)">
-          {{ copiedSection === 'period5' ? '✓ kopiert' : '📋 kopieren' }}
+          <Icon :name="copiedSection === 'period5' ? 'check' : 'copy'" /> {{ copiedSection === 'period5' ? 'kopiert' : 'kopieren' }}
         </CopyButton>
       </div>
       <JsonTree v-if="rangesMetadata" :value="rangesMetadata" />
@@ -2933,7 +2934,7 @@ defineExpose({
       <div class="metadata-subheading-row">
         <h4 class="metadata-subheading">Periode {{ ranges2Period }} (eingebettet, Rohdaten)</h4>
         <CopyButton :disabled="!rangesMetadata2" @click="copyJson('period2', rangesMetadata2)">
-          {{ copiedSection === 'period2' ? '✓ kopiert' : '📋 kopieren' }}
+          <Icon :name="copiedSection === 'period2' ? 'check' : 'copy'" /> {{ copiedSection === 'period2' ? 'kopiert' : 'kopieren' }}
         </CopyButton>
       </div>
       <JsonTree v-if="rangesMetadata2" :value="rangesMetadata2" />
@@ -2948,7 +2949,7 @@ defineExpose({
           title="Kopiert ins Clipboard UND speichert zusätzlich lokal in .debug/metadata.json (nur im Dev-Server) — für sehr lange Daten, die im Chat-Fenster abgeschnitten würden"
           @click="copyJsonAndSaveLocally('debugMetadata', activeMetadataSnapshot)"
         >
-          {{ copiedSection === 'debugMetadata' ? '✓ kopiert + gespeichert' : '📋 kopieren + lokal speichern (localhost only!)' }}
+          <Icon :name="copiedSection === 'debugMetadata' ? 'check' : 'copy'" /> {{ copiedSection === 'debugMetadata' ? 'kopiert + gespeichert' : 'kopieren + lokal speichern (localhost only!)' }}
         </CopyButton>
       </div>
       <p v-if="!hasActiveMetadata" class="metadata-empty">

@@ -1,5 +1,6 @@
 <script setup>
 import {onBeforeUnmount,onMounted} from 'vue';
+import Icon from './ui/Icon.vue';
 import {formatDatedTime} from '../berlinTime.js';
 import {clampTime,jumpTarget as findJump} from '../composables/useDebuggerTime.js';
 
@@ -26,11 +27,11 @@ onBeforeUnmount(()=>window.removeEventListener('keydown',onKey));
 </script>
 
 <template>
- <button @click="jump(-1)" :disabled="jumpTarget(-1)==null" :title="`Zur vorigen Änderung ${changeHint} (Shift+←)`">◀ vorige Änderung</button>
- <button @click="move(-1)" :title="`Eine ${stepLabel} zurück (←)`">◀</button>
+ <button @click="jump(-1)" :disabled="jumpTarget(-1)==null" :title="`Zur vorigen Änderung ${changeHint} (Shift+←)`"><Icon name="jump-prev" /> vorige Änderung</button>
+ <button @click="move(-1)" :title="`Eine ${stepLabel} zurück (←)`"><Icon name="prev" /></button>
  <input class="time-range" type="range" :min="from" :max="through" :step="step" :value="modelValue" @input="emit('update:modelValue',Number($event.target.value))">
- <button @click="move(1)" :title="`Eine ${stepLabel} vor (→)`">▶</button>
- <button @click="jump(1)" :disabled="jumpTarget(1)==null" :title="`Zur nächsten Änderung ${changeHint} (Shift+→)`">nächste Änderung ▶</button>
+ <button @click="move(1)" :title="`Eine ${stepLabel} vor (→)`"><Icon name="next" /></button>
+ <button @click="jump(1)" :disabled="jumpTarget(1)==null" :title="`Zur nächsten Änderung ${changeHint} (Shift+→)`">nächste Änderung <Icon name="jump-next" /></button>
  <slot/>
  <span class="at">evaluatedAt {{ modelValue ? formatDatedTime(modelValue) : '–' }}</span>
 </template>

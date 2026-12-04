@@ -1,5 +1,6 @@
 <script setup>
 import {ref,watch} from 'vue';
+import Icon from './ui/Icon.vue';
 import IconButton from './ui/IconButton.vue';
 import ActionButton from './ui/ActionButton.vue';
 import {exitKindLabel,exitForecastLabel,stopChoiceLabel,stopPreviewReason} from '../mmtExitPresentation.js';
@@ -34,16 +35,16 @@ function keyboard(event,row,action){if(event.key==='Enter'||event.key===' '){eve
     </span>
    </template>
    <template v-else>
-   <strong v-if="row.warning" class="tp-warning" role="alert">⚠ {{row.warning}}</strong>
+   <strong v-if="row.warning" class="tp-warning" role="alert"><Icon name="warning" :size="12" /> {{row.warning}}</strong>
    <span class="tp-forecast" :title="row.forecast?.costsKnown?'Geschätztes Netto dieser Teilmenge; künftiger Swap und Slippage können abweichen.':'Netto unbekannt: Kostenbasis oder native Brokerberechnung fehlt.'">{{exitForecastLabel(row.forecast)}}</span>
-   <IconButton class="tp-icon tp-move" :armed="row.selected" :title="`${label(row)} ${row.index+1} verschieben · Pfeiltasten für Feinschritte`" :aria-label="`${label(row)} ${row.index+1} verschieben`" @pointerdown="pointer($event,row,'move')" @keydown="keyboard($event,row,'move')" @keydown.up.prevent="emit('nudge',row,1)" @keydown.down.prevent="emit('nudge',row,-1)">↕</IconButton>
+   <IconButton class="tp-icon tp-move" :armed="row.selected" :title="`${label(row)} ${row.index+1} verschieben · Pfeiltasten für Feinschritte`" :aria-label="`${label(row)} ${row.index+1} verschieben`" @pointerdown="pointer($event,row,'move')" @keydown="keyboard($event,row,'move')" @keydown.up.prevent="emit('nudge',row,1)" @keydown.down.prevent="emit('nudge',row,-1)"><Icon name="move" /></IconButton>
    <span :title="row.splitReason||(row.targetCount>=5?'Maximal fünf Teilmengen':`${label(row)} ${row.index+1} teilen und neue Linie herausziehen`)">
-    <IconButton class="tp-icon" :disabled="row.targetCount>=5||!!row.splitReason" :aria-label="`${label(row)} ${row.index+1} teilen`" @pointerdown="pointer($event,row,'split')" @keydown="keyboard($event,row,'split')">⊕</IconButton>
+    <IconButton class="tp-icon" :disabled="row.targetCount>=5||!!row.splitReason" :aria-label="`${label(row)} ${row.index+1} teilen`" @pointerdown="pointer($event,row,'split')" @keydown="keyboard($event,row,'split')"><Icon name="split" /></IconButton>
    </span>
    <ActionButton class="tp-share" :disabled="row.targetCount<2" :title="row.roundedShare?`Gewünscht ${percentLabel(row.percent)} %, ausführbar gerundet ${percentLabel(row.actualPercent)} %.`:row.targetCount<2?'Zuerst teilen':'Anteil ändern; andere Linien werden proportional angepasst'" :aria-label="`${label(row)} ${row.index+1} Anteil ${percentLabel(row.percent)} Prozent ändern`" @click="edit(row)">{{percentLabel(row.percent)}}%{{row.roundedShare?' ≈':''}}</ActionButton>
    <form v-if="editing===key(row)" class="tp-percent" @submit.prevent="save(row)">
     <label>Anteil %<input v-model="percent" type="number" min="0.01" :max="row.totalPercent-0.01" step="any" required :aria-label="`Anteil ${label(row)} ${row.index+1} in Prozent`"></label>
-    <ActionButton type="submit">OK</ActionButton><IconButton class="tp-icon" aria-label="Anteilbearbeitung abbrechen" title="Abbrechen" @click="editing=null">×</IconButton>
+    <ActionButton type="submit">OK</ActionButton><IconButton class="tp-icon" aria-label="Anteilbearbeitung abbrechen" title="Abbrechen" @click="editing=null"><Icon name="close" /></IconButton>
    </form>
    <div v-if="row.showSave&&!idle(row)" class="tp-savebar" :aria-label="`SL-/TP-Plan ${row.accountLabel} · Position ${row.positionId}`">
     <span :title="editingOrder(row)?'Anteil zuerst mit OK übernehmen':row.saveState.reason||'Speichert den gesamten SL-/TP-Plan dieser Position'">

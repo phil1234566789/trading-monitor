@@ -1,5 +1,6 @@
 <script setup>
 import {computed,ref,watch} from 'vue';
+import Icon from './ui/Icon.vue';
 import {cssColor} from '../chartColors.js';
 
 // Rendert das Modell aus dobPairGraph.js. Gate-Knoten (OB-Reaktion) klappen nichts auf, sie wechseln in die Reaktions-Ebene.
@@ -29,7 +30,7 @@ const colors=computed(()=>({'--rejected':cssColor('tradeLoss')}));
   </ol>
   <p class="legend">● bestanden · ◇ offen / unbekannt · ○ nicht erreicht · × abgelehnt · OB-Reaktion: Klick öffnet die Reaktions-Ebene dieses OB</p>
   <section v-if="detail" class="details" aria-label="Knotendetails">
-   <header><strong>{{ detail.label }} · {{ STATUS_TEXT[detail.status] }}</strong><button aria-label="Knotendetails schließen" @click="selected=null">×</button></header>
+   <header><strong>{{ detail.label }} · {{ STATUS_TEXT[detail.status] }}</strong><button aria-label="Knotendetails schließen" @click="selected=null"><Icon name="close" /></button></header>
    <p v-for="line in detail.detail" :key="line">{{ line }}</p>
   </section>
  </section>

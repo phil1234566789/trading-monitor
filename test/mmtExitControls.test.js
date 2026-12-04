@@ -50,7 +50,7 @@ describe('shared chart SL/TP controls',()=>{
  });
  it('shows an inactive SL as an explicit warning, not as protection',async()=>{
   const html=await render([{...base,warning:'SL NICHT AKTIV · Plan pausiert'}]);
-  expect(html).toContain('⚠ SL NICHT AKTIV · Plan pausiert');expect(html).toContain('warn');expect(html).toContain('role="alert"');
+  expect(html).toContain('lucide-triangle-alert');expect(html).toContain('SL NICHT AKTIV · Plan pausiert');expect(html).toContain('warn');expect(html).toContain('role="alert"');
   expect(await render([base])).not.toContain('tp-warning');
  });
  it('keeps unknown costs honest without hiding an available R value',async()=>{

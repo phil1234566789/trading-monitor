@@ -1,5 +1,6 @@
 <script setup>
 import {computed,ref,watch} from 'vue';
+import Icon from './ui/Icon.vue';
 import {cssColor} from '../chartColors.js';
 
 // Rendert nur das Graphmodell aus obReactionGraph.js; Knoten = v7-Baum, Optik = alter Codex-Knotenplan.
@@ -61,7 +62,7 @@ const nodeText=node=>node.sub??STATUS_TEXT[node.status];
   </div>
   <p class="legend">● durchlaufen · ◇ offen / unbekannt · ○ nicht besucht · × abgelehnt · Seitenspur: aktueller Quellenzustand · SL-Entscheidung beim Entry eingefroren</p>
   <section v-if="detail" class="details" aria-label="Knotendetails">
-   <header><strong>{{ detail.label }} · {{ STATUS_TEXT[detail.status] }}</strong><button aria-label="Knotendetails schließen" @click="selected=null">×</button></header>
+   <header><strong>{{ detail.label }} · {{ STATUS_TEXT[detail.status] }}</strong><button aria-label="Knotendetails schließen" @click="selected=null"><Icon name="close" /></button></header>
    <p v-for="line in detail.detail" :key="line">{{ line }}</p>
   </section>
   <details><summary>Historische Beurteilungen</summary>

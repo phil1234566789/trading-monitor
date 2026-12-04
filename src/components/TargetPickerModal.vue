@@ -66,7 +66,7 @@ function candidateLabel(candidate) {
 </script>
 
 <template>
-  <MetadataPanel title="🎯 Target-Vorschläge" :width="340" :height="420" @close="emit('close')">
+  <MetadataPanel title="Target-Vorschläge" icon="target" :width="340" :height="420" @close="emit('close')">
     <div v-if="mergedCandidates.length === 0" class="target-picker-hint">
       Keine unberührten LQ-Level/OBs {{ direction === "short" ? "unterhalb" : "oberhalb" }} des aktuellen Preises gefunden.
     </div>

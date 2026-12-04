@@ -68,7 +68,7 @@ function candidateKindLabel(kind) {
 </script>
 
 <template>
-  <MetadataPanel title="💀 Anti-Confluence-Vorschläge" :width="360" :height="420" @close="emit('close')">
+  <MetadataPanel title="Anti-Confluence-Vorschläge" icon="anti-confluence" :width="360" :height="420" @close="emit('close')">
     <div v-if="mergedCandidates.length === 0" class="anti-confluence-picker-hint">Keine Gegenargumente in der Ziel-Zone gefunden.</div>
     <div v-else class="anti-confluence-picker-list">
       <div

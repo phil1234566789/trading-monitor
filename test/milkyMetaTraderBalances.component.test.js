@@ -19,7 +19,7 @@ it('renders all four accounts without activation controls and marks unknown data
  expect(html).toContain('Aktives Handelskonto');
  expect(html).toContain('Balance $55000.00');
  for(const label of ['Equity','Netto-PnL','Positionen','Laufende Aufträge','Workerstand'])expect(html).not.toContain(label);
- expect(html.match(/<svg/g)).toHaveLength(4);
+ expect(html.match(/<svg(?![^>]*lucide)/g)).toHaveLength(4);
  expect(html).toContain('Challenge-Fortschritt 100 Prozent');
  expect(html).toContain('mmt-balance-risk');
  expect(html).toContain('mmt-balance-start');
