@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import Icon from "./ui/Icon.vue";
 
 // Generisches schwebendes Panel: verschiebbar (per Header-Drag), größenveränderbar (natives
 // CSS `resize: both` — kein JS nötig) und scrollbar (Body hat eigenes overflow:auto, damit der
@@ -9,6 +10,7 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 // deshalb größer + unten rechts starten soll, ohne die anderen beiden Nutzer zu verändern.
 const props = defineProps({
   title: { type: String, default: "" },
+  icon: { type: String, default: "" },
   width: { type: Number, default: 440 },
   height: { type: Number, default: 500 },
   position: { type: String, default: "top-right" }, // "top-right" | "bottom-right"
@@ -78,8 +80,8 @@ onUnmounted(() => {
 <template>
   <div ref="panelEl" class="metadata-panel" :style="{ top: visibleTop + 'px', left: visibleLeft + 'px', width: width + 'px', height: height + 'px' }">
     <div class="metadata-panel-header" @mousedown="startDrag">
-      <span>{{ props.title }}</span>
-      <button type="button" class="metadata-panel-close" @click="emit('close')">×</button>
+      <span><Icon v-if="props.icon" :name="props.icon" /> {{ props.title }}</span>
+      <button type="button" class="metadata-panel-close" @click="emit('close')"><Icon name="close" /></button>
     </div>
     <div class="metadata-panel-body">
       <slot />

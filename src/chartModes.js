@@ -14,14 +14,15 @@ import { ref } from "vue";
 // nur beim Hovern und reicht dafür nicht); im Trade-Modus liefert Dashboard.vue ihn über chartHint,
 // weil er dort die Trade-Nummer nennt.
 export const CHART_MODES = [
-  {id:'idea-long',label:'↗ Long-Idee',title:'Ideen-Anker, SL und optionales Ziel anklicken',hint:'Ideen-Anker anklicken (kein Broker-Entry)'},
-  {id:'idea-short',label:'↘ Short-Idee',title:'Ideen-Anker, SL und optionales Ziel anklicken',hint:'Ideen-Anker anklicken (kein Broker-Entry)'},
-  { id: "navigate", label: "🖐 Navigieren", title: "Chart normal bedienen (Pan/Zoom)", hint: null },
+  {id:'idea-long',icon:'long',label:'Long-Idee',title:'Ideen-Anker, SL und optionales Ziel anklicken',hint:'Ideen-Anker anklicken (kein Broker-Entry)'},
+  {id:'idea-short',icon:'short',label:'Short-Idee',title:'Ideen-Anker, SL und optionales Ziel anklicken',hint:'Ideen-Anker anklicken (kein Broker-Entry)'},
+  { id: "navigate", icon: "hand", label: "Navigieren", title: "Chart normal bedienen (Pan/Zoom)", hint: null },
   {
     id: "measure",
-    label: "📏 Messen",
+    icon: "ruler",
+    label: "Messen",
     title: "Zwei Punkte im Chart anklicken — die Strecke bleibt mit ihrer Pip-Zahl stehen, während des Ziehens wird live mitgerechnet",
-    hint: "📏 Zwei Punkte im Chart anklicken",
+    hint: "Zwei Punkte im Chart anklicken",
   },
 ];
 

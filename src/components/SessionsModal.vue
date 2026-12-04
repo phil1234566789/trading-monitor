@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from "vue";
+import Icon from "./ui/Icon.vue";
 import { sessions, addSession, removeSession, DANGER_LEVELS } from "../sessions.js";
 import { minutesToTimeInput, timeInputToMinutes } from "../chartTimeUtils.js";
 import MetadataPanel from "./MetadataPanel.vue";
@@ -16,7 +17,7 @@ const instrumentSessions = computed(() => sessions.filter((s) => s.instrument ==
 </script>
 
 <template>
-  <MetadataPanel :title="`🕒 Sessions (${instrument})`" @close="emit('close')">
+  <MetadataPanel :title="`Sessions (${instrument})`" icon="clock" @close="emit('close')">
     <button class="sessions-add" @click="addSession(instrument)">+ Session hinzufügen</button>
     <p v-if="instrumentSessions.length === 0" class="sessions-empty">
       Noch keine Sessions für {{ instrument }} angelegt — "+ Session hinzufügen" für die erste.
@@ -28,7 +29,7 @@ const instrumentSessions = computed(() => sessions.filter((s) => s.instrument ==
           <input v-model="session.hex" type="color" class="sessions-swatch" />
           <span class="sessions-hex">{{ session.hex }}</span>
         </span>
-        <button class="sessions-remove" title="Session löschen" @click="removeSession(session.id)">×</button>
+        <button class="sessions-remove" title="Session löschen" @click="removeSession(session.id)"><Icon name="close" /></button>
       </div>
       <div class="sessions-item-times">
         <label class="sessions-time-field">

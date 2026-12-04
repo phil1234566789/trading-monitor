@@ -1,5 +1,6 @@
 <script setup>
 import {computed,onUnmounted,ref,toRef,watch} from 'vue';
+import Icon from './ui/Icon.vue';
 import MmtTargetEditor from './MmtTargetEditor.vue';
 import {executionPositionId,findOrderPosition} from '../milkyMetaTraderMonitoring.js';
 import {nearestTradeIdea,chartInstrument} from '../tradeIdeas.js';
@@ -44,7 +45,7 @@ onUnmounted(()=>emit('broker-positions',[]));
   <p v-if="replay" role="status">Replay · Entry-Suche gesperrt</p>
   <p v-if="ambiguity" role="status">Zwei Ideen gleich nah · eine ausblenden</p>
   <MmtBatchEntrySearch v-if="key" :api="api" :accounts="accounts" :statuses="accountStatuses" :active-id="activeId" :symbol="symbol" :idea="nearest.idea" :now="now" :disabled="!!entryDisabledReason" :disabled-reason="entryDisabledReason" @submitted="afterSubmit" />
-  <p v-if="lastResult" :role="lastResult.error?'alert':'status'" :class="{'mmt-error':lastResult.error}">{{lastResult.text}}<span v-if="lastResult.reason"> · {{lastResult.reason}}</span> <IconButton aria-label="Rückmeldung schließen" title="Rückmeldung schließen" @click="lastResult=null">×</IconButton></p>
+  <p v-if="lastResult" :role="lastResult.error?'alert':'status'" :class="{'mmt-error':lastResult.error}">{{lastResult.text}}<span v-if="lastResult.reason"> · {{lastResult.reason}}</span> <IconButton aria-label="Rückmeldung schließen" title="Rückmeldung schließen" @click="lastResult=null"><Icon name="close" /></IconButton></p>
   <p v-for="a in accounts.filter(a=>accountStatuses[a.id]?.status_error)" :key="a.id" class="mmt-error" role="alert">{{a.name}} · {{accountStatuses[a.id].status_error}}</p>
   <ul v-if="activeOrders.length" class="mmt-order-list" aria-label="Laufende Entry-Suchen" aria-live="polite">
    <li v-for="o in activeOrders" :key="o.id" class="mmt-order-card" :data-state="o.status">

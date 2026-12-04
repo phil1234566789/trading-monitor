@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue";
+import Icon from "../components/ui/Icon.vue";
 import { accounts, accountsLoaded, createAccount, updateAccount, deleteAccount } from "../tradingAccounts.js";
 import ActionButton from "../components/ui/ActionButton.vue";
 
@@ -68,7 +69,7 @@ function onNotesBlur(account, event) {
         class="konten-notes-input"
         @change="onNotesBlur(account, $event)"
       ></textarea>
-      <ActionButton tone="danger" class="konten-delete-btn" title="Konto löschen" @click="onDelete(account)">🗑</ActionButton>
+      <ActionButton tone="danger" class="konten-delete-btn" title="Konto löschen" @click="onDelete(account)"><Icon name="trash" /></ActionButton>
     </div>
   </div>
 </template>

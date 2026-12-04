@@ -1,5 +1,6 @@
 <script setup>
 import ActionButton from './ui/ActionButton.vue';
+import Icon from './ui/Icon.vue';
 import {useMmtExitEditor} from '../composables/useMmtExitEditor.js';
 import {exitForecastLabel,stopChoiceLabel,stopPreviewReason} from '../mmtExitPresentation.js';
 const props=defineProps({headless:Boolean,order:Object,nativePosition:Object,api:{type:Function,required:true},snapshot:Object,online:Boolean,entryTime:Number,accountName:String});
@@ -32,7 +33,7 @@ const forecast=(kind,index)=>lines.value.find(line=>line.kind===kind&&line.index
      <label>{{leg.label}} {{index+1}}<input :value="level.price" type="number" min="0" step="any" @input="update(index,'price',$event.target.value,leg.kind)"></label>
      <label>Lot<input :value="level.volume" type="number" min="0" :step="quote?.volume_step??'any'" @input="update(index,'volume',$event.target.value,leg.kind);update(index,'percent',null,leg.kind)"></label>
      <label>% offen<input :value="level.percent??''" type="number" min="0" max="100" step="any" @input="update(index,'percent',$event.target.value===''?null:Number($event.target.value),leg.kind)"></label>
-     <button :aria-label="`${leg.label} ${index+1} entfernen`" @click="remove(index,leg.kind)">×</button>
+     <button :aria-label="`${leg.label} ${index+1} entfernen`" @click="remove(index,leg.kind)"><Icon name="close" /></button>
      <button class="mmt-target-select" :aria-label="`${leg.label} ${index+1} im Chart ziehen`" :aria-pressed="draft.selectedKind===leg.kind&&draft.selectedIndex===index" :disabled="!Number(level.price)" @click="selectForDrag(index,leg.kind)">{{draft.selectedKind===leg.kind&&draft.selectedIndex===index?'Im Chart ausgewählt · Linie ziehen':'Im Chart ziehen'}}</button>
      <small>Ausführbar {{leg.allocation.targets[index]?.volume??'—'}} Lot · {{exitForecastLabel(forecast(leg.kind,index))}}</small>
     </div>

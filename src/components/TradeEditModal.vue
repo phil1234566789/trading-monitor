@@ -1,5 +1,6 @@
 <script setup>
 import DealingRangeSetupSelect from './DealingRangeSetupSelect.vue';
+import Icon from './ui/Icon.vue';
 import TradeExecutionCard from './TradeExecutionCard.vue';
 import {useDealingRangeExecutions} from '../composables/useDealingRangeExecutions.js';
 import {journalExecutionCardKey,journalCardArmedAction,useJournalEntryFinder} from '../composables/useJournalEntryFinder.js';
@@ -222,12 +223,12 @@ function confirmationLabel(confirmation) {
 
       <div class="tem-lesson-area">
         <span v-for="badge in lessonBadges" :key="badge.key" class="tem-lesson-badge">
-          🔗 {{ badge.label }}
-          <button class="tem-lesson-remove" title="Verknüpfung entfernen" @click="unlinkLesson(badge)">×</button>
+          <Icon name="link" /> {{ badge.label }}
+          <button class="tem-lesson-remove" title="Verknüpfung entfernen" @click="unlinkLesson(badge)"><Icon name="close" /></button>
         </span>
         <form v-if="trade.lessonDealingRangeId == null" class="tem-lesson-form" @submit.prevent="linkLesson">
           <input v-model="lessonInput" type="number" placeholder="Range-ID" title="Dealing-Range-ID der Lesson" />
-          <button type="submit" class="tem-lesson-link-btn" title="als Lesson verlinken" :disabled="savingLesson">🔗</button>
+          <button type="submit" class="tem-lesson-link-btn" title="als Lesson verlinken" :disabled="savingLesson"><Icon name="link" /></button>
         </form>
         <span v-if="lessonError" class="tem-lesson-error">{{ lessonError }}</span>
       </div>
@@ -237,7 +238,7 @@ function confirmationLabel(confirmation) {
          eine (Chat 2026-07-31: "seperate dealing range and trade position in the edit modal"). -->
     <div class="tem-group tem-group-range">
       <h3 class="tem-group-title">
-        📐 Dealing Range #{{ trade.dealingRangeId }}
+        <Icon name="ruler" /> Dealing Range #{{ trade.dealingRangeId }}
         <button type="button" class="tem-favorite-btn" @click="emit('open-in-tsc')">Im TSC öffnen</button>
         <button
           class="tem-favorite-btn"
@@ -246,7 +247,7 @@ function confirmationLabel(confirmation) {
           :disabled="savingFavorite"
           @click="toggleFavorite"
         >
-          {{ isFavorite ? "★ 10/10-Trade" : "☆ 10/10-Trade" }}
+          <Icon name="star" :fill="isFavorite ? 'currentColor' : 'none'" /> 10/10-Trade
         </button>
       </h3>
 
@@ -256,7 +257,7 @@ function confirmationLabel(confirmation) {
            beide Stellen bewusst identisch) — der Eintrag ist das angeklickte Chart-Objekt. -->
       <CrudListSection
         title="Invalidierung"
-        icon="🚫"
+        icon="invalidation"
         add-title="Invalidierung im Chart anklicken (Trade-Modus, dann Sweep/OB anklicken)"
         :items="invalidationItems"
         :item-key="() => 'invalidation'"
@@ -271,7 +272,7 @@ function confirmationLabel(confirmation) {
       <!-- PLAN-trade-confluences.md #1: von welchem Sweep/OB kam die Kraft für die Bewegung? -->
       <CrudListSection
         title="Bestätigungen (GO für die Idee)"
-        icon="✔"
+        icon="confirmation"
         add-title="Bestätigung hinzufügen (Trade-Modus, dann Sweep/OB/Divergenz anklicken) — oder ein ganzes Trade-Setup für LS+OB auf einmal"
         :items="rangeConfirmations"
         :item-key="(c) => c.id"
@@ -288,7 +289,7 @@ function confirmationLabel(confirmation) {
            range-go-bekommt. -->
       <CrudListSection
         title="Zusatzargumente (Idee)"
-        icon="💡"
+        icon="confluence"
         add-title="Zusatzargument hinzufügen (Trade-Modus, dann Fib anklicken)"
         :items="rangeConfluences"
         :item-key="(c) => c.id"
@@ -305,7 +306,7 @@ function confirmationLabel(confirmation) {
            confluence--wie-eine-dealing-range-go-bekommt. -->
       <CrudListSection
         title="Anti-Confluences (Idee)"
-        icon="💀"
+        icon="anti-confluence"
         add-title="Anti-Confluence hinzufügen (Trade-Modus, dann Sweep/OB/Fib/Divergenz anklicken)"
         :items="rangeAntiConfluences"
         :item-key="(c) => c.id"
@@ -324,14 +325,14 @@ function confirmationLabel(confirmation) {
             :disabled="(trade.targets ?? []).length < 1 || instrumentMismatch"
             @click="emit('open-anti-confluence-picker')"
           >
-            🔎
+            <Icon name="search" />
           </IconButton>
         </template>
       </CrudListSection>
 
       <CrudListSection
         title="Targets"
-        icon="🎯"
+        icon="target"
         add-title="Target hinzufügen (Trade-Modus, dann Pivot/OB im Chart anklicken)"
         :items="trade.targets ?? []"
         :item-key="(t) => t.id"
@@ -350,7 +351,7 @@ function confirmationLabel(confirmation) {
             :disabled="rangeConfirmations.length < 2 || instrumentMismatch"
             @click="emit('open-target-picker')"
           >
-            🔎
+            <Icon name="search" />
           </IconButton>
         </template>
       </CrudListSection>

@@ -1,5 +1,6 @@
 <script setup>
 import {computed,ref,watch} from 'vue';
+import Icon from './ui/Icon.vue';
 import {supabase} from '../supabaseClient.js';
 import {dobGuardrailsToRow,dobGuardrailsFromRow,dobRowGuardrailReason,dobRuleActive,dobPartialText,dobEntryWindowOverlaps,dobSortEntryWindows,DOB_COUNTER_DOB_MODES,DOB_COUNTER_DOB_MODE_LABELS,DOB_COUNTER_CANDLES_MODES,DOB_COUNTER_CANDLES_MODE_LABELS,DOB_POI_MATCH_MODE_LABELS,dobRowConfigTpR,dobCounterImpulseText,DOB_COUNTER_FVG_WHEN,DOB_COUNTER_FVG_WHEN_LABELS,DOB_COUNTER_PA_PATTERNS} from '../dobGuardrails.js';
 import {dobPriceUnitLabel} from '../dobOpposingM1Fvg.js';
@@ -130,7 +131,7 @@ const ruleImpacts=computed(()=>{
               <input type="time" :value="minutesToTimeInput(w.to)" :aria-label="`Fenster ${i+1} bis`" @change="setWindow(i,'to',$event.target.value)">
               <select :value="w.action" :aria-label="`Fenster ${i+1} Regel`" @change="setAction(w,$event.target.value)"><option value="block">Sperre</option><option value="tp">TP</option></select>
               <select v-if="w.action==='tp'" v-model.number="w.tpR" :aria-label="`Fenster ${i+1} TP`"><option v-for="r in TP_OPTIONS" :key="r" :value="r">{{ r.toLocaleString('de-DE') }}R</option></select>
-              <button type="button" :aria-label="`Fenster ${i+1} entfernen`" @click="draft.entryWindows.splice(i,1)">✕</button>
+              <button type="button" :aria-label="`Fenster ${i+1} entfernen`" @click="draft.entryWindows.splice(i,1)"><Icon name="close" /></button>
               <span class="impact" :class="ruleImpacts[i]>0?'positive':ruleImpacts[i]<0?'negative':''" :title="dobRuleActive(w)?'ΣR nach Konfig mit gegen ohne diese Regel':'ΣR, wenn diese Regel eingeschaltet wäre'">{{ dobRuleActive(w)?'bringt':'brächte' }} {{ dobSignedR(ruleImpacts[i]) }} R</span>
               <span v-if="overlaps[i].length" class="overlap" role="note">überlappt mit {{ overlaps[i].map(j=>span(draft.entryWindows[j])).join(', ') }} · das obere Fenster gilt, deshalb nicht nach Zeit sortiert</span>
             </div>

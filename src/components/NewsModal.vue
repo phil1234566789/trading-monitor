@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue";
+import Icon from "./ui/Icon.vue";
 import { newsEvents, addNewsEvent, removeNewsEvent } from "../newsEvents.js";
 import MetadataPanel from "./MetadataPanel.vue";
 
@@ -53,7 +54,7 @@ function formatListEntry(eventTimeSec) {
 </script>
 
 <template>
-  <MetadataPanel title="📰 News verwalten" @close="emit('close')">
+  <MetadataPanel title="News verwalten" icon="news" @close="emit('close')">
     <form class="news-add" @submit.prevent="submit">
       <input v-model="newDateTime" type="datetime-local" class="news-datetime-input" required />
       <select v-model="newCurrency" class="news-currency-select">
@@ -67,7 +68,7 @@ function formatListEntry(eventTimeSec) {
       <span class="news-item-time">{{ formatListEntry(event.eventTime) }}</span>
       <span class="news-item-currency">{{ event.currency }}</span>
       <span class="news-item-title">{{ event.title }}</span>
-      <button class="news-remove" title="Termin löschen" @click="removeNewsEvent(event.id)">×</button>
+      <button class="news-remove" title="Termin löschen" @click="removeNewsEvent(event.id)"><Icon name="close" /></button>
     </section>
   </MetadataPanel>
 </template>

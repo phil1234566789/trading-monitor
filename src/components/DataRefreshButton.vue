@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue";
+import Icon from "./ui/Icon.vue";
 import ToggleButton from "./ui/ToggleButton.vue";
 
 const props = defineProps({ refresh: { type: Function, required: true } });
@@ -22,7 +23,7 @@ async function refreshData() {
 <template>
   <div class="data-refresh">
     <ToggleButton :disabled="busy" :aria-busy="busy" title="Journal, TSC und Chart-Daten neu laden; Chart-Ausschnitt und Historie behalten" @click="refreshData">
-      {{ busy ? "↻ Aktualisiere…" : "↻ Daten aktualisieren" }}
+      <Icon name="refresh" /> {{ busy ? "Aktualisiere…" : "Daten aktualisieren" }}
     </ToggleButton>
     <span role="status">{{ message }}</span>
   </div>

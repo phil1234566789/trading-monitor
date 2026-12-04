@@ -1,5 +1,6 @@
 <script setup>
 import {computed} from 'vue';
+import Icon from './ui/Icon.vue';
 import ToggleButton from './ui/ToggleButton.vue';
 import ArchivedAccounts from './MmtArchivedAccounts.vue';
 import MmtDailyStopStatus from './MmtDailyStopStatus.vue';
@@ -43,7 +44,7 @@ const brokerAge=computed(()=>activeSnapshot.value&&!activeSnapshot.value.worker_
    <button type="button" class="mmt-balance-select" :aria-label="'Statistik: '+row.account.name" :aria-pressed="row.account.id===statisticsAccount" :title="'Verlustgrenze: '+money(row.loss_floor,row.currency)+' · '+limitsTitle(row)" @click="statisticsAccount=row.account.id"></button>
    <div class="mmt-balance-heading">
     <strong>{{row.account.name}}</strong>
-    <span v-if="row.account.id===activeId" class="mmt-balance-health" :data-ok="row.health.ok" :data-neutral="row.health.neutral" :role="row.health.ok||row.health.neutral?'status':'alert'">{{row.health.neutral?'·':row.health.ok?'●':'⚠'}} {{row.health.label}}</span>
+    <span v-if="row.account.id===activeId" class="mmt-balance-health" :data-ok="row.health.ok" :data-neutral="row.health.neutral" :role="row.health.ok||row.health.neutral?'status':'alert'"><Icon v-if="!row.health.neutral&&!row.health.ok" name="warning" :size="12" /><template v-else>{{row.health.neutral?'·':'●'}}</template> {{row.health.label}}</span>
     <small v-else class="mmt-muted mmt-balance-saved" :title="row.balance_at?time(row.balance_at)+' (Berlin)':'Zeitpunkt unbekannt'">{{row.readerFresh?'Daten aktuell':'Gespeicherter Stand'}}</small>
     <div><small class="mmt-muted">{{row.account.login}}</small> <small v-if="row.account.id===activeId" class="mmt-selected">Aktives Handelskonto</small><small v-else class="mmt-muted">Handel: nicht gewählt</small></div>
     <small class="mmt-muted mmt-balance-broker">{{row.account.server}} · {{row.account.mode==='demo'?'Demo':'Real / Challenge'}}</small>

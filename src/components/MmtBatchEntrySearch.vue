@@ -1,5 +1,6 @@
 <script setup>
 import ActionButton from './ui/ActionButton.vue';
+import Icon from './ui/Icon.vue';
 import IconButton from './ui/IconButton.vue';
 import {MMT_ACCOUNT_SELECTIONS,accountsForRole} from '../mmtAccountRoles.js';
 import {useMmtBatchEntrySearch} from '../composables/useMmtBatchEntrySearch.js';
@@ -26,7 +27,7 @@ const {role,riskMode,duration,rows,busy,error,unresolved,selectedAccounts,accoun
   <ul v-if="feedbackRows.length" class="mmt-order-list" aria-label="Suchaufträge und Rückmeldungen" aria-live="polite">
    <li v-for="row in feedbackRows" :key="row.preview?.intent.id||row.attempt+row.accountId" class="mmt-order-card" :data-state="row.state">
     <div class="mmt-order-heading"><strong>{{row.name}} · {{rowIntent(row).symbol}} · {{rowIntent(row).direction==='long'?'Long':'Short'}}</strong><span class="mmt-order-state">{{stateLabel(row.state)}}</span>
-     <IconButton v-if="['rejected','expired','cancelled','executed'].includes(row.state)" aria-label="Rückmeldung schließen" title="Rückmeldung schließen" @click="dismiss(row)">×</IconButton>
+     <IconButton v-if="['rejected','expired','cancelled','executed'].includes(row.state)" aria-label="Rückmeldung schließen" title="Rückmeldung schließen" @click="dismiss(row)"><Icon name="close" /></IconButton>
     </div>
     <p v-if="row.message" :role="['rejected','unknown'].includes(row.state)?'alert':undefined" :class="{'mmt-error':['rejected','unknown'].includes(row.state)}">{{row.message}}</p>
    </li>

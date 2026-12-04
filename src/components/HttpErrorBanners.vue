@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from "vue";
+import Icon from "./ui/Icon.vue";
 import { useHttpActivity, dismissHttpError } from "../composables/useHttpActivity.js";
 
 // Bug-Report Philip 2026-07-19: cTrader-Request blieb beim M5-TF-Wechsel minutenlang hängen, ohne
@@ -38,7 +39,7 @@ async function copyError(err) {
         <button class="http-error-copy" @click="copyError(err)">
           {{ copiedId === err.id ? "Kopiert!" : "Kopieren" }}
         </button>
-        <button class="http-error-dismiss" title="Wegklicken" @click="dismissHttpError(err.id)">×</button>
+        <button class="http-error-dismiss" title="Wegklicken" @click="dismissHttpError(err.id)"><Icon name="close" /></button>
       </div>
     </div>
   </div>

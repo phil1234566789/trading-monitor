@@ -1,5 +1,6 @@
 <script setup>
 import { tradingSchedules, WEEKDAY_GROUPS, addWindow, removeWindow } from "../tradingSchedules.js";
+import Icon from "./ui/Icon.vue";
 import { minutesToTimeInput, timeInputToMinutes } from "../chartTimeUtils.js";
 
 // Ein Fensterblock (Handels- oder Alarmfenster) eines Instruments aus trading_schedules; Handelszeiten- und Alarme-Seite
@@ -35,7 +36,7 @@ defineProps({
             class="window-time-input"
             @input="win[1] = timeInputToMinutes($event.target.value)"
           />
-          <button class="window-remove" title="Fenster entfernen" @click="removeWindow(instrument, kind, group.key, idx)">×</button>
+          <button class="window-remove" title="Fenster entfernen" @click="removeWindow(instrument, kind, group.key, idx)"><Icon name="close" /></button>
         </span>
         <button class="window-add" @click="addWindow(instrument, kind, group.key)">+ Fenster</button>
       </div>

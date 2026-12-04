@@ -294,7 +294,7 @@ function toggleGroup(title) {
 </script>
 
 <template>
-  <MetadataPanel title="🎨 Chart-Style" @close="emit('close')">
+  <MetadataPanel title="Chart-Style" icon="palette" @close="emit('close')">
     <button class="style-reset" @click="resetAll">Alle zurücksetzen</button>
     <section v-for="group in GROUPS" :key="group.title" class="style-group">
       <h3 class="style-group-heading"><button type="button" class="style-group-title" :aria-expanded="!collapsed[group.title]" @click="toggleGroup(group.title)">

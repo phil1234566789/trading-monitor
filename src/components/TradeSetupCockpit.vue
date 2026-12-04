@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from "vue";
+import Icon from "./ui/Icon.vue";
 import DealingRangeSetupSelect from './DealingRangeSetupSelect.vue';
 import { fmtPrice, pricePrecisionForInstrument } from "../format.js";
 import { formatEvidenceLabel, evidenceAgeTier, isGoConfirmation } from "../tradeEvidence";
@@ -185,7 +186,7 @@ const accentStyle = computed(() => {
         <!-- Reset (Chat 2026-08-27, Philip: "icon reicht, brauch den Text nicht, außer als
              Hover-Hint ... rechts neben dem Short-Label") — verwirft die ganze Idee (Range +
              Bestätigungen + Targets), nicht nur die Anzeige, siehe Dashboard.vue: onTscReset. -->
-        <button :disabled="saving" v-if="range || fromJournal" class="tsc-reset-icon-btn" :title="fromJournal ? 'Journal-Ansicht schließen' : 'Zurücksetzen'" :aria-label="fromJournal ? 'Journal-Ansicht schließen' : 'Zurücksetzen'" @click="emit('reset')">{{ fromJournal ? "×" : "↺" }}</button>
+        <button :disabled="saving" v-if="range || fromJournal" class="tsc-reset-icon-btn" :title="fromJournal ? 'Journal-Ansicht schließen' : 'Zurücksetzen'" :aria-label="fromJournal ? 'Journal-Ansicht schließen' : 'Zurücksetzen'" @click="emit('reset')"><Icon :name="fromJournal ? 'close' : 'reset'" /></button>
       </div>
     </div>
 
@@ -230,7 +231,7 @@ const accentStyle = computed(() => {
 
     <CrudListSection
       title="Bestätigungen"
-      icon="✔"
+      icon="confirmation"
       add-title="Bestätigung hinzufügen (Trade-Modus, dann Sweep/OB/Divergenz anklicken) — der erste Klick legt die Richtung fest"
       :items="confirmations"
       :item-key="(c) => c.id"
@@ -248,7 +249,7 @@ const accentStyle = computed(() => {
          nichts, zu dem ein Zusatzargument gehören könnte. -->
     <CrudListSection
       title="Zusatzargumente"
-      icon="💡"
+      icon="confluence"
       :add-title="range ? 'Zusatzargument hinzufügen (Trade-Modus, dann Fib anklicken)' : 'Erst eine Bestätigung (Sweep/OB) hinzufügen — legt die Richtung fest'"
       :disabled="!range"
       :items="confluences"
@@ -268,7 +269,7 @@ const accentStyle = computed(() => {
          dagegen" (Philip). Gesperrt ohne Range wie Zusatzargumente/Targets. -->
     <CrudListSection
       title="Anti-Confluences"
-      icon="💀"
+      icon="anti-confluence"
       :add-title="range ? 'Anti-Confluence hinzufügen (Trade-Modus, dann Sweep/OB/Fib/Divergenz anklicken)' : 'Erst eine Bestätigung (Sweep/OB) hinzufügen — legt die Richtung fest'"
       :disabled="!range"
       :items="antiConfluences"
@@ -289,14 +290,14 @@ const accentStyle = computed(() => {
           :disabled="targets.length < 1"
           @click="emit('open-anti-confluence-picker')"
         >
-          🔎
+          <Icon name="search" />
         </IconButton>
       </template>
     </CrudListSection>
 
     <CrudListSection
       title="Targets"
-      icon="🎯"
+      icon="target"
       :add-title="range ? 'Target hinzufügen (Trade-Modus, dann Pivot/OB im Chart anklicken)' : 'Erst eine Bestätigung (OB) hinzufügen — legt die Richtung fest'"
       :disabled="!range"
       :items="targets"
@@ -316,7 +317,7 @@ const accentStyle = computed(() => {
           :disabled="goConfirmations.length < 2"
           @click="emit('open-target-picker')"
         >
-          🔎
+          <Icon name="search" />
         </IconButton>
       </template>
     </CrudListSection>
@@ -327,7 +328,7 @@ const accentStyle = computed(() => {
     <CrudListSection
       v-if="range"
       title="Invalidierung"
-      icon="🚫"
+      icon="invalidation"
       add-title="Invalidierung im Chart anklicken (Trade-Modus, dann Sweep/OB anklicken)"
       :items="invalidationItems"
       :item-key="() => 'invalidation'"

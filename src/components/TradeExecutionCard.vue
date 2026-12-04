@@ -1,5 +1,6 @@
 <script setup>
 import {computed,ref,watch} from 'vue';
+import Icon from './ui/Icon.vue';
 import {journalExecutionCardKey} from '../composables/useJournalEntryFinder.js';
 import {useTradePositionForm} from '../composables/useTradePositionForm.js';
 import {deleteTrade} from '../tradeIntake.js';
@@ -39,8 +40,8 @@ const price=value=>value==null?'–':fmtPrice(value,pricePrecisionForInstrument(
 const time=value=>value==null?'–':formatDatedTime(value);
 const summary=computed(()=>props.draft?'Neuer Entwurf · gespeichert wird erst mit „Position speichern“.':
  `Entry ${price(props.trade.entryPrice)} · ${time(props.trade.entryTime)} | Exit ${price(props.trade.exitPrice)} · ${time(props.trade.exitTime)} | SL ${price(props.trade.stopLoss)}`);
-const categories=[{key:'confirmation',title:'Bestätigungen (GO für diesen Entry)',icon:'✔'},
- {key:'confluence',title:'Zusatzargumente (Entry)',icon:'💡'},{key:'anti_confluence',title:'Anti-Confluences (Entry)',icon:'💀'}];
+const categories=[{key:'confirmation',title:'Bestätigungen (GO für diesen Entry)',icon:'confirmation'},
+ {key:'confluence',title:'Zusatzargumente (Entry)',icon:'confluence'},{key:'anti_confluence',title:'Anti-Confluences (Entry)',icon:'anti-confluence'}];
 const armKey=key=>key==='anti_confluence'?'antiConfluence':key;
 const evidence=category=>(props.trade.confirmations??[]).filter(item=>item.level==='position'&&item.category===category);
 const evidenceLabel=item=>formatEvidenceLabel(item,props.trade.instrument,Math.floor(Date.now()/1000));
@@ -101,7 +102,7 @@ defineExpose({applyPrefill,entryTarget,closeFinder});
     </form>
     <TradeJournalComments v-if="!draft" :position-id="trade.id" />
     <p v-if="!draft&&trade.brokerPrivate" class="execution-timezone">Private Brokerzuordnung · Original-Deals bleiben erhalten.</p>
-    <ActionButton v-if="!draft&&!trade.brokerPrivate" tone="danger" :disabled="!canDelete" :title="canDelete?undefined:'Zuerst neuen Entwurf speichern oder verwerfen.'" @click="remove">🗑 Diese Ausführung löschen</ActionButton>
+    <ActionButton v-if="!draft&&!trade.brokerPrivate" tone="danger" :disabled="!canDelete" :title="canDelete?undefined:'Zuerst neuen Entwurf speichern oder verwerfen.'" @click="remove"><Icon name="trash" /> Diese Ausführung löschen</ActionButton>
    </div>
   </details>
  </article>

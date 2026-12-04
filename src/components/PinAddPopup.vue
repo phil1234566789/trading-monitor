@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from "vue";
+import Icon from "./ui/Icon.vue";
 import { cssColor } from "../chartColors.js";
 import PinTypeChips from './PinTypeChips.vue';
 
@@ -50,7 +51,7 @@ const clampedY = Math.min(props.y, window.innerHeight - ESTIMATED_HEIGHT - 8);
 
 <template>
   <div class="pin-add-popup" :style="{ top: clampedY + 'px', left: clampedX + 'px' }" @keydown="onKeydown">
-    <div class="pin-add-popup-title">📌 Anpinnen{{ label ? ` — ${label}` : "" }}</div>
+    <div class="pin-add-popup-title"><Icon name="pin" /> Anpinnen{{ label ? ` — ${label}` : "" }}</div>
     <PinTypeChips v-model="pinType" />
     <textarea ref="textareaRef" v-model="note" class="pin-add-popup-textarea" placeholder="Notiz (optional)" rows="3" />
     <div v-if="error" class="pin-add-popup-error">{{ error }}</div>

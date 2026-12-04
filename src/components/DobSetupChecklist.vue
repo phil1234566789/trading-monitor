@@ -1,5 +1,6 @@
 <script setup>
 import { computed, toRef } from "vue";
+import Icon from "./ui/Icon.vue";
 import ChecklistStatusIcon from "./ChecklistStatusIcon.vue";
 import ChecklistOrderBlock from "./ChecklistOrderBlock.vue";
 import { usePreservedScroll } from "../composables/usePreservedScroll.js";
@@ -42,7 +43,7 @@ const json = computed(() => JSON.stringify({ trade: props.dobTrade, pair: pair.v
   <section class="dob-setup-checklist" aria-labelledby="dob-checklist-title" :aria-busy="status === 'loading'">
     <header class="checklist-header">
       <h2 id="dob-checklist-title">DOB Setup Checklist <span>{{ instrument }}</span></h2>
-      <button type="button" class="checklist-close" aria-label="DOB Setup Checklist schließen" @click="$emit('close')">×</button>
+      <button type="button" class="checklist-close" aria-label="DOB Setup Checklist schließen" @click="$emit('close')"><Icon name="close" /></button>
     </header>
     <p v-if="!dobTrade" class="checklist-notice">Kein DOB-Trade gewählt. Öffne einen Trade aus /dob-statistik oder dem DOB-Watcher.</p>
     <template v-else>

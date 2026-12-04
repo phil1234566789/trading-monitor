@@ -1,5 +1,6 @@
 <script setup>
 import IconButton from "./ui/IconButton.vue";
+import Icon from "./ui/Icon.vue";
 
 // Geteiltes CRUD-Listen-Muster (Chat 2026-08-26, TSC-Neuaufbau: "es gibt keinen Grund es nicht
 // 1:1 genauso zu machen wie in trade-edit-modal ... schau ob du Code reusen kannst") — vorher
@@ -44,7 +45,7 @@ const emit = defineEmits(["add", "remove", "hover"]);
         <!-- Optionaler Zweit-Button neben dem Add-Icon (Chat 2026-08-27: TSC-Targets brauchen einen
              eigenen "Vorschläge"-Button, siehe TradeSetupCockpit.vue) — leerer Slot überall sonst. -->
         <slot name="extra-action" />
-        <IconButton :armed="armed" :title="addTitle" :disabled="disabled" @click="emit('add')">{{ icon }}</IconButton>
+        <IconButton :armed="armed" :title="addTitle" :disabled="disabled" @click="emit('add')"><Icon :name="icon" /></IconButton>
       </div>
     </div>
     <div v-if="items.length === 0" class="cls-muted">{{ emptyText }}</div>
@@ -56,7 +57,7 @@ const emit = defineEmits(["add", "remove", "hover"]);
       @mouseleave="emit('hover', null)"
     >
       <span>{{ itemLabel(item) }}</span>
-      <button class="cls-remove-btn" title="entfernen" @click="emit('remove', item)">×</button>
+      <button class="cls-remove-btn" title="entfernen" @click="emit('remove', item)"><Icon name="close" /></button>
     </div>
   </section>
 </template>
@@ -119,7 +120,7 @@ const emit = defineEmits(["add", "remove", "hover"]);
   background: rgba(255, 255, 255, 0.05);
 }
 
-/* Kleiner "×" statt Text-Button (Chat 2026-07-31: "da reicht auch nur ein kleines x", title=
+/* Kleines X-Icon statt Text-Button (Chat 2026-07-31: "da reicht auch nur ein kleines x", title=
    nativer Hover-Tooltip statt sichtbarem "entfernen"-Text). */
 .cls-remove-btn {
   background: transparent;
