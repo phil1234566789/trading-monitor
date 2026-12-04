@@ -1,6 +1,6 @@
 -- TS2 (Trade Setup 2.0) wird nicht mehr verfolgt; Philip hat Code, Pins, Cron und Tabellen am 29.11.2026 zum Löschen freigegeben.
 -- Unumkehrbar. Bleibt bewusst: trade_setup_source_snapshots (FK von dealing_ranges), Vault-Secret setup2_watch_token
--- (dob-watcher, mt5-health), pushover_test_limits (eigene Entscheidung offen).
+-- (dob-watcher, mt5-health).
 
 delete from public.pin_context where kind in ('simulation_dr', 'simulation_checkpoint', 'simulation_entry');
 
@@ -31,7 +31,8 @@ drop table if exists
   public.setup2_notification_outbox, public.setup2_operational_incidents,
   public.trade_setup_simulation_appends, public.trade_setup_simulation_continuations,
   public.trade_setup_simulation_entries, public.trade_setup_simulation_runs, public.trade_setup_simulation_setups,
-  public.simulation_statistics_ranges, public.simulation_statistics_sources
+  public.simulation_statistics_ranges, public.simulation_statistics_sources,
+  public.pushover_test_limits
   cascade;
 
 drop function if exists
