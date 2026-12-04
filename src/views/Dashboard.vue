@@ -286,7 +286,7 @@ const showRangesMetadata = useLocalStorageRef("showRangesMetadata", false);
 const showM5Structure = useLocalStorageRef("showM5Structure", false);
 const showM1Structure = useLocalStorageRef("showM1Structure", false);
 // Blendet nur die 1h-Struktur aus (Linien + Debug-Punkte), damit die M5-Ebene allein prüfbar ist —
-// "Structure" bleibt der Hauptschalter, PriceChart bekommt das UND beider als showRanges.
+// "Structure" ist Hauptschalter für alle Ebenen im Untermenü (1h, M5, M1, M5-Ebenen): PriceChart bekommt je das UND.
 const showH1Structure = useLocalStorageRef("showH1Structure", true);
 const m5StructurePeriod = useLocalStorageRef("m5StructurePeriod", 5);
 const m5Structure2Period = useLocalStorageRef("m5Structure2Period", 2);
@@ -2468,7 +2468,7 @@ watch(selectedTradingAccountId, () => {
     :trade-setup-history-count="tradeSetupHistoryCount"
     :show-trade-setups-long="showTradeSetupsLong"
     :show-trade-setups-short="showTradeSetupsShort"
-    :show-ls-reaction-levels="showLsReactionLevels"
+    :show-ls-reaction-levels="showRanges && showLsReactionLevels"
     :show-r-scale="showRScale"
     :show-pip-scale="showPipScale"
     :journal-liquidity-categories="journalLiquidityCategories"
@@ -2482,8 +2482,8 @@ watch(selectedTradingAccountId, () => {
     :ranges-fixed-start-time="rangesFixedStartTime"
     :show-ranges="showRanges && showH1Structure"
     :show-ranges-metadata="showRangesMetadata"
-    :show-m5-structure="showM5Structure"
-    :show-m1-structure="showM1Structure"
+    :show-m5-structure="showRanges && showM5Structure"
+    :show-m1-structure="showRanges && showM1Structure"
     :m1-structure-from="m1StructureFrom"
     :m1-structure-to="m1StructureTo"
     :m5-structure-period="m5StructurePeriod"
