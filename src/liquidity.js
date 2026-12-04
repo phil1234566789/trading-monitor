@@ -441,7 +441,8 @@ export function renderLiquidityLevels(
   levels,
   existingPrimitives,
   candles,
-  { debugPrices, formatPrice, nowSec, pinKeys, hoveredKey, invalidationKeys, journalCategories } = {},
+  // style: optionale Zusatz-Optionen je Linie (Soll-Level der Lib-Dokumentation: gestrichelt).
+  { debugPrices, formatPrice, nowSec, pinKeys, hoveredKey, invalidationKeys, journalCategories, style } = {},
 ) {
   for (const p of existingPrimitives) series.detachPrimitive(p);
   existingPrimitives.length = 0;
@@ -453,7 +454,7 @@ export function renderLiquidityLevels(
     const isInvalidation = invalidationKeys?.has(key) ?? false;
     const primitive = new LiquidityLinePrimitive(
       lvl,
-      levelOptions(lvl, { debugPrices, formatPrice, nowSec, inPinContext, isSelectedPin, isInvalidation, journalCategories: journalCategories?.get(key) }),
+      { ...levelOptions(lvl, { debugPrices, formatPrice, nowSec, inPinContext, isSelectedPin, isInvalidation, journalCategories: journalCategories?.get(key) }), ...style },
       candles,
     );
     series.attachPrimitive(primitive);

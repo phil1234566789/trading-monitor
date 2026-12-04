@@ -10,7 +10,9 @@ const XAU = [
 ].map(([open, high, low, close], i) => ({ time: T0 + i * 300, open, high, low, close }));
 const at = (hhmm) => XAU[(Number(hhmm.slice(0, 2)) - 15) * 12 + Number(hhmm.slice(3)) / 5];
 const source = { asset: 'XAUUSD', tf: 'M5' };
-const mark = (hhmm, text) => ({ time: at(hhmm).time, text });
+// Overlays leiten sich nur aus dem Ergebnis ab: die Seite zeichnet damit Soll (expected) und Ist (Lib) übereinander.
+const marks = (times, label) => (results) => ({ markers: times.map((t, i) => ({ time: at(t).time, text: label(results[i]) })) });
+const hammerText = (r) => (r ? `Hammer ${r}` : 'kein Hammer');
 
 // Gold-Beispiele aus fxcm_candles mit echter Zeit; Varianten davon sind synthetisch (nur eine Regel verletzt).
 const triple = (startIso, rows) => rows.map(([open, high, low, close], i) => ({ time: Date.parse(startIso) / 1000 + i * 300, open, high, low, close }));
@@ -18,7 +20,9 @@ const STAR_XAU_1711 = triple('2026-11-17T08:30:00Z', [[3868.6, 3868.72, 3865.89,
 const NO_STAR_XAU_2411 = triple('2026-11-24T10:55:00Z', [[3623.07, 3629.51, 3621.98, 3629.47], [3629.47, 3629.98, 3626.57, 3628.48], [3628.48, 3628.76, 3623.52, 3624.05]]);
 const SYNTH = '2026-01-05T10:00:00Z';
 const star = (candles) => candleStar(candles[0], candles[1], candles[2]);
-const starMark = (r, candles) => ({ markers: r ? [{ time: candles[0].time, text: r === 'bull' ? 'Morning Star' : 'Evening Star' }] : [] });
+const starText = (r) => ({ bull: 'Morning Star', bear: 'Evening Star' })[r] ?? 'kein Star';
+const starMark = (r, candles) => ({ markers: [{ time: candles[0].time, text: starText(r) }] });
+const starAt = (hhmm) => (r) => ({ markers: [{ time: at(hhmm).time, text: starText(r) }] });
 const flip = (c) => ({ ...c, open: -c.open, close: -c.close, high: -c.low, low: -c.high });
 const RED = [3629.4, 3630, 3622.5, 3623], GREEN = [3623, 3628.5, 3622.8, 3628];
 
@@ -41,30 +45,30 @@ export default {
       fn: 'candleHammer', name: 'Bullischer Hammer 15:15, 15:30, 15:35', source, candles: XAU,
       description: '15:15 zählt trotz roter Kerze, entscheidend ist der lange untere Docht.',
       run: () => ['15:15', '15:30', '15:35'].map((t) => candleHammer(at(t))), expected: ['bull', 'bull', 'bull'],
-      overlay: () => ({ markers: ['15:15', '15:30', '15:35'].map((t) => mark(t, 'Hammer bull')) }),
+      overlay: marks(['15:15', '15:30', '15:35'], hammerText),
     },
     {
       fn: 'candleHammer', name: 'Bärischer Hammer 15:05', source, candles: XAU,
       description: 'Grüne Kerze mit langem oberem Docht.',
       run: () => candleHammer(at('15:05')), expected: 'bear',
-      overlay: () => ({ markers: [mark('15:05', 'Hammer bear')] }),
+      overlay: (r) => marks(['15:05'], hammerText)([r]),
     },
     {
       fn: 'candleHammer', name: 'Kein Hammer', source, candles: XAU,
       description: '15:00, 15:10, 15:20, 15:25 haben volle Körper; 15:40 hat einen zu kurzen Docht und einen zu langen Gegendocht.',
       run: () => ['15:00', '15:10', '15:20', '15:25', '15:40'].map((t) => candleHammer(at(t))), expected: [null, null, null, null, null],
-      overlay: () => ({ markers: ['15:00', '15:10', '15:20', '15:25', '15:40'].map((t) => mark(t, 'kein Hammer')) }),
+      overlay: marks(['15:00', '15:10', '15:20', '15:25', '15:40'], hammerText),
     },
     {
       fn: 'candleDirection', name: 'Farbe 15:15 und 15:05', source, candles: XAU,
       description: 'Die Hammer-Seite folgt nicht der Farbe: 15:15 ist rot (bullischer Hammer), 15:05 grün (bärischer Hammer).',
       run: () => [candleDirection(at('15:15')), candleDirection(at('15:05'))], expected: ['bear', 'bull'],
-      overlay: () => ({ markers: [mark('15:15', 'rot'), mark('15:05', 'grün')] }),
+      overlay: marks(['15:15', '15:05'], (r) => ({ bull: 'grün', bear: 'rot' })[r] ?? 'Doji'),
     },
     {
       fn: 'candleStar', name: 'Morning Star 15:10–15:20', source, candles: XAU,
       run: () => candleStar(at('15:10'), at('15:15'), at('15:20')), expected: 'bull',
-      overlay: () => ({ markers: [mark('15:10', 'Morning Star')] }),
+      overlay: starAt('15:10'),
     },
     {
       fn: 'candleStar', name: 'Evening Star (15:10–15:20 gespiegelt)', candles: ['15:10', '15:15', '15:20'].map((t) => flip(at(t))),
@@ -74,12 +78,12 @@ export default {
     {
       fn: 'candleStar', name: 'Kein Star: Mitte zu groß (15:05–15:15)', source, candles: XAU,
       run: () => candleStar(at('15:05'), at('15:10'), at('15:15')), expected: null,
-      overlay: () => ({ markers: [mark('15:05', 'kein Star')] }),
+      overlay: starAt('15:05'),
     },
     {
       fn: 'candleStar', name: 'Kein Star: dritte schließt nicht über der Mitte (15:15–15:25)', source, candles: XAU,
       run: () => candleStar(at('15:15'), at('15:20'), at('15:25')), expected: null,
-      overlay: () => ({ markers: [mark('15:15', 'kein Star')] }),
+      overlay: starAt('15:15'),
     },
     {
       fn: 'candleStar', name: 'Morning Star 17.11. 09:30–09:40', source, candles: STAR_XAU_1711,
@@ -119,8 +123,9 @@ export default {
     {
       fn: 'candlePatternsIn', name: 'Fenster vor dem Entry 15:38', source, candles: XAU.slice(2, 7),
       description: 'Letzte 5 geschlossene M5 bis 15:30: Morning Star und Hammer gegen den Short.',
-      run: (candles) => candlePatternsIn(candles).map((p) => `${p.type}:${p.side}`), expected: ['hammer:bull', 'star:bull', 'hammer:bull'],
-      overlay: (_, candles) => ({ markers: candlePatternsIn(candles).map((p) => ({ time: p.time, text: `${p.type} ${p.side}` })) }),
+      run: candlePatternsIn,
+      expected: [{ type: 'hammer', side: 'bull', time: at('15:15').time }, { type: 'star', side: 'bull', time: at('15:10').time }, { type: 'hammer', side: 'bull', time: at('15:30').time }],
+      overlay: (r) => ({ markers: r.map((p) => ({ time: p.time, text: `${p.type} ${p.side}` })) }),
     },
   ],
 };

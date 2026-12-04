@@ -13,8 +13,11 @@ function bullFvg(gapPips) {
     { time: T0 + 2700, open: low + 0.0003, high: low + 0.0008, low, close: low + 0.0006 },
   ];
 }
-const brief = (zones) => zones.map(({ dir, startTime, bottom, top, touched, invalidated }) => ({ dir, startTime, bottom, top, touched, invalidated }));
-const zonesOf = (tf) => (_, candles) => ({ zones: detectOrderBlocks(candles, tf).map((z) => ({ ...z, timeframe: tf.toUpperCase() })) });
+const FVG_11_ZONES = [{ dir: 1, startTime: T0 + 1800, endTime: T0 + 2700, bottom: 1.2999, top: 1.3, touched: false, invalidated: false }];
+const brief = (zones) => zones.map(({ dir, startTime, endTime, bottom, top, touched, invalidated }) => ({ dir, startTime, endTime, bottom, top, touched, invalidated }));
+// Overlays aus dem Ergebnis, damit die Seite Soll und Ist zeichnen kann.
+const zonesOf = (tf) => (zones) => ({ zones: zones.map((z) => ({ ...z, timeframe: tf.toUpperCase() })) });
+const candleMarks = (yes, no) => (r, c) => ({ markers: c.map((x, i) => ({ time: x.time, text: r[i] ? yes : no })) });
 
 const REAL = GBPUSD_M5_2026_09_09.slice(36); // ab 08:00 Berlin
 const berlin = (hhmm) => Date.parse(`2026-09-09T${hhmm}:00+02:00`) / 1000;
@@ -36,23 +39,23 @@ export default {
   cases: [
     {
       fn: 'detectOrderBlocks', name: 'M15: 0,9 Pip FVG ist zu klein', candles: bullFvg(0.9),
-      description: 'Synthetisch: 15M-Mindestlücke 1 Pip.', run: (c) => detectOrderBlocks(c, '15M').length, expected: 0, overlay: zonesOf('15M'),
+      description: 'Synthetisch: 15M-Mindestlücke 1 Pip.', run: (c) => brief(detectOrderBlocks(c, '15M')), expected: [], overlay: zonesOf('15M'),
     },
     {
       fn: 'detectOrderBlocks', name: 'M15: 1,1 Pip FVG bildet einen OB', candles: bullFvg(1.1),
-      description: 'Synthetisch: gleiche Kerzen, Lücke knapp über 1 Pip.', run: (c) => detectOrderBlocks(c, '15M').length, expected: 1, overlay: zonesOf('15M'),
+      description: 'Synthetisch: gleiche Kerzen, Lücke knapp über 1 Pip.', run: (c) => brief(detectOrderBlocks(c, '15M')), expected: FVG_11_ZONES, overlay: zonesOf('15M'),
     },
     {
       fn: 'detectOrderBlocks', name: 'GBPUSD-Vormittag 09.09.', source: { asset: 'GBPUSD', tf: 'M5' }, candles: REAL,
       description: 'Sechs M5-OBs zwischen 08:00 und 10:55; die zwei Long-OBs werden später invalidiert, der Short-OB 09:20 nur angelaufen.',
       run: (c) => brief(detectOrderBlocks(c, '5m')),
       expected: [
-        { dir: 1, startTime: berlin('08:15'), bottom: 1.3552199999999999, top: 1.3557, touched: true, invalidated: true },
-        { dir: 1, startTime: berlin('09:10'), bottom: 1.35581, top: 1.3561699999999999, touched: true, invalidated: true },
-        { dir: -1, startTime: berlin('09:20'), bottom: 1.35641, top: 1.35675, touched: true, invalidated: false },
-        { dir: -1, startTime: berlin('09:50'), bottom: 1.3560699999999999, top: 1.35648, touched: false, invalidated: false },
-        { dir: -1, startTime: berlin('10:00'), bottom: 1.35562, top: 1.35619, touched: false, invalidated: false },
-        { dir: -1, startTime: berlin('10:05'), bottom: 1.3551499999999999, top: 1.35594, touched: false, invalidated: false },
+        { dir: 1, startTime: berlin('08:15'), endTime: berlin('10:00'), bottom: 1.3552199999999999, top: 1.3557, touched: true, invalidated: true },
+        { dir: 1, startTime: berlin('09:10'), endTime: berlin('09:30'), bottom: 1.35581, top: 1.3561699999999999, touched: true, invalidated: true },
+        { dir: -1, startTime: berlin('09:20'), endTime: berlin('09:45'), bottom: 1.35641, top: 1.35675, touched: true, invalidated: false },
+        { dir: -1, startTime: berlin('09:50'), endTime: berlin('10:55'), bottom: 1.3560699999999999, top: 1.35648, touched: false, invalidated: false },
+        { dir: -1, startTime: berlin('10:00'), endTime: berlin('10:55'), bottom: 1.35562, top: 1.35619, touched: false, invalidated: false },
+        { dir: -1, startTime: berlin('10:05'), endTime: berlin('10:55'), bottom: 1.3551499999999999, top: 1.35594, touched: false, invalidated: false },
       ],
       overlay: zonesOf('5m'),
     },
@@ -60,13 +63,13 @@ export default {
       fn: 'candleTouchesOrderBlock', name: 'Berührung je Kerze', candles: TOUCH,
       description: 'Synthetisch, Long-Zone 1,30000–1,30100: Kerze 2 bleibt mit Tief 1,30110 über der Zone, die anderen berühren sie.',
       run: (c) => c.map((x) => candleTouchesOrderBlock(x, ZONE)), expected: [true, false, true, true],
-      overlay: () => ({ zones: [{ ...ZONE, endTime: T0 + 900 }] }),
+      overlay: (r, c) => ({ zones: [{ ...ZONE, endTime: T0 + 900 }], ...candleMarks('berührt', 'frei')(r, c) }),
     },
     {
       fn: 'candleInvalidatesOrderBlock', name: 'Unterkante zählt nicht, darunter schon', candles: TOUCH,
       description: 'Synthetisch, Long-Zone 1,30000–1,30100: Kerze 3 berührt die Unterkante exakt (gültig), Kerze 4 und Kerze 1 fallen darunter.',
       run: (c) => c.map((x) => candleInvalidatesOrderBlock(x, ZONE)), expected: [true, false, false, true],
-      overlay: () => ({ zones: [{ ...ZONE, endTime: T0 + 900 }] }),
+      overlay: (r, c) => ({ zones: [{ ...ZONE, endTime: T0 + 900 }], ...candleMarks('ungültig', 'gültig')(r, c) }),
     },
   ],
 };

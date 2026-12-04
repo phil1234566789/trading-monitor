@@ -7,6 +7,7 @@ import * as lib from '../chartTechnik/index.ts';
 import { LIB_CASES, LIB_DOCS, TRADING_DOC_BASE, runCase } from '../libDocsCases.js';
 import { fmtDate } from '../format.js';
 import { formatBerlinTime } from '../berlinTime.js';
+import { caseDiff } from '../libCaseDiff.js';
 import ToggleButton from '../components/ui/ToggleButton.vue';
 import LibCaseChart from '../components/LibCaseChart.vue';
 
@@ -15,7 +16,9 @@ const evaluated = LIB_CASES.map((c) => {
   let result, error = null;
   try { result = runCase(c); } catch (e) { error = e.message; }
   const passed = !error && JSON.stringify(result) === JSON.stringify(c.expected);
-  return { ...c, result, error, passed, overlay: !error && c.overlay && c.candles ? c.overlay(result, c.candles) : {} };
+  const draw = (value) => (c.overlay && c.candles ? c.overlay(value, c.candles) : {});
+  // Roter Fall: Soll (expected) gestrichelt über Ist (Lib) zeichnen; grün nur das Ergebnis wie gehabt.
+  return { ...c, result, error, passed, overlay: error ? {} : draw(result), expectedOverlay: passed ? null : draw(c.expected) };
 });
 // Mit Fällen zuerst, darunter die übrigen öffentlichen Funktionen (Allowlist in test/chartTechnikCases.test.js).
 const functions = Object.keys(lib).filter((name) => typeof lib[name] === 'function').map((name) => {
@@ -53,9 +56,12 @@ function sourceText({ source, candles }) {
         <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}</h3>
         <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
         <p v-if="c.description">{{ c.description }}</p>
-        <LibCaseChart v-if="c.candles" :candles="c.candles" :overlay="c.overlay" :symbol="symbolOf(c)" :scale="c.chart" />
+        <LibCaseChart v-if="c.candles" :candles="c.candles" :overlay="c.overlay" :expected-overlay="c.expectedOverlay" :symbol="symbolOf(c)" :scale="c.chart" />
         <p class="result"><span class="muted">erwartet</span> <code>{{ json(c.expected) }}</code></p>
-        <p v-if="!c.passed" class="result bad"><span>Lib liefert</span> <code>{{ c.error ?? json(c.result) }}</code></p>
+        <template v-if="!c.passed">
+          <p class="result bad"><span>Lib liefert</span> <code>{{ c.error ?? json(c.result) }}</code></p>
+          <ul v-if="!c.error" class="result bad diff"><li v-for="line in caseDiff(c.expected, c.result, json)" :key="line">{{ line }}</li></ul>
+        </template>
       </section>
     </main>
   </div>
@@ -71,6 +77,7 @@ function sourceText({ source, candles }) {
 h3 { font-size: 14px; margin: 0 0 4px; }
 .meta, .muted { color: #787b86; font-size: 12px; }
 .result { font-size: 12px; word-break: break-all; }
+.diff { margin: 2px 0; padding-left: 18px; }
 .ok { color: #26a69a; }
 .bad { color: #ef5350; }
 a { color: #2962ff; }
