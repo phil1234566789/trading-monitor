@@ -14,12 +14,14 @@ export const zoneHinten = z => (z.dir > 0 ? z.bottom : z.top);
 export const fibVon = (range, preis) => (range.ende.preis - preis) / (range.ende.preis - range.start.preis);
 
 // zonen: ungetouchte 4H-OBs; poi: POI-Zone (undefined = nächste Gegen-Zone); lqLevel: ungetroffene gültige Pivots gegen den Trend.
-export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, poi, protectedErreicht = false, korrekturTief = null }) {
+// keinTarget(pivot): Pivot fällt als Target weg, das nächste dahinter zählt (M5: Spread Hour, h4Analyse.js).
+export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, poi, protectedErreicht = false, korrekturTief = null, keinTarget = () => false }) {
   const d = trend === 'up' ? 1 : -1;
   const vorne = zoneVorne;
   const naechste = dir => zonen.filter(z => z.dir === dir && (vorne(z) - kurs) * dir < 0)
     .reduce((a, z) => (!a || (vorne(z) - vorne(a)) * dir > 0 ? z : a), null);
-  const extrem = range?.ende;
+  const extrem = range?.ende && !keinTarget(range.ende) ? range.ende : null;
+  const kt = korrekturTief && !keinTarget(korrekturTief) ? korrekturTief : null;
 
   const gegen = poi === undefined ? naechste(-d) : poi, eigene = naechste(d);
   const mit = d > 0 ? 'long' : 'short', wider = d > 0 ? 'short' : 'long';
@@ -27,11 +29,11 @@ export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, 
   if (gegen) out.push({ art: 'target', seite: mit, preis: zoneHinten(gegen) }, { art: 'poi', seite: wider, preis: vorne(gegen) });
   else if (extrem && (extrem.preis - kurs) * d > 0) out.push({ art: 'target', seite: mit, preis: extrem.preis });
 
-  const lq = extrem ? lqLevel.filter(p => fibVon(range, p.preis) >= LQ_TARGET_MIN_FIB) : [];
+  const lq = range?.ende ? lqLevel.filter(p => fibVon(range, p.preis) >= LQ_TARGET_MIN_FIB) : [];
   const jenseits = p => Number.isFinite(p) && (kurs - p) * d > 0;
-  const ersatz = protectedErreicht && !jenseits(korrekturTief?.preis);
-  const kandidaten = (!protectedErreicht ? [eigene && vorne(eigene), protectedLevel?.preis, ...lq.map(p => p.preis)]
-    : ersatz ? [eigene && vorne(eigene)] : [korrekturTief.preis]).filter(jenseits);
+  const ersatz = protectedErreicht && !jenseits(kt?.preis);
+  const kandidaten = (!protectedErreicht ? [eigene && vorne(eigene), protectedLevel && !keinTarget(protectedLevel) ? protectedLevel.preis : null, ...lq.map(p => p.preis)]
+    : ersatz ? [eigene && vorne(eigene)] : [kt.preis]).filter(jenseits);
   if (kandidaten.length) out.push({ art: 'target', seite: wider, preis: kandidaten.reduce((a, p) => (Math.abs(p - kurs) < Math.abs(a - kurs) ? p : a)), ...(ersatz ? { ersatz } : {}) });
   return out;
 }

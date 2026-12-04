@@ -11,9 +11,9 @@ import { zoneZu } from './zoneEdge.js';
 export const DEFAULT_CHAIN = ['4H', '1H', 'M5'];
 // Fraktal-Periode je Ebene (Regler für die Messung).
 export const DEFAULT_PERIODEN = { '4H': 2, '1H': 2, M15: 2, M5: 2 };
-// Ohne Konsolidierung auf 4H/1H: Sie steht meist erst fest, wenn sie vorbei ist; gleiche Pivots zählen dort
-// als normale LH/LL bzw. HH/HL. M5 behält sie (Konsolidierungsschutz, marktstruktur.md), bis Philip entscheidet.
-export const OHNE_KONSOLIDIERUNG = ['4H', '1H'];
+// Ohne Konsolidierung auf allen Ebenen: Sie steht meist erst fest, wenn sie vorbei ist; gleiche Pivots zählen
+// als normale LH/LL bzw. HH/HL. M5 seit Philips Entscheid (Brain-Task m5-analyse…) auch.
+export const OHNE_KONSOLIDIERUNG = ['4H', '1H', 'M5'];
 // HTF liest den langfristigen Trend nur aus eigener Struktur, LTF spekuliert früh auf die Wende (Philip, 01.12.):
 // 4H schützt den Ursprung des Bruchschenkels statt des letzten Gegen-Pivots, und ein Kind-Trend macht dort keine
 // Korrektur (XAU 4H 04.–07.05.: 1H aufwärts, 4H bleibt Abwärts bis Range-Low oder Bruch des LH 17.04.).
@@ -30,9 +30,9 @@ const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
 // Geometrie und Star-/Session-Kante wie beim Chart-OB; die Kante trägt ihren Gültigkeitsbeginn (kante.knownAt), jeder Verbraucher
 // liest sie über zoneZu zum eigenen Zeitpunkt. Die Session-Kante braucht markierte Kerzen (htfObCandles), die Star-Kante nicht.
-function detectZones(bars, instrument) {
+function detectZones(bars, instrument, tfs = ZONE_TFS) {
   const out = [];
-  for (const [tf, label] of ZONE_TFS) {
+  for (const [tf, label] of tfs) {
     const candles = bars[BAR_KEY[tf]];
     if (!candles?.length) continue;
     const idx = new Map(candles.map((c, i) => [c.time, i]));
@@ -46,6 +46,9 @@ function detectZones(bars, instrument) {
   }
   return out;
 }
+
+// M5-OBs nur für die M5 Analyse (h4Analyse.js), einmal je Kette: in chain.zones änderten sie die Drehungen aller Ebenen.
+export const m5Zonen = chain => (chain._m5Zonen ??= detectZones({ '5m': chain.levels.M5?.candles ?? [] }, chain.instrument, [['M5', '5m']]));
 
 // Drehung am POI (dob-setup.md, Korrektur bestätigt): CHoCH der Ebene, dessen altes Extrem an einem
 // POI reagiert hat. POI = Gegen-OB-Zone oder ein bis dahin unberührtes Pivot der Ebene darüber (LS).

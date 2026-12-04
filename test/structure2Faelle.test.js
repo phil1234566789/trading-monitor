@@ -159,11 +159,12 @@ describe('§6.4 XAU Short 22.10.2026, Entries 05:03 und 10:52: Trend', () => {
 
   // Koordinator 30.11.: M5 ↑ gilt nur, wenn 04:30 kein CHoCH gegen ein M5-↓ ist. M5 läuft seit dem
   // CHoCH 21.10. 12:40 / BOS 12:45 aufwärts (Korrektur des H1-↓ in den POI); 04:30 schließt aus einer
-  // Konsolidierung darin heraus (4.121,57 über dem LS 4.118,36). Die Klasse bleibt Trend (H1 ↓).
-  it('M5 05:03 aufwärts aus laufendem Schenkel, kein CHoCH um 04:30', () => {
+  // Konsolidierung darin heraus (4.121,57 über dem LS 4.118,36). Die Klasse bleibt Trend (H1 ↓). Ohne Konsolidierung auf M5 (Philip,
+  // Brain-Task m5-analyse…) zählen die gleichen Pivots als normale Struktur: M5 ist um 05:03 Korrektur im Aufwärtstrend.
+  it('M5 05:03 aufwärts (Korrektur) aus laufendem Schenkel, kein CHoCH um 04:30', () => {
     const asOf = B('2026-10-22T05:03+02:00');
     const ctx = structureContext(ch, { asOf, tradeRichtung: 'short' });
-    expect(ctx.ebenen.find(e => e.tf === 'M5')).toMatchObject({ phase: 'up', richtung: 'up' });
+    expect(ctx.ebenen.find(e => e.tf === 'M5')).toMatchObject({ phase: 'korrektur', richtung: 'up' });
     const chochs = ch.levels.M5.events.filter(e => e.typ === 'choch' && e.zeit >= B('2026-10-21T21:00+02:00') && e.knownAt <= asOf);
     expect(chochs).toEqual([]);
     expect(ctx.klasse).toBe('trend');

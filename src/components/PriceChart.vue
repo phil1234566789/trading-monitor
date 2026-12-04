@@ -300,7 +300,7 @@ const props = defineProps({
   showRsi: { type: Boolean, default: false },
   // Struktur 2.0 Phasen-Pane (4H/1H/M5), siehe usePriceChartStructure2.js.
   showStructure2: { type: Boolean, default: false },
-  // H4/H1 Analyse auf derselben Struktur-2.0-Kette: { '4H'|'1H': { on, pivots, zigzag, sicht } }, siehe usePriceChartStructure2.js.
+  // H4/H1/M5 Analyse auf derselben Struktur-2.0-Kette: { '4H'|'1H'|'M5': { on, pivots, zigzag, sicht } }, siehe usePriceChartStructure2.js.
   strukturAnalysen: { type: Object, default: () => ({}) },
   // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — nur wirksam,
   // wenn showRsi auch an ist (siehe refreshRsiDivergenceInternal), da ohne RSI-Pane kein RSI-Bein
@@ -1873,7 +1873,7 @@ function refreshStructure2Internal() {
     show: props.showStructure2, analysen: props.strukturAnalysen, symbol: props.symbol, candles: clipReplay(allCandles),
     barSeconds: barSecondsFor(props.currentBar), asOf,
   });
-  refreshPinnedChartObjects(); // neue Primitives der H4/H1 Analyse
+  refreshPinnedChartObjects(); // neue Primitives der H4/H1/M5 Analyse
   updateLowerPanesPx();
 }
 

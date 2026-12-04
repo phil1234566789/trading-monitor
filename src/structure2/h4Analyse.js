@@ -1,9 +1,9 @@
-// „H4/H1 Analyse“: auf einer Ebene von Struktur 2.0 (4H oder 1H) as-of alle gültigen LS, der Retest eines OB der Ebene in Trendrichtung,
+// „H4/H1/M5 Analyse“: auf einer Ebene von Struktur 2.0 (4H, 1H oder M5) as-of alle gültigen LS, der Retest eines OB der Ebene in Trendrichtung,
 // der Sweep eines Pivots beim Retest, der folgende Retest auf dem Kind-TF und die nächsten Targets/POIs (h4Targets.js). Kommentare unten
-// sprechen von 4H/1H; für die H1 Analyse gilt dasselbe eine Ebene tiefer (1H/M15).
+// sprechen von 4H/1H; für die H1 Analyse gilt dasselbe eine Ebene tiefer (1H/M15), für M5 ohne Kind-Retest.
 // OBs = Zonen der Kette (detectZones), mit Chart-Kante (zoneEdge.js), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../chartTechnik/index.ts';
-import { phaseAt } from './chain.js';
+import { phaseAt, m5Zonen } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
 import { BAR_SEC, firstAfter, schlussZurueck } from './pivots.js';
@@ -16,12 +16,17 @@ import { pivotBeforeRangeOrigin } from '../liquiditySourceOwnership.js';
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
 
 // Kind-TF des Retests je Ebene. 1H → M15: die Kette hat 4H/1H/M15-Zonen, M5-Zonen rechnet sie nicht; Philip hat 15m oder M5 noch nicht
-// entschieden (Brain-Task h1-analyse…), M15 ist die Zonen-Ebene direkt darunter wie 1H unter 4H.
+// entschieden (Brain-Task h1-analyse…), M15 ist die Zonen-Ebene direkt darunter wie 1H unter 4H. M5 hat keine Zonen-Ebene darunter.
 export const KIND_TF = { '4H': '1H', '1H': 'M15' };
+// M5-Pivot an einer Spread-Hour-Kerze (ignored, markIgnoredCandles): nie LS, nie Target (trading marktsessions-kontext.md#spread-hour-2300-0000-uhr,
+// target-findung.md#spread-hour-pivots-als-target, Philip). 4H/1H sind HTF, dort zählt die Spread Hour nicht. Die Kerze bleibt in Struktur und Pivots.
+const spreadHour = (L, p) => L.tf === 'M5' && L.candles[firstAfter(L.candles, p.zeit) - 1]?.ignored === true;
+const zonenDer = (chain, tf) => (tf === 'M5' ? m5Zonen(chain) : chain.zones).filter(z => z.tf === tf);
 // Rückblick der Analyse je Ebene; 4H ohne (rechnet ab STRUKTUR_START). 1H über das ganze geladene Jahr kostete 10–50 s je Stand und zeichnete
 // über hundert Ranges; die Ebene wird ab dem Fensteranfang gelesen, als begänne ihre Struktur dort.
 // ponytail: festes Fenster, ältere 1H-LS/-Ranges fehlen; Index nach Zeit in trendRanges/targetKontext, falls 1H mehr Rückblick braucht.
-export const FENSTER_SEC = { '1H': 30 * 86400 };
+// M5: 5 Tage (effektiv 5–10, weil ein laufender Trend ganz drin bleibt) rechneten je Stand max. 160 ms (GBP/XAU, 14.000 M5), 10 Tage bis 700 ms.
+export const FENSTER_SEC = { '1H': 30 * 86400, M5: 5 * 86400 };
 function imFenster(L, tf, asOf) {
   if (!FENSTER_SEC[tf]) return L;
   // Ab dem Segment, das am Fensteranfang lief, samt dessen Trendstart: ein länger laufender Trend bleibt ganz drin.
@@ -130,7 +135,7 @@ function imFrueherenSchenkel(L, p, schluss, sweepZeit) {
 function alleLs(L, candles, asOf) {
   const out = [];
   for (const p of L.pivots) {
-    if (p.knownAt > asOf) continue;
+    if (p.knownAt > asOf || spreadHour(L, p)) continue;
     let i = firstAfter(candles, p.zeit);
     while (i < candles.length && !(p.typ === 'high' ? candles[i].high > p.preis : candles[i].low < p.preis)) i++;
     const k = candles[i], schluss = k && k.time + L.sec;
@@ -161,8 +166,8 @@ function targetKontext(L, candles, t, sweepZeit = t) {
   const erreicht = protectedLevel && c.find(k => k.time > protectedLevel.zeit && (d > 0 ? k.low <= protectedLevel.preis : k.high >= protectedLevel.preis));
   const korrekturTief = !erreicht ? null : L.pivots.filter(p => p.typ === gegen && p.knownAt <= t && p.zeit >= erreicht.time && ungetroffen(p, c))
     .reduce((a, p) => (!a || (p.preis - a.preis) * d < 0 ? p : a), null);
-  return { range, sweepRange: letzteRange(sweepZeit), protectedLevel, protectedErreicht: !!erreicht, korrekturTief,
-    lqLevel: piv.filter(p => p.typ === gegen && ungetroffen(p, c) && lsImSchenkel(trendRanges(L, t, t).at(-1), piv, p, trend, t)) };
+  return { range, sweepRange: letzteRange(sweepZeit), protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
+    lqLevel: piv.filter(p => p.typ === gegen && !spreadHour(L, p) && ungetroffen(p, c) && lsImSchenkel(trendRanges(L, t, t).at(-1), piv, p, trend, t)) };
 }
 
 // Wahrscheinlich ist die Seite der letzten Kraft (h4Poi.js); der Ersatz nach erreichtem Protected bleibt unwahrscheinlich.
@@ -185,7 +190,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   // ab der Kerze nach dem Sweep bis vor den ersten Gegen-OB (Umkehr, liquidität.md), ohne ihn bis asOf. Die LS-Reaktion des DOB
   // (evaluateLiquiditySweepReaction, Sweep-Extrem/Umkehr-OB) passt auf 4H nicht: ohne Umkehr-OB bleibt sie offen (GBP 24.07.: Low 08.07.
   // angelaufen, 05.11.: High 16.09. gehalten, beide ohne Umkehr-OB), und Regel A verwirft 04.11. am bullischen OB 04.11. 23:00.
-  const obs4H = chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
+  const obs4H = zonenDer(chain, tf).filter(z => z.knownAt <= asOf);
   const gehalten = l => {
     const d = l.typ === 'high' ? 1 : -1;
     const umkehr = Math.min(...obs4H.filter(z => z.dir === -d && z.startTime > l.sweepZeit).map(z => z.startTime));
@@ -194,7 +199,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const ls = alleLs(L, c4, asOf).filter(gehalten);
   if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
-  const zonen = tf => chain.zones.filter(z => z.tf === tf && z.knownAt <= asOf);
+  const zonen = tf => zonenDer(chain, tf).filter(z => z.knownAt <= asOf);
   const zonen4H = zonen(tf);
   const piv = zigzag(L, { asOf });
 
@@ -212,7 +217,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
     const gegen = d < 0 ? 'high' : 'low';
     // Nur der Stand am Schluss der Sweep-Kerze: was danach bekannt wird, ändert den LS nicht mehr.
     const pivSweep = zigzag(L, { asOf: k.time + L.sec });
-    const pivots = pivSweep.filter(p => p.typ === gegen && p.zeit < k.time && ungetroffen(p, c4, k.time)
+    const pivots = pivSweep.filter(p => p.typ === gegen && p.zeit < k.time && !spreadHour(L, p) && ungetroffen(p, c4, k.time)
       && (d < 0 ? k.high > p.preis : k.low < p.preis) && lsGueltig(L, p, trend, k.time));
     if (pivots.length) {
       const grenze = d < 0 ? Math.max(...pivots.map(p => p.preis)) : Math.min(...pivots.map(p => p.preis));

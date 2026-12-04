@@ -49,7 +49,10 @@ export const DEFAULT_CHART_COLORS = {
   // 1H-Pivots der H1 Analyse: blasser als 4H, damit beide am selben Extrem unterscheidbar bleiben.
   structurePivot1hHigh: { hex: "#ffcc80", alpha: 0.8 },
   structurePivot1hLow: { hex: "#81d4fa", alpha: 0.8 },
-  // H4/H1 Analyse (beide dieselben Farben): retestete OBs und gesweepte Pivots.
+  // M5-Pivots der M5 Analyse: noch blasser als 1H.
+  structurePivotM5High: { hex: "#ffe0b2", alpha: 0.7 },
+  structurePivotM5Low: { hex: "#b3e5fc", alpha: 0.7 },
+  // H4/H1/M5 Analyse (alle dieselben Farben): retestete OBs und gesweepte Pivots.
   h4AnalyseOb: { hex: "#ff7043", alpha: 0.9 },
   h4AnalyseSweep: { hex: "#ffd54f", alpha: 0.95 },
   h4AnalyseChoch: { hex: "#ffa726", alpha: 0.95 },

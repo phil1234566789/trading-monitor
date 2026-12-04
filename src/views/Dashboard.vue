@@ -305,9 +305,9 @@ const emaDisabled = computed(() => currentBar.value !== "5m");
 const showRsi = useLocalStorageRef("showRsi", false);
 // Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
 const showStructure2 = useLocalStorageRef("showStructure2", false);
-// H4/H1 Analyse: OB-Retest, Sweep, Kind-Retest und Targets/POIs auf der 4H- bzw. 1H-Ebene von Struktur 2.0 (h4Analyse.js).
+// H4/H1/M5 Analyse: OB-Retest, Sweep, Kind-Retest (nicht auf M5) und Targets/POIs auf der 4H-, 1H- bzw. M5-Ebene von Struktur 2.0 (h4Analyse.js).
 // Unter-Toggles wirken nur mit ihr: Pivots der Ebene, ZigZag der Trend-Ranges mit Fib 0,5/0,382 und drei Beschriftungen.
-const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"]].map(([p, tf]) => ({
+const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf]) => ({
   name: `${p} Analyse`, tf, on: useLocalStorageRef(`show${p}Analyse`, false), menuOpen: ref(false),
   pivots: useLocalStorageRef(`show${p}Pivots`, false), zigzag: useLocalStorageRef(`show${p}Zigzag`, false),
   labels: [

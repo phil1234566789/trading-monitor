@@ -203,15 +203,15 @@ for (const mirror of [false, true]) {
       expect(ph2(ch, 'M5', 60, false)).toMatchObject({ phase: 'korrektur', richtung: exp('down', mirror) });
     });
 
-    it('12 · gleiche H1-Pivots sind normale Struktur, M5-Konsolidierung bleibt', () => {
+    it('12 · gleiche Pivots sind normale Struktur, M5 wie 1H unbestätigt', () => {
       const pre = [[-40, 77], [-30, 31], [-20, 76], [-10, 31]];
       const pts = [[0, 30], [10, 50], [16, 42], [28, 76], [36, 62], [40, 70], [52, 32], [58, 40], [64, 52], [70, 44], [76, 53], [82, 45], [88, 52], [94, 46], [100, 51]];
       // Breitere Dochte, damit 0,25 ATR die ≈-Pivots (Abstand 1) auf beiden Ebenen als gleich trifft.
       const ch = twoLevels({ m5: [...pre, ...pts], h1: [...pre, ...pts], m5Wick: 5, h1Wick: 2 }, mirror);
-      // Keine Konsolidierung auf 1H (Philip, 01.12.): ohne Ausbruch bleibt der CHoCH unbestätigt.
+      // Keine Konsolidierung auf 1H (Philip, 01.12.) und M5 (Philip, Brain-Task m5-analyse…): ohne Ausbruch bleibt der CHoCH unbestätigt.
       for (const x of [50, 80]) expect(ph2(ch, '1H', x, false).phase).toBe('unbestaetigt');
-      expect(ph2(ch, 'M5', 90, false).phase).toBe('konsolidierung');
-      expect(ph2(ch, 'M5', 90, true).phase).toBe('konsolidierung');
+      expect(ph2(ch, 'M5', 90, false).phase).toBe('unbestaetigt');
+      expect(ph2(ch, 'M5', 90, true).phase).toBe('unbestaetigt');
     });
 
     it('13 · Live-Kante: H1 liest M5 mit, bis das H1-Pivot steht', () => {

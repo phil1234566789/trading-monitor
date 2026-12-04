@@ -12,26 +12,31 @@ import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 import { renderH4Analyse } from "../h4AnalyseRendering.js";
 import { renderH4Zigzag } from "../h4AnalyseZigzag.js";
 import { createH4PinListen, h4PinQuellen } from "../h4AnalysePins.js";
-import { markHtfObCandles } from "../ignoredCandles.js";
+import { markHtfObCandles, markIgnored } from "../ignoredCandles.js";
 
-// Pivots der Ebene auf dem Hauptchart: 4H kleiner als die 1D-Kreise und weiter vom Docht, 1H noch kleiner und näher, damit alle am
+// Pivots der Ebene auf dem Hauptchart: 4H kleiner als die 1D-Kreise und weiter vom Docht, 1H und M5 je noch kleiner und näher, damit alle am
 // selben Extrem nebeneinander lesbar bleiben. Pivots und ZigZag nur auf Chart-TF der Ebene und kleiner (BAR_SEC).
 const PIVOT_STYLE = {
   "4H": { radius: 4, gap: 22, high: "structurePivot4hHigh", low: "structurePivot4hLow" },
   "1H": { radius: 3, gap: 12, high: "structurePivot1hHigh", low: "structurePivot1hLow" },
+  M5: { radius: 2, gap: 6, high: "structurePivotM5High", low: "structurePivotM5Low" },
 };
-const ANALYSE_TFS = ["4H", "1H"];
+const ANALYSE_TFS = ["4H", "1H", "M5"];
 
 // Pivot-Marker je Ebene. Struktur 2.0 und H4 Analyse zeigen dieselben 4H-Pivots, einmal gezeichnet; mit H4 Analyse entscheidet ihr
-// Pivots-Toggle, sonst wäre er bei aktiver Struktur 2.0 wirkungslos. Ein 1H-Pivot auf demselben Extrem wie ein gezeigtes 4H-Pivot fällt weg.
+// Pivots-Toggle, sonst wäre er bei aktiver Struktur 2.0 wirkungslos. Ein Pivot auf demselben Extrem wie ein gezeigtes der höheren Ebene fällt weg.
 export function analysePivots(chain, { show, analysen = {}, barSeconds, asOf, candles }) {
   const an = tf => analysen[tf] ?? {};
-  const pivotsAn = { "4H": an("4H").on ? an("4H").pivots : show, "1H": an("1H").on && an("1H").pivots };
+  const pivotsAn = { "4H": an("4H").on ? an("4H").pivots : show, "1H": an("1H").on && an("1H").pivots, M5: an("M5").on && an("M5").pivots };
   const marker = tf => (pivotsAn[tf] && barSeconds <= BAR_SEC[tf] ? chartPivots(chain.levels[tf], { asOf, candles }) : []);
   const id = m => `${m.dir}|${m.price}|${m.structureStartTime}`;
-  const m4 = marker("4H"), schon = new Set(m4.map(id));
-  // 1H-Pivots vor der ersten Chartkerze stapelte snapToBarTime am linken Rand (das Jahr 1H passt in kein Chartfenster).
-  return { "4H": m4, "1H": marker("1H").filter(m => !schon.has(id(m)) && m.structureStartTime >= candles[0].time) };
+  const out = {}, schon = new Set();
+  for (const tf of ANALYSE_TFS) {
+    // Pivots vor der ersten Chartkerze stapelte snapToBarTime am linken Rand (das Jahr 1H passt in kein Chartfenster).
+    out[tf] = marker(tf).filter(m => !schon.has(id(m)) && (tf === "4H" || m.structureStartTime >= candles[0].time));
+    for (const m of out[tf]) schon.add(id(m));
+  }
+  return out;
 }
 
 export function usePriceChartStructure2() {
@@ -76,8 +81,9 @@ export function usePriceChartStructure2() {
       const bars = await Promise.all(PANE_LOAD.map(([bar, n]) => fetchCandlesCached(fetchInitialCandles, symbol, bar, n, toSec * 1000, 0)));
       if (loading !== job) return;
       const input = { instrument: symbol, 
-        // 4H/1H/15m mit Session-Markierung, damit die OB-Zonen der Kette dieselben Kanten haben wie im Chart.
-        ...Object.fromEntries(PANE_LOAD.map(([bar], i) => [bar, bar === "5m" ? bars[i] : markHtfObCandles(bars[i], symbol)])) };
+        // 4H/1H/15m mit Session-Markierung, damit die OB-Zonen der Kette dieselben Kanten haben wie im Chart. M5 nur mit Spread-Hour-Flag
+        // (ignored) für M5-OBs und -LS der M5 Analyse; die Struktur liest das Flag nicht.
+        ...Object.fromEntries(PANE_LOAD.map(([bar], i) => [bar, bar === "5m" ? markIgnored(bars[i], symbol) : markHtfObCandles(bars[i], symbol)])) };
       chain = analyzeChain(input);
       chainKey = key;
       onLoaded?.();
@@ -90,7 +96,7 @@ export function usePriceChartStructure2() {
 
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
-  // show = Phasen-Pane + 4H-Pivots; analysen = { '4H'|'1H': { on, pivots, zigzag, sicht } } (H4/H1 Analyse mit ihren Unter-Toggles);
+  // show = Phasen-Pane + 4H-Pivots; analysen = { '4H'|'1H'|'M5': { on, pivots, zigzag, sicht } } (H4/H1/M5 Analyse mit ihren Unter-Toggles);
   // alle teilen dieselbe geladene Kette.
   function refresh({ show, analysen = {}, symbol, candles, barSeconds, asOf }) {
     if (!chart) return;

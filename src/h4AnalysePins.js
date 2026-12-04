@@ -3,9 +3,9 @@
 import { registerChartObjectType } from "./chartObjectRegistry.js";
 import { fmtPrice, pricePrecisionForInstrument } from "./format.js";
 
-// algoVersion hochzählen, sobald h4Analyse/h4Poi/h4Targets anders erkennen. H4 und H1 haben eigene Typen (h4_analyse_*, h1_analyse_*),
+// algoVersion hochzählen, sobald h4Analyse/h4Poi/h4Targets anders erkennen. H4, H1 und M5 haben eigene Typen (h4_analyse_*, h1_analyse_*, m5_analyse_*),
 // damit sich ihre Pins nicht mischen.
-const PIN_PREFIX = { "4H": "h4", "1H": "h1" };
+const PIN_PREFIX = { "4H": "h4", "1H": "h1", M5: "m5" };
 export const pinTyp = (tf, art) => `${PIN_PREFIX[tf]}_analyse_${art}`;
 const preis = (p, instrument) => fmtPrice(p, pricePrecisionForInstrument(instrument));
 
