@@ -9,7 +9,8 @@ import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../chartTe
 import { zoneZu } from './zoneEdge.js';
 import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneHinten, zoneVorne } from './h4Targets.js';
 
-// Nur für den POI-Retest (Philip, GBP 30.01. 11:00: 0,3 Pips vor der Kante zählt als angetestet); jede andere Berührung bleibt exakt.
+// Nur für den POI-Retest auf 4H/1H (Philip, GBP 30.01. 11:00: 0,3 Pips vor der Kante zählt als angetestet); jede andere Berührung bleibt
+// exakt. M5 übergibt 0: dort machte 1 Pip eine Kerze 0,9 Pips unter der Box zum Retest (EUR 02.11. 15:05, test/m5PoiRetestExakt.test.js).
 export const POI_RETEST_TOLERANZ_PIPS = 1;
 
 // kontext(t, kerze): { trend, range, protectedLevel, lqLevel, korrekturTief, protectedErreicht } mit Stand t; candles: geschlossene 4H-Kerzen.
@@ -17,7 +18,7 @@ export const POI_RETEST_TOLERANZ_PIPS = 1;
 // Gegenseite, trendPoi dasselbe für die Trend-Seite. retestZonen: OBs, deren Retest-Lebenslauf mitläuft (retests = die lebenden, je OB für
 // sich): er beginnt mit der ersten Berührung nach Entstehung und endet mit dem Bruch oder sobald das Target erreicht ist, das beim Retest in
 // Richtung des OB galt (gab es keins, das nächste). Danach ist der OB verbraucht.
-export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [] }) {
+export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS }) {
   const letzte = candles.length - 1;
   const trend = letzte < 0 ? null : trendAt(candles[letzte].time + sec);
   if (!trend) return null;
@@ -28,7 +29,7 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
   const erste = retestZonen.length ? candles.findIndex(c => c.time >= Math.min(...retestZonen.map(x => x.knownAt))) : -1;
   if (erste >= 0 && erste < start) start = segmentAnfang(erste);
 
-  const tol = POI_RETEST_TOLERANZ_PIPS * pip;
+  const tol = toleranzPips * pip;
   // Erste Berührung bzw. erster Bruch je Zone; ab dann ist sie nicht mehr frei.
   const z = zonen.filter(x => x.knownAt > candles[0].time)
     .map(zone => ({ zone, weg: candles.find(c => c.time >= zone.knownAt
