@@ -1,7 +1,8 @@
 // Startet messeWenden.mjs für alle Assets × Ebenen × Monate 2026, parallel (Ebenen in der Reihenfolge der Etappen).
+// Höchstens 2 parallel: mehr blockiert Philips Rechner, er kann daneben nicht arbeiten.
 //   node analysis/wendepunkte/alleMonate.mjs [4H,1H,M5] [Parallelität] [messeWenden.mjs|messeTargets.mjs|verzugVoll.mjs] [range]
 import { spawn } from 'node:child_process';
-const tfs = (process.argv[2] ?? '4H,1H,M5').split(','), N = +(process.argv[3] ?? 12), SKRIPT = process.argv[4] ?? 'messeWenden.mjs', EXTRA = process.argv.slice(5);
+const tfs = (process.argv[2] ?? '4H,1H,M5').split(','), N = +(process.argv[3] ?? 2), SKRIPT = process.argv[4] ?? 'messeWenden.mjs', EXTRA = process.argv.slice(5);
 const jobs = tfs.flatMap(tf => ['GBPUSD', 'EURUSD'].flatMap(inst => Array.from({ length: 12 }, (_, i) => [inst, tf, `2026-${String(i + 1).padStart(2, '0')}`])));
 let next = 0;
 const lauf = () => new Promise(fertig => {
