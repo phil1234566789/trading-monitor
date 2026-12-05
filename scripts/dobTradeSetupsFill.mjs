@@ -76,7 +76,8 @@ RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3d' : `dob-lq-sweep-${SYMBOL.toLowerCa
 const lqV3d = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3d' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3d`];
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v4' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v4`] = { ...lqV3d, label: 'v4 · v3d + Struktur 2.0',
   description: `${lqV3d.description}; je Entry Struktur 2.0 (4H/1H/M5: Phase, Trend, Status, LS, Targets mit Wahrscheinlichkeit) kausal ab Entry wie das Chart-Pane. `
-    + 'M5-Regel „kein Gegen-Target bei 4H=1H=M5 und lebendem M5-LS“ noch nicht im Algo, nur als Kandidat (str2_ctx.m5_topdown.sperre)',
+    + 'M5-Regel „kein Gegen-Target bei 4H=1H=M5 und lebendem M5-LS“ noch nicht im Algo, nur als Kandidat (str2_ctx.m5_topdown.sperre). '
+    + (SYMBOL === 'XAUUSD' ? 'Gegenüber v3d fehlen 2 XAU-Longs vom 08.05.2026 (OB1 09:30): Gleichstand am OB1-Retest-Extrem 4.706,53 um 10:05 ist seit 05.12. ein Bruch, kein DOB' : ''),
   sort: 17, version: 'dob-lq-sweep-v4', structure2Features: true };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');

@@ -36,5 +36,6 @@ Nebeninfo Winrate: 2 von 11 (beide 5R). Enger gefasst, mit wahrscheinlichem M5-T
   stehen in `features.str2_*.targets`.
 
 ## Offene Punkte
-- v4 ↔ v3d: 441 von 443 sind gleich. Es fehlen XAU Long 08.05.2026 11:08 und 11:59. Grund ist der heutige Lib-Stand: v3d erzeugt die beiden auch nicht mehr.
+- v4 ↔ v3d: 441 von 443 sind gleich. Es fehlen XAU Long 08.05.2026 11:08 und 11:59 (beide OB1 09:30). Grund ist die Kantenregel seit 05.12.2026 (Commit ce848177):
+  Das Retest-Tief von OB1 liegt bei 4.706,53 (09:40), und die M5-Kerze 10:05 erreicht genau 4.706,53. Gleichstand gilt jetzt als Bruch, deshalb entsteht kein DOB.
 - `str2_ctx.m5_topdown.sperre` ist nur eine Annäherung am Entry. Das Ende eines LS über „LS-Target erreicht“ fehlt, weil es nur in poiStand steckt.
