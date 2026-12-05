@@ -4,7 +4,8 @@
 // (wer die Korrektur kauft, kauft günstig; flachere werden übersprungen). Ab der Sweep-Kerze eines LS in Trendrichtung zählt jeder OB ohne Fib:
 // neue Verteidigung, keine Käufer am Fib, solange der LS lebt; der alte POI bleibt, bis ein näherer kommt (trading 03-htf-bias.md, Fib-Schwelle 0,382). Ein Retest ist Kraft in Richtung
 // des OB: Gegenseite gegen den Trend, Trend-Seite mit dem Trend; ein LS in Trendrichtung ist Kraft mit dem Trend, ohne Fib-Schwelle
-// (trade-from-poi.md: LS = Kraftquelle). Entgegengesetzte Kräfte in derselben Kerze ergeben keine.
+// (trade-from-poi.md: LS = Kraftquelle). Entgegengesetzte Kräfte in derselben Kerze ergeben keine. Ein Retest gegen den Trend gibt erst
+// Kraft, wenn widerFrei das letzte Trend-Pivot als überwunden meldet (h4Analyse.js).
 // Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
@@ -20,7 +21,7 @@ export const POI_RETEST_TOLERANZ_PIPS = 1;
 // Gegenseite, trendPoi dasselbe für die Trend-Seite. retestZonen: OBs, deren Retest-Lebenslauf mitläuft (retests = die lebenden, je OB für
 // sich): er beginnt mit der ersten Berührung nach Entstehung und endet mit dem Bruch oder sobald das Target erreicht ist, das beim Retest in
 // Richtung des OB galt (gab es keins, das nächste). Danach ist der OB verbraucht.
-export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS }) {
+export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS, widerFrei = () => true }) {
   const letzte = candles.length - 1;
   const trend = letzte < 0 ? null : trendAt(candles[letzte].time + sec);
   if (!trend) return null;
@@ -67,13 +68,13 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
   };
   // Retest-Lebenslauf je OB: leben = erste Berührung bis Ende; ende = verbraucht oder gebrochen.
   const laeufe = retestZonen.map(zone => ({ zone, retestZeit: null, ziel: null, ende: false }));
-  let gegen, eigen, kraft, ausRetest, ziele, d, mit, wider, lsZeit, lsPreis, lsZiel;
+  let gegen, eigen, kraft, ausRetest, ziele, d, mit, wider, lsZeit, lsPreis, lsZiel, offen;
   for (let i = start; i <= letzte; i++) {
     const k = candles[i], t = k.time + sec;
     const ziel = seite => ziele.find(x => x.art === 'target' && x.seite === seite)?.preis;
     const getroffen = (preis, hoch) => preis != null && (hoch ? k.high >= preis : k.low <= preis);
     if (i === start || trendZu[i] !== trendZu[i - 1]) {
-      gegen = neu(null); eigen = neu(null); kraft = null; ausRetest = false; ziele = []; lsZeit = Infinity; lsPreis = lsZiel = null;
+      gegen = neu(null); eigen = neu(null); kraft = null; ausRetest = false; ziele = []; lsZeit = Infinity; lsPreis = lsZiel = null; offen = false;
       d = trendZu[i] === 'up' ? 1 : -1; mit = d > 0 ? 'long' : 'short'; wider = d > 0 ? 'short' : 'long';
     }
     for (const l of laeufe) if (!l.ende && k.time >= l.zone.knownAt) {
@@ -97,10 +98,15 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
     if ((gegen.bruch && kraft === wider) || (eigen.bruch && kraft === mit && ausRetest)) kraft = null;
 
     const sweepLs = ls.find(l => l.sweepZeit === k.time && l.typ === (d > 0 ? 'low' : 'high')), sweep = !!sweepLs;
+    // Kraft gegen den Trend erst nach überwundenem Trend-Pivot (widerFrei, trading 03-htf-bias.md); bis dahin bleibt der Retest offen und
+    // die Kraft kommt nach, solange der Gegen-POI hält und sein Target nicht erreicht ist.
+    if (gegen.bruch || widerErreicht) offen = false;
     if (sweep || eigen.retest || gegen.retest) {
-      kraft = !gegen.retest ? mit : sweep || eigen.retest ? null : wider;
+      const gesperrt = gegen.retest && !sweep && !eigen.retest && !widerFrei(k, x, d);
+      kraft = !gegen.retest ? mit : sweep || eigen.retest || gesperrt ? null : wider;
+      offen = gesperrt;
       ausRetest = !sweep;
-    }
+    } else if (offen && widerFrei(k, x, d)) { kraft = wider; ausRetest = true; offen = false; }
     if (sweep) { lsZeit = k.time; lsPreis = sweepLs.preis; lsZiel = null; }
 
     ziele = h4Targets({ ...x, trend: trendZu[i], kurs: k.close, zonen: frei.map(x => zoneZu(x, k.time)), poi: gegen.poi && zoneZu(gegen.poi, k.time) });

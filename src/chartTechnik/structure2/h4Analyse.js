@@ -172,6 +172,15 @@ function targetKontext(L, candles, t) {
 // Wahrscheinlich ist die Seite der letzten Kraft (h4Poi.js); der Ersatz nach erreichtem Protected bleibt unwahrscheinlich.
 const wahrscheinlichkeit = (t, kraft) => (t.ersatz ? 'unwahrscheinlich' : kraft == null ? 'neutral' : kraft === t.seite ? 'wahrscheinlich' : 'unwahrscheinlich');
 
+// Kraft gegen den Trend erst, wenn das letzte bestätigte Gegen-Pivot des laufenden Trends (Down: LH, Up: HL, nach dem Trendursprung) per
+// Schlusskurs überwunden ist; ein Docht darüber ist nur ein LQ-Sweep (trading marktstruktur.md, 03-htf-bias.md). XAU M5 17.11. 13:10: das
+// Sweep-Hoch des M5-LS ist das letzte LH, der Retest des Long-POI darunter gibt keine Long-Kraft.
+function trendPivotUeberwunden(L, c4, k, x, d) {
+  const st = x.range?.start?.zeit, t = k.time + L.sec;
+  const p = st == null ? null : zigzag(L, { asOf: t }).findLast(q => q.typ === (d < 0 ? 'high' : 'low') && q.zeit > st);
+  return !!p && c4.some(c => c.time > p.zeit && c.time <= k.time && (c.close - p.preis) * d < 0);
+}
+
 // Wie strukturAnalyse auf 4H, mit den Feldnamen der Abnahme (ob4H = obRetest, ob1H = obKind).
 export function h4Analyse(chain, opts) {
   const { obRetest, obKind, ...a } = strukturAnalyse(chain, { ...opts, tf: '4H' });
@@ -206,7 +215,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
   const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: ls.filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
-    kontext: t => targetKontext(L, c4, t), retestZonen: imTrend(zonen4H).filter(z => z.dir === d), ...(tf === 'M5' && { toleranzPips: 0 }) });
+    kontext: t => targetKontext(L, c4, t), retestZonen: imTrend(zonen4H).filter(z => z.dir === d), ...(tf === 'M5' && { toleranzPips: 0 }), widerFrei: (k, x, dk) => trendPivotUeberwunden(L, c4, k, x, dk) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   const retests = st?.retests ?? [], ob4H = retests[0] ?? null;
   let sweep = null, obKind = null;
