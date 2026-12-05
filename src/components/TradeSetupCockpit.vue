@@ -284,7 +284,7 @@ const accentStyle = computed(() => {
       <template #extra-action>
         <!-- find_anti_confluences (Chat 2026-08-30, analog find_targets/PLAN-find-targets.md) —
              Vorschlagsliste statt Chart-Klick, braucht mind. 1 Target (definiert die ferne
-             Zonen-Kante, siehe findAntiConfluences.js). -->
+             Zonen-Kante, siehe chartTechnik/antiConfluence.js). -->
         <IconButton
           title="Anti-Confluence-Vorschläge (gegenläufige OBs/Sweeps/Divergenz in der Ziel-Zone)"
           :disabled="targets.length < 1"

@@ -62,10 +62,11 @@ it.each(['5m','1H','4H'])('%s drawing ends at first contact after a later invali
 });
 
 it.each([
-  {start:1790838000,top:1.3266,bottom:1.32446,end:1790852400,invalidated:false,
+  {start:1790838000,top:1.3266,bottom:1.32446,end:1790852400,touched:true,invalidated:false,
     highs:[1.3266,1.32397,1.32276,1.32261,1.3249,1.32447,1.32356],
     lows:[1.32246,1.32094,1.31997,1.31923,1.32111,1.32271,1.32158]},
-  {start:1791165600,top:1.32368,bottom:1.32315,end:1791187200,invalidated:true,
+  // Erste Berührung ist die brechende Kerze: kein Touch (Lib, wie poi-watcher es live schreibt), Box endet dort.
+  {start:1791165600,top:1.32368,bottom:1.32315,end:1791187200,touched:false,invalidated:true,
     highs:[1.32368,1.32073,1.32086,1.32118,1.32192,1.32296,1.32377,1.32386,1.32287,1.3232],
     lows:[1.31948,1.31895,1.31924,1.32034,1.32048,1.32084,1.32228,1.32186,1.32191,1.32155]},
 ])('reconstructs reported GBP native H1 history at 05 October 18:00: $start', async fixture=>{
@@ -75,7 +76,7 @@ it.each([
   const candles=fixture.highs.map((high,i)=>({time:fixture.start+i*3600,high,low:fixture.lows[i]}));
   const [zone]=await reconstructObLifecycle([row],Date.parse('2026-10-05T18:00:00+02:00')/1000,
     async bar=>bar==='1h'?candles:[]);
-  expect(zone).toMatchObject({touched:true,invalidated:fixture.invalidated,
+  expect(zone).toMatchObject({touched:fixture.touched,invalidated:fixture.invalidated,
     end_time:new Date(fixture.end*1000).toISOString()});
 });
 

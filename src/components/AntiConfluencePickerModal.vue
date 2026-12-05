@@ -4,10 +4,10 @@ import { fmtPrice, pricePrecisionForInstrument } from "../format.js";
 import { formatLiquidityLevelLabel } from "../liquidity.js";
 import MetadataPanel from "./MetadataPanel.vue";
 
-// Anti-Confluence-Vorschläge (Chat 2026-08-30) — Auswahl-Logik lebt in findAntiConfluences.js,
+// Anti-Confluence-Vorschläge (Chat 2026-08-30) — Auswahl-Logik lebt in chartTechnik/antiConfluence.js,
 // diese Komponente ist nur Anzeige + Hover/Klick, analog TargetPickerModal.vue. Vier statt zwei
 // Kandidaten-Arten (ob/pivot/divergence/ob-inv) kommen als getrennte Props rein (je eine eigene
-// Funktion in findAntiConfluences.js), werden aber als EINE gemeinsam nach Preisdistanz zum
+// Funktion in chartTechnik/antiConfluence.js), werden aber als EINE gemeinsam nach Preisdistanz zum
 // aktuellen Preis sortierte Liste angezeigt — Kind-Badge pro Zeile hält sie unterscheidbar.
 // hover/select tragen {kind: "ob"|"pivot"|"divergence"|"ob-inv", item}.
 const props = defineProps({

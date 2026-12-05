@@ -25,7 +25,7 @@ const specifiers = (src) => [...src.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bim
 const libFiles = () => sources().filter(([rel]) => rel.startsWith(`${LIB}/`));
 
 // Reine Konfiguration außerhalb der Lib, die Lib-Module lesen dürfen: Deno-ladbar, ohne Fachlogik.
-const LIB_MAY_IMPORT = new Set(['src/pipConfig.js', 'src/instrumentConfig.js', 'src/timeframes.js']);
+const LIB_MAY_IMPORT = new Set(['src/pipConfig.js', 'src/instrumentConfig.js', 'src/timeframes.js', 'src/berlinTime.js']);
 
 it('außerhalb der Lib wird nur über src/chartTechnik/index.ts importiert', () => {
   const wrong = [];
@@ -71,7 +71,6 @@ const KNOWN_DUPLICATES = {
   'supabase/functions/_shared/forbiddenSession.ts': 'Session-Verbot neben sessions.js isForbiddenAt (sessions.js liest localStorage, nicht Deno-ladbar)',
   'src/sessions.js': 'isForbiddenAt, Gegenstück zu _shared/forbiddenSession.ts',
   'src/liquiditySweepReaction.js': 'Sweep-Haltecheck neben structure2 schlussZurueck',
-  'supabase/functions/trading-monitor-mcp/findAntiConfluenceCandidates.js': 'MCP-Fassung von src/findAntiConfluences.js, liest DB-Zeilen statt Kerzen',
   'supabase/functions/trading-monitor-mcp/findTargetCandidates.js': 'MCP-Fassung von src/findTargets.js, liest DB-Zeilen statt Kerzen',
 };
 
@@ -89,6 +88,26 @@ it('keine Lib-Funktion wird außerhalb der Lib unter demselben Namen neu definie
     }
   }
   expect(found).toEqual(NAME_DUPLICATES);
+});
+
+// OB-Zustand (berührt/gebrochen) nur über die Lib (candleTouchesOrderBlock, candleInvalidatesOrderBlock, orderBlockLifecycle):
+// eine selbst gebaute Kantenprüfung Kerze gegen top/bottom ließ einen gebrochenen OB wie einen Retest aussehen.
+// Verbleibende Stellen mit Grund; ein neuer roher Kantenvergleich macht den Test rot.
+const OB_EDGE = /\.(?:low|high)\s*[<>]=?\s*[\w.]*\b(?:top|bottom|rangeHigh|rangeLow|ob_top|ob_bottom)\b|\b(?:top|bottom|rangeHigh|rangeLow|ob_top|ob_bottom)\s*[<>]=?\s*[\w.]*\.(?:low|high)\b/g;
+const OB_EDGE_ALLOWED = {
+  'supabase/functions/poi-watcher/liveTouch.ts': [2, 'zoneTouchPrice wählt nur den Alarmpreis, kein Zustand'],
+  'supabase/functions/trading-monitor-mcp/replayAsOf.ts': [2, 'Rückrechnung touched+invalidated mit einem Prädikat; offen bis Fachentscheid (ob-zustand-lib)'],
+  'supabase/functions/trading-monitor-mcp/verifyTouched.js': [2, 'Touch ohne Bruch-Check, laut Kommentar bewusst; offen bis Fachentscheid (ob-zustand-lib)'],
+};
+
+it('kein roher OB-Kantenvergleich außerhalb der Lib', () => {
+  const found = {};
+  for (const [rel, src] of sources()) {
+    if (rel.startsWith(`${LIB}/`) || rel.startsWith('test/')) continue;
+    const hits = src.replace(/\/\/[^\n]*/g, '').match(OB_EDGE);
+    if (hits) found[rel] = hits.length;
+  }
+  expect(found).toEqual(Object.fromEntries(Object.entries(OB_EDGE_ALLOWED).map(([rel, [n]]) => [rel, n])));
 });
 
 it('bekannte Doppel-Fachlogik existiert noch (sonst Eintrag streichen)', () => {

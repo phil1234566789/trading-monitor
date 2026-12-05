@@ -319,7 +319,7 @@ function confirmationLabel(confirmation) {
       >
         <template #extra-action>
           <!-- Anti-Confluence-Vorschläge (analog TradeSetupCockpit.vue) — braucht mind. 1 Target
-               (definiert die ferne Zonen-Kante, siehe findAntiConfluences.js). -->
+               (definiert die ferne Zonen-Kante, siehe chartTechnik/antiConfluence.js). -->
           <IconButton
             :title="pickerButtonTitle('Anti-Confluence-Vorschläge (gegenläufige OBs/Sweeps/Divergenz in der Ziel-Zone)')"
             :disabled="(trade.targets ?? []).length < 1 || instrumentMismatch"

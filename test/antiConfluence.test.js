@@ -6,7 +6,7 @@ import {
   findInvalidationObCandidates,
   isFreshCounterInducement,
   MAX_HELD_OB_AGE_DAYS,
-} from "./findAntiConfluences.js";
+} from "../src/chartTechnik/index.ts";
 
 const DAY_SEC = 86400;
 const NOW_SEC = 1_790_091_102; // 22.09.2026 17:31 Europe/Berlin

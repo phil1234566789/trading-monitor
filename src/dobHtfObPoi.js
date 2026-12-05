@@ -1,4 +1,4 @@
-import {detectOrderBlocks,candleInvalidatesOrderBlock,candleTouchesOrderBlock} from './chartTechnik/index.ts';
+import {detectOrderBlocks,candleInvalidatesOrderBlock,candleTouchesOrderBlock,orderBlockLifecycle} from './chartTechnik/index.ts';
 import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
 import {obMinimum,instrumentConfig} from './instrumentConfig.js';
 import {wilderAtrValues} from './chartTechnik/index.ts';
@@ -24,11 +24,8 @@ export function dobPoiContext({htfCandles,m5Candles=[],instrument='XAUUSD'}){
   for(const zone of detectOrderBlocks(rows,label,false,obMinimum(instrument,label))){
    const recognizedAt=recognized.get(zone.startTime);
    if(!recognizedAt)continue;
-   let brokenH1=Infinity,touchedH1=Infinity;
-   for(let i=lowerBound(h1,recognizedAt);i<h1.length;i++){
-    if(touchedH1===Infinity&&candleTouchesOrderBlock(h1[i],zone))touchedH1=h1[i].time;
-    if(candleInvalidatesOrderBlock(h1[i],zone)){brokenH1=h1[i].time;break;}
-   }
+   const life=orderBlockLifecycle(zone,h1,{from:recognizedAt});
+   const brokenH1=life.brokenAt??Infinity,touchedH1=life.touchedAt??Infinity;
    zones.push({tf,dir:zone.dir,side:zone.dir===1?'long':'short',top:zone.top,bottom:zone.bottom,startTime:zone.startTime,recognizedAt,brokenH1,touchedH1,
     touches:touchEpisodes(zone,recognizedAt,h1,m5)});
   }
@@ -47,10 +44,12 @@ function touchEpisodes(zone,recognizedAt,h1,m5){
  const m5Start=m5[0]?.time??Infinity,starts=[];
  let touching=false;
  const step=(c,time)=>{
+  // Invalidiert gewinnt: die brechende Kerze eröffnet keine Episode mehr.
+  if(candleInvalidatesOrderBlock(c,zone))return true;
   const touch=candleTouchesOrderBlock(c,zone);
   if(touch&&!touching)starts.push(time);
   touching=touch;
-  return candleInvalidatesOrderBlock(c,zone);
+  return false;
  };
  for(let i=lowerBound(h1,recognizedAt);i<h1.length&&h1[i].time+HOUR<=m5Start;i++)if(step(h1[i],h1[i].time))return starts;
  for(let i=lowerBound(m5,Math.max(recognizedAt,m5Start));i<m5.length;i++)if(step(m5[i],m5[i].time))return starts;

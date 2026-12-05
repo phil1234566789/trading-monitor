@@ -6,6 +6,7 @@
 // die Closures direkt zu lesen — dieselben Werte, die vorher aus den PriceChart.vue-internen
 // Variablen kamen.
 import { detectOrderBlocks, obZoneNaturalKey, orderBlockEndTime } from "./orderBlocks.js";
+import { candleTouchesOrderBlock, orderBlockLifecycle } from "./chartTechnik/index.ts";
 import { PIP_SIZE } from "./pipConfig.js";
 import {isChartOrderBlockTimeframe} from './chartOrderBlockPin.js';
 import { obMinimum, strategyDistance } from './instrumentConfig.js';
@@ -13,9 +14,12 @@ import { isGoldInstrument } from './goldChartPolicy.js';
 import { isWatchedObTimeframe } from '../supabase/functions/_shared/obTimeframes.js';
 
 // Historische Gold-Boxen enden beim ersten Touch, auch wenn eine spätere Invalidierung endTime ersetzt.
+// Zustand aus der Lib: eine Kerze, die die Zone gleich durchsticht, ist Bruch, kein Touch.
 export function goldDisplayZone(zone, candles) {
-  const touch = firstCandleTouchRange(candles, zone.startTime, zone.bottom, zone.top);
-  return touch != null && touch <= zone.endTime ? { ...zone, touched: true, endTime: touch } : zone;
+  const { touchedAt, brokenAt } = orderBlockLifecycle(zone, candles, { from: zone.startTime + 1 });
+  const end = touchedAt ?? brokenAt;
+  return end != null && end <= zone.endTime
+    ? { ...zone, touched: touchedAt != null || zone.touched, invalidated: brokenAt != null || zone.invalidated, endTime: end } : zone;
 }
 
 export function goldNativeZones(candles, timeframe, replayUntil) {
@@ -57,7 +61,7 @@ export function firstCandleTouch(candles, sourceTime, price) {
 // — als letzter Ausweg (Zone nicht mehr live auffindbar) ist eine etwas ungenauere, aber
 // tatsächlich endliche Touch-Kerze klar besser als eine für immer bis "jetzt" wachsende Box.
 export function firstCandleTouchRange(candles, sourceTime, rangeLow, rangeHigh) {
-  const hit = candles.find((c) => c.time > sourceTime && c.low <= rangeHigh && c.high >= rangeLow);
+  const hit = candles.find((c) => c.time > sourceTime && candleTouchesOrderBlock(c, { top: rangeHigh, bottom: rangeLow }));
   return hit ? hit.time : null;
 }
 
@@ -158,7 +162,8 @@ export function liveObZoneState(item, ctx) {
   const zone = liveObZonesForTimeframe(item.timeframe, { ...ctx, price: null }).find((z) => item.sourceTime == null
     ? z.top === item.rangeHigh && z.bottom === item.rangeLow
     : z.startTime === item.sourceTime && (z.top === item.rangeHigh || z.bottom === item.rangeLow));
-  return zone ? { touched: zone.touched, endTime: orderBlockEndTime(zone, zone.endTime) } : null;
+  // invalidated mitgeben: sonst zeichnet der Renderer eine gebrochene, nie berührte Zone bis zur letzten Kerze.
+  return zone ? { touched: zone.touched, ...(zone.invalidated && { invalidated: true }), endTime: orderBlockEndTime(zone, zone.endTime) } : null;
 }
 
 // touched und endTime müssen gemeinsam weitergereicht werden: der Renderer ignoriert endTime
@@ -176,7 +181,7 @@ export function obBoxTouchState(item, candles, ctx) {
   if (live?.touched && selfHealed != null) return { touched: true, endTime: Math.min(live.endTime, selfHealed) };
   if (live?.touched) return { touched: true, endTime: live.endTime };
   if (selfHealed != null) return { touched: true, endTime: selfHealed };
-  if (live) return { touched: live.touched, endTime: live.endTime };
+  if (live) return live;
   return { touched: false, endTime: candles[candles.length - 1].time };
 }
 
@@ -211,8 +216,9 @@ export function mergePinnedZones(zones, pinnedZones, candles, ctx = null) {
       extra.push({ ...z, endTime: z.endTime ?? candles[candles.length - 1]?.time ?? z.startTime });
       continue;
     }
-    const touchTime = firstCandleTouchRange(candles, z.startTime, z.bottom, z.top);
-    extra.push({ ...z, touched: touchTime != null, endTime: touchTime ?? candles[candles.length - 1]?.time ?? z.startTime });
+    const { touchedAt, brokenAt } = orderBlockLifecycle(z, candles, { from: z.startTime + 1 });
+    extra.push({ ...z, touched: touchedAt != null, invalidated: brokenAt != null,
+      endTime: touchedAt ?? brokenAt ?? candles[candles.length - 1]?.time ?? z.startTime });
   }
   return [...zones, ...extra];
 }

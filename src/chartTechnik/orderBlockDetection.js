@@ -243,3 +243,19 @@ export function orderBlockSnapshot(candles,state) {
 export function isBoxInvalidated(candles, box, dir) {
   return candles.some((c) => candleInvalidatesOrderBlock(c, { ...box, dir }));
 }
+
+// Der eine Zustand eines OB (orderblöcke.md#zustände): jede Zeichnung und jede Prüfung fragt hier, damit nirgends
+// eine Kerze zu viel einen gebrochenen OB wie einen Retest aussehen lässt. Invalidiert gewinnt: die brechende Kerze
+// ist nie Retest, danach zählt nichts mehr. Kerzen ab from (Open-Time) und nur geschlossene bis asOf (time + sec).
+// zoneAt(zeit) liefert die Geometrie zu dieser Kerze, wenn sich eine Kante nachträglich setzt (zoneEdge.js).
+export function orderBlockLifecycle(zone, candles, { from = -Infinity, asOf = Infinity, sec = 0, zoneAt = null } = {}) {
+  let touchedAt = null;
+  for (const c of candles) {
+    if (c.time < from || c.ignored) continue;
+    if (c.time + sec > asOf) break;
+    const z = zoneAt ? zoneAt(c.time) : zone;
+    if (candleInvalidatesOrderBlock(c, z)) return { state: 'invalidated', touchedAt, brokenAt: c.time };
+    if (touchedAt == null && candleTouchesOrderBlock(c, z)) touchedAt = c.time;
+  }
+  return { state: touchedAt == null ? 'untouched' : 'touched', touchedAt, brokenAt: null };
+}
