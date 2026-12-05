@@ -71,6 +71,14 @@ const lqV3c = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3c-probe' : `dob-lq-swee
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3d' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3d`] = { ...lqV3c, label: 'v3d · LS-DOB-Kopplung kausal (Jahr)',
   description: lqV3c.description.replace('Nur Probetage. ', '') + '; Gegenimpuls und Gegen-LS (Bezug OB1) nur als Merkmal',
   sort: 16, version: 'dob-lq-sweep-v3d', counterFeatures: true };
+// v4: Trades wie v3d (Struktur 1.0 wählt im LQ-Sweep-Lauf nichts aus), dazu je Entry Struktur-2.0-Etiketten 4H/1H/M5 kausal ab Entry
+// (src/dobStructure2Features.js). Die M5-Top-down-Regel aus 03-htf-bias.md ist noch nicht auf main: nur als Kandidat str2_ctx.m5_topdown.
+const lqV3d = RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v3d' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v3d`];
+RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v4' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v4`] = { ...lqV3d, label: 'v4 · v3d + Struktur 2.0',
+  description: `${lqV3d.description}; je Entry Struktur 2.0 (4H/1H/M5: Phase, Trend, Status, LS, Targets mit Wahrscheinlichkeit) kausal ab Entry wie das Chart-Pane. `
+    + 'M5-Regel „kein Gegen-Target bei 4H=1H=M5 und lebendem M5-LS“ noch nicht im Algo, nur als Kandidat (str2_ctx.m5_topdown.sperre). '
+    + (SYMBOL === 'XAUUSD' ? 'Gegenüber v3d fehlen 2 XAU-Longs vom 08.05.2026 (OB1 09:30): Gleichstand am OB1-Retest-Extrem 4.706,53 um 10:05 ist seit 05.12. ein Bruch, kein DOB' : ''),
+  sort: 17, version: 'dob-lq-sweep-v4', structure2Features: true };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
@@ -89,9 +97,9 @@ try {
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles, htfObCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
     { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS, DOB_OPPOSING_M1_FVG_KEY },
     { dobLsReactionFromRow, dobLqMatchRank }, { fetchAllRows }, { lsReactionRowVerdicts, LS_REACTION_VERSION }, { createDobSwingStopGate }, { SL_ALGO_V1, SL_ALGO_POI_TYPES }, { dobIntradayOutcome },
-    { createLiquiditySweepSelector }, { createDobCounterImpulseGate }, { dobCounterLs }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
+    { createLiquiditySweepSelector }, { createDobCounterImpulseGate }, { dobCounterLs }, { dobStructure2Chain, dobStructure2Features }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
       '/src/doubleOrderBlockOutcome.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
-      '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js'].map(load));
+      '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js', '/src/dobStructure2Features.js'].map(load));
   const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js'].map(load));
   const LQ = RUNS[RUN_ID].poiType === 'lq_sweep', COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
   // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext. v3 urteilt je
@@ -159,6 +167,11 @@ try {
     counterImpulse: (counterImpulseGate ??= createDobCounterImpulseGate({ m5Marked, h1AtrBefore: liquiditySweepSelector.h1AtrBefore }))({ ...t, ob2Start: t.chart.secondOrderBlockStart }),
     counterLs: dobCounterLs({ select: liquiditySweepSelector, direction: t.direction,
       ob1: { startTime: t.chart.firstOrderBlockStart, recognizedAt: t.chart.firstOrderBlockKnown, ...t.chart.firstOrderBlock } }) });
+  // Struktur 2.0 je Entry: Kerzen roh wie vom Chart geladen, Fenster und Markierung macht dobStructure2Chain.
+  const str2Candles = RUNS[RUN_ID].structure2Features && { '4h': await htf.candles('4h', 4 * 3600, 100), '1h': await htf.candles('1h', 3600, 200),
+    '15m': await htf.candles('15m', 900, 700), '5m': await lsReactionCache.candles('5m', 300, 300) };
+  const str2Features = t => dobStructure2Features({ asOf: t.entryTime, direction: t.direction,
+    chain: dobStructure2Chain({ instrument: SYMBOL, candles: str2Candles, sessions, offset, asOf: t.entryTime }) });
   const rows = unique.map(t => ({ id: `${RUN_ID}:${t.id}`, run_id: RUN_ID, instrument: SYMBOL,
     direction: t.direction, route: t.route, setup_id: t.id, carrying_setups: carrying.get(dobEntryKey(t)), recognized_at: t.recognizedAt,
     entry_time: t.entryTime, entry_price: t.entryPrice, stop_price: t.stopPrice, target_price: t.outcome.targetPrice,
@@ -182,7 +195,8 @@ try {
       ...Object.assign({}, ...DOB_BREAKEVEN_AT_R_LEVELS.map(atR => dobBreakevenFeatures(atR, dobMaxR(t, { candles: m1Marked, dataEnd, instrument: SYMBOL, breakevenAtR: atR })))),
       ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}),
       // Gegen-FVG M1: dasselbe Merkmal wie im Watcher, aus checkDobTradeSetup (Setup der letzten Sichtung).
-      ...(RUNS[RUN_ID].counterFeatures ? { [DOB_OPPOSING_M1_FVG_KEY]: t.features?.[DOB_OPPOSING_M1_FVG_KEY] ?? null } : {}) },
+      ...(RUNS[RUN_ID].counterFeatures ? { [DOB_OPPOSING_M1_FVG_KEY]: t.features?.[DOB_OPPOSING_M1_FVG_KEY] ?? null } : {}),
+      ...(str2Candles ? str2Features(t) : {}) },
     first_ob_start: t.chart.firstOrderBlockStart, second_ob_start: t.chart.secondOrderBlockStart,
     // poi_kind 'ts11': Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt (Altzeilen/Links/Toggles), Baustein heißt LS-Reaktion.
     ...(LQ ? (poi => ({ poi_kind: 'ts11', poi_distance_usd: poi.gapUsd, poi_zone_top: poi.zone.top, poi_zone_bottom: poi.zone.bottom,
