@@ -66,7 +66,7 @@ class ZoneRenderer {
       // Rahmen weiter unten ihn schon korrekt anwenden. Auf HiDPI-Displays landet ein Wert unter 1
       // dadurch unter einem echten Canvas-Pixel und wird anti-aliased/transparent statt dünner.
       ctx.lineWidth = (this._options.borderWidth ?? 1) * scope.horizontalPixelRatio;
-      // dashed: Soll-Zone der Lib-Dokumentation (LibCaseChart.vue), über die Ist-Zone gelegt.
+      // dashed: IST-Zone der Lib-Dokumentation (LibCaseChart.vue), über die SOLL-Zone gelegt.
       if (this._options.dashed) ctx.setLineDash([6 * scope.horizontalPixelRatio, 4 * scope.horizontalPixelRatio]);
       ctx.strokeRect(xPos.position, yPos.position, xPos.length, yPos.length);
       ctx.setLineDash([]);
@@ -309,7 +309,7 @@ export function obZoneNaturalKey(timeframe, dir, startTime) {
 // hoveredKey (Chat 2026-08-18, optional): EIN obZoneNaturalKey-String, der zusätzlich per
 // Auswahl-Rahmen hervorgehoben wird (PinPanel.vue-Zeilen-Hover, siehe Chart.vue:
 // hoveredPinObZoneKey).
-// style: optionale Zusatz-Optionen je Primitive, Objekt oder Funktion der Zone (Soll-Zonen der Lib-Dokumentation).
+// style: optionale Zusatz-Optionen je Primitive, Objekt oder Funktion der Zone (IST-Zonen der Lib-Dokumentation).
 export function renderPersistedZones(series, zones, existingPrimitives, candles, pinKeys, hoveredKey, style = null) {
   for (const p of existingPrimitives) series.detachPrimitive(p);
   existingPrimitives.length = 0;

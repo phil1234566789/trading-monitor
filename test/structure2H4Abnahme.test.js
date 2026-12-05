@@ -35,12 +35,12 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { abweichungen, kette, KERZEN_DATEI, ladeKerzen, stand, STAND_DATEI, zeitpunkte } from './h4AbnahmeStand.js';
+import { abweichungen, kette, KERZEN_DATEI, ladeKerzen, replay, stand, STAND_DATEI, zeitpunkte } from './h4AbnahmeStand.js';
 
 const { staende } = JSON.parse(fs.readFileSync(STAND_DATEI));
 const kerzen = ladeKerzen();
-const pruefe = ketteZu => staende.flatMap(s => abweichungen(s, stand(ketteZu(s.asOf), kerzen['4h'], s.asOf), s.berlin));
-const keine = liste => expect(liste.slice(0, 20), `${liste.length} Abweichungen vom abgenommenen Stand (Zeit Berlin, Feld, soll → ist)`).toEqual([]);
+const pruefe = ketteZu => staende.flatMap(s => abweichungen(s, stand(ketteZu(s.asOf), kerzen['4h'], s.asOf), replay(s.asOf)));
+const keine = liste => expect(liste.slice(0, 20), `${liste.length} Abweichungen vom abgenommenen Stand (Replay-Zeit Berlin, Feld, IST → SOLL)`).toEqual([]);
 
 describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
   it('Fixture unverändert: 156 Stände, jeder 4H-Schluss, gleiche Kerzen', () => {

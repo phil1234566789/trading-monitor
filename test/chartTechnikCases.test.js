@@ -6,7 +6,7 @@ import { LIB_CASES, LIB_DOCS, LIB_SUITES, runCase } from '../src/libDocsCases.js
 //   export default { docs: { <fn>: { text, link? } }, cases: [{ fn, name, description?, source?: { asset, tf }, candles?, run(candles), expected, overlay?(result, candles), chart?: { barSpacing, pricePerPx } }] }
 // source nur bei echten Kerzen (Asset/TF, Zeit zeigt die Seite in Berlin-Zeit); link relativ zum trading-Repo.
 // overlay(result, candles) liefert { markers, zones, levels, divergences } NUR aus dem Ergebnis (die Seite zeichnet damit bei rotem
-// Fall Soll = overlay(expected) gestrichelt über Ist = overlay(Lib-Ergebnis)); chart überschreibt die feste Kerzengröße (src/libCaseChartGeometry.js). Fälle nie aufweichen, nur ergänzen.
+// Fall IST = overlay(expected) gestrichelt über SOLL = overlay(Lib-Ergebnis)); chart überschreibt die feste Kerzengröße (src/libCaseChartGeometry.js). Fälle nie aufweichen, nur ergänzen.
 describe('Lib-Fälle', () => {
   for (const c of LIB_CASES) it(`${c.fn}: ${c.name}`, () => expect(runCase(c)).toEqual(c.expected));
 });
@@ -39,11 +39,11 @@ it('Fälle nennen nur öffentliche Funktionen, jede mit Fachbeschreibung', () =>
   expect(LIB_SUITES.filter((s) => s.fns.some((name) => !PUBLIC.includes(name))).map((s) => s.id)).toEqual([]);
 });
 
-// Die Seite lädt die Fall-Reihen per import statt fs; der volle Soll/Ist-Lauf steht in test/structure2H4Abnahme.test.js.
+// Die Seite lädt die Fall-Reihen per import statt fs; der volle IST/SOLL-Lauf steht in test/structure2H4Abnahme.test.js.
 it('Fall-Reihen laden über denselben Weg wie die Seite', async () => {
   for (const suite of LIB_SUITES) {
     const daten = await suite.load();
     expect(daten.staende.length).toBeGreaterThan(0);
-    expect(daten.ist(daten.staende[0]).abweichungen).toEqual([]);
+    expect(daten.soll(daten.staende[0]).abweichungen).toEqual([]);
   }
 });

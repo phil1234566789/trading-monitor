@@ -8,7 +8,7 @@ const synth = (rows) => rows.map(([high, low], i) => ({ time: T0 + i * 300, open
 const t = (i) => T0 + i * 300;
 const RISE_FALL = synth([[10, 7], [11, 8], [12, 9], [13, 10], [14, 11], [15, 12], [16, 13], [20, 17], [17, 14], [16, 13], [15, 12], [21, 18]]);
 const EQUAL_BEFORE = synth([[10, 7], [11, 8], [12, 9], [13, 10], [14, 11], [15, 12], [20, 17], [20, 17], [17, 14], [16, 13], [15, 12]]);
-// Overlay aus dem Ergebnis (brief), damit die Seite Soll und Ist zeichnen kann.
+// Overlay aus dem Ergebnis (brief), damit die Seite IST und SOLL zeichnen kann.
 const levelsOverlay = (levels, candles) => ({ levels: levels.map((l) => ({ ...l, touched: l.touchedTime != null, endTime: l.touchedTime ?? candles.at(-1).time })) });
 const brief = ({ highs, lows }) => [...highs, ...lows].map(({ dir, price, pivotTime, touchedTime }) => ({ dir, price, pivotTime, touchedTime }));
 

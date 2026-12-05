@@ -15,7 +15,7 @@ function bullFvg(gapPips) {
 }
 const FVG_11_ZONES = [{ dir: 1, startTime: T0 + 1800, endTime: T0 + 2700, bottom: 1.2999, top: 1.3, touched: false, invalidated: false }];
 const brief = (zones) => zones.map(({ dir, startTime, endTime, bottom, top, touched, invalidated }) => ({ dir, startTime, endTime, bottom, top, touched, invalidated }));
-// Overlays aus dem Ergebnis, damit die Seite Soll und Ist zeichnen kann.
+// Overlays aus dem Ergebnis, damit die Seite IST und SOLL zeichnen kann.
 const zonesOf = (tf) => (zones) => ({ zones: zones.map((z) => ({ ...z, timeframe: tf.toUpperCase() })) });
 const candleMarks = (yes, no) => (r, c) => ({ markers: c.map((x, i) => ({ time: x.time, text: r[i] ? yes : no })) });
 

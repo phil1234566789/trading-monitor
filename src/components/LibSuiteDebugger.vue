@@ -1,7 +1,7 @@
 <script setup>
-// Chart-Debugger light einer Fall-Reihe (LIB_SUITES): Leiste über alle Replay-Stände, Soll (eingefroren) und Ist (Lib von jetzt)
-// synchron nebeneinander, abweichende Stände rot auf der Leiste. Soll gibt es nur als Tupel (Label, Preis/Kanten, von, bis); gezeichnet
-// wird es mit Typ und Optionen der gleichnamigen Ist-Primitive, damit beide Seiten gleich aussehen, solange nichts abweicht.
+// Chart-Debugger light einer Fall-Reihe (LIB_SUITES): Leiste über alle Replay-Stände, IST (eingefroren: main,
+// abgenommen) und SOLL (Lib dieses Stands, Änderung noch nicht auf main) synchron nebeneinander, abweichende Stände rot auf der Leiste. IST gibt es nur als Tupel (Label, Preis/Kanten, von, bis); gezeichnet
+// wird es mit Typ und Optionen der gleichnamigen SOLL-Primitive, damit beide Seiten gleich aussehen, solange nichts abweicht.
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import DebuggerTimeBar from './DebuggerTimeBar.vue';
 import LibSuiteChart from './LibSuiteChart.vue';
@@ -14,18 +14,20 @@ import { formatDatedTime } from '../berlinTime.js';
 const props = defineProps({ suite: { type: Object, required: true } });
 const run = libSuiteRun(props.suite);
 const at = ref(0);
-const times = computed(() => run.daten?.staende.map((s) => s.asOf) ?? []);
+// Zeitleiste in Replay-Zeit wie im Chart (Öffnung der letzten geschlossenen Kerze des Stands), die Suite rechnet sie um.
+const replayZeit = (asOf) => run.daten?.replayZeit(asOf) ?? asOf;
+const times = computed(() => run.daten?.staende.map((s) => replayZeit(s.asOf)) ?? []);
 watch(times, (t) => { if (t.length && !at.value) at.value = t[0]; }, { immediate: true });
-const marks = computed(() => Object.keys(run.diffs).map(Number).sort((a, b) => a - b));
+const marks = computed(() => Object.keys(run.diffs).map((t) => replayZeit(Number(t))).sort((a, b) => a - b));
 
-// Ohne gleichnamige Ist-Primitive (fehlt im Ist) Farbe nach Label wie in h4AnalyseRendering.js, Box ungefüllt.
+// Ohne gleichnamige SOLL-Primitive (fehlt im SOLL) Farbe nach Label wie in h4AnalyseRendering.js, Box ungefüllt.
 const farbe = (label, sonst) => (/^Long|\(Long/.test(label) ? 'h4AnalyseLong' : /^Short|\(Short/.test(label) ? 'h4AnalyseShort'
   : /Inducement|LS/.test(label) ? 'h4AnalyseSweep' : sonst);
 const FALLBACK = {
   zone: (label) => ({ fillColor: 'rgba(0, 0, 0, 0)', borderColor: cssColor(farbe(label, 'h4AnalyseOb')), borderWidth: 1, label, forceLabel: true }),
   level: (label) => ({ color: cssColor(farbe(label, 'h4AnalyseChoch')), lineWidth: 1, dashed: true, label, forceLabel: true }),
 };
-function sollPrimitives(zeichnung, vorlagen, candles) {
+function istPrimitives(zeichnung, vorlagen, candles) {
   return zeichnung.map(([label, ...rest]) => {
     const zone = rest.length === 4;
     const vorlage = vorlagen.find((p) => Boolean(p._zone) === zone && p._options.label === label);
@@ -40,16 +42,16 @@ function sollPrimitives(zeichnung, vorlagen, candles) {
 }
 
 const view = computed(() => {
-  const soll = run.daten?.staende.find((s) => s.asOf === at.value);
-  if (!soll) return null;
-  const ist = run.daten.ist(soll), candles = run.daten.kerzen(soll.asOf);
-  return { candles, ist: ist.primitives, soll: sollPrimitives(soll.zeichnung, ist.primitives, candles), abweichungen: ist.abweichungen };
+  const ist = run.daten?.staende.find((s) => replayZeit(s.asOf) === at.value);
+  if (!ist) return null;
+  const soll = run.daten.soll(ist), candles = run.daten.kerzen(ist.asOf);
+  return { candles, soll: soll.primitives, ist: istPrimitives(ist.zeichnung, soll.primitives, candles), abweichungen: soll.abweichungen };
 });
 // Unix-Sekunden in den Abweichungszeilen als Berlin-Zeit lesbar machen.
 const lesbar = (line) => line.replace(/\b1[6-9]\d{8}\b/g, (s) => formatDatedTime(Number(s)));
 
 // Beide Charts zeigen dieselben Kerzen: Verschieben/Zoomen auf einer Seite übernimmt die andere.
-const sollChart = ref(null), istChart = ref(null);
+const istChart = ref(null), sollChart = ref(null);
 let syncing = false;
 const follow = (to) => (range) => {
   if (syncing || !range) return;
@@ -58,9 +60,9 @@ const follow = (to) => (range) => {
   syncing = false;
 };
 const handlers = [];
-watch([sollChart, istChart], ([s, i]) => {
+watch([istChart, sollChart], ([s, i]) => {
   if (!s || !i || handlers.length) return;
-  for (const [a, b] of [[sollChart, istChart], [istChart, sollChart]]) {
+  for (const [a, b] of [[istChart, sollChart], [sollChart, istChart]]) {
     const h = follow(b);
     a.value.timeScale().subscribeVisibleLogicalRangeChange(h);
     handlers.push([a, h]);
@@ -78,18 +80,18 @@ onBeforeUnmount(() => handlers.forEach(([a, h]) => a.value?.timeScale()?.unsubsc
     <p class="meta">
       {{ suite.source.asset }} · {{ suite.source.tf }}<template v-if="times.length"> · {{ formatDatedTime(times[0]) }}–{{ formatDatedTime(times.at(-1)) }}</template>
       · <template v-if="run.error"><span class="bad">{{ run.error }}</span></template>
-      <template v-else-if="!suiteFertig(run)">Ist wird gerechnet: {{ run.done }}/{{ times.length || '…' }}</template>
+      <template v-else-if="!suiteFertig(run)">SOLL wird gerechnet: {{ run.done }}/{{ times.length || '…' }}</template>
       <template v-else>{{ marks.length ? `${marks.length} von ${times.length} Ständen weichen ab` : `alle ${times.length} Stände wie abgenommen` }}</template>
     </p>
     <p>{{ suite.description }}</p>
     <template v-if="view">
       <div class="bar">
         <DebuggerTimeBar v-model="at" :from="times[0]" :through="times.at(-1)" :step="14400" step-label="4H-Kerze"
-          change-hint="zwischen Soll und Ist" :times="times" :marks="marks" :change-times="marks" />
+          change-hint="zwischen IST und SOLL" :times="times" :marks="marks" :change-times="marks" />
       </div>
       <div class="charts">
-        <figure><figcaption>Soll</figcaption><LibSuiteChart ref="sollChart" :candles="view.candles" :primitives="view.soll" :symbol="suite.source.asset" /></figure>
-        <figure><figcaption>Ist</figcaption><LibSuiteChart ref="istChart" :candles="view.candles" :primitives="view.ist" :symbol="suite.source.asset" /></figure>
+        <figure><figcaption>IST (main, abgenommen)</figcaption><LibSuiteChart ref="istChart" :candles="view.candles" :primitives="view.ist" :symbol="suite.source.asset" /></figure>
+        <figure><figcaption>SOLL (Änderung, nicht auf main)</figcaption><LibSuiteChart ref="sollChart" :candles="view.candles" :primitives="view.soll" :symbol="suite.source.asset" /></figure>
       </div>
       <ul v-if="view.abweichungen.length" class="result bad diff">
         <li v-for="line in view.abweichungen" :key="line">{{ lesbar(line) }}</li>

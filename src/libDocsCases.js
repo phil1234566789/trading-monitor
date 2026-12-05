@@ -14,15 +14,15 @@ export const TRADING_DOC_BASE = 'https://github.com/phil1234566789/trading/blob/
 // Ergebnis eines Falls; derselbe Aufruf für Test und Seite.
 export const runCase = (c) => c.run(c.candles ?? []);
 
-// Replay-Fall-Reihen mit eingefrorenem Soll je Kerze (Soll/Ist-Debugger der Seite). fns: Lib-Funktionen, die jeder Stand durchläuft;
+// Replay-Fall-Reihen mit eingefrorenem IST je Kerze (Debugger IST/SOLL der Seite). fns: Lib-Funktionen, die jeder Stand durchläuft;
 // sie gelten in test/chartTechnikCases.test.js als abgedeckt. Vitest prüft dieselben Stände in test/structure2H4Abnahme.test.js.
 export const LIB_SUITES = [{
   id: 'structure2-h4-abnahme',
   name: 'H4 Analyse: abgenommene Stände',
-  description: 'Jeder 4H-Schluss im Replay mit dem von Philip abgenommenen Trend, LS, OB-Retests, POI und Targets. Soll ist der eingefrorene Stand, Ist rechnet die Lib jetzt.',
+  description: 'Jeder 4H-Schluss im Replay mit dem von Philip abgenommenen Trend, LS, OB-Retests, POI und Targets. IST ist der eingefrorene, abgenommene Stand auf main; SOLL rechnet die Lib dieses Stands. Auf main geht nichts, solange hier etwas rot ist.',
   source: { asset: 'GBPUSD', tf: '4H' },
   fns: ['analyzeLevel', 'analyzeChain', 'phaseAt', 'strukturAnalyse', 'h4Analyse', 'lsGueltig', 'trendLiefWeiter', 'zigzag', 'h4Targets', 'poiStand', 'zoneZu'],
-  // staende: Soll je Kerze; kerzen(asOf): Chart-Kerzen des Stands; ist(soll): { stand, primitives, abweichungen } aus der Lib von jetzt.
+  // staende: IST je Kerze; kerzen(asOf): Chart-Kerzen des Stands; replayZeit(asOf): Zeit des Stands im Chart-Replay; soll(ist): { stand, primitives, abweichungen } aus der Lib dieses Stands.
   load: async () => {
     const [m, kerzenJson, standJson] = await Promise.all([import('./structure2Abnahme.js'),
       import('../test/fixtures/structure2/gbpusd-h4-abnahme-kerzen.json'), import('../test/fixtures/structure2/gbpusd-h4-abnahme-stand.json')]);
@@ -30,9 +30,10 @@ export const LIB_SUITES = [{
     return {
       staende: standJson.default.staende,
       kerzen: (asOf) => m.chartKerzen(kerzen['4h'], asOf),
-      ist: (soll) => {
-        const r = m.standMitZeichnung(m.kette(kerzen, soll.asOf), kerzen['4h'], soll.asOf);
-        return { ...r, abweichungen: m.abweichungen(soll, r.stand, soll.berlin) };
+      replayZeit: m.replayZeit,
+      soll: (ist) => {
+        const r = m.standMitZeichnung(m.kette(kerzen, ist.asOf), kerzen['4h'], ist.asOf);
+        return { ...r, abweichungen: m.abweichungen(ist, r.stand, m.replay(ist.asOf)) };
       },
     };
   },

@@ -1,5 +1,5 @@
 // Rechenweg der eingefrorenen Stände „H4 Analyse“ GBP 05.01.–09.02.2026 ohne Dateizugriff: eine Quelle für Vitest
-// (test/h4AbnahmeStand.js lädt die Fixture per fs) und den Soll/Ist-Debugger der Lib-Doku (lädt sie per import). Keine Regeln.
+// (test/h4AbnahmeStand.js lädt die Fixture per fs) und den Debugger IST/SOLL der Lib-Doku (lädt sie per import). Keine Regeln.
 import { analyzeChain, h4Analyse, detectOrderBlocks, htfObCandles, markIgnoredCandles } from './chartTechnik/index.ts';
 import { renderH4Analyse } from './h4AnalyseRendering.js';
 import { obMinimum } from './instrumentConfig.js';
@@ -14,6 +14,9 @@ const SESSIONS = [[0, 420, [1, 2, 3, 4, 5]], [630, 780, [1, 2, 3, 4, 5]], [840, 
 const offset = sec => berlinOffsetMinutes(sec * 1000);
 
 export const berlin = sec => new Date((sec + offset(sec) * 60) * 1000).toISOString().slice(0, 16).replace('T', ' ');
+// Stand asOf heißt wie im Chart-Replay nach der Öffnung seiner letzten geschlossenen Kerze (Feld berlin bleibt asOf, Fixture unverändert).
+export const replayZeit = asOf => asOf - SEC['4h'];
+export const replay = asOf => `Replay ${berlin(replayZeit(asOf))}`;
 
 // Inhalt von gbpusd-h4-abnahme-kerzen.json → { '4h': [{ time, open, high, low, close }], '1h': [...] }.
 export const kerzenAus = json => Object.fromEntries(Object.entries(json.bars)
@@ -47,14 +50,15 @@ export function analyse(chain, asOf) {
   return { a: h4Analyse(chain, { asOf }), chartObs };
 }
 
-// Chart im Replay: die Kerze, die bei asOf öffnet, ist schon sichtbar.
-export const chartKerzen = (kerzen4h, asOf) => kerzen4h.filter(c => c.time <= asOf);
+// Chart im Replay: nur geschlossene Kerzen wie die Analyse. Die bei asOf öffnende Kerze zeigte sonst schon den Bruch, den der Stand
+// noch nicht kennt (GBP 08.01.: Retest an der 07:00-Kerze, Bruch des OB erst mit der 11:00-Kerze).
+export const chartKerzen = (kerzen4h, asOf) => kerzen4h.filter(c => c.time + SEC['4h'] <= asOf);
 
 // Primitive eines Stands als Tupel: Level [Label, Preis, von, bis], Zone [Label, unten, oben, von, bis].
 export const tupel = p => (p._level ? [p._options.label, p._level.price, p._level.pivotTime, p._level.endTime]
   : [p._options.label, p._zone.bottom, p._zone.top, p._zone.startTime, p._zone.endTime]);
 
-// Komplettes Ergebnis und alles Gezeichnete zum Stand asOf; primitives (nicht serialisiert) zeichnet die Lib-Doku als Ist.
+// Komplettes Ergebnis und alles Gezeichnete zum Stand asOf; primitives (nicht serialisiert) zeichnet die Lib-Doku als SOLL.
 // Felder der Targets, die es bei der Abnahme noch nicht gab (POI-OB, Gold, Wahrscheinlichkeit), prüft structure2H4Poi.test.js.
 export function standMitZeichnung(chain, kerzen4h, asOf) {
   const { a, chartObs } = analyse(chain, asOf);
@@ -66,10 +70,10 @@ export function standMitZeichnung(chain, kerzen4h, asOf) {
 
 export const stand = (chain, kerzen4h, asOf) => standMitZeichnung(chain, kerzen4h, asOf).stand;
 
-// Abweichungen als „Zeit (Berlin) Feld: soll → ist“.
-export function abweichungen(soll, ist, zeit, pfad = '') {
-  if (soll !== null && ist !== null && typeof soll === 'object' && typeof ist === 'object') {
-    return [...new Set([...Object.keys(soll), ...Object.keys(ist)])].flatMap(k => abweichungen(soll[k], ist[k], zeit, pfad ? `${pfad}.${k}` : k));
+// Abweichungen als „Zeit (Berlin) Feld: IST → SOLL“.
+export function abweichungen(ist, soll, zeit, pfad = '') {
+  if (ist !== null && soll !== null && typeof ist === 'object' && typeof soll === 'object') {
+    return [...new Set([...Object.keys(ist), ...Object.keys(soll)])].flatMap(k => abweichungen(ist[k], soll[k], zeit, pfad ? `${pfad}.${k}` : k));
   }
-  return soll === ist ? [] : [`${zeit} ${pfad}: ${JSON.stringify(soll)} → ${JSON.stringify(ist)}`];
+  return ist === soll ? [] : [`${zeit} ${pfad}: ${JSON.stringify(ist)} → ${JSON.stringify(soll)}`];
 }
