@@ -42,9 +42,11 @@ it('rewinding a pierced candidate restores only the causal prefix and repairs mi
  expect(evaluate(ob,rows.filter(c=>c.time>=300),300,720,progress).status).toBe('unknown');
  expect(evaluate(ob,rows,300,720,progress)).toMatchObject({status:'ready',retest:null,fvg:null});
 });
-it('exact far-boundary touch remains valid; forming candles cannot invalidate a known OB',()=>{
+// Kante erreicht ist schon tot (Philip 05.12.2026: „Tot ist tot, da gibts keine kompromisse.“).
+it('an exact far-boundary touch already invalidates; forming candles cannot invalidate a known OB',()=>{
  const boundary=rows.map(c=>c.time===120?{...c,high:ob.top}:c);
- expect(evaluate(ob,[{...rows[0],time:-60,high:ob.top+1},...boundary]).fvg?.recognizedAt).toBe(240);
+ expect(evaluate(ob,boundary)).toMatchObject({retest:null,fvg:null});
+ expect(evaluate(ob,[{...rows[0],time:-60,high:ob.top+1},...rows]).fvg?.recognizedAt).toBe(240);
 });
 
 it.each(['short','long'])('a gap beyond the OB before first contact also invalidates %s',direction=>{

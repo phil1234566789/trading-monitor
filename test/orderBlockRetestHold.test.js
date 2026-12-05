@@ -1,10 +1,13 @@
 import {expect,it} from 'vitest';
 import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/orderBlockRetestHold.js';
 
-const candle=(time,low=10,high=10)=>({time,low,high,open:10,close:10});
+// Gleichstand mit dem Retest-Extrem ist schon ein Bruch (Philip 05.12.2026: „Tot ist tot, da gibts keine kompromisse.“).
+// Neutrale Kerzen liegen deshalb knapp auf der haltenden Seite des Ankers 10.
+const candle=(time,low=10.01,high=10.01)=>({time,low,high,open:10,close:10});
 const history=(candles,direction='long',evaluatedAt=240)=>orderBlockRetestHoldHistory({candles,direction,anchorPrice:10,fromTime:60,evaluatedAt});
-it.each(['long','short'])('preserves exact equality and rejects a strict %s sweep only when its candle closes',direction=>{
- const rows=[candle(60),candle(120),direction==='long'?candle(180,9.99):candle(180,10,10.01)];
+const neutral=(time,direction)=>direction==='long'?candle(time):candle(time,9.99,9.99);
+it.each(['long','short'])('rejects exact %s equality only when its candle closes',direction=>{
+ const rows=[neutral(60,direction),neutral(120,direction),candle(180,10,10)];
  const evidence=history(rows,direction);
  expect(orderBlockRetestHoldAt(evidence,180).status).toBe('passed');
  expect(orderBlockRetestHoldAt(evidence,239).status).toBe('passed');
@@ -23,7 +26,7 @@ it('requires the initial minute and complete trailing coverage',()=>{
  expect(orderBlockRetestHoldAt(history([candle(120),candle(180)]),240).status).toBe('unknown');
  expect(orderBlockRetestHoldAt(history([candle(60),candle(120)]),240).status).toBe('unknown');
 });
-it('does not let a later gap undo an already observed strict sweep',()=>{
+it('does not let a later gap undo an already observed sweep',()=>{
  expect(orderBlockRetestHoldAt(history([candle(60,9.99),candle(180)]),240)).toMatchObject({status:'failed',firstSweepTime:60});
 });
 it('does not include earlier candles or an unclosed future sweep',()=>{

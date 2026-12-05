@@ -58,16 +58,16 @@ describe('Chart-Debugger: OB-Reaktions-Fälle unter dem Produkt-Default W1 (nur 
   expect(holdBreak).toMatchObject({time:1791784800,high:4192.69});
   expect(holdBreak.time).toBeLessThan(second.reaction.knownAt);
  });
- it('Pin 542 (GBPUSD): the 02:35/02:36 highs only tie the OB1 retest extreme, so the strict hold passes and the pair stands',async()=>{
-  const {orderBlocks:[first],m1,pair,hold}=await at('542');
-  expect(pair).toMatchObject({id:'dob:GBPUSD:-1:1794958200:1794966000',entries:{a:{entryTime:1794967140}}});
-  expect(pair.entries.a.entryPrice).toBeCloseTo(1.32041,5);expect(pair.entries.a.stopPrice).toBeCloseTo(1.32057,5);
-  expect(hold).toMatchObject({status:'passed',final:true,checkedFrom:1794959880,anchor:{kind:'exact'}});
+ // Gleichstand ist Bruch (Philip 05.12.2026: „Tot ist tot, da gibts keine kompromisse.“).
+ it('Pin 542 (GBPUSD): the 02:35 high ties the OB1 retest extreme, which already breaks the hold',async()=>{
+  const {m1,pair,hold}=await at('542');
+  expect(pair).toBeNull();
+  expect(hold).toMatchObject({status:'failed',final:true,checkedFrom:1794959880,firstSweepTime:1794965700,anchor:{kind:'exact'}});
   expect(hold.anchor.price).toBeCloseTo(1.32068,5);
-  // Gleichstand, kein Überbieten: genau zwei M1-Hochs treffen den Anker, keines liegt darüber.
+  // Kein Überbieten nötig: das erste M1-Hoch auf dem Anker reicht.
   const atAnchor=m1.filter(c=>c.time>=hold.checkedFrom&&c.time<1794967140&&c.high>=hold.anchor.price);
   expect(atAnchor.map(c=>[c.time,c.high===hold.anchor.price])).toEqual([[1794965700,true],[1794965760,true]]);
-  expect(expectedText(byId('542'))).toMatch(/^Offen · /);
+  expect(expectedText(byId('542'))).toMatch(/^Negativ · /);
   // GBPUSD im Knotenplan mit 5 Nachkommastellen, nicht XAU-gerundet „1,32“.
   expect(JSON.stringify(dobPairGraph({dir:-1,orderBlocks:(await at('542')).orderBlocks,pair,hold,evaluatedAt:1794967140,instrument:'GBPUSD'}))).toContain('1,32068');
  });

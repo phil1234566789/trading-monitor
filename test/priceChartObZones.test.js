@@ -227,7 +227,8 @@ describe("obBoxTouchState", () => {
 // Task "Pin-Kontext: gepinnte Objekte direkt rendern" — ein Pin bekommt ein Chart-Objekt
 // unabhängig von showObsX-Toggles/dem live neu erkannten Ergebnis.
 describe("mergePinnedZones", () => {
-  const candles = [candle(100, 1.0, 1.1), candle(200, 1.15, 1.25), candle(300, 0.9, 1.0)];
+  // 200 liegt innerhalb der Kanten: ein Docht genau auf der Unterkante wäre schon ein Bruch, kein Touch.
+  const candles = [candle(100, 1.0, 1.1), candle(200, 1.16, 1.24), candle(300, 0.9, 1.0)];
 
   it("gibt zones unverändert zurück, wenn keine Pins vorliegen", () => {
     const zones = [{ timeframe: "1H", dir: 1, startTime: 100 }];
