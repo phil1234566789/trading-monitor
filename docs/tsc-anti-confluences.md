@@ -14,7 +14,7 @@ Tabelle befüllt, und wie das No-Go-Fenster/die Chart-Marker sie konsumieren.
 ## find_anti_confluences (mechanische Kandidatensuche)
 
 Analog zu `find_targets`/`findTargetCandidates.js` liefert `find_anti_confluences`
-(`findAntiConfluenceCandidates.js` im MCP-Server, `src/findAntiConfluences.js` fürs Chart-UI,
+(Regeln einmal in `src/chartTechnik/antiConfluence.js`; `findAntiConfluenceCandidates.js` im MCP-Server und PriceChart fürs Chart-UI beschaffen nur die Daten,
 Lupe-Button an der Anti-Confluences-Sektion) eine mechanische Kandidatenliste statt Lana/Philip
 müssten den Chart selbst absuchen (Chat 2026-08-30). Ausgewählte Kandidaten werden wie eine manuell
 per Chart-Klick hinzugefügte Anti-Confluence per `add_trade_confirmation`/`addRangeConfirmation`

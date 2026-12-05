@@ -2,6 +2,7 @@
 // RSI, Sessions …) genau einmal, Frontend wie Edge Functions konsumieren nur von hier (test/chartTechnikImportGuard).
 // Lib-Module bleiben rein und Deno-ladbar: keine Vue/DOM/Supabase/localStorage-Imports, explizite Endungen.
 export * from "./ageTier.ts";
+export * from "./antiConfluence.js";
 export * from "./atr.js";
 export * from "./candleCloseWindow.ts";
 export * from "./candlePatterns.js";

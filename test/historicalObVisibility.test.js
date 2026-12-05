@@ -3,7 +3,7 @@ import { collectObsZones, filterHistorical } from '../src/priceChartObZones.js';
 import { renderPersistedZones, orderBlockEndTime } from '../src/orderBlocks.js';
 import { matchOBZone } from '../src/priceChartHitTest.js';
 import { findNearestObTargets } from '../src/findTargets.js';
-import { findAntiConfluenceObCandidates, findInvalidationObCandidates } from '../src/findAntiConfluences.js';
+import { findAntiConfluenceObCandidates, findInvalidationObCandidates } from '../src/chartTechnik/index.ts';
 import { cssColor } from '../src/chartColors.js';
 
 const at = Date.parse('2026-10-05T17:35:00+02:00') / 1000;

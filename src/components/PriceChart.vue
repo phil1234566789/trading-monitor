@@ -49,7 +49,7 @@ import {
 } from "../priceChartHitTest.js";
 import { LiquidityLinePrimitive, liquidityLevelNaturalKey } from "../liquidity.js";
 import { findNearestLiquidityTargets, findNearestObTargets } from "../findTargets.js";
-import { findAntiConfluenceCandidates } from "../findAntiConfluences.js";
+import { antiConfluenceCandidates } from "../chartTechnik/index.ts";
 import { usePriceChartLiquidity } from "../composables/usePriceChartLiquidity.js";
 import { usePriceChartDailyPivots } from "../composables/usePriceChartDailyPivots.js";
 import { sessions } from "../sessions.js";
@@ -1339,7 +1339,7 @@ function onTargetPickerSelect(candidate) {
 }
 
 // Anti-Confluence-Vorschläge (Chat 2026-08-30, Philip: "Lana tut sich schwer selbst anti-
-// confluences zu finden") — Auswahl-Logik in findAntiConfluences.js, hier nur Modal-State + dieselbe
+// confluences zu finden") — Auswahl-Logik in chartTechnik/antiConfluence.js, hier nur Modal-State + dieselbe
 // lokale Datenquelle wie openTargetPicker (getCurrentLiquidityLevels()/poiZonesMetadata/
 // clipReplay(allCandles), kein neuer Fetch). Braucht mind. 1 Target (definiert die ferne Zonen-
 // Kante), siehe TradeSetupCockpit.vue: disabled auf dem Lupe-Button.
@@ -1363,7 +1363,7 @@ function openAntiConfluencePicker(range = props.tscRange, isTsc = true) {
   const zoneBoundPrice = direction === "short" ? Math.min(...targets.map((t) => t.price)) : Math.max(...targets.map((t) => t.price));
   const currentPrice = currentPriceEstimate(clipReplay(allCandles));
   antiConfluencePickerCurrentPrice.value = currentPrice;
-  const result = findAntiConfluenceCandidates({
+  const result = antiConfluenceCandidates({
     instrument: props.symbol,
     direction,
     zoneBoundPrice,

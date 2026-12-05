@@ -25,7 +25,7 @@ const specifiers = (src) => [...src.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bim
 const libFiles = () => sources().filter(([rel]) => rel.startsWith(`${LIB}/`));
 
 // Reine Konfiguration außerhalb der Lib, die Lib-Module lesen dürfen: Deno-ladbar, ohne Fachlogik.
-const LIB_MAY_IMPORT = new Set(['src/pipConfig.js', 'src/instrumentConfig.js', 'src/timeframes.js']);
+const LIB_MAY_IMPORT = new Set(['src/pipConfig.js', 'src/instrumentConfig.js', 'src/timeframes.js', 'src/berlinTime.js']);
 
 it('außerhalb der Lib wird nur über src/chartTechnik/index.ts importiert', () => {
   const wrong = [];
@@ -71,7 +71,6 @@ const KNOWN_DUPLICATES = {
   'supabase/functions/_shared/forbiddenSession.ts': 'Session-Verbot neben sessions.js isForbiddenAt (sessions.js liest localStorage, nicht Deno-ladbar)',
   'src/sessions.js': 'isForbiddenAt, Gegenstück zu _shared/forbiddenSession.ts',
   'src/liquiditySweepReaction.js': 'Sweep-Haltecheck neben structure2 schlussZurueck',
-  'supabase/functions/trading-monitor-mcp/findAntiConfluenceCandidates.js': 'MCP-Fassung von src/findAntiConfluences.js, liest DB-Zeilen statt Kerzen',
   'supabase/functions/trading-monitor-mcp/findTargetCandidates.js': 'MCP-Fassung von src/findTargets.js, liest DB-Zeilen statt Kerzen',
 };
 
