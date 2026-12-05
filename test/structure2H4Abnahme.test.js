@@ -32,6 +32,8 @@
 // 19a537af und f018ff83 (LS in Trendrichtung ist Kraft ohne Fib, OB ab der Sweep-Kerze ohne Fib, solange der LS lebt; Fixture davor in eba77bc3): von Philip am 05.12. freigegeben („wenn nur das rot geworden ist,
 // was ich vorher nie angeschaut habe, dann passts“, weitergereicht), am Chart NOCH NICHT GEPRÜFT. Nur Target-Klammern in zeichnung an 4 Ständen:
 // 19.01. 11:00 „(Long-Target)“, 02.02. 03:00, 07:00 und 11:00 „Long-Target“ ohne Klammern.
+// 61447e1c (Zeichnung nur bis zur letzten geschlossenen Kerze, chartKerzen; Fixture davor in ba08dd09): Philip, 08.01. 11:00 „die anzeige ist falsch“.
+// Nur Koordinaten: rechtes Ende von 464 Primitiven an 151 Ständen eine 4H-Kerze früher, keine Labels, keine anderen Felder.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -47,7 +49,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('75989bfe292e7147b6ac4eb2d605d6aa2e1cd88061bb42e4514b5ed92f2867d7');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('c107fda2ee56328ba9c5ec7734f792fda85daa1f3098c61929dd530901e3053d');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
