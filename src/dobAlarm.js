@@ -67,6 +67,9 @@ export function dobStopText(s,guardrails,poiType){
 }
 const side=direction=>direction==='long'?'Long':'Short';
 export const dobChartUrl=(id,instrument,at)=>`${DOB_SITE_URL}#/?dob=${encodeURIComponent(id)}&instrument=${instrument}&bar=5m&replay=${at}`;
+// Link auf eine gespeicherte Lauf-Zeile (Analysen, Listen): Replay am Schluss der M5-Kerze, in der der Entry liegt; ohne replay landet der Chart
+// irgendwo, nur nicht am Trade.
+export const dobRunTradeChartUrl=({run_id,setup_id,instrument,entry_time})=>dobChartUrl(`${run_id}:${setup_id}`,instrument,(Math.floor(entry_time/300)+1)*300);
 // Die POI-Zeile nennt die Art (H1-OB/H4-OB bei HTF-OB, sonst den Namen der POI-Art); die Kopfzeile bleibt ohne Art.
 export function dobPoiLine({poi:s,instrument},poiType){
  if(poiType!==DOB_DEFAULT_POI_TYPE)return `POI: ${dobPoiTypeLabel(poiType)}${s?.kind==='ts11'?`${Number.isFinite(s.lsPrice)?' ':' · '}${dobLsReactionLabel({...s,instrument})}`:''}`;
