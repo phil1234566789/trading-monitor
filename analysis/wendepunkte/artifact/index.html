@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wendepunkte Struktur 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nüchterner Messbericht, Befund zuerst, Zahlen exakt.
+   IDEA: Datenblatt einer Messreihe — jede Wende ist ein Messpunkt, die Tabellen sind das Protokoll.
+   PICTURE: Verzugsbalken je Ebene: wie oft Struktur 2.0 den Trend schon im Schenkel, erst im Folgeschenkel oder nie zeigt.
+   COLOUR and TYPE: Kobalt-Titelleiste, Weiß, Schwarz, blasse Kobaltfelder; Space Grotesk + Inter.
+   LAYOUT: schmale Titelleiste, Kennzahlen, Bild, Befunde, dann Protokoll-Tabellen mit Filtern. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mut:light-dark(#5a6070,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbec,#262e48);--co:#1240e0;--up:light-dark(#0b7a43,#3ccf86);--dn:light-dark(#c2261b,#ff6b5e);--warn:light-dark(#9a6200,#f0b44a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(28px,4vw,44px)}h2{font-size:26px;margin-top:.2em}h3{font-size:18px}
+.strip{background:var(--co);color:#fff;padding:22px max(5vw,16px) 26px}.strip p{margin:.3em 0 0;opacity:.9;max-width:70ch}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.zone{background:var(--zone)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.kpi{border:1px solid var(--line);background:var(--bg);padding:14px 16px}.kpi h3{margin:0 0 8px}
+.kpi dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0;font-size:14px}.kpi dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.bars .row{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;align-items:center;margin:10px 0}
+.bar{display:flex;height:30px;border:1px solid var(--line)}.bar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.c1{background:#0b7a43}.c2{background:#1240e0}.c3{background:#c58a00}.c4{background:#8a8f9c}
+.prose{max-width:75ch}.prose li{margin:.35em 0}
+.note{color:var(--mut);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;background:var(--zone);position:sticky;top:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}.tbl{max-height:640px;overflow:auto;border:1px solid var(--line)}
+.good{color:var(--up);font-weight:600}.bad{color:var(--dn);font-weight:600}.long{color:var(--up)}.short{color:var(--dn)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}button:focus-visible,select:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+details{margin:8px 0;border:1px solid var(--line);background:var(--bg)}summary{padding:10px 12px;cursor:pointer;font-weight:600}details>div{padding:0 12px 12px}
+.excel td{white-space:nowrap}.excel td.w{white-space:normal;min-width:14em}
+a{color:var(--co)}:root[data-theme=dark] a{color:#7d9bff}
+@media(max-width:600px){table{font-size:13px}.bars .row{grid-template-columns:1fr}}
+</style></head><body>
+<header class="strip"><h1 id="titel">Welches Target zuerst kommt, sagt der Abstand, nicht die Einstufung; für den M5-Entry trägt nur eine HTF-Lage, und die vielleicht nur im Abwärtsmarkt</h1>
+<p>GBPUSD und EURUSD, 2026 (Archiv bis 04.12.). Jede Wende der Zickzack-Linie im Phasen-Pane, gemessen mit dem Stand an der Wende-Kerze, ohne Vorgriff. <span id="stand"></span></p></header>
+
+<section class="band"><div class="kpis" id="kpis"></div></section>
+<section class="band zone" id="m5regeln"><h2>Für den M5-Entry: Regel-Kandidaten (Vorschläge, nicht übernommen)</h2><div class="prose">
+<p>Gemessen an 30 039 M5-Wenden (GBPUSD und EURUSD, ganzes Jahr 2026), jeweils mit dem 4H- und 1H-Stand von Struktur 2.0 zum Zeitpunkt der Wende. Kein Vorgriff: Alles ist auf den Stand an der Wende bzw. an der Bestätigung gerechnet. Jede Zeile hält in beiden Halbjahren und bei beiden Assets.</p>
+<div class="scroll"><table><tr><th></th><th>Lage</th><th class="n">n</th><th class="n">WR</th><th>Stärke</th></tr>
+<tr><td class="short">Short</td><td>M5-Wende gegen den M5-Trend, mit dem 4H-Trend, während die 1H aufwärts korrigiert (Philips Excel-Lage)</td><td class="n">1809</td><td class="n">42,9 %</td><td>einzige Lage mit stabil positivem R je Trade (+0,15 bis +0,23 ohne Spread); Spiegelbild für Long trägt nicht, also vielleicht Regime</td></tr>
+<tr><td class="short">Short</td><td>Fortsetzung mit M5-, 4H- und 1H-Trend</td><td class="n">3497</td><td class="n">38,9 %</td><td>niedrigere WR, weiteres Target, +0,12 bis +0,19 R; gleicher Regime-Vorbehalt</td></tr>
+<tr><td class="long">Long</td><td>keine Lage mit Vorteil</td><td class="n">–</td><td class="n">≤ 42 %</td><td>Gegen-M5-Longs treffen 41–42 % bei RR 1,5: nach Spread knapp negativ</td></tr>
+<tr><td>nichts</td><td>Long-Fortsetzung mit dem M5-Trend gegen 4H oder 1H</td><td class="n">2323</td><td class="n">29–32 %</td><td>schlechteste WR der Tabelle, −0,15 R bei 4H gegen</td></tr>
+<tr><td>Filter</td><td>Wende an einem 4H- oder 1H-OB; London statt Asia oder Spread Hour</td><td class="n">7061</td><td class="n">43,5 %</td><td>ohne OB 34,6 %; stärkster Einzelfilter, unabhängig von Long/Short</td></tr>
+</table></div>
+<p><b>Targets:</b> Welches Target zuerst kommt, sagt fast vollständig der Abstand: Das nähere kommt in 65–71 % der Fälle zuerst. Die Einstufung „wahrscheinlich“ trifft nur 36–42 % und enthält nach Abzug des Abstands keine Information (±1 Punkt). Kein HTF- oder M5-Merkmal verschiebt die Seite stabil um mehr als 4 Punkte über den Abstand hinaus. Regeln, die in-sample 9 Punkte besser sind, verlieren das out-of-sample vollständig. Ein Endboss „Long oder Short zuerst“ ist mit diesen Merkmalen nicht drin.</p>
+<p><b>Welcher Target-Typ:</b> Das nächste ungetroffene Pivot wird am häufigsten erreicht (51–59 %). Die nähere OB-Kante wird zu 46–55 % erreicht, die Bewegung endet dort aber selten (4–11 %): Sie läuft meist weiter zur ferneren Kante oder zum Trend-Extrem (dort enden 15–30 %). Fib-Level sind kaum Endpunkte (5–9 %). Rund ein Drittel der Bewegungen dreht, bevor überhaupt ein Kandidat erreicht ist.</p>
+</div></section>
+
+<section class="band zone"><h2>Wie spät zeigt Struktur 2.0 den Trend der neuen Strecke?</h2>
+<p class="prose"><b>Trend:</b> nur Strecken, die Str 2.0 später selbst als Trend in Wende-Richtung zeigt (nach einem Tief „Uptrend“). Gemessen: ab welcher geschlossenen Kerze die Live-Kante das schon zeigt. <b>Endbild:</b> alle gehaltenen Wenden, ab wann live dieselbe Phase steht wie später (auch „Korrektur im …“).</p>
+<div class="bars" id="bars"></div>
+<div class="legend"><span><i class="c1"></i>schon an der Wende-Kerze</span><span><i class="c2"></i>im Schenkel der Wende</span><span><i class="c3"></i>erst im Folgeschenkel</span><span><i class="c4"></i>nicht bis Ende des Folgeschenkels</span></div>
+<p class="note" id="barsNote"></p></section>
+
+<section class="band" id="befunde"><h2>Befunde</h2><div class="prose" id="befundText">
+<h3>Etappe 1 · 4H (708 Wende-Kandidaten, davon 636 gehalten)</h3>
+<ol>
+<li><b>Der Trendwechsel kommt live spät.</b> 279 gehaltene Wenden führen in eine Strecke, die Str 2.0 später als Trend in Wende-Richtung zeigt. Bei 66 stand dieser Trend schon an der Wende (Fortsetzung). Von den übrigen 213 zeigt die Live-Kante den neuen Trend bei 90 noch im Schenkel, meist mit der Pivot-Bestätigung (Median 2 Kerzen = 8 h). Bei <b>114 (54 %) erst nach dem Folgeschenkel: im Median 48 4H-Kerzen ≈ 8 Handelstage nach der Wende</b>, ein Viertel erst nach 91 Kerzen. Das sind die echten Trendwechsel; an der Wende zeigte die Live-Kante „Korrektur im Downtrend“ (49), „Uptrend“ (34) oder „Downtrend“ (22). Ursache ist die Regel selbst: Die 4H wechselt erst beim Bruch des 0,382-CHoCH-Levels und färbt dann rückwirkend ab dem Extrem um (level.js, chochLevel). Beispiel: GBPUSD-Hoch 27.01. 19:00 (1,38684), Downtrend live erst 48 Kerzen später.</li>
+<li><b>Die Kontext-Merkmale trennen auf 4H kaum.</b> Basis-WR des Mess-Trades 41,4 % (RR-Median 1,75, Max-DD 22,6 R), in beiden Halbjahren und Assets gleich (40,8–42,2 %). „Wende mit Trend“ 42,5 % gegen „Wende gegen Trend“ 40,4 %, Fib-Band, gültiger LS und LQ-Sweep verschieben die WR um wenige Punkte bei kleinen Gruppen.</li>
+<li><b>Stabil schlechter</b> (beide Halbjahre, beide Assets): Wende an einem <b>frischen OB</b> (erste Berührung) 35,8 % gegen 44,5 % bei schon berührtem OB, und frische OBs halten die Wende seltener (86,9 % gegen 91,4 %). Wende <b>am POI der Gegenseite</b> 36,3 %. Kraft (Str 2.0) auf der Wende-Seite bringt nichts (36,2 %).</li>
+<li><b>Vorsicht Richtung:</b> „Downtrend · Wende mit Trend“ 51,8 % und LH 51,1 % sind stabil besser, „Uptrend · Wende mit Trend“ 24,4 % und HL 27,9 % stabil schlechter. Beide Paare fielen 2026 (GBP 1,344 → 1,299, EUR 1,170 → 1,083), EUR-Shorts gewinnen 55 %, EUR-Longs 29–30 %. Das ist Jahres-Regime, keine Regel für Long gegen Short.</li>
+</ol>
+<h3>Etappe 2 · 1H (2799 Kandidaten, davon 2481 gehalten), mit 4H-Stand an jeder Wende</h3>
+<ol>
+<li><b>Gleiches Verzugsmuster, kürzer:</b> 794 Strecken sind später 1H-Trend in Wende-Richtung, 94 davon schon an der Wende. Von den übrigen 700 zeigt die Live-Kante den Trend bei 286 im Schenkel (meist mit der Bestätigung, 2 Kerzen), bei <b>380 (54 %) erst nach dem Folgeschenkel: Median 39 1H-Kerzen ≈ 1,6 Tage</b>, ein Viertel erst nach 97 Kerzen (≈ 4 Tage).</li>
+<li><b>Der 4H-Trend trennt die 1H-Wenden, der 1H-Trend selbst kaum.</b> 1H-Wende in Richtung des 4H-Trends: Trade-WR 41,5 %, gegen den 4H-Trend 34,3 %, stabil in beiden Halbjahren und Assets. Basis 37,8 % (RR-Median 1,98).</li>
+<li><b>Die schlechteste Lage:</b> Die 1H setzt nach einer Korrektur ihren eigenen Trend fort, aber gegen den 4H-Trend. Long 20,6 % (189 Trades), Short 27,4 % (73), in beiden Halbjahren gleich. Die Gegenlage, eine Wende mit dem 4H-Trend gegen eine 1H-Korrektur, liegt bei 45,8 % (Short, 120). Das ist die verallgemeinerte Form von Philips Excel-Regel („die 1H-Korrektur des Uptrends shorten“).</li>
+<li><b>Innerhalb einer Richtung gilt die Reihenfolge auch ohne Regime-Effekt:</b> Longs mit 4H 36,6 %, Longs gegen 4H nach 1H-Korrektur 20,6 %. Shorts mit 4H 45,8–49,2 %, Shorts gegen 4H nach 1H-Korrektur 27,4 %.</li>
+<li><b>Fib der 1H-Korrektur-Wende:</b> 0,382–0,667 ist stabil schlechter (26,8 % und 29,2 %), 0,667–1 besser (40–46 %). Philips Entry-Zone 50–66,7 % trägt auf 1H nicht. Eine Wende erst tief in der Korrektur trägt besser.</li>
+<li>4H-Major-Inducement gegen die Wende-Richtung: 33,3 % (stabil schlechter, n = 117). Kraft (Str 2.0) auf der Wende-Seite 34,2 %, stabil schlechter. Die Einstufung zeigt eher die falsche Seite; Messung 1 unten prüft das direkt.</li>
+</ol>
+<div class="scroll"><table><tr><th>1H-Wende · Lage zu 4H · Lage zu 1H</th><th>Seite</th><th class="n">Trades</th><th class="n">WR</th><th class="n">H1 / H2</th></tr>
+<tr><td>4H mit · 1H gegen (1H in Korrektur)</td><td class="short">Short</td><td class="n">120</td><td class="n good">45,8 %</td><td class="n">47 / 45</td></tr>
+<tr><td>4H mit · 1H gegen</td><td class="short">Short</td><td class="n">193</td><td class="n good">49,2 %</td><td class="n">48 / 50</td></tr>
+<tr><td>4H mit · 1H gegen</td><td class="long">Long</td><td class="n">101</td><td class="n">36,6 %</td><td class="n">33 / 39</td></tr>
+<tr><td>4H mit · 1H mit</td><td class="short">Short</td><td class="n">214</td><td class="n">46,7 %</td><td class="n">44 / 49</td></tr>
+<tr><td>4H mit · 1H mit</td><td class="long">Long</td><td class="n">90</td><td class="n">30,0 %</td><td class="n">30 / 31</td></tr>
+<tr><td>4H gegen · 1H mit (nach 1H-Korrektur)</td><td class="long">Long</td><td class="n">189</td><td class="n bad">20,6 %</td><td class="n">18 / 23</td></tr>
+<tr><td>4H gegen · 1H mit (nach 1H-Korrektur)</td><td class="short">Short</td><td class="n">73</td><td class="n bad">27,4 %</td><td class="n">26 / 29</td></tr>
+<tr><td>4H gegen · 1H gegen (1H in Korrektur)</td><td class="short">Short</td><td class="n">113</td><td class="n">46,9 %</td><td class="n">52 / 42</td></tr>
+</table></div>
+<p class="note">„mit/gegen“ = Wende-Richtung zur Trendrichtung der Ebene (bei Korrektur: zur Richtung des übergeordneten Trends dieser Ebene).</p>
+<h3>Etappe 3 · M5 (30 039 Kandidaten, 29 684 Mess-Trades), mit 4H- und 1H-Stand an jeder Wende</h3>
+<ol>
+<li><b>Basis:</b> WR 38,0 %, RR-Median 1,83, im Schnitt +0,04 R je Trade ohne Spread. Das Risiko liegt im Median bei 3,6 Pips, also kostet der Spread grob 0,05–0,1 R. Die Mess-Trades sind nach Spread insgesamt etwa bei null.</li>
+<li><b>WR und RR tauschen sich fast eins zu eins.</b> M5-Wenden gegen den M5-Trend treffen zu 41,5 %, mit dem M5-Trend (Fortsetzung nach Pullback) nur zu 34,3 %. Die Fortsetzungs-Wenden haben aber das weitere Target (RR 2,0–2,4 gegen 1,5–1,8). Pro Trade bleibt in fast jeder Lage ±0,1 R. Höhere WR allein ist hier kein Vorteil.</li>
+<li><b>Der HTF-Stand verschiebt die M5-WR um höchstens 3–5 Punkte.</b> 4H und 1H beide in Wende-Richtung: 39,6 %. 4H gegen, 1H mit: 36,2 % (stabil). Innerhalb derselben M5-Lage ist der HTF-Effekt klein.</li>
+<li><b>Eine Lage trägt in allen vier Teilen:</b> Short gegen den M5-Trend, mit dem 4H-Trend, gegen die 1H-Richtung (die 1H korrigiert aufwärts). WR 42,9 % bei RR 1,71, +0,17/+0,21 R (H1/H2) und +0,23/+0,15 R (GBP/EUR), n = 1809. Das ist genau Philips Excel-Lage (EUR 02.11.). Mit 4H-Major-Inducement: n = 354, WR 42,7 %, +0,16 R.</li>
+<li><b>Vorsicht Regime:</b> Das Spiegelbild (Long gegen M5, mit 4H, gegen 1H) liefert nur WR 42,1 % bei −0,01 R. Beide Assets fielen 2026 die meiste Zeit; die Short-Lage kommt nur in 10 von 12 Monaten vor. Der Vorteil kann der Abwärtsmarkt sein, nicht die Konstellation.</li>
+<li><b>Lage ohne Vorteil:</b> Long mit dem M5-Trend, gegen 4H oder 1H: WR 28,7–32,8 %, R je Trade −0,15 bis +0,01.</li>
+<li><b>Auf M5 selbst trägt der OB:</b> Wende an einem 4H- oder 1H-OB: WR 43,6 % bzw. 43,5 % (n 4995 / 2066), Max-DD 53 / 45 R statt 260 R am M5-OB. Ohne OB: 34,6 %. London 43,2 %, Asia und Spread Hour 34–36 %. Alles stabil.</li>
+<li><b>Live-Trend schon in Wende-Richtung ist schlechter:</b> 35,0 % gegen 39,8 %. Wer auf die Live-Bestätigung wartet, kauft die Wende spät.</li>
+<li><b>Verzug auf M5:</b> 10 697 Strecken sind später M5-Trend in Wende-Richtung. Bei 5402 (50 %) zeigt die Live-Kante ihn erst nach dem Folgeschenkel, im Median nach 59 M5-Kerzen (≈ 5 h), ein Viertel erst nach 185 (≈ 15 h).</li>
+</ol>
+<div class="scroll"><table><tr><th>M5-Wende · M5 · 4H · 1H</th><th>Seite</th><th class="n">Trades</th><th class="n">WR</th><th class="n">RR</th><th class="n">R/Trade</th><th class="n">H1 / H2 / GBP / EUR (WR)</th></tr>
+<tr><td>gegen M5 · mit 4H · gegen 1H</td><td class="short">Short</td><td class="n">1809</td><td class="n good">42,9 %</td><td class="n">1,71</td><td class="n good">+0,19</td><td class="n">42,7 / 43,2 / 42,8 / 43,0</td></tr>
+<tr><td>gegen M5 · mit 4H · mit 1H</td><td class="short">Short</td><td class="n">3444</td><td class="n">42,1 %</td><td class="n">1,57</td><td class="n">+0,06</td><td class="n">41,0 / 43,9 / 41,0 / 43,0</td></tr>
+<tr><td>mit M5 · mit 4H · mit 1H</td><td class="short">Short</td><td class="n">3497</td><td class="n">38,9 %</td><td class="n">2,06</td><td class="n good">+0,16</td><td class="n">38,3 / 39,6 / 38,5 / 39,3</td></tr>
+<tr><td>gegen M5 · mit 4H · gegen 1H</td><td class="long">Long</td><td class="n">847</td><td class="n">42,1 %</td><td class="n">1,50</td><td class="n">−0,01</td><td class="n">42,0 / 42,3 / 43,7 / 40,5</td></tr>
+<tr><td>gegen M5 · mit 4H · mit 1H</td><td class="long">Long</td><td class="n">1376</td><td class="n">41,2 %</td><td class="n">1,49</td><td class="n">+0,09</td><td class="n">39,9 / 43,3 / 40,0 / 42,5</td></tr>
+<tr><td>gegen M5 · gegen 4H · gegen 1H</td><td class="long">Long</td><td class="n">3850</td><td class="n">41,7 %</td><td class="n">1,48</td><td class="n">0,00</td><td class="n">41,9 / 41,6 / 41,9 / 41,6</td></tr>
+<tr><td>mit M5 · mit 4H · gegen 1H</td><td class="long">Long</td><td class="n">585</td><td class="n bad">28,7 %</td><td class="n">2,43</td><td class="n">−0,04</td><td class="n">29,8 / 28,1 / 29,3 / 28,0</td></tr>
+<tr><td>mit M5 · gegen 4H · mit 1H</td><td class="long">Long</td><td class="n">1738</td><td class="n bad">31,8 %</td><td class="n">2,14</td><td class="n bad">−0,15</td><td class="n">32,5 / 30,9 / 32,2 / 31,5</td></tr>
+</table></div>
+<p class="note">Mess-Trade: Entry am Schluss der Bestätigungskerze, SL am Pivot, TP = M5-Str-2.0-Target der Wende-Seite, kein Spread. R/Trade ist nur zur Einordnung der WR angegeben (RR-Ausgleich), nicht als Bewertung.</p>
+</div></section>
+
+<section class="band zone" id="kontrolle"><h2>Kontrollfall aus Philips Tabelle</h2><div class="prose"><p>EURUSD, 02.11.2026, 18:55 Berlin, Interesse Short. Stand von Struktur 2.0 am Schluss dieser M5-Kerze (kontrollfall.mjs), gegen Philips Notiz. Alle Spalten stimmen überein; nichts angepasst.</p></div>
+<div class="scroll"><table class="excel"><tr><th>Spalte</th><th>Philips Notiz</th><th>Str 2.0 gemessen</th><th>passt</th></tr>
+<tr><td>4h Analyse</td><td>Korrektur im Downtrend</td><td>Korrektur im Downtrend, Protected High 1,13800</td><td class="good">ja</td></tr>
+<tr><td>4h Targets</td><td>Long · (Short)</td><td>Long 1,13182 wahrscheinlich · Short 1,11623 unwahrscheinlich</td><td class="good">ja</td></tr>
+<tr><td>4h POI</td><td>Short-POI zu weit weg</td><td>Short-POI 1,13182, 113,6 Pips vom Kurs</td><td class="good">ja</td></tr>
+<tr><td>4h, Zeile 2</td><td>Major Inducement</td><td>LS: High 1,12263 (26.10. 02:00) gesweept 02.11. 07:00, Stufe major</td><td class="good">ja</td></tr>
+<tr><td>4h POI, Zeile 2</td><td>Long-POI in der Nähe, wurde angelaufen</td><td>Long-POI 1,11843, 20,3 Pips; erreicht 02.11. 23:00</td><td class="good">ja</td></tr>
+<tr><td>1h</td><td>Korrektur im Uptrend · bear 1H-OB Retest</td><td>Korrektur im Uptrend · Short-POI 1,12071 gold (berührt), 2,5 Pips</td><td class="good">ja</td></tr>
+<tr><td>1h Targets</td><td>(Long) · Short</td><td>Long 1,12135 unwahrscheinlich · Short 1,11878 wahrscheinlich (erreicht 22:55)</td><td class="good">ja</td></tr>
+<tr><td>M5</td><td>Korrektur im Uptrend</td><td>Korrektur im Uptrend; M5-Short-Target 1,11896 erreicht 22:25, M5-Hoch 1,12085 erst 04.11. 01:15 überschritten</td><td class="good">ja</td></tr>
+<tr><td>Bewertung</td><td>ungeil, kein Trend auf Short bestätigt, selten, wegen MJ</td><td>Kein Trend in Short-Richtung auf 1H und M5; das 4H-Major-Inducement ist der einzige Short-Grund. Gemessen: Diese Lage (Short gegen M5, mit 4H, gegen 1H) ist die stabilste der M5-Kreuztabelle, 1809 Fälle in 10 Monaten, 354 davon mit 4H-Major-Inducement, WR 42,7 %. Seltener als gedacht ist sie nicht; „ungeil“ stimmt nur für die WR, nicht für das Ergebnis je Trade. Vorbehalt: Abwärtsmarkt 2026.</td><td>–</td></tr>
+</table></div></section>
+
+<section class="band"><h2>Merkmale an der Wende</h2>
+<p class="prose note">Hielt = Pivot blieb Punkt der endgültigen Linie. Gegenpivot = die Strecke nach der Wende schließt jenseits des vorigen Gegenpunkts, bevor die Wende per Schluss bricht. Trade = Entry am Schluss der Bestätigungskerze, SL am Pivot, TP = Str-2.0-Target der Wende-Seite zum selben Stand, auf M5 bis TP oder SL (kein Spread). WR zuerst, Max-DD in R. „Stabil“ = in beiden Halbjahren und beiden Assets besser bzw. schlechter als der jeweilige Basiswert (mind. 8 Trades je Teil).</p>
+<div class="tabs" id="tfTabs"></div><div id="merkmale"></div>
+<h3 style="margin-top:28px">Kombinationen zweier Merkmale (stabil)</h3><div class="scroll" id="paare"></div></section>
+
+<section class="band zone" id="targets"><h2>Targets: welches kommt zuerst?</h2>
+<p class="prose note">Je Stand das Str-2.0-Long- und -Short-Target; gemessen wird, welches der Kurs zuerst erreicht (Docht auf M5, ab dem Stand, höchstens 14 Tage). Ein Stand je Lage: gleiche Targets und Einstufung hintereinander zählen einmal. „näher“ = Vergleichsregel „das nähere Target kommt zuerst“. n &lt; 30 ist markiert (°).</p>
+<div id="regeln"></div>
+<h3 style="margin-top:28px">Welcher Target-Typ wird angelaufen?</h3>
+<p class="prose note">Je Stand und Richtung alle Kandidaten: nächstes ungetroffenes Pivot der Linie, Trend-Extrem, Trendstart, nächster freier Gegen-OB (nähere und fernere Kante), Fib 0,382–0,786 des laufenden Trends. Die Bewegung gilt als beendet, sobald das Str-2.0-Target der Gegenrichtung erreicht ist. „erreicht“ = vor diesem Ende angelaufen; „endet hier“ = letzter erreichter Kandidat dieser Richtung.</p>
+<div class="tabs" id="kandTabs"></div><div id="kand"></div></section>
+
+<section class="band" id="endboss"><h2>Endboss: Long- oder Short-Target zuerst, aus M5 und HTF</h2><div id="boss"></div></section>
+
+<section class="band zone"><h2>Alle Wenden</h2>
+<div class="filters"><span class="tabs" id="listTabs"></span>
+<select id="fInst" aria-label="Asset"><option value="">beide Assets</option><option>GBPUSD</option><option>EURUSD</option></select>
+<select id="fSeite" aria-label="Seite"><option value="">Long und Short</option><option value="long">Long-Wende (Tief)</option><option value="short">Short-Wende (Hoch)</option></select>
+<select id="fMonat" aria-label="Monat"><option value="">alle Monate</option></select>
+<select id="fHielt" aria-label="Gehalten"><option value="">alle Kandidaten</option><option value="1">nur gehaltene</option><option value="0">nur überbotene</option></select></div>
+<p class="note" id="listNote"></p><div class="tbl" id="liste"></div></section>
+
+<section class="band"><h2>Messweise und Grenzen</h2><div class="prose" id="methodik">
+<ul>
+<li><b>Linie:</b> <code>zigzag(level)</code> aus Struktur 2.0 (timeline.js), die Zickzack-Zeile im Phasen-Pane; 4H ab Strukturstart (GBP 05.01. 23:00, EUR 05.01. 11:00). Kandidat ist jedes Pivot, das bei seiner Bestätigung (2 Kerzen später) Ende der Linie ist. Überbotene Kandidaten zählen mit, sonst wüsste die Messung schon, welche Wende hält.</li>
+<li><b>Kette wie im Chart:</b> Session-Markierung wie im Pane, M5 je Monat mit 10 Wochen Vorlauf (wie das Pane lädt). Höhere Ebenen: Phase exakt zum Zeitpunkt, Analyse (POI, Targets, Kraft, LS) mit Stand der letzten vollen Stunde (4H) bzw. M5-Kerze (1H).</li>
+<li><b>OB an der Wende:</b> Zone der Kette (4H/1H/M15, bei M5 auch M5) in Wende-Richtung, vor der Wende-Kerze bekannt und ungebrochen, von ihr berührt; „frisch“ = erste Berührung. <b>LQ-Sweep:</b> ungetroffenes Pivot dieser oder einer höheren Ebene, per Docht geholt, Schluss zurück; Stufe nach Alter (liquidität.md, Inducement). <b>Gültiger LS:</b> LS der Str-2.0-Analyse (lsGueltig, gehalten).</li>
+<li><b>Fib:</b> am ganzen Trend der Ebene (fibonacci.md), nur für Wenden mit dem Trend ausgewertet.</li>
+<li><b>Grenzen:</b> Der Trade ist ein Messwerkzeug, kein Setup: ohne Spread, ohne Session-Filter, Entry erst bei Bestätigung. Wenden derselben Phase hängen voneinander ab; die Stichproben sind nicht unabhängig.</li>
+</ul></div></section>
+
+<script>
+{
+const TF = ['4H', '1H', 'M5'], BARH = { '4H': 4, '1H': 1, M5: 1 / 12 };
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const num = (v, d = 1) => v == null ? '–' : Number(v).toLocaleString('de-DE', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const pct = v => v == null ? '–' : num(v) + ' %';
+const dauer = (bars, tf) => bars == null ? '–' : (h => h >= 48 ? num(h / 24) + ' Tage' : h >= 1 ? num(h) + ' h' : num(h * 60, 0) + ' min')(bars * BARH[tf]);
+const E = {}, W = {};
+const lade = async f => { try { const r = await fetch(f); return r.ok ? r.json() : null; } catch { return null; } };
+
+function kpis() {
+  document.getElementById('kpis').innerHTML = TF.filter(t => E[t]).map(t => {
+    const e = E[t], k = e.erkennung.kategorien.trend;
+    return `<div class="kpi"><h3>${t}-Wenden</h3><dl>
+      <dt>Kandidaten</dt><dd>${num(e.basis.n, 0)}</dd><dt>davon gehalten</dt><dd>${pct(e.basis.hielt)}</dd>
+      <dt>Strecken später Trend</dt><dd>${num(k.n, 0)}</dd>
+      <dt>davon live erst danach/nie</dt><dd>${pct((k.folge + k.nie) / k.n * 100)}</dd>
+      <dt>späte Fälle: Trend live nach</dt><dd>${k.spaetMedian == null ? '–' : num(k.spaetMedian, 0) + ' Kerzen (' + dauer(k.spaetMedian, t) + ')'}</dd>
+      <dt>Schenkel-Länge, Median</dt><dd>${num(k.schenkelMedian, 0)} Kerzen</dd>
+      <dt>Trade-WR Basis</dt><dd>${pct(e.basis.wr)} · DD ${num(e.basis.maxDD)} R</dd></dl></div>`;
+  }).join('');
+}
+
+function bars() {
+  const farbe = ['c1', 'c2', 'c3', 'c4'];
+  document.getElementById('bars').innerHTML = TF.filter(t => E[t]).map(t => {
+    return ['trend', 'endbild'].map(art => {
+    const k = E[t].erkennung.kategorien[art], n = k.n, teile = [k.sofort, k.imSchenkel, k.folge, k.nie];
+    return `<div class="row"><b>${t} ${art === 'trend' ? 'Trend' : 'Endbild'} <span class="note">(${num(n, 0)})</span></b><div class="bar">${teile.map((x, i) => x > 0 ? `<span class="${farbe[i]}" style="width:${x / n * 100}%" title="${num(x / n * 100)} %">${x / n > 0.07 ? num(x / n * 100, 0) + ' %' : ''}</span>` : '').join('')}</div></div>`;
+  }).join(''); }).join('');
+}
+
+function merkmale(t) {
+  const e = E[t];
+  const zelle = w => `<td class="n">${num(w.n, 0)}</td><td class="n">${pct(w.hielt)}</td><td class="n">${pct(w.gegenBruch)}</td><td class="n">${num(w.trades, 0)}</td><td class="n ${w.stabil === 'besser' ? 'good' : w.stabil === 'schlechter' ? 'bad' : ''}">${pct(w.wr)}</td><td class="n">${num(w.maxDD)}</td><td class="n">${num(w.sumR)}</td><td>${w.stabil ?? ''}</td>`;
+  const kopf = '<tr><th>Wert</th><th class="n">n</th><th class="n">hielt</th><th class="n">Gegenpivot</th><th class="n">Trades</th><th class="n">WR</th><th class="n">Max-DD</th><th class="n">ΣR</th><th>stabil</th></tr>';
+  document.getElementById('merkmale').innerHTML = `<p class="note">Basis ${t}: ${num(e.basis.n, 0)} Wenden, WR ${pct(e.basis.wr)}, Max-DD ${num(e.basis.maxDD)} R, RR-Median ${num(e.basis.rrMedian, 2)}.</p>` +
+    e.einzel.map(m => `<details${['Phase × Lage', '4H × 1H Lage', '4H: Lage zum Trend', '1H: Lage zum Trend'].includes(m.name) ? ' open' : ''}><summary>${esc(m.name)}</summary><div class="scroll"><table>${kopf}${m.werte.map(w => `<tr><td>${esc(w.wert)}</td>${zelle(w)}</tr>`).join('')}</table></div></details>`).join('');
+  document.getElementById('paare').innerHTML = e.paare.length ? `<table><tr><th>Merkmale</th><th>Werte</th><th class="n">Trades</th><th class="n">WR</th><th class="n">Max-DD</th><th class="n">hielt</th><th>stabil</th></tr>${e.paare.map(p => `<tr><td>${esc(p.merkmale)}</td><td>${esc(p.wert)}</td><td class="n">${num(p.trades, 0)}</td><td class="n ${p.stabil === 'besser' ? 'good' : 'bad'}">${pct(p.wr)}</td><td class="n">${num(p.maxDD)}</td><td class="n">${pct(p.hielt)}</td><td>${p.stabil}</td></tr>`).join('')}</table>` : '<p class="note">Keine stabile Kombination.</p>';
+  for (const b of document.querySelectorAll('#tfTabs button')) b.setAttribute('aria-pressed', b.dataset.tf === t);
+}
+
+let listTf = '4H';
+const ebene = x => x ? `${esc(x.p)}${x.f != null && x.p.startsWith('Korrektur') ? ` · Fib ${num(x.f, 2)}` : ''}${x.ls ? ` · LS ${esc(x.ls)}` : ''}` : '';
+const ziele = x => x ? [x.tl && `L ${esc(x.tl)}`, x.ts && `S ${esc(x.ts)}`].filter(Boolean).join(' · ') + (x.k ? ` · Kraft ${esc(x.k)}` : '') : '';
+function liste() {
+  const rows = W[listTf] ?? [], f = id => document.getElementById(id).value;
+  const sel = rows.filter(r => (!f('fInst') || r.i === f('fInst')) && (!f('fSeite') || r.s === f('fSeite')) && (!f('fMonat') || r.b.slice(0, 7) === f('fMonat')) && (!f('fHielt') || String(+r.h) === f('fHielt')));
+  const zeig = sel.slice(0, 400);
+  document.getElementById('listNote').textContent = `${sel.length} Wenden${sel.length > zeig.length ? ', die ersten 400 gezeigt (Filter eingrenzen)' : ''}. Zeiten Berlin; Link öffnet den Chart im Replay bei der Bestätigung.`;
+  const htf = r => (r.H4 ? `<td class="w">${ebene(r.H4)}</td><td class="w">${ziele(r.H4)}</td><td class="w">${esc(r.H4.poi)}</td>` : '') + (r.H1 ? `<td class="w">${ebene(r.H1)}</td><td class="w">${ziele(r.H1)}</td>` : '');
+  const htfKopf = (listTf !== '4H' ? '<th>4H Analyse</th><th>4H Targets</th><th>4H POI</th>' : '') + (listTf === 'M5' ? '<th>1H</th><th>1H Targets</th>' : '');
+  document.getElementById('liste').innerHTML = `<table class="excel"><tr><th>Datum Zeit</th><th>Asset</th><th>Seite</th><th class="n">Preis</th><th>hielt</th>${htfKopf}<th>${listTf} an der Wende</th><th>${listTf} Targets</th><th>POI</th><th>OB · Sweep</th><th>Str 2.0 später</th><th class="n">Trend sichtbar</th><th>Trade</th><th>Chart</th></tr>` +
+    zeig.map(r => `<tr><td>${esc(r.b)}</td><td>${esc(r.i)}</td><td class="${r.s}">${r.s === 'long' ? 'Long (Tief)' : 'Short (Hoch)'} ${esc(r.lb ?? '')}</td><td class="n">${num(r.px, 5)}</td><td>${r.h ? 'ja' : 'nein'}</td>${htf(r)}<td class="w">${ebene(r.e)}</td><td class="w">${ziele(r.e)}</td><td class="w">${esc(r.e?.poi)}${r.e?.amPoi ? ' · am POI' : ''}</td><td class="w">${esc([r.ob, r.sw && 'Sweep ' + r.sw].filter(Boolean).join(' · '))}</td><td>${esc(r.sp)}</td><td class="n">${r.vt == null ? 'nicht' : dauer(r.vt, r.tf)}</td><td>${esc(r.t)}${r.r != null ? ' ' + num(r.r, 2) + ' R' : ''}</td><td><a href="${esc(r.link)}">Chart</a></td></tr>`).join('') + '</table>';
+  for (const b of document.querySelectorAll('#listTabs button')) b.setAttribute('aria-pressed', b.dataset.tf === listTf);
+}
+
+const Q = (o, k = 'treffer') => o?.[k] == null ? '–' : `${num(o[k])} %${o.n < 30 ? '°' : ''} <span class="note">(${num(o.n, 0)})</span>`;
+function regeln(T) {
+  document.getElementById('regeln').innerHTML = T.regeln.filter(r => r.lagen).map(r => `<details open><summary>${r.tf}: ${num(r.lagen, 0)} Lagen, ${num(r.entschieden, 0)} entschieden</summary><div class="scroll"><table>
+    <tr><th>Regel</th><th class="n">Treffer (n)</th></tr>
+    <tr><td>„wahrscheinlich“-Target kommt zuerst</td><td class="n">${Q(r.basis.wahrscheinlich)}</td></tr>
+    <tr><td>… nur wenn es das fernere ist</td><td class="n">${Q(r.basis.wahrscheinlichFerner)}</td></tr>
+    <tr><td>näheres Target kommt zuerst (Vergleich)</td><td class="n">${Q(r.basis.naeher)}</td></tr>
+    <tr><td>Ersatz-Target (nach erreichtem Protected) kommt zuerst</td><td class="n">${Q(r.basis.ersatz)}</td></tr>
+    <tr><td>neutral: Long zuerst</td><td class="n">${Q(r.basis.neutral, 'long')}</td></tr></table>
+    ${r.merkmale.map(m => `<h3 style="margin-top:14px">${esc(m.name)}</h3><table><tr><th>Wert</th><th class="n">wahrscheinlich zuerst</th><th class="n">näher zuerst</th></tr>${m.werte.map(w => `<tr><td>${esc(w.wert)}</td><td class="n">${Q(w.wahrscheinlich)}</td><td class="n">${Q(w.naeher)}</td></tr>`).join('')}</table>`).join('')}
+    <h3 style="margin-top:14px">Abstand der beiden Targets</h3><table><tr><th>Lage</th><th class="n">näher zuerst</th></tr>${r.nachAbstand.map(w => `<tr><td>${esc(w.wert)}</td><td class="n">${Q(w.naeher)}</td></tr>`).join('')}</table></div></details>`).join('');
+}
+function kand(T, tf) {
+  const k = T.kandidaten.find(x => x.tf === tf);
+  const tab = rows => `<table><tr><th>Kandidat</th><th class="n">n</th><th class="n">erreicht</th><th class="n">endet hier</th><th class="n">Rang (Median)</th></tr>${rows.map(r => `<tr><td>${esc(r.typ)}</td><td class="n">${num(r.n, 0)}${r.klein ? '°' : ''}</td><td class="n">${pct(r.erreicht)}</td><td class="n">${pct(r.endetHier)}</td><td class="n">${r.rangMedian ?? '–'}</td></tr>`).join('')}</table>`;
+  document.getElementById('kand').innerHTML = !k?.richtungen ? '<p class="note">Noch nicht gemessen.</p>' : `<p class="note">${tf}: ${num(k.richtungen, 0)} Stand-Richtungen.</p><div class="scroll">${tab(k.alle)}</div>` +
+    Object.entries(k.nachLage).map(([lage, rows]) => `<details><summary>${esc(lage)}</summary><div class="scroll">${tab(rows)}</div></details>`).join('');
+  for (const b of document.querySelectorAll('#kandTabs button')) b.setAttribute('aria-pressed', b.dataset.tf === tf);
+}
+function boss(T) {
+  const b = T.endboss;
+  if (!b?.n) { document.getElementById('boss').innerHTML = '<p class="note">Folgt mit Etappe 3 (M5).</p>'; return; }
+  const pr = x => `<h3 style="margin-top:18px">${esc(x.label)}</h3><p class="note">${num(x.nIn, 0)} Fälle gebaut, ${num(x.nOos, 0)} geprüft. Abstand allein (in-sample gelernt) trifft out-of-sample ${pct(x.abstandOos)}. ${num(x.geprueft, 0)} Regeln mit n ≥ 60 in-sample und n ≥ 30 out-of-sample; ${num(x.mitLiftIn, 0)} schlagen den Abstand in-sample um ≥ 5 Punkte (im Mittel +${num(x.mittelLiftIn)}), out-of-sample bleibt davon im Mittel ${num(x.mittelLiftOos)} Punkte; ${num(x.liftHaelt, 0)} halten ≥ +5.</p>
+    <div class="scroll"><table><tr><th>Regel (hält ≥ +5 über Abstand)</th><th>Seite</th><th class="n">in-sample</th><th class="n">erwartet</th><th class="n">out-of-sample</th><th class="n">erwartet</th><th class="n">Lift oos</th></tr>${x.besteLift.slice(0, 20).map(r => `<tr><td>${esc(r.regel)}</td><td class="${r.seite}">${r.seite}</td><td class="n">${num(r.trefferIn)} % (${num(r.nIn, 0)})</td><td class="n">${num(r.erwIn)} %</td><td class="n">${num(r.trefferOos)} % (${num(r.nOos, 0)}${r.nOos < 30 ? '°' : ''})</td><td class="n">${num(r.erwOos)} %</td><td class="n">+${num(r.liftOos)}</td></tr>`).join('')}</table></div>`;
+  document.getElementById('boss').innerHTML = `<p class="prose">${num(b.n, 0)} M5-Wenden, gemessen ab der Bestätigung (knownAt), mit Long- und Short-Target beiderseits des Kurses. Long zuerst: ${pct(b.basis.long)}. Näheres Target zuerst: ${pct(b.basis.naeher)}. Target der Wende-Seite: ${pct(b.basis.wendeSeite)}. M5-„wahrscheinlich“: ${pct(b.basis.wahrscheinlich.treffer)} (n ${num(b.basis.wahrscheinlich.n, 0)}). Jede Regel wird gegen die Erwartung gemessen, die allein das Abstandsverhältnis der beiden Targets liefert. Ohne diesen Abgleich sehen fast alle Regeln gut aus, weil sie nur das nähere Target vorhersagen.</p>` + pr(b.zeit) + pr(b.asset) +
+    `<details open><summary>Einzelmerkmale: Long zuerst je Wert, gegen die Abstands-Erwartung</summary><div class="scroll"><table><tr><th>Merkmal</th><th>Wert</th><th class="n">n</th><th class="n">Long zuerst</th><th class="n">erwartet (Abstand)</th><th class="n">Differenz</th><th class="n">H1</th><th class="n">H2</th><th class="n">GBP</th><th class="n">EUR</th></tr>${b.einzel.flatMap(m => m.werte.map(w => `<tr><td>${esc(m.name)}</td><td>${esc(w.wert)}</td><td class="n">${num(w.n, 0)}${w.klein ? '°' : ''}</td><td class="n">${pct(w.long)}</td><td class="n">${pct(w.erwLong)}</td><td class="n${Math.abs(w.long - w.erwLong) >= 3 ? (w.long > w.erwLong ? ' good' : ' bad') : ''}">${num(Math.round((w.long - w.erwLong) * 10) / 10)}</td><td class="n">${pct(w.longH1)}</td><td class="n">${pct(w.longH2)}</td><td class="n">${pct(w.longGbp)}</td><td class="n">${pct(w.longEur)}</td></tr>`)).join('')}</table></div></details>`;
+}
+
+(async () => {
+  const T = await lade('ergebnis-targets.json');
+  if (T) { regeln(T); boss(T); const tfs = T.kandidaten.filter(k => k.richtungen).map(k => k.tf);
+    document.getElementById('kandTabs').innerHTML = tfs.map(t => `<button type="button" data-tf="${t}">${t}</button>`).join('');
+    document.getElementById('kandTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) kand(T, b.dataset.tf); });
+    if (tfs.length) kand(T, tfs[0]); }
+  else for (const id of ['regeln', 'boss']) document.getElementById(id).innerHTML = '<p class="note">Noch nicht gemessen.</p>';
+  for (const t of TF) { E[t] = await lade(`ergebnis-${t}.json`); W[t] = await lade(`wenden-${t}.json`); }
+  const da = TF.filter(t => E[t]);
+  document.getElementById('stand').textContent = `Etappen fertig: ${da.join(', ') || 'keine'}.`;
+  const tab = (id, fn) => { document.getElementById(id).innerHTML = da.map(t => `<button type="button" data-tf="${t}">${t}</button>`).join(''); document.getElementById(id).addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) fn(b.dataset.tf); }); };
+  tab('tfTabs', merkmale); tab('listTabs', t => { listTf = t; liste(); });
+  const monate = [...new Set(Object.values(W).flatMap(r => (r ?? []).map(x => x.b.slice(0, 7))))].sort();
+  document.getElementById('fMonat').insertAdjacentHTML('beforeend', monate.map(m => `<option>${m}</option>`).join(''));
+  for (const id of ['fInst', 'fSeite', 'fMonat', 'fHielt']) document.getElementById(id).addEventListener('change', liste);
+  kpis(); bars();
+  if (da.length) { merkmale(da.at(-1)); listTf = da[0]; liste(); }
+  document.getElementById('barsNote').textContent = 'Lesebeispiel: Ein Tief, nach dem Str 2.0 erst im Folgeschenkel „Uptrend“ zeigt, war beim Handeln der Strecke selbst noch als Abwärts- oder Korrekturphase sichtbar.';
+})();
+}
+</script>
+</body></html>

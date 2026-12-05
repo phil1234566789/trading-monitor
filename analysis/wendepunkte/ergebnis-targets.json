@@ -1,0 +1,5268 @@
+{
+ "regeln": [
+  {
+   "tf": "4H",
+   "lagen": 747,
+   "entschieden": 722,
+   "basis": {
+    "wahrscheinlich": {
+     "n": 236,
+     "treffer": 38.1,
+     "klein": false
+    },
+    "naeher": {
+     "n": 722,
+     "treffer": 64.8,
+     "klein": false
+    },
+    "wahrscheinlichFerner": {
+     "n": 169,
+     "treffer": 28.4,
+     "klein": false
+    },
+    "neutral": {
+     "n": 507,
+     "entschieden": 486,
+     "long": 45.3,
+     "klein": false
+    },
+    "ersatz": {
+     "n": 0,
+     "treffer": null,
+     "klein": true
+    }
+   },
+   "merkmale": [
+    {
+     "name": "Phase",
+     "werte": [
+      {
+       "wert": "Korrektur im Downtrend",
+       "wahrscheinlich": {
+        "n": 95,
+        "treffer": 33.7,
+        "klein": false
+       },
+       "naeher": {
+        "n": 95,
+        "treffer": 65.3,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Downtrend",
+       "wahrscheinlich": {
+        "n": 76,
+        "treffer": 40.8,
+        "klein": false
+       },
+       "naeher": {
+        "n": 76,
+        "treffer": 72.4,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Korrektur im Uptrend",
+       "wahrscheinlich": {
+        "n": 35,
+        "treffer": 48.6,
+        "klein": false
+       },
+       "naeher": {
+        "n": 35,
+        "treffer": 65.7,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Uptrend",
+       "wahrscheinlich": {
+        "n": 30,
+        "treffer": 33.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 30,
+        "treffer": 76.7,
+        "klein": false
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kraftquelle (abgeleitet)",
+     "werte": [
+      {
+       "wert": "Gegen-POI gold",
+       "wahrscheinlich": {
+        "n": 73,
+        "treffer": 35.6,
+        "klein": false
+       },
+       "naeher": {
+        "n": 73,
+        "treffer": 78.1,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Trend-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 45,
+        "treffer": 48.9,
+        "klein": false
+       },
+       "naeher": {
+        "n": 45,
+        "treffer": 62.2,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 43,
+        "treffer": 32.6,
+        "klein": false
+       },
+       "naeher": {
+        "n": 43,
+        "treffer": 69.8,
+        "klein": false
+       }
+      },
+      {
+       "wert": "LS/sonst",
+       "wahrscheinlich": {
+        "n": 38,
+        "treffer": 39.5,
+        "klein": false
+       },
+       "naeher": {
+        "n": 38,
+        "treffer": 63.2,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Trend-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 18,
+        "treffer": 27.8,
+        "klein": true
+       },
+       "naeher": {
+        "n": 18,
+        "treffer": 61.1,
+        "klein": true
+       }
+      },
+      {
+       "wert": " Retest",
+       "wahrscheinlich": {
+        "n": 8,
+        "treffer": 50,
+        "klein": true
+       },
+       "naeher": {
+        "n": 8,
+        "treffer": 62.5,
+        "klein": true
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Sweep Retest",
+       "wahrscheinlich": {
+        "n": 7,
+        "treffer": 14.3,
+        "klein": true
+       },
+       "naeher": {
+        "n": 7,
+        "treffer": 100,
+        "klein": true
+       }
+      },
+      {
+       "wert": " Trend-POI gold Sweep Retest",
+       "wahrscheinlich": {
+        "n": 3,
+        "treffer": 100,
+        "klein": true
+       },
+       "naeher": {
+        "n": 3,
+        "treffer": 33.3,
+        "klein": true
+       }
+      },
+      {
+       "wert": " Sweep Retest",
+       "wahrscheinlich": {
+        "n": 1,
+        "treffer": 0,
+        "klein": true
+       },
+       "naeher": {
+        "n": 1,
+        "treffer": 0,
+        "klein": true
+       }
+      }
+     ]
+    },
+    {
+     "name": "wahrscheinlich = Trendseite",
+     "werte": [
+      {
+       "wert": "gegen Trend",
+       "wahrscheinlich": {
+        "n": 164,
+        "treffer": 32.9,
+        "klein": false
+       },
+       "naeher": {
+        "n": 164,
+        "treffer": 72,
+        "klein": false
+       }
+      },
+      {
+       "wert": "mit Trend",
+       "wahrscheinlich": {
+        "n": 72,
+        "treffer": 50,
+        "klein": false
+       },
+       "naeher": {
+        "n": 72,
+        "treffer": 62.5,
+        "klein": false
+       }
+      }
+     ]
+    },
+    {
+     "name": "Abstand wahrsch./anderes",
+     "werte": [
+      {
+       "wert": "≥ 2×",
+       "wahrscheinlich": {
+        "n": 102,
+        "treffer": 20.6,
+        "klein": false
+       },
+       "naeher": {
+        "n": 102,
+        "treffer": 79.4,
+        "klein": false
+       }
+      },
+      {
+       "wert": "1–2×",
+       "wahrscheinlich": {
+        "n": 67,
+        "treffer": 40.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 67,
+        "treffer": 59.7,
+        "klein": false
+       }
+      },
+      {
+       "wert": "0,5–1×",
+       "wahrscheinlich": {
+        "n": 46,
+        "treffer": 54.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 46,
+        "treffer": 54.3,
+        "klein": false
+       }
+      },
+      {
+       "wert": "< 0,5×",
+       "wahrscheinlich": {
+        "n": 21,
+        "treffer": 81,
+        "klein": true
+       },
+       "naeher": {
+        "n": 21,
+        "treffer": 81,
+        "klein": true
+       }
+      }
+     ]
+    }
+   ],
+   "nachAbstand": [
+    {
+     "wert": "1/3–2/3",
+     "naeher": {
+      "n": 314,
+      "treffer": 63.7,
+      "klein": false
+     }
+    },
+    {
+     "wert": "eins < 1/3 des anderen",
+     "naeher": {
+      "n": 202,
+      "treffer": 82.2,
+      "klein": false
+     }
+    },
+    {
+     "wert": "ähnlich (> 2/3)",
+     "naeher": {
+      "n": 206,
+      "treffer": 49.5,
+      "klein": false
+     }
+    }
+   ]
+  },
+  {
+   "tf": "1H",
+   "lagen": 2797,
+   "entschieden": 2781,
+   "basis": {
+    "wahrscheinlich": {
+     "n": 898,
+     "treffer": 36.2,
+     "klein": false
+    },
+    "naeher": {
+     "n": 2781,
+     "treffer": 70.9,
+     "klein": false
+    },
+    "wahrscheinlichFerner": {
+     "n": 675,
+     "treffer": 27,
+     "klein": false
+    },
+    "neutral": {
+     "n": 1897,
+     "entschieden": 1883,
+     "long": 44.3,
+     "klein": false
+    },
+    "ersatz": {
+     "n": 0,
+     "treffer": null,
+     "klein": true
+    }
+   },
+   "merkmale": [
+    {
+     "name": "Phase",
+     "werte": [
+      {
+       "wert": "Korrektur im Uptrend",
+       "wahrscheinlich": {
+        "n": 240,
+        "treffer": 35.8,
+        "klein": false
+       },
+       "naeher": {
+        "n": 240,
+        "treffer": 67.5,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Korrektur im Downtrend",
+       "wahrscheinlich": {
+        "n": 214,
+        "treffer": 41.6,
+        "klein": false
+       },
+       "naeher": {
+        "n": 214,
+        "treffer": 68.2,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Uptrend",
+       "wahrscheinlich": {
+        "n": 127,
+        "treffer": 39.4,
+        "klein": false
+       },
+       "naeher": {
+        "n": 127,
+        "treffer": 70.9,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Downtrend",
+       "wahrscheinlich": {
+        "n": 123,
+        "treffer": 22.8,
+        "klein": false
+       },
+       "naeher": {
+        "n": 123,
+        "treffer": 80.5,
+        "klein": false
+       }
+      },
+      {
+       "wert": "unbestätigt im Downtrend",
+       "wahrscheinlich": {
+        "n": 110,
+        "treffer": 30,
+        "klein": false
+       },
+       "naeher": {
+        "n": 110,
+        "treffer": 75.5,
+        "klein": false
+       }
+      },
+      {
+       "wert": "unbestätigt im Uptrend",
+       "wahrscheinlich": {
+        "n": 84,
+        "treffer": 46.4,
+        "klein": false
+       },
+       "naeher": {
+        "n": 84,
+        "treffer": 66.7,
+        "klein": false
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kraftquelle (abgeleitet)",
+     "werte": [
+      {
+       "wert": "Gegen-POI gold",
+       "wahrscheinlich": {
+        "n": 283,
+        "treffer": 32.2,
+        "klein": false
+       },
+       "naeher": {
+        "n": 283,
+        "treffer": 71.7,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Trend-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 188,
+        "treffer": 44.1,
+        "klein": false
+       },
+       "naeher": {
+        "n": 188,
+        "treffer": 67,
+        "klein": false
+       }
+      },
+      {
+       "wert": "LS/sonst",
+       "wahrscheinlich": {
+        "n": 167,
+        "treffer": 39.5,
+        "klein": false
+       },
+       "naeher": {
+        "n": 167,
+        "treffer": 70.7,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Trend-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 55,
+        "treffer": 36.4,
+        "klein": false
+       },
+       "naeher": {
+        "n": 55,
+        "treffer": 67.3,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 51,
+        "treffer": 35.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 51,
+        "treffer": 68.6,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Trend-POI gold",
+       "wahrscheinlich": {
+        "n": 45,
+        "treffer": 20,
+        "klein": false
+       },
+       "naeher": {
+        "n": 45,
+        "treffer": 91.1,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Trend-POI gold Sweep Retest",
+       "wahrscheinlich": {
+        "n": 43,
+        "treffer": 46.5,
+        "klein": false
+       },
+       "naeher": {
+        "n": 43,
+        "treffer": 67.4,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Retest",
+       "wahrscheinlich": {
+        "n": 19,
+        "treffer": 26.3,
+        "klein": true
+       },
+       "naeher": {
+        "n": 19,
+        "treffer": 84.2,
+        "klein": true
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Sweep Retest",
+       "wahrscheinlich": {
+        "n": 16,
+        "treffer": 18.8,
+        "klein": true
+       },
+       "naeher": {
+        "n": 16,
+        "treffer": 75,
+        "klein": true
+       }
+      },
+      {
+       "wert": " Sweep Retest",
+       "wahrscheinlich": {
+        "n": 14,
+        "treffer": 28.6,
+        "klein": true
+       },
+       "naeher": {
+        "n": 14,
+        "treffer": 50,
+        "klein": true
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Trend-POI gold",
+       "wahrscheinlich": {
+        "n": 9,
+        "treffer": 44.4,
+        "klein": true
+       },
+       "naeher": {
+        "n": 9,
+        "treffer": 66.7,
+        "klein": true
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Trend-POI gold Sweep Retest",
+       "wahrscheinlich": {
+        "n": 8,
+        "treffer": 25,
+        "klein": true
+       },
+       "naeher": {
+        "n": 8,
+        "treffer": 75,
+        "klein": true
+       }
+      }
+     ]
+    },
+    {
+     "name": "wahrscheinlich = Trendseite",
+     "werte": [
+      {
+       "wert": "mit Trend",
+       "wahrscheinlich": {
+        "n": 484,
+        "treffer": 38.6,
+        "klein": false
+       },
+       "naeher": {
+        "n": 484,
+        "treffer": 70.5,
+        "klein": false
+       }
+      },
+      {
+       "wert": "gegen Trend",
+       "wahrscheinlich": {
+        "n": 414,
+        "treffer": 33.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 414,
+        "treffer": 71.3,
+        "klein": false
+       }
+      }
+     ]
+    },
+    {
+     "name": "Abstand wahrsch./anderes",
+     "werte": [
+      {
+       "wert": "≥ 2×",
+       "wahrscheinlich": {
+        "n": 446,
+        "treffer": 18.4,
+        "klein": false
+       },
+       "naeher": {
+        "n": 446,
+        "treffer": 81.6,
+        "klein": false
+       }
+      },
+      {
+       "wert": "1–2×",
+       "wahrscheinlich": {
+        "n": 229,
+        "treffer": 43.7,
+        "klein": false
+       },
+       "naeher": {
+        "n": 229,
+        "treffer": 56.3,
+        "klein": false
+       }
+      },
+      {
+       "wert": "0,5–1×",
+       "wahrscheinlich": {
+        "n": 137,
+        "treffer": 57.7,
+        "klein": false
+       },
+       "naeher": {
+        "n": 137,
+        "treffer": 57.7,
+        "klein": false
+       }
+      },
+      {
+       "wert": "< 0,5×",
+       "wahrscheinlich": {
+        "n": 86,
+        "treffer": 74.4,
+        "klein": false
+       },
+       "naeher": {
+        "n": 86,
+        "treffer": 74.4,
+        "klein": false
+       }
+      }
+     ]
+    }
+   ],
+   "nachAbstand": [
+    {
+     "wert": "1/3–2/3",
+     "naeher": {
+      "n": 1065,
+      "treffer": 67.4,
+      "klein": false
+     }
+    },
+    {
+     "wert": "ähnlich (> 2/3)",
+     "naeher": {
+      "n": 738,
+      "treffer": 56.2,
+      "klein": false
+     }
+    },
+    {
+     "wert": "eins < 1/3 des anderen",
+     "naeher": {
+      "n": 978,
+      "treffer": 85.8,
+      "klein": false
+     }
+    }
+   ]
+  },
+  {
+   "tf": "M5",
+   "lagen": 17490,
+   "entschieden": 17394,
+   "basis": {
+    "wahrscheinlich": {
+     "n": 7734,
+     "treffer": 42.2,
+     "klein": false
+    },
+    "naeher": {
+     "n": 17394,
+     "treffer": 69.4,
+     "klein": false
+    },
+    "wahrscheinlichFerner": {
+     "n": 5066,
+     "treffer": 30.3,
+     "klein": false
+    },
+    "neutral": {
+     "n": 9714,
+     "entschieden": 9660,
+     "long": 48.7,
+     "klein": false
+    },
+    "ersatz": {
+     "n": 0,
+     "treffer": null,
+     "klein": true
+    }
+   },
+   "merkmale": [
+    {
+     "name": "Phase",
+     "werte": [
+      {
+       "wert": "Uptrend",
+       "wahrscheinlich": {
+        "n": 2179,
+        "treffer": 42.8,
+        "klein": false
+       },
+       "naeher": {
+        "n": 2179,
+        "treffer": 67.7,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Downtrend",
+       "wahrscheinlich": {
+        "n": 1993,
+        "treffer": 42.1,
+        "klein": false
+       },
+       "naeher": {
+        "n": 1993,
+        "treffer": 68.4,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Korrektur im Uptrend",
+       "wahrscheinlich": {
+        "n": 1169,
+        "treffer": 42.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 1169,
+        "treffer": 68.2,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Korrektur im Downtrend",
+       "wahrscheinlich": {
+        "n": 1007,
+        "treffer": 40.5,
+        "klein": false
+       },
+       "naeher": {
+        "n": 1007,
+        "treffer": 68.9,
+        "klein": false
+       }
+      },
+      {
+       "wert": "unbestätigt im Downtrend",
+       "wahrscheinlich": {
+        "n": 720,
+        "treffer": 41.7,
+        "klein": false
+       },
+       "naeher": {
+        "n": 720,
+        "treffer": 69.3,
+        "klein": false
+       }
+      },
+      {
+       "wert": "unbestätigt im Uptrend",
+       "wahrscheinlich": {
+        "n": 666,
+        "treffer": 44,
+        "klein": false
+       },
+       "naeher": {
+        "n": 666,
+        "treffer": 64.7,
+        "klein": false
+       }
+      }
+     ]
+    },
+    {
+     "name": "Kraftquelle (abgeleitet)",
+     "werte": [
+      {
+       "wert": " Trend-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 2054,
+        "treffer": 37.4,
+        "klein": false
+       },
+       "naeher": {
+        "n": 2054,
+        "treffer": 68,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold",
+       "wahrscheinlich": {
+        "n": 1716,
+        "treffer": 43.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 1716,
+        "treffer": 67.4,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 1643,
+        "treffer": 45.8,
+        "klein": false
+       },
+       "naeher": {
+        "n": 1643,
+        "treffer": 67.6,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Trend-POI gold Retest",
+       "wahrscheinlich": {
+        "n": 812,
+        "treffer": 45.1,
+        "klein": false
+       },
+       "naeher": {
+        "n": 812,
+        "treffer": 69.3,
+        "klein": false
+       }
+      },
+      {
+       "wert": "LS/sonst",
+       "wahrscheinlich": {
+        "n": 655,
+        "treffer": 45.2,
+        "klein": false
+       },
+       "naeher": {
+        "n": 655,
+        "treffer": 66.6,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Retest",
+       "wahrscheinlich": {
+        "n": 410,
+        "treffer": 39.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 410,
+        "treffer": 72.4,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Trend-POI gold Sweep Retest",
+       "wahrscheinlich": {
+        "n": 172,
+        "treffer": 39.5,
+        "klein": false
+       },
+       "naeher": {
+        "n": 172,
+        "treffer": 68.6,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Sweep Retest",
+       "wahrscheinlich": {
+        "n": 106,
+        "treffer": 42.5,
+        "klein": false
+       },
+       "naeher": {
+        "n": 106,
+        "treffer": 68.9,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Trend-POI gold Sweep Retest",
+       "wahrscheinlich": {
+        "n": 64,
+        "treffer": 45.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 64,
+        "treffer": 59.4,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Sweep Retest",
+       "wahrscheinlich": {
+        "n": 58,
+        "treffer": 36.2,
+        "klein": false
+       },
+       "naeher": {
+        "n": 58,
+        "treffer": 75.9,
+        "klein": false
+       }
+      },
+      {
+       "wert": " Trend-POI gold",
+       "wahrscheinlich": {
+        "n": 32,
+        "treffer": 40.6,
+        "klein": false
+       },
+       "naeher": {
+        "n": 32,
+        "treffer": 68.8,
+        "klein": false
+       }
+      },
+      {
+       "wert": "Gegen-POI gold Trend-POI gold",
+       "wahrscheinlich": {
+        "n": 12,
+        "treffer": 41.7,
+        "klein": true
+       },
+       "naeher": {
+        "n": 12,
+        "treffer": 50,
+        "klein": true
+       }
+      }
+     ]
+    },
+    {
+     "name": "wahrscheinlich = Trendseite",
+     "werte": [
+      {
+       "wert": "gegen Trend",
+       "wahrscheinlich": {
+        "n": 4529,
+        "treffer": 45.3,
+        "klein": false
+       },
+       "naeher": {
+        "n": 4529,
+        "treffer": 67.8,
+        "klein": false
+       }
+      },
+      {
+       "wert": "mit Trend",
+       "wahrscheinlich": {
+        "n": 3205,
+        "treffer": 37.9,
+        "klein": false
+       },
+       "naeher": {
+        "n": 3205,
+        "treffer": 68.3,
+        "klein": false
+       }
+      }
+     ]
+    },
+    {
+     "name": "Abstand wahrsch./anderes",
+     "werte": [
+      {
+       "wert": "≥ 2×",
+       "wahrscheinlich": {
+        "n": 2885,
+        "treffer": 21.6,
+        "klein": false
+       },
+       "naeher": {
+        "n": 2885,
+        "treffer": 78.4,
+        "klein": false
+       }
+      },
+      {
+       "wert": "1–2×",
+       "wahrscheinlich": {
+        "n": 2189,
+        "treffer": 41.9,
+        "klein": false
+       },
+       "naeher": {
+        "n": 2189,
+        "treffer": 58.2,
+        "klein": false
+       }
+      },
+      {
+       "wert": "0,5–1×",
+       "wahrscheinlich": {
+        "n": 1553,
+        "treffer": 57.9,
+        "klein": false
+       },
+       "naeher": {
+        "n": 1553,
+        "treffer": 57.9,
+        "klein": false
+       }
+      },
+      {
+       "wert": "< 0,5×",
+       "wahrscheinlich": {
+        "n": 1107,
+        "treffer": 74.7,
+        "klein": false
+       },
+       "naeher": {
+        "n": 1107,
+        "treffer": 74.7,
+        "klein": false
+       }
+      }
+     ]
+    }
+   ],
+   "nachAbstand": [
+    {
+     "wert": "1/3–2/3",
+     "naeher": {
+      "n": 6707,
+      "treffer": 67,
+      "klein": false
+     }
+    },
+    {
+     "wert": "ähnlich (> 2/3)",
+     "naeher": {
+      "n": 4715,
+      "treffer": 54.5,
+      "klein": false
+     }
+    },
+    {
+     "wert": "eins < 1/3 des anderen",
+     "naeher": {
+      "n": 5972,
+      "treffer": 83.9,
+      "klein": false
+     }
+    }
+   ]
+  }
+ ],
+ "kandidaten": [
+  {
+   "tf": "4H",
+   "richtungen": 5873,
+   "alle": [
+    {
+     "typ": "(Bewegung endet vor allen)",
+     "n": 5873,
+     "erreicht": null,
+     "endetHier": 38.1,
+     "rangMedian": null,
+     "klein": false
+    },
+    {
+     "typ": "Pivot",
+     "n": 5747,
+     "erreicht": 51.3,
+     "endetHier": 12.6,
+     "rangMedian": 1,
+     "klein": false
+    },
+    {
+     "typ": "OB nähere Kante",
+     "n": 5561,
+     "erreicht": 46.2,
+     "endetHier": 10.1,
+     "rangMedian": 2,
+     "klein": false
+    },
+    {
+     "typ": "OB fernere Kante",
+     "n": 5561,
+     "erreicht": 35.4,
+     "endetHier": 15.6,
+     "rangMedian": 4,
+     "klein": false
+    },
+    {
+     "typ": "Trend-Extrem",
+     "n": 2922,
+     "erreicht": 45.7,
+     "endetHier": 23.3,
+     "rangMedian": 2,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,382",
+     "n": 2922,
+     "erreicht": 33.8,
+     "endetHier": 7.4,
+     "rangMedian": 3,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,5",
+     "n": 2922,
+     "erreicht": 24.7,
+     "endetHier": 8.2,
+     "rangMedian": 5,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,618",
+     "n": 2922,
+     "erreicht": 13.5,
+     "endetHier": 7.4,
+     "rangMedian": 6,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,786",
+     "n": 2922,
+     "erreicht": 5.4,
+     "endetHier": 3.3,
+     "rangMedian": 7,
+     "klein": false
+    },
+    {
+     "typ": "Trendstart",
+     "n": 2922,
+     "erreicht": 2.1,
+     "endetHier": 1.2,
+     "rangMedian": 8,
+     "klein": false
+    }
+   ],
+   "nachLage": {
+    "Trend · Richtung gegen Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 1573,
+      "erreicht": null,
+      "endetHier": 37.2,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 1563,
+      "erreicht": 40.7,
+      "endetHier": 8.4,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 1563,
+      "erreicht": 30.7,
+      "endetHier": 9.5,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 1560,
+      "erreicht": 44.6,
+      "endetHier": 13.8,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 1528,
+      "erreicht": 2.5,
+      "endetHier": 1.1,
+      "rangMedian": 8,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 1527,
+      "erreicht": 5.4,
+      "endetHier": 3,
+      "rangMedian": 7,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 1521,
+      "erreicht": 11.4,
+      "endetHier": 6.4,
+      "rangMedian": 6,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 1514,
+      "erreicht": 20.5,
+      "endetHier": 6.4,
+      "rangMedian": 5,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 1446,
+      "erreicht": 30.4,
+      "endetHier": 9.1,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 372,
+      "erreicht": 64.2,
+      "endetHier": 28,
+      "rangMedian": 1,
+      "klein": false
+     }
+    ],
+    "Trend · Richtung mit Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 1484,
+      "erreicht": null,
+      "endetHier": 36.4,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 1387,
+      "erreicht": 59.7,
+      "endetHier": 12,
+      "rangMedian": 1,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 1312,
+      "erreicht": 53,
+      "endetHier": 10.6,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 1312,
+      "erreicht": 42.4,
+      "endetHier": 29.5,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 1156,
+      "erreicht": 50.6,
+      "endetHier": 20.8,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 82,
+      "erreicht": 63.4,
+      "endetHier": 4.9,
+      "rangMedian": 1,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 14,
+      "erreicht": 57.1,
+      "endetHier": 50,
+      "rangMedian": 2,
+      "klein": true
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 7,
+      "erreicht": 28.6,
+      "endetHier": 0,
+      "rangMedian": 1,
+      "klein": true
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 1,
+      "erreicht": 100,
+      "endetHier": 100,
+      "rangMedian": 1,
+      "klein": true
+     }
+    ],
+    "Korrektur · Richtung mit Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 1408,
+      "erreicht": null,
+      "endetHier": 37.9,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 1394,
+      "erreicht": 53,
+      "endetHier": 10.8,
+      "rangMedian": 1,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 1394,
+      "erreicht": 36.7,
+      "endetHier": 24.1,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 1282,
+      "erreicht": 46.2,
+      "endetHier": 12.5,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 1282,
+      "erreicht": 33.7,
+      "endetHier": 15.8,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 127,
+      "erreicht": 66.9,
+      "endetHier": 15.7,
+      "rangMedian": 1,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 26,
+      "erreicht": 92.3,
+      "endetHier": 23.1,
+      "rangMedian": 1,
+      "klein": true
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 4,
+      "erreicht": 100,
+      "endetHier": 0,
+      "rangMedian": 1,
+      "klein": true
+     }
+    ],
+    "Korrektur · Richtung gegen Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 1408,
+      "erreicht": null,
+      "endetHier": 41,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 1406,
+      "erreicht": 48.7,
+      "endetHier": 13.5,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 1404,
+      "erreicht": 46.1,
+      "endetHier": 9.5,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 1404,
+      "erreicht": 35.8,
+      "endetHier": 9.1,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 1394,
+      "erreicht": 5.4,
+      "endetHier": 3.6,
+      "rangMedian": 7,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 1394,
+      "erreicht": 1.6,
+      "endetHier": 1.3,
+      "rangMedian": 8,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 1390,
+      "erreicht": 15.5,
+      "endetHier": 8.5,
+      "rangMedian": 6,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 1368,
+      "erreicht": 27.6,
+      "endetHier": 9.6,
+      "rangMedian": 5,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 1267,
+      "erreicht": 32.4,
+      "endetHier": 4.9,
+      "rangMedian": 3,
+      "klein": false
+     }
+    ]
+   }
+  },
+  {
+   "tf": "1H",
+   "richtungen": 24043,
+   "alle": [
+    {
+     "typ": "(Bewegung endet vor allen)",
+     "n": 24043,
+     "erreicht": null,
+     "endetHier": 33.4,
+     "rangMedian": null,
+     "klein": false
+    },
+    {
+     "typ": "Pivot",
+     "n": 23982,
+     "erreicht": 54,
+     "endetHier": 10.9,
+     "rangMedian": 2,
+     "klein": false
+    },
+    {
+     "typ": "OB nähere Kante",
+     "n": 23221,
+     "erreicht": 46.6,
+     "endetHier": 4.6,
+     "rangMedian": 2,
+     "klein": false
+    },
+    {
+     "typ": "OB fernere Kante",
+     "n": 23221,
+     "erreicht": 41,
+     "endetHier": 15.4,
+     "rangMedian": 4,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,382",
+     "n": 12076,
+     "erreicht": 46.4,
+     "endetHier": 7.7,
+     "rangMedian": 3,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,618",
+     "n": 12076,
+     "erreicht": 38.2,
+     "endetHier": 8,
+     "rangMedian": 6,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,786",
+     "n": 12076,
+     "erreicht": 30.9,
+     "endetHier": 10,
+     "rangMedian": 7,
+     "klein": false
+    },
+    {
+     "typ": "Trendstart",
+     "n": 12076,
+     "erreicht": 20.7,
+     "endetHier": 13.4,
+     "rangMedian": 8,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,5",
+     "n": 12075,
+     "erreicht": 42.8,
+     "endetHier": 6,
+     "rangMedian": 5,
+     "klein": false
+    },
+    {
+     "typ": "Trend-Extrem",
+     "n": 12073,
+     "erreicht": 46.2,
+     "endetHier": 27.2,
+     "rangMedian": 3,
+     "klein": false
+    }
+   ],
+   "nachLage": {
+    "Korrektur · Richtung gegen Trend": [
+     {
+      "typ": "Pivot",
+      "n": 6179,
+      "erreicht": 56.6,
+      "endetHier": 10.5,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 6179,
+      "erreicht": null,
+      "endetHier": 31.4,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 6151,
+      "erreicht": 48.8,
+      "endetHier": 4.8,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 6151,
+      "erreicht": 41.9,
+      "endetHier": 12,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 6047,
+      "erreicht": 18,
+      "endetHier": 12.9,
+      "rangMedian": 8,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 5923,
+      "erreicht": 29.6,
+      "endetHier": 11.1,
+      "rangMedian": 7,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 5573,
+      "erreicht": 37.5,
+      "endetHier": 8.8,
+      "rangMedian": 6,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 5134,
+      "erreicht": 40.7,
+      "endetHier": 5.6,
+      "rangMedian": 5,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 4464,
+      "erreicht": 46,
+      "endetHier": 7.3,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 93,
+      "erreicht": 90.3,
+      "endetHier": 8.6,
+      "rangMedian": 1,
+      "klein": false
+     }
+    ],
+    "Korrektur · Richtung mit Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 6177,
+      "erreicht": null,
+      "endetHier": 37.6,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 6149,
+      "erreicht": 52,
+      "endetHier": 8.2,
+      "rangMedian": 1,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 6085,
+      "erreicht": 43.6,
+      "endetHier": 28.6,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 5738,
+      "erreicht": 42.6,
+      "endetHier": 4.4,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 5738,
+      "erreicht": 37.8,
+      "endetHier": 17.2,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 1715,
+      "erreicht": 58.4,
+      "endetHier": 11.4,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 1045,
+      "erreicht": 62.3,
+      "endetHier": 7.1,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 606,
+      "erreicht": 63,
+      "endetHier": 11.2,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 256,
+      "erreicht": 60.9,
+      "endetHier": 9,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 132,
+      "erreicht": 56.1,
+      "endetHier": 8.3,
+      "rangMedian": 2,
+      "klein": false
+     }
+    ],
+    "Trend · Richtung gegen Trend": [
+     {
+      "typ": "Pivot",
+      "n": 5897,
+      "erreicht": 53.9,
+      "endetHier": 11.8,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 5897,
+      "erreicht": null,
+      "endetHier": 31.4,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 5857,
+      "erreicht": 49.8,
+      "endetHier": 4.6,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 5857,
+      "erreicht": 44.3,
+      "endetHier": 13,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 5705,
+      "erreicht": 21.6,
+      "endetHier": 14.3,
+      "rangMedian": 8,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 5476,
+      "erreicht": 28.9,
+      "endetHier": 8,
+      "rangMedian": 7,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 5158,
+      "erreicht": 34.7,
+      "endetHier": 7,
+      "rangMedian": 6,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 4830,
+      "erreicht": 39,
+      "endetHier": 5.8,
+      "rangMedian": 5,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 4329,
+      "erreicht": 40.2,
+      "endetHier": 5,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 1079,
+      "erreicht": 78,
+      "endetHier": 20,
+      "rangMedian": 1,
+      "klein": false
+     }
+    ],
+    "Trend · Richtung mit Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 5790,
+      "erreicht": null,
+      "endetHier": 33.2,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 5757,
+      "erreicht": 53.7,
+      "endetHier": 13.4,
+      "rangMedian": 1,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 5475,
+      "erreicht": 44.8,
+      "endetHier": 4.5,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 5475,
+      "erreicht": 40.1,
+      "endetHier": 20,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 4816,
+      "erreicht": 41.5,
+      "endetHier": 27.4,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 1568,
+      "erreicht": 51.1,
+      "endetHier": 12.3,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 1066,
+      "erreicht": 50.5,
+      "endetHier": 8.3,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 739,
+      "erreicht": 47,
+      "endetHier": 6.5,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 421,
+      "erreicht": 58.7,
+      "endetHier": 22.1,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 192,
+      "erreicht": 53.6,
+      "endetHier": 5.7,
+      "rangMedian": 2,
+      "klein": false
+     }
+    ]
+   }
+  },
+  {
+   "tf": "M5",
+   "richtungen": 48050,
+   "alle": [
+    {
+     "typ": "(Bewegung endet vor allen)",
+     "n": 48050,
+     "erreicht": null,
+     "endetHier": 33.5,
+     "rangMedian": null,
+     "klein": false
+    },
+    {
+     "typ": "Pivot",
+     "n": 47981,
+     "erreicht": 53.9,
+     "endetHier": 10.1,
+     "rangMedian": 2,
+     "klein": false
+    },
+    {
+     "typ": "OB nähere Kante",
+     "n": 47358,
+     "erreicht": 50.2,
+     "endetHier": 9.3,
+     "rangMedian": 2,
+     "klein": false
+    },
+    {
+     "typ": "OB fernere Kante",
+     "n": 47358,
+     "erreicht": 39.6,
+     "endetHier": 15.5,
+     "rangMedian": 4,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,618",
+     "n": 23797,
+     "erreicht": 37.3,
+     "endetHier": 6.6,
+     "rangMedian": 6,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,786",
+     "n": 23797,
+     "erreicht": 31,
+     "endetHier": 5.8,
+     "rangMedian": 7,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,382",
+     "n": 23797,
+     "erreicht": 46.7,
+     "endetHier": 8.6,
+     "rangMedian": 3,
+     "klein": false
+    },
+    {
+     "typ": "Trendstart",
+     "n": 23786,
+     "erreicht": 25.2,
+     "endetHier": 19.3,
+     "rangMedian": 8,
+     "klein": false
+    },
+    {
+     "typ": "Fib 0,5",
+     "n": 23781,
+     "erreicht": 42.1,
+     "endetHier": 6,
+     "rangMedian": 5,
+     "klein": false
+    },
+    {
+     "typ": "Trend-Extrem",
+     "n": 23759,
+     "erreicht": 38.1,
+     "endetHier": 18.4,
+     "rangMedian": 4,
+     "klein": false
+    }
+   ],
+   "nachLage": {
+    "Korrektur · Richtung gegen Trend": [
+     {
+      "typ": "Pivot",
+      "n": 6894,
+      "erreicht": 55,
+      "endetHier": 9.1,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 6894,
+      "erreicht": null,
+      "endetHier": 31.6,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 6881,
+      "erreicht": 53.7,
+      "endetHier": 8.6,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 6881,
+      "erreicht": 42.6,
+      "endetHier": 11.2,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 6862,
+      "erreicht": 22.5,
+      "endetHier": 19,
+      "rangMedian": 8,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 6781,
+      "erreicht": 27.6,
+      "endetHier": 4.7,
+      "rangMedian": 7,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 6511,
+      "erreicht": 33,
+      "endetHier": 5.1,
+      "rangMedian": 6,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 6055,
+      "erreicht": 39.5,
+      "endetHier": 6.3,
+      "rangMedian": 5,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 5302,
+      "erreicht": 45.6,
+      "endetHier": 7.3,
+      "rangMedian": 3,
+      "klein": false
+     }
+    ],
+    "Korrektur · Richtung mit Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 6894,
+      "erreicht": null,
+      "endetHier": 39.1,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 6885,
+      "erreicht": 35.9,
+      "endetHier": 19.2,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 6872,
+      "erreicht": 48.9,
+      "endetHier": 6.5,
+      "rangMedian": 1,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 6672,
+      "erreicht": 46.2,
+      "endetHier": 11.4,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 6672,
+      "erreicht": 34,
+      "endetHier": 18.7,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 1589,
+      "erreicht": 55.7,
+      "endetHier": 18.6,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 834,
+      "erreicht": 57.8,
+      "endetHier": 8.4,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 380,
+      "erreicht": 59.2,
+      "endetHier": 11.6,
+      "rangMedian": 1,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 110,
+      "erreicht": 48.2,
+      "endetHier": 10.9,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 28,
+      "erreicht": 64.3,
+      "endetHier": 10.7,
+      "rangMedian": 2,
+      "klein": true
+     }
+    ],
+    "Trend · Richtung gegen Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 17183,
+      "erreicht": null,
+      "endetHier": 28.1,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 17180,
+      "erreicht": 59.3,
+      "endetHier": 11.2,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 17110,
+      "erreicht": 55.4,
+      "endetHier": 8.2,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 17110,
+      "erreicht": 45.5,
+      "endetHier": 12.8,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 16137,
+      "erreicht": 25.1,
+      "endetHier": 19.9,
+      "rangMedian": 8,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 15524,
+      "erreicht": 30.6,
+      "endetHier": 6,
+      "rangMedian": 7,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 14603,
+      "erreicht": 37,
+      "endetHier": 6.7,
+      "rangMedian": 6,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 13508,
+      "erreicht": 41.6,
+      "endetHier": 5.5,
+      "rangMedian": 5,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 11806,
+      "erreicht": 46.9,
+      "endetHier": 6.2,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 2123,
+      "erreicht": 78.2,
+      "endetHier": 11.1,
+      "rangMedian": 1,
+      "klein": false
+     }
+    ],
+    "Trend · Richtung mit Trend": [
+     {
+      "typ": "(Bewegung endet vor allen)",
+      "n": 17079,
+      "erreicht": null,
+      "endetHier": 37.5,
+      "rangMedian": null,
+      "klein": false
+     },
+     {
+      "typ": "Pivot",
+      "n": 17035,
+      "erreicht": 50.1,
+      "endetHier": 10.8,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB nähere Kante",
+      "n": 16695,
+      "erreicht": 45.1,
+      "endetHier": 9.8,
+      "rangMedian": 2,
+      "klein": false
+     },
+     {
+      "typ": "OB fernere Kante",
+      "n": 16695,
+      "erreicht": 34.5,
+      "endetHier": 18.7,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Trend-Extrem",
+      "n": 14751,
+      "erreicht": 33.4,
+      "endetHier": 19.1,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,382",
+      "n": 5100,
+      "erreicht": 44.4,
+      "endetHier": 12.4,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,5",
+      "n": 3384,
+      "erreicht": 44.6,
+      "endetHier": 7.1,
+      "rangMedian": 4,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,618",
+      "n": 2303,
+      "erreicht": 47.7,
+      "endetHier": 8.9,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Fib 0,786",
+      "n": 1382,
+      "erreicht": 50.4,
+      "endetHier": 8.3,
+      "rangMedian": 3,
+      "klein": false
+     },
+     {
+      "typ": "Trendstart",
+      "n": 759,
+      "erreicht": 51.1,
+      "endetHier": 9.4,
+      "rangMedian": 2,
+      "klein": false
+     }
+    ]
+   }
+  }
+ ],
+ "endboss": {
+  "n": 26101,
+  "basis": {
+   "n": 26101,
+   "long": 48.5,
+   "naeher": 69.5,
+   "wendeSeite": 56.9,
+   "wahrscheinlich": {
+    "n": 11584,
+    "treffer": 46.7
+   }
+  },
+  "zeit": {
+   "label": "gebaut H1 2026 → geprüft H2 2026",
+   "nIn": 14088,
+   "nOos": 12013,
+   "regelnIn": 4548,
+   "geprueft": 4335,
+   "halten": 3499,
+   "mittelIn": 66.4,
+   "mittelOos": 62.7,
+   "beste": [
+    {
+     "regel": "M5 Phase: Korr ↓ · 1H Kraft: short · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 92,
+     "trefferIn": 75,
+     "nOos": 57,
+     "trefferOos": 96.5,
+     "naeherIn": 100,
+     "erwIn": 70,
+     "erwOos": 71.4,
+     "liftIn": 5,
+     "liftOos": 25.1
+    },
+    {
+     "regel": "M5 Wende-Seite: short · M5 Phase: Trend ↑ · 4H Major LS: Low gesweept",
+     "seite": "short",
+     "nIn": 60,
+     "trefferIn": 71.7,
+     "nOos": 43,
+     "trefferOos": 95.3,
+     "naeherIn": 80,
+     "erwIn": 69.6,
+     "erwOos": 66.5,
+     "liftIn": 2.1,
+     "liftOos": 28.8
+    },
+    {
+     "regel": "1H Phase: Trend ↑ · 4H am POI: Gegen-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 99,
+     "trefferIn": 72.7,
+     "nOos": 35,
+     "trefferOos": 94.3,
+     "naeherIn": 100,
+     "erwIn": 71.6,
+     "erwOos": 70.3,
+     "liftIn": 1.1,
+     "liftOos": 24
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 4H Major LS: Low gesweept · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 62,
+     "trefferIn": 80.6,
+     "nOos": 52,
+     "trefferOos": 92.3,
+     "naeherIn": 100,
+     "erwIn": 75,
+     "erwOos": 72.9,
+     "liftIn": 5.6,
+     "liftOos": 19.4
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · M5 wahrscheinlich: neutral · 4H am POI: Trend-POI",
+     "seite": "long",
+     "nIn": 107,
+     "trefferIn": 65.4,
+     "nOos": 40,
+     "trefferOos": 90,
+     "naeherIn": 76.6,
+     "erwIn": 62.3,
+     "erwOos": 66,
+     "liftIn": 3.1,
+     "liftOos": 24
+    },
+    {
+     "regel": "4H am POI: Trend-POI · M5 zu 1H: M5 Trend gegen 1H ↑ · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 77,
+     "trefferIn": 77.9,
+     "nOos": 30,
+     "trefferOos": 90,
+     "naeherIn": 100,
+     "erwIn": 72.7,
+     "erwOos": 72.3,
+     "liftIn": 5.2,
+     "liftOos": 17.7
+    },
+    {
+     "regel": "M5 Wende-Seite: short · 4H Major LS: Low gesweept · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 113,
+     "trefferIn": 74.3,
+     "nOos": 68,
+     "trefferOos": 89.7,
+     "naeherIn": 100,
+     "erwIn": 74.2,
+     "erwOos": 77.9,
+     "liftIn": 0.1,
+     "liftOos": 11.8
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 4H am POI: Trend-POI · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 116,
+     "trefferIn": 73.3,
+     "nOos": 53,
+     "trefferOos": 88.7,
+     "naeherIn": 100,
+     "erwIn": 71.1,
+     "erwOos": 71.7,
+     "liftIn": 2.2,
+     "liftOos": 17
+    },
+    {
+     "regel": "4H Phase: Trend ↑ · 4H Major LS: Low gesweept · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 80,
+     "trefferIn": 75,
+     "nOos": 68,
+     "trefferOos": 88.2,
+     "naeherIn": 100,
+     "erwIn": 69.1,
+     "erwOos": 71.2,
+     "liftIn": 5.9,
+     "liftOos": 17
+    },
+    {
+     "regel": "M5 Wende-Seite: short · M5 wahrscheinlich: neutral · 4H Major LS: Low gesweept",
+     "seite": "short",
+     "nIn": 115,
+     "trefferIn": 67,
+     "nOos": 55,
+     "trefferOos": 87.3,
+     "naeherIn": 66.1,
+     "erwIn": 62,
+     "erwOos": 70.3,
+     "liftIn": 5,
+     "liftOos": 17
+    },
+    {
+     "regel": "4H Kraft: long · 4H am POI: Trend-POI · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 81,
+     "trefferIn": 74.1,
+     "nOos": 59,
+     "trefferOos": 86.4,
+     "naeherIn": 100,
+     "erwIn": 69.3,
+     "erwOos": 68.1,
+     "liftIn": 4.8,
+     "liftOos": 18.3
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 4H am POI: nein · 4H Major LS: Low gesweept",
+     "seite": "short",
+     "nIn": 90,
+     "trefferIn": 60,
+     "nOos": 80,
+     "trefferOos": 86.2,
+     "naeherIn": 67.8,
+     "erwIn": 62.3,
+     "erwOos": 60.5,
+     "liftIn": -2.3,
+     "liftOos": 25.7
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 4H Major LS: Low gesweept",
+     "seite": "short",
+     "nIn": 92,
+     "trefferIn": 60.9,
+     "nOos": 80,
+     "trefferOos": 86.2,
+     "naeherIn": 67.4,
+     "erwIn": 62.2,
+     "erwOos": 60.5,
+     "liftIn": -1.3,
+     "liftOos": 25.7
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 4H Major LS: Low gesweept · 1H Major LS: nein",
+     "seite": "short",
+     "nIn": 92,
+     "trefferIn": 60.9,
+     "nOos": 80,
+     "trefferOos": 86.2,
+     "naeherIn": 67.4,
+     "erwIn": 62.2,
+     "erwOos": 60.5,
+     "liftIn": -1.3,
+     "liftOos": 25.7
+    },
+    {
+     "regel": "M5 Wende-Seite: short · 4H Phase: Trend ↑ · 4H Major LS: Low gesweept",
+     "seite": "short",
+     "nIn": 87,
+     "trefferIn": 60.9,
+     "nOos": 58,
+     "trefferOos": 86.2,
+     "naeherIn": 58.6,
+     "erwIn": 56.7,
+     "erwOos": 61.1,
+     "liftIn": 4.2,
+     "liftOos": 25.1
+    },
+    {
+     "regel": "M5 wahrscheinlich: short · M5 zu 1H: M5 Korr gegen 1H ↓ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 116,
+     "trefferIn": 74.1,
+     "nOos": 77,
+     "trefferOos": 85.7,
+     "naeherIn": 100,
+     "erwIn": 71.7,
+     "erwOos": 70.9,
+     "liftIn": 2.4,
+     "liftOos": 14.8
+    },
+    {
+     "regel": "1H Kraft: short · 4H am POI: Gegen-POI · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 71,
+     "trefferIn": 71.8,
+     "nOos": 35,
+     "trefferOos": 85.7,
+     "naeherIn": 100,
+     "erwIn": 65.9,
+     "erwOos": 65.8,
+     "liftIn": 5.9,
+     "liftOos": 19.9
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 4H Major LS: Low gesweept · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 122,
+     "trefferIn": 82,
+     "nOos": 73,
+     "trefferOos": 84.9,
+     "naeherIn": 100,
+     "erwIn": 73.5,
+     "erwOos": 75.6,
+     "liftIn": 8.5,
+     "liftOos": 9.3
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 1H am POI: nein · 4H Major LS: Low gesweept",
+     "seite": "short",
+     "nIn": 90,
+     "trefferIn": 62.2,
+     "nOos": 72,
+     "trefferOos": 84.7,
+     "naeherIn": 68.9,
+     "erwIn": 62.6,
+     "erwOos": 58,
+     "liftIn": -0.4,
+     "liftOos": 26.7
+    },
+    {
+     "regel": "1H Kraft: long · 4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 81,
+     "trefferIn": 66.7,
+     "nOos": 59,
+     "trefferOos": 84.7,
+     "naeherIn": 64.2,
+     "erwIn": 54.2,
+     "erwOos": 63.8,
+     "liftIn": 12.5,
+     "liftOos": 20.9
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 4H Major LS: Low gesweept · Sweep an Wende: nein",
+     "seite": "short",
+     "nIn": 70,
+     "trefferIn": 64.3,
+     "nOos": 65,
+     "trefferOos": 84.6,
+     "naeherIn": 68.6,
+     "erwIn": 63.4,
+     "erwOos": 59.3,
+     "liftIn": 0.9,
+     "liftOos": 25.3
+    },
+    {
+     "regel": "4H Kraft: short · M5 zu 1H: M5 Korr mit 1H ↑ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 134,
+     "trefferIn": 70.1,
+     "nOos": 45,
+     "trefferOos": 84.4,
+     "naeherIn": 100,
+     "erwIn": 69.6,
+     "erwOos": 71.1,
+     "liftIn": 0.5,
+     "liftOos": 13.3
+    },
+    {
+     "regel": "1H Kraft: long · 4H Kraft: short · M5 zu 1H: M5 Trend mit 1H ↑",
+     "seite": "short",
+     "nIn": 69,
+     "trefferIn": 78.3,
+     "nOos": 32,
+     "trefferOos": 84.4,
+     "naeherIn": 55.1,
+     "erwIn": 57.4,
+     "erwOos": 59.9,
+     "liftIn": 20.9,
+     "liftOos": 24.5
+    },
+    {
+     "regel": "4H Kraft: keine · M5 zu 1H: M5 unbest mit 1H ↑ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 176,
+     "trefferIn": 61.4,
+     "nOos": 145,
+     "trefferOos": 84.1,
+     "naeherIn": 100,
+     "erwIn": 71.8,
+     "erwOos": 72.3,
+     "liftIn": -10.4,
+     "liftOos": 11.8
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 4H Phase: Korr ↓ · 4H Kraft: long",
+     "seite": "short",
+     "nIn": 90,
+     "trefferIn": 61.1,
+     "nOos": 50,
+     "trefferOos": 84,
+     "naeherIn": 64.4,
+     "erwIn": 58.1,
+     "erwOos": 47.2,
+     "liftIn": 3,
+     "liftOos": 36.8
+    },
+    {
+     "regel": "4H Phase: Trend ↑ · 4H Kraft: long · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 148,
+     "trefferIn": 67.6,
+     "nOos": 92,
+     "trefferOos": 83.7,
+     "naeherIn": 100,
+     "erwIn": 67.3,
+     "erwOos": 68.4,
+     "liftIn": 0.3,
+     "liftOos": 15.3
+    },
+    {
+     "regel": "M5 wahrscheinlich: short · M5 zu 1H: M5 unbest gegen 1H ↓ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 79,
+     "trefferIn": 67.1,
+     "nOos": 49,
+     "trefferOos": 83.7,
+     "naeherIn": 100,
+     "erwIn": 70.5,
+     "erwOos": 73.7,
+     "liftIn": -3.4,
+     "liftOos": 10
+    },
+    {
+     "regel": "M5 Phase: unbest ↑ · 4H Phase: Korr ↑ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 60,
+     "trefferIn": 63.3,
+     "nOos": 84,
+     "trefferOos": 83.3,
+     "naeherIn": 100,
+     "erwIn": 72.4,
+     "erwOos": 74.5,
+     "liftIn": -9.1,
+     "liftOos": 8.8
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: unbest ↓ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 392,
+     "trefferIn": 75.3,
+     "nOos": 359,
+     "trefferOos": 83,
+     "naeherIn": 100,
+     "erwIn": 72.9,
+     "erwOos": 73,
+     "liftIn": 2.4,
+     "liftOos": 10
+    },
+    {
+     "regel": "4H am POI: Trend-POI · M5 zu 1H: M5 Trend gegen 1H ↑ · Sweep an Wende: nein",
+     "seite": "long",
+     "nIn": 86,
+     "trefferIn": 61.6,
+     "nOos": 35,
+     "trefferOos": 82.9,
+     "naeherIn": 70.9,
+     "erwIn": 61.1,
+     "erwOos": 61.6,
+     "liftIn": 0.5,
+     "liftOos": 21.3
+    },
+    {
+     "regel": "1H Kraft: keine · 4H Major LS: Low gesweept · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 139,
+     "trefferIn": 75.5,
+     "nOos": 52,
+     "trefferOos": 82.7,
+     "naeherIn": 100,
+     "erwIn": 73,
+     "erwOos": 70.1,
+     "liftIn": 2.5,
+     "liftOos": 12.6
+    },
+    {
+     "regel": "4H Phase: Trend ↑ · 4H am POI: Gegen-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 133,
+     "trefferIn": 72.2,
+     "nOos": 57,
+     "trefferOos": 82.5,
+     "naeherIn": 100,
+     "erwIn": 72,
+     "erwOos": 74.1,
+     "liftIn": 0.2,
+     "liftOos": 8.4
+    },
+    {
+     "regel": "4H am POI: nein · M5 zu 1H: M5 unbest mit 1H ↑ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 244,
+     "trefferIn": 61.1,
+     "nOos": 210,
+     "trefferOos": 82.4,
+     "naeherIn": 100,
+     "erwIn": 71.1,
+     "erwOos": 72.2,
+     "liftIn": -10,
+     "liftOos": 10.2
+    },
+    {
+     "regel": "M5 Phase: unbest ↑ · M5 wahrscheinlich: short · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 146,
+     "trefferIn": 60.3,
+     "nOos": 108,
+     "trefferOos": 82.4,
+     "naeherIn": 100,
+     "erwIn": 70,
+     "erwOos": 72.2,
+     "liftIn": -9.7,
+     "liftOos": 10.2
+    },
+    {
+     "regel": "4H Phase: Trend ↓ · 4H Kraft: short · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 241,
+     "trefferIn": 71,
+     "nOos": 123,
+     "trefferOos": 82.1,
+     "naeherIn": 100,
+     "erwIn": 65.1,
+     "erwOos": 68.6,
+     "liftIn": 5.9,
+     "liftOos": 13.5
+    },
+    {
+     "regel": "1H Kraft: short · M5 zu 1H: M5 Trend mit 1H ↓ · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 82,
+     "trefferIn": 74.4,
+     "nOos": 61,
+     "trefferOos": 82,
+     "naeherIn": 100,
+     "erwIn": 71.9,
+     "erwOos": 73.3,
+     "liftIn": 2.5,
+     "liftOos": 8.7
+    },
+    {
+     "regel": "1H Phase: unbest ↑ · 4H Phase: Korr ↑ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 79,
+     "trefferIn": 62,
+     "nOos": 94,
+     "trefferOos": 81.9,
+     "naeherIn": 100,
+     "erwIn": 77.3,
+     "erwOos": 73,
+     "liftIn": -15.3,
+     "liftOos": 8.9
+    },
+    {
+     "regel": "4H am POI: Trend-POI · M5 näheres Target: long · OB an Wende: berührt",
+     "seite": "long",
+     "nIn": 257,
+     "trefferIn": 63.8,
+     "nOos": 77,
+     "trefferOos": 81.8,
+     "naeherIn": 100,
+     "erwIn": 67.4,
+     "erwOos": 67.6,
+     "liftIn": -3.6,
+     "liftOos": 14.2
+    },
+    {
+     "regel": "M5 zu 1H: M5 unbest mit 1H ↑ · M5 näheres Target: short · OB an Wende: nein",
+     "seite": "short",
+     "nIn": 70,
+     "trefferIn": 61.4,
+     "nOos": 55,
+     "trefferOos": 81.8,
+     "naeherIn": 100,
+     "erwIn": 73.5,
+     "erwOos": 76.7,
+     "liftIn": -12.1,
+     "liftOos": 5.1
+    },
+    {
+     "regel": "4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑ · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 228,
+     "trefferIn": 76.3,
+     "nOos": 306,
+     "trefferOos": 81.7,
+     "naeherIn": 100,
+     "erwIn": 69.6,
+     "erwOos": 70.5,
+     "liftIn": 6.7,
+     "liftOos": 11.2
+    }
+   ],
+   "abstandOos": 69.5,
+   "mitLiftIn": 1281,
+   "liftHaelt": 338,
+   "mittelLiftIn": 9.3,
+   "mittelLiftOos": 0.4,
+   "besteLift": [
+    {
+     "regel": "4H Kraft: short · 4H Major LS: nein · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 316,
+     "trefferIn": 66.8,
+     "nOos": 235,
+     "trefferOos": 74.5,
+     "naeherIn": 62.7,
+     "erwIn": 53.9,
+     "erwOos": 58.4,
+     "liftIn": 12.9,
+     "liftOos": 16.1
+    },
+    {
+     "regel": "4H Phase: Korr ↓ · 4H am POI: Gegen-POI · M5 zu 1H: M5 Korr mit 1H ↓",
+     "seite": "short",
+     "nIn": 93,
+     "trefferIn": 60.2,
+     "nOos": 42,
+     "trefferOos": 78.6,
+     "naeherIn": 38.7,
+     "erwIn": 42.3,
+     "erwOos": 44.2,
+     "liftIn": 17.9,
+     "liftOos": 34.4
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 4H Kraft: short · 4H Major LS: nein",
+     "seite": "long",
+     "nIn": 506,
+     "trefferIn": 60.5,
+     "nOos": 395,
+     "trefferOos": 66.8,
+     "naeherIn": 61.5,
+     "erwIn": 53.7,
+     "erwOos": 55.9,
+     "liftIn": 6.8,
+     "liftOos": 10.9
+    },
+    {
+     "regel": "M5 wahrscheinlich: long · 4H Phase: Korr ↑ · M5 zu 1H: M5 Trend mit 1H ↓",
+     "seite": "long",
+     "nIn": 60,
+     "trefferIn": 66.7,
+     "nOos": 92,
+     "trefferOos": 67.4,
+     "naeherIn": 58.3,
+     "erwIn": 53,
+     "erwOos": 45.1,
+     "liftIn": 13.7,
+     "liftOos": 22.3
+    },
+    {
+     "regel": "4H Kraft: short · 1H am POI: nein · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 331,
+     "trefferIn": 65.3,
+     "nOos": 383,
+     "trefferOos": 70.2,
+     "naeherIn": 61.9,
+     "erwIn": 53.8,
+     "erwOos": 59.6,
+     "liftIn": 11.5,
+     "liftOos": 10.6
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 366,
+     "trefferIn": 65.6,
+     "nOos": 419,
+     "trefferOos": 69.7,
+     "naeherIn": 62.3,
+     "erwIn": 54,
+     "erwOos": 59.6,
+     "liftIn": 11.6,
+     "liftOos": 10.1
+    },
+    {
+     "regel": "4H Kraft: short · 1H Major LS: nein · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 366,
+     "trefferIn": 65.6,
+     "nOos": 419,
+     "trefferOos": 69.7,
+     "naeherIn": 62.3,
+     "erwIn": 54,
+     "erwOos": 59.6,
+     "liftIn": 11.6,
+     "liftOos": 10.1
+    },
+    {
+     "regel": "4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 366,
+     "trefferIn": 65.6,
+     "nOos": 419,
+     "trefferOos": 69.7,
+     "naeherIn": 62.3,
+     "erwIn": 54,
+     "erwOos": 59.6,
+     "liftIn": 11.6,
+     "liftOos": 10.1
+    },
+    {
+     "regel": "4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑ · Sweep an Wende: nein",
+     "seite": "long",
+     "nIn": 294,
+     "trefferIn": 63.9,
+     "nOos": 333,
+     "trefferOos": 70.9,
+     "naeherIn": 61.2,
+     "erwIn": 52.5,
+     "erwOos": 59.8,
+     "liftIn": 11.4,
+     "liftOos": 11.1
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 1H Phase: unbest ↓ · 4H Phase: Korr ↓",
+     "seite": "short",
+     "nIn": 160,
+     "trefferIn": 67.5,
+     "nOos": 96,
+     "trefferOos": 76,
+     "naeherIn": 61.9,
+     "erwIn": 60.2,
+     "erwOos": 55.9,
+     "liftIn": 7.3,
+     "liftOos": 20.1
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 4H Phase: Korr ↓ · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 160,
+     "trefferIn": 67.5,
+     "nOos": 96,
+     "trefferOos": 76,
+     "naeherIn": 61.9,
+     "erwIn": 60.2,
+     "erwOos": 55.9,
+     "liftIn": 7.3,
+     "liftOos": 20.1
+    },
+    {
+     "regel": "4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑ · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 228,
+     "trefferIn": 76.3,
+     "nOos": 306,
+     "trefferOos": 81.7,
+     "naeherIn": 100,
+     "erwIn": 69.6,
+     "erwOos": 70.5,
+     "liftIn": 6.7,
+     "liftOos": 11.2
+    },
+    {
+     "regel": "M5 Wende-Seite: long · 4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 221,
+     "trefferIn": 70.1,
+     "nOos": 230,
+     "trefferOos": 78.3,
+     "naeherIn": 73.8,
+     "erwIn": 60.2,
+     "erwOos": 65.4,
+     "liftIn": 9.9,
+     "liftOos": 12.9
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 4H Kraft: short",
+     "seite": "long",
+     "nIn": 567,
+     "trefferIn": 60.5,
+     "nOos": 588,
+     "trefferOos": 65.3,
+     "naeherIn": 61.7,
+     "erwIn": 53.9,
+     "erwOos": 57.3,
+     "liftIn": 6.6,
+     "liftOos": 8
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 4H Kraft: short · 1H Major LS: nein",
+     "seite": "long",
+     "nIn": 567,
+     "trefferIn": 60.5,
+     "nOos": 588,
+     "trefferOos": 65.3,
+     "naeherIn": 61.7,
+     "erwIn": 53.9,
+     "erwOos": 57.3,
+     "liftIn": 6.6,
+     "liftOos": 8
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · M5 wahrscheinlich: neutral · 1H Phase: Korr ↑",
+     "seite": "long",
+     "nIn": 626,
+     "trefferIn": 69.5,
+     "nOos": 564,
+     "trefferOos": 70,
+     "naeherIn": 83.2,
+     "erwIn": 64.5,
+     "erwOos": 61.9,
+     "liftIn": 5,
+     "liftOos": 8.1
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: Korr ↑ · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 626,
+     "trefferIn": 69.5,
+     "nOos": 564,
+     "trefferOos": 70,
+     "naeherIn": 83.2,
+     "erwIn": 64.5,
+     "erwOos": 61.9,
+     "liftIn": 5,
+     "liftOos": 8.1
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 4H Kraft: short · 1H am POI: nein",
+     "seite": "long",
+     "nIn": 518,
+     "trefferIn": 60.6,
+     "nOos": 502,
+     "trefferOos": 64.9,
+     "naeherIn": 61.2,
+     "erwIn": 53.8,
+     "erwOos": 56.4,
+     "liftIn": 6.8,
+     "liftOos": 8.5
+    },
+    {
+     "regel": "M5 Phase: Korr ↓ · 1H Kraft: short · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 92,
+     "trefferIn": 75,
+     "nOos": 57,
+     "trefferOos": 96.5,
+     "naeherIn": 100,
+     "erwIn": 70,
+     "erwOos": 71.4,
+     "liftIn": 5,
+     "liftOos": 25.1
+    },
+    {
+     "regel": "M5 Phase: Korr ↓ · 4H Phase: Korr ↓ · 4H am POI: Gegen-POI",
+     "seite": "short",
+     "nIn": 140,
+     "trefferIn": 60,
+     "nOos": 50,
+     "trefferOos": 74,
+     "naeherIn": 40,
+     "erwIn": 44.9,
+     "erwOos": 47.4,
+     "liftIn": 15.1,
+     "liftOos": 26.6
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 1H Phase: Korr ↑ · 4H Kraft: short",
+     "seite": "long",
+     "nIn": 289,
+     "trefferIn": 66.1,
+     "nOos": 388,
+     "trefferOos": 68.8,
+     "naeherIn": 70.6,
+     "erwIn": 57.5,
+     "erwOos": 59.3,
+     "liftIn": 8.6,
+     "liftOos": 9.5
+    },
+    {
+     "regel": "1H Phase: Korr ↑ · 4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 289,
+     "trefferIn": 66.1,
+     "nOos": 388,
+     "trefferOos": 68.8,
+     "naeherIn": 70.6,
+     "erwIn": 57.5,
+     "erwOos": 59.3,
+     "liftIn": 8.6,
+     "liftOos": 9.5
+    },
+    {
+     "regel": "4H Kraft: short · 4H am POI: nein · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 289,
+     "trefferIn": 67.5,
+     "nOos": 383,
+     "trefferOos": 68.7,
+     "naeherIn": 63,
+     "erwIn": 54.3,
+     "erwOos": 59.5,
+     "liftIn": 13.2,
+     "liftOos": 9.2
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 4H Phase: Korr ↓ · 1H Kraft: long",
+     "seite": "short",
+     "nIn": 314,
+     "trefferIn": 67.5,
+     "nOos": 142,
+     "trefferOos": 74.6,
+     "naeherIn": 64.6,
+     "erwIn": 62.3,
+     "erwOos": 59.8,
+     "liftIn": 5.2,
+     "liftOos": 14.8
+    },
+    {
+     "regel": "M5 Phase: Korr ↑ · 1H Phase: Trend ↑ · 4H Kraft: short",
+     "seite": "short",
+     "nIn": 206,
+     "trefferIn": 60.7,
+     "nOos": 61,
+     "trefferOos": 73.8,
+     "naeherIn": 43.2,
+     "erwIn": 48.7,
+     "erwOos": 52,
+     "liftIn": 12,
+     "liftOos": 21.8
+    },
+    {
+     "regel": "1H Phase: Trend ↑ · 4H Kraft: short · M5 zu 1H: M5 Korr mit 1H ↑",
+     "seite": "short",
+     "nIn": 206,
+     "trefferIn": 60.7,
+     "nOos": 61,
+     "trefferOos": 73.8,
+     "naeherIn": 43.2,
+     "erwIn": 48.7,
+     "erwOos": 52,
+     "liftIn": 12,
+     "liftOos": 21.8
+    },
+    {
+     "regel": "1H Phase: Trend ↑ · 4H Kraft: keine · 1H am POI: Gegen-POI",
+     "seite": "short",
+     "nIn": 60,
+     "trefferIn": 71.7,
+     "nOos": 78,
+     "trefferOos": 70.5,
+     "naeherIn": 78.3,
+     "erwIn": 65.8,
+     "erwOos": 51.3,
+     "liftIn": 5.9,
+     "liftOos": 19.2
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 191,
+     "trefferIn": 71.2,
+     "nOos": 204,
+     "trefferOos": 74.5,
+     "naeherIn": 79.6,
+     "erwIn": 62,
+     "erwOos": 62.7,
+     "liftIn": 9.2,
+     "liftOos": 11.8
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · M5 wahrscheinlich: neutral · 1H Phase: unbest ↓",
+     "seite": "short",
+     "nIn": 260,
+     "trefferIn": 71.2,
+     "nOos": 245,
+     "trefferOos": 73.1,
+     "naeherIn": 71.5,
+     "erwIn": 64.3,
+     "erwOos": 62.4,
+     "liftIn": 6.9,
+     "liftOos": 10.7
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: unbest ↓ · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 260,
+     "trefferIn": 71.2,
+     "nOos": 245,
+     "trefferOos": 73.1,
+     "naeherIn": 71.5,
+     "erwIn": 64.3,
+     "erwOos": 62.4,
+     "liftIn": 6.9,
+     "liftOos": 10.7
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 4H Kraft: short · 4H am POI: nein",
+     "seite": "long",
+     "nIn": 424,
+     "trefferIn": 63.4,
+     "nOos": 551,
+     "trefferOos": 64.2,
+     "naeherIn": 62.7,
+     "erwIn": 54.3,
+     "erwOos": 57.2,
+     "liftIn": 9.1,
+     "liftOos": 7
+    },
+    {
+     "regel": "4H Phase: Korr ↓ · 4H Kraft: long · M5 zu 1H: M5 Korr mit 1H ↓",
+     "seite": "short",
+     "nIn": 124,
+     "trefferIn": 62.9,
+     "nOos": 62,
+     "trefferOos": 59.7,
+     "naeherIn": 41.1,
+     "erwIn": 45.5,
+     "erwOos": 39,
+     "liftIn": 17.4,
+     "liftOos": 20.7
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 1H am POI: nein · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 510,
+     "trefferIn": 77.6,
+     "nOos": 607,
+     "trefferOos": 78.7,
+     "naeherIn": 100,
+     "erwIn": 72.3,
+     "erwOos": 72.1,
+     "liftIn": 5.3,
+     "liftOos": 6.6
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 1H Phase: Korr ↑ · 1H Kraft: keine",
+     "seite": "long",
+     "nIn": 691,
+     "trefferIn": 62.7,
+     "nOos": 805,
+     "trefferOos": 62.5,
+     "naeherIn": 69.5,
+     "erwIn": 57.7,
+     "erwOos": 56.8,
+     "liftIn": 5,
+     "liftOos": 5.7
+    },
+    {
+     "regel": "1H Phase: Korr ↑ · 1H Kraft: keine · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 691,
+     "trefferIn": 62.7,
+     "nOos": 805,
+     "trefferOos": 62.5,
+     "naeherIn": 69.5,
+     "erwIn": 57.7,
+     "erwOos": 56.8,
+     "liftIn": 5,
+     "liftOos": 5.7
+    },
+    {
+     "regel": "1H Kraft: long · 4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 81,
+     "trefferIn": 66.7,
+     "nOos": 59,
+     "trefferOos": 84.7,
+     "naeherIn": 64.2,
+     "erwIn": 54.2,
+     "erwOos": 63.8,
+     "liftIn": 12.5,
+     "liftOos": 20.9
+    },
+    {
+     "regel": "4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑ · OB an Wende: berührt",
+     "seite": "long",
+     "nIn": 240,
+     "trefferIn": 67.9,
+     "nOos": 235,
+     "trefferOos": 71.1,
+     "naeherIn": 62.9,
+     "erwIn": 55.3,
+     "erwOos": 60.7,
+     "liftIn": 12.6,
+     "liftOos": 10.4
+    },
+    {
+     "regel": "1H Kraft: keine · 4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 246,
+     "trefferIn": 61.8,
+     "nOos": 274,
+     "trefferOos": 69,
+     "naeherIn": 63.4,
+     "erwIn": 54.4,
+     "erwOos": 59.6,
+     "liftIn": 7.4,
+     "liftOos": 9.4
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 4H Phase: Korr ↓ · Sweep an Wende: ja",
+     "seite": "short",
+     "nIn": 102,
+     "trefferIn": 62.7,
+     "nOos": 82,
+     "trefferOos": 67.1,
+     "naeherIn": 59.8,
+     "erwIn": 55.5,
+     "erwOos": 50.3,
+     "liftIn": 7.2,
+     "liftOos": 16.8
+    },
+    {
+     "regel": "4H Phase: Trend ↓ · 4H Kraft: short · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 241,
+     "trefferIn": 71,
+     "nOos": 123,
+     "trefferOos": 82.1,
+     "naeherIn": 100,
+     "erwIn": 65.1,
+     "erwOos": 68.6,
+     "liftIn": 5.9,
+     "liftOos": 13.5
+    }
+   ]
+  },
+  "asset": {
+   "label": "gebaut GBPUSD → geprüft EURUSD",
+   "nIn": 13162,
+   "nOos": 12939,
+   "regelnIn": 4465,
+   "geprueft": 4284,
+   "halten": 3495,
+   "mittelIn": 66.7,
+   "mittelOos": 62.9,
+   "beste": [
+    {
+     "regel": "4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↓ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 108,
+     "trefferIn": 75.9,
+     "nOos": 56,
+     "trefferOos": 94.6,
+     "naeherIn": 100,
+     "erwIn": 74.3,
+     "erwOos": 74.1,
+     "liftIn": 1.6,
+     "liftOos": 20.5
+    },
+    {
+     "regel": "1H am POI: Trend-POI · M5 zu 1H: M5 Trend gegen 1H ↓ · OB an Wende: berührt",
+     "seite": "short",
+     "nIn": 92,
+     "trefferIn": 63,
+     "nOos": 47,
+     "trefferOos": 93.6,
+     "naeherIn": 75,
+     "erwIn": 66.1,
+     "erwOos": 70.6,
+     "liftIn": -3.1,
+     "liftOos": 23
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H am POI: Trend-POI · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 95,
+     "trefferIn": 65.3,
+     "nOos": 40,
+     "trefferOos": 92.5,
+     "naeherIn": 75.8,
+     "erwIn": 66.3,
+     "erwOos": 68.8,
+     "liftIn": -1,
+     "liftOos": 23.7
+    },
+    {
+     "regel": "4H Kraft: short · M5 zu 1H: M5 Korr gegen 1H ↓ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 67,
+     "trefferIn": 62.7,
+     "nOos": 37,
+     "trefferOos": 91.9,
+     "naeherIn": 100,
+     "erwIn": 72.5,
+     "erwOos": 73.7,
+     "liftIn": -9.8,
+     "liftOos": 18.2
+    },
+    {
+     "regel": "M5 Wende-Seite: short · M5 Phase: Trend ↑ · 1H am POI: Trend-POI",
+     "seite": "short",
+     "nIn": 127,
+     "trefferIn": 61.4,
+     "nOos": 55,
+     "trefferOos": 90.9,
+     "naeherIn": 74,
+     "erwIn": 66.2,
+     "erwOos": 72,
+     "liftIn": -4.8,
+     "liftOos": 18.9
+    },
+    {
+     "regel": "M5 Wende-Seite: short · 1H am POI: Trend-POI · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 120,
+     "trefferIn": 61.7,
+     "nOos": 55,
+     "trefferOos": 90.9,
+     "naeherIn": 75.8,
+     "erwIn": 67.1,
+     "erwOos": 72,
+     "liftIn": -5.4,
+     "liftOos": 18.9
+    },
+    {
+     "regel": "4H Phase: Korr ↑ · 4H Major LS: Low gesweept · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 65,
+     "trefferIn": 72.3,
+     "nOos": 40,
+     "trefferOos": 90,
+     "naeherIn": 100,
+     "erwIn": 67.1,
+     "erwOos": 65.3,
+     "liftIn": 5.2,
+     "liftOos": 24.7
+    },
+    {
+     "regel": "1H am POI: Trend-POI · M5 zu 1H: M5 Trend gegen 1H ↓ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 110,
+     "trefferIn": 71.8,
+     "nOos": 49,
+     "trefferOos": 89.8,
+     "naeherIn": 100,
+     "erwIn": 76.5,
+     "erwOos": 78.1,
+     "liftIn": -4.7,
+     "liftOos": 11.7
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · M5 wahrscheinlich: neutral · 1H am POI: Trend-POI",
+     "seite": "short",
+     "nIn": 108,
+     "trefferIn": 64.8,
+     "nOos": 47,
+     "trefferOos": 89.4,
+     "naeherIn": 74.1,
+     "erwIn": 65,
+     "erwOos": 68,
+     "liftIn": -0.2,
+     "liftOos": 21.4
+    },
+    {
+     "regel": "4H Phase: Korr ↑ · M5 zu 1H: M5 Trend gegen 1H ↓ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 123,
+     "trefferIn": 74,
+     "nOos": 62,
+     "trefferOos": 88.7,
+     "naeherIn": 100,
+     "erwIn": 74.8,
+     "erwOos": 74.6,
+     "liftIn": -0.8,
+     "liftOos": 14.1
+    },
+    {
+     "regel": "1H am POI: Trend-POI · 4H Major LS: nein · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 151,
+     "trefferIn": 60.3,
+     "nOos": 60,
+     "trefferOos": 88.3,
+     "naeherIn": 70.2,
+     "erwIn": 63.8,
+     "erwOos": 66.7,
+     "liftIn": -3.5,
+     "liftOos": 21.6
+    },
+    {
+     "regel": "1H Kraft: short · 1H am POI: Trend-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 142,
+     "trefferIn": 68.3,
+     "nOos": 50,
+     "trefferOos": 88,
+     "naeherIn": 100,
+     "erwIn": 75,
+     "erwOos": 76.9,
+     "liftIn": -6.7,
+     "liftOos": 11.1
+    },
+    {
+     "regel": "1H am POI: Trend-POI · 4H am POI: nein · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 123,
+     "trefferIn": 61,
+     "nOos": 58,
+     "trefferOos": 87.9,
+     "naeherIn": 74.8,
+     "erwIn": 65.4,
+     "erwOos": 67.6,
+     "liftIn": -4.4,
+     "liftOos": 20.3
+    },
+    {
+     "regel": "1H Kraft: short · 1H am POI: Trend-POI · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 129,
+     "trefferIn": 61.2,
+     "nOos": 49,
+     "trefferOos": 87.8,
+     "naeherIn": 72.1,
+     "erwIn": 64.9,
+     "erwOos": 69,
+     "liftIn": -3.7,
+     "liftOos": 18.8
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 4H Phase: Korr ↑ · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 103,
+     "trefferIn": 64.1,
+     "nOos": 57,
+     "trefferOos": 87.7,
+     "naeherIn": 73.8,
+     "erwIn": 63.6,
+     "erwOos": 68.8,
+     "liftIn": 0.5,
+     "liftOos": 18.9
+    },
+    {
+     "regel": "4H Phase: Korr ↓ · 4H am POI: Trend-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 160,
+     "trefferIn": 81.2,
+     "nOos": 64,
+     "trefferOos": 87.5,
+     "naeherIn": 100,
+     "erwIn": 70.5,
+     "erwOos": 72.9,
+     "liftIn": 10.7,
+     "liftOos": 14.6
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 1H Kraft: long · 4H Major LS: High gesweept",
+     "seite": "long",
+     "nIn": 81,
+     "trefferIn": 64.2,
+     "nOos": 60,
+     "trefferOos": 86.7,
+     "naeherIn": 85.2,
+     "erwIn": 68.5,
+     "erwOos": 65.6,
+     "liftIn": -4.3,
+     "liftOos": 21.1
+    },
+    {
+     "regel": "1H Kraft: long · 4H Major LS: High gesweept · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 67,
+     "trefferIn": 62.7,
+     "nOos": 60,
+     "trefferOos": 86.7,
+     "naeherIn": 86.6,
+     "erwIn": 67.5,
+     "erwOos": 65.6,
+     "liftIn": -4.8,
+     "liftOos": 21.1
+    },
+    {
+     "regel": "M5 Wende-Seite: short · 1H am POI: Trend-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 165,
+     "trefferIn": 64.8,
+     "nOos": 74,
+     "trefferOos": 86.5,
+     "naeherIn": 100,
+     "erwIn": 74.4,
+     "erwOos": 76.8,
+     "liftIn": -9.6,
+     "liftOos": 9.7
+    },
+    {
+     "regel": "4H Major LS: High gesweept · M5 zu 1H: M5 Trend gegen 1H ↑ · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 237,
+     "trefferIn": 69.2,
+     "nOos": 73,
+     "trefferOos": 86.3,
+     "naeherIn": 100,
+     "erwIn": 71.9,
+     "erwOos": 71.5,
+     "liftIn": -2.7,
+     "liftOos": 14.8
+    },
+    {
+     "regel": "4H Kraft: short · 1H am POI: Gegen-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 65,
+     "trefferIn": 61.5,
+     "nOos": 51,
+     "trefferOos": 86.3,
+     "naeherIn": 100,
+     "erwIn": 70.5,
+     "erwOos": 73.6,
+     "liftIn": -9,
+     "liftOos": 12.7
+    },
+    {
+     "regel": "M5 wahrscheinlich: short · 4H Phase: Korr ↑ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 181,
+     "trefferIn": 68,
+     "nOos": 109,
+     "trefferOos": 86.2,
+     "naeherIn": 100,
+     "erwIn": 71.4,
+     "erwOos": 72.8,
+     "liftIn": -3.4,
+     "liftOos": 13.4
+    },
+    {
+     "regel": "4H Phase: Korr ↓ · 1H Kraft: short · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 330,
+     "trefferIn": 63.3,
+     "nOos": 223,
+     "trefferOos": 86.1,
+     "naeherIn": 100,
+     "erwIn": 70.7,
+     "erwOos": 72.9,
+     "liftIn": -7.4,
+     "liftOos": 13.2
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 1H Kraft: short · 1H am POI: Trend-POI",
+     "seite": "short",
+     "nIn": 132,
+     "trefferIn": 61.4,
+     "nOos": 50,
+     "trefferOos": 86,
+     "naeherIn": 72.7,
+     "erwIn": 65.2,
+     "erwOos": 69.2,
+     "liftIn": -3.8,
+     "liftOos": 16.8
+    },
+    {
+     "regel": "1H Phase: Korr ↓ · 4H Kraft: short · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 132,
+     "trefferIn": 75,
+     "nOos": 149,
+     "trefferOos": 85.9,
+     "naeherIn": 100,
+     "erwIn": 73.8,
+     "erwOos": 71.2,
+     "liftIn": 1.2,
+     "liftOos": 14.7
+    },
+    {
+     "regel": "M5 Phase: unbest ↑ · 4H Kraft: short · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 89,
+     "trefferIn": 60.7,
+     "nOos": 56,
+     "trefferOos": 85.7,
+     "naeherIn": 100,
+     "erwIn": 68.9,
+     "erwOos": 68.6,
+     "liftIn": -8.2,
+     "liftOos": 17.1
+    },
+    {
+     "regel": "M5 Wende-Seite: short · 4H Phase: Korr ↑ · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 119,
+     "trefferIn": 68.1,
+     "nOos": 62,
+     "trefferOos": 85.5,
+     "naeherIn": 75.6,
+     "erwIn": 67.9,
+     "erwOos": 67,
+     "liftIn": 0.2,
+     "liftOos": 18.5
+    },
+    {
+     "regel": "4H Kraft: short · 4H am POI: Trend-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 223,
+     "trefferIn": 79.8,
+     "nOos": 102,
+     "trefferOos": 85.3,
+     "naeherIn": 100,
+     "erwIn": 70.3,
+     "erwOos": 71.6,
+     "liftIn": 9.5,
+     "liftOos": 13.7
+    },
+    {
+     "regel": "4H Kraft: keine · 1H am POI: Trend-POI · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 101,
+     "trefferIn": 63.4,
+     "nOos": 47,
+     "trefferOos": 85.1,
+     "naeherIn": 72.3,
+     "erwIn": 65.2,
+     "erwOos": 69.2,
+     "liftIn": -1.8,
+     "liftOos": 15.9
+    },
+    {
+     "regel": "1H Phase: Korr ↓ · 1H am POI: Trend-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 98,
+     "trefferIn": 69.4,
+     "nOos": 39,
+     "trefferOos": 84.6,
+     "naeherIn": 100,
+     "erwIn": 74.5,
+     "erwOos": 76.1,
+     "liftIn": -5.1,
+     "liftOos": 8.5
+    },
+    {
+     "regel": "M5 Phase: Korr ↓ · 1H Kraft: short · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 91,
+     "trefferIn": 82.4,
+     "nOos": 58,
+     "trefferOos": 84.5,
+     "naeherIn": 100,
+     "erwIn": 72.2,
+     "erwOos": 68.5,
+     "liftIn": 10.2,
+     "liftOos": 16
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · 4H Major LS: High gesweept · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 248,
+     "trefferIn": 69,
+     "nOos": 96,
+     "trefferOos": 84.4,
+     "naeherIn": 100,
+     "erwIn": 72.4,
+     "erwOos": 72.1,
+     "liftIn": -3.4,
+     "liftOos": 12.3
+    },
+    {
+     "regel": "1H Phase: Trend ↑ · 4H am POI: Gegen-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 71,
+     "trefferIn": 73.2,
+     "nOos": 63,
+     "trefferOos": 84.1,
+     "naeherIn": 100,
+     "erwIn": 69.7,
+     "erwOos": 71.4,
+     "liftIn": 3.5,
+     "liftOos": 12.7
+    },
+    {
+     "regel": "M5 wahrscheinlich: short · 4H am POI: Trend-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 69,
+     "trefferIn": 75.4,
+     "nOos": 31,
+     "trefferOos": 83.9,
+     "naeherIn": 100,
+     "erwIn": 69.4,
+     "erwOos": 71.8,
+     "liftIn": 6,
+     "liftOos": 12.1
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 1H Kraft: short · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 200,
+     "trefferIn": 75.5,
+     "nOos": 117,
+     "trefferOos": 83.8,
+     "naeherIn": 100,
+     "erwIn": 72,
+     "erwOos": 74.8,
+     "liftIn": 3.5,
+     "liftOos": 9
+    },
+    {
+     "regel": "1H Phase: Trend ↑ · 1H am POI: Gegen-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 97,
+     "trefferIn": 70.1,
+     "nOos": 49,
+     "trefferOos": 83.7,
+     "naeherIn": 100,
+     "erwIn": 70.9,
+     "erwOos": 75.4,
+     "liftIn": -0.8,
+     "liftOos": 8.3
+    },
+    {
+     "regel": "4H Phase: Trend ↓ · 4H Kraft: short · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 254,
+     "trefferIn": 70.5,
+     "nOos": 43,
+     "trefferOos": 83.7,
+     "naeherIn": 100,
+     "erwIn": 70.2,
+     "erwOos": 68.4,
+     "liftIn": 0.3,
+     "liftOos": 15.3
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H am POI: Trend-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 151,
+     "trefferIn": 68.2,
+     "nOos": 71,
+     "trefferOos": 83.1,
+     "naeherIn": 100,
+     "erwIn": 72.5,
+     "erwOos": 75.1,
+     "liftIn": -4.3,
+     "liftOos": 8
+    },
+    {
+     "regel": "4H Phase: Korr ↑ · M5 zu 1H: M5 Korr mit 1H ↓ · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 64,
+     "trefferIn": 76.6,
+     "nOos": 47,
+     "trefferOos": 83,
+     "naeherIn": 100,
+     "erwIn": 68.3,
+     "erwOos": 68.1,
+     "liftIn": 8.3,
+     "liftOos": 14.9
+    },
+    {
+     "regel": "1H Kraft: long · M5 zu 1H: M5 Trend gegen 1H ↓ · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 175,
+     "trefferIn": 73.1,
+     "nOos": 181,
+     "trefferOos": 82.9,
+     "naeherIn": 100,
+     "erwIn": 72.5,
+     "erwOos": 75.4,
+     "liftIn": 0.6,
+     "liftOos": 7.5
+    }
+   ],
+   "abstandOos": 69.4,
+   "mitLiftIn": 1502,
+   "liftHaelt": 318,
+   "mittelLiftIn": 9.4,
+   "mittelLiftOos": 0.6,
+   "besteLift": [
+    {
+     "regel": "4H Phase: Trend ↓ · 1H Kraft: long · M5 zu 1H: M5 Trend mit 1H ↓",
+     "seite": "long",
+     "nIn": 96,
+     "trefferIn": 70.8,
+     "nOos": 114,
+     "trefferOos": 78.9,
+     "naeherIn": 70.8,
+     "erwIn": 62.8,
+     "erwOos": 56.6,
+     "liftIn": 8,
+     "liftOos": 22.3
+    },
+    {
+     "regel": "M5 wahrscheinlich: long · 4H Phase: Korr ↑ · M5 zu 1H: M5 Trend mit 1H ↓",
+     "seite": "long",
+     "nIn": 80,
+     "trefferIn": 60,
+     "nOos": 72,
+     "trefferOos": 75,
+     "naeherIn": 57.5,
+     "erwIn": 48.8,
+     "erwOos": 48.3,
+     "liftIn": 11.2,
+     "liftOos": 26.7
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: unbest ↓ · 4H Phase: Korr ↓",
+     "seite": "short",
+     "nIn": 327,
+     "trefferIn": 63,
+     "nOos": 240,
+     "trefferOos": 65,
+     "naeherIn": 52,
+     "erwIn": 51.4,
+     "erwOos": 51.3,
+     "liftIn": 11.6,
+     "liftOos": 13.7
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: unbest ↓ · 1H Major LS: nein",
+     "seite": "short",
+     "nIn": 786,
+     "trefferIn": 60.1,
+     "nOos": 638,
+     "trefferOos": 62.1,
+     "naeherIn": 52.3,
+     "erwIn": 51.9,
+     "erwOos": 54,
+     "liftIn": 8.2,
+     "liftOos": 8.1
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: unbest ↓ · 1H am POI: nein",
+     "seite": "short",
+     "nIn": 703,
+     "trefferIn": 60.9,
+     "nOos": 571,
+     "trefferOos": 61.5,
+     "naeherIn": 51.9,
+     "erwIn": 51.9,
+     "erwOos": 53.2,
+     "liftIn": 9,
+     "liftOos": 8.3
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 1H Phase: unbest ↓ · 4H Phase: Korr ↓",
+     "seite": "short",
+     "nIn": 139,
+     "trefferIn": 66.2,
+     "nOos": 117,
+     "trefferOos": 76.1,
+     "naeherIn": 59,
+     "erwIn": 57.5,
+     "erwOos": 58.7,
+     "liftIn": 8.7,
+     "liftOos": 17.4
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 4H Phase: Korr ↓ · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 139,
+     "trefferIn": 66.2,
+     "nOos": 117,
+     "trefferOos": 76.1,
+     "naeherIn": 59,
+     "erwIn": 57.5,
+     "erwOos": 58.7,
+     "liftIn": 8.7,
+     "liftOos": 17.4
+    },
+    {
+     "regel": "1H Phase: Korr ↓ · 4H Kraft: short · 1H am POI: nein",
+     "seite": "short",
+     "nIn": 164,
+     "trefferIn": 67.1,
+     "nOos": 277,
+     "trefferOos": 60.3,
+     "naeherIn": 70.1,
+     "erwIn": 61.8,
+     "erwOos": 50.2,
+     "liftIn": 5.3,
+     "liftOos": 10.1
+    },
+    {
+     "regel": "M5 wahrscheinlich: long · 1H Kraft: short · 4H Kraft: short",
+     "seite": "long",
+     "nIn": 76,
+     "trefferIn": 68.4,
+     "nOos": 53,
+     "trefferOos": 69.8,
+     "naeherIn": 59.2,
+     "erwIn": 51.7,
+     "erwOos": 46.8,
+     "liftIn": 16.7,
+     "liftOos": 23
+    },
+    {
+     "regel": "M5 Phase: Korr ↑ · 1H Phase: unbest ↑ · 4H Kraft: keine",
+     "seite": "short",
+     "nIn": 62,
+     "trefferIn": 74.2,
+     "nOos": 33,
+     "trefferOos": 75.8,
+     "naeherIn": 48.4,
+     "erwIn": 53.5,
+     "erwOos": 47.7,
+     "liftIn": 20.7,
+     "liftOos": 28.1
+    },
+    {
+     "regel": "1H Phase: unbest ↑ · 4H Kraft: keine · M5 zu 1H: M5 Korr mit 1H ↑",
+     "seite": "short",
+     "nIn": 62,
+     "trefferIn": 74.2,
+     "nOos": 33,
+     "trefferOos": 75.8,
+     "naeherIn": 48.4,
+     "erwIn": 53.5,
+     "erwOos": 47.7,
+     "liftIn": 20.7,
+     "liftOos": 28.1
+    },
+    {
+     "regel": "M5 Phase: Trend ↓ · M5 wahrscheinlich: neutral · 1H Phase: Korr ↑",
+     "seite": "long",
+     "nIn": 616,
+     "trefferIn": 70,
+     "nOos": 574,
+     "trefferOos": 69.5,
+     "naeherIn": 80.7,
+     "erwIn": 64.4,
+     "erwOos": 62.8,
+     "liftIn": 5.6,
+     "liftOos": 6.7
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: Korr ↑ · M5 zu 1H: M5 Trend gegen 1H ↑",
+     "seite": "long",
+     "nIn": 616,
+     "trefferIn": 70,
+     "nOos": 574,
+     "trefferOos": 69.5,
+     "naeherIn": 80.7,
+     "erwIn": 64.4,
+     "erwOos": 62.8,
+     "liftIn": 5.6,
+     "liftOos": 6.7
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 4H am POI: nein · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 666,
+     "trefferIn": 76.7,
+     "nOos": 509,
+     "trefferOos": 80,
+     "naeherIn": 100,
+     "erwIn": 71.2,
+     "erwOos": 72.9,
+     "liftIn": 5.5,
+     "liftOos": 7.1
+    },
+    {
+     "regel": "M5 Wende-Seite: short · M5 wahrscheinlich: neutral · 1H Phase: unbest ↓",
+     "seite": "short",
+     "nIn": 369,
+     "trefferIn": 68.3,
+     "nOos": 309,
+     "trefferOos": 71.8,
+     "naeherIn": 62.6,
+     "erwIn": 58.7,
+     "erwOos": 62.7,
+     "liftIn": 9.6,
+     "liftOos": 9.1
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 4H Kraft: short · M5 zu 1H: M5 Korr gegen 1H ↑",
+     "seite": "long",
+     "nIn": 78,
+     "trefferIn": 70.5,
+     "nOos": 88,
+     "trefferOos": 73.9,
+     "naeherIn": 73.1,
+     "erwIn": 62.3,
+     "erwOos": 57.1,
+     "liftIn": 8.2,
+     "liftOos": 16.8
+    },
+    {
+     "regel": "M5 Wende-Seite: short · 1H Phase: unbest ↓ · 4H Phase: Korr ↓",
+     "seite": "short",
+     "nIn": 277,
+     "trefferIn": 62.5,
+     "nOos": 167,
+     "trefferOos": 71.3,
+     "naeherIn": 55.2,
+     "erwIn": 55.5,
+     "erwOos": 59.2,
+     "liftIn": 7,
+     "liftOos": 12.1
+    },
+    {
+     "regel": "1H Kraft: long · 1H am POI: nein · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 226,
+     "trefferIn": 65.5,
+     "nOos": 226,
+     "trefferOos": 70.8,
+     "naeherIn": 65.5,
+     "erwIn": 59.8,
+     "erwOos": 60.4,
+     "liftIn": 5.7,
+     "liftOos": 10.4
+    },
+    {
+     "regel": "4H Phase: Korr ↑ · 4H Major LS: Low gesweept · M5 näheres Target: long",
+     "seite": "long",
+     "nIn": 65,
+     "trefferIn": 72.3,
+     "nOos": 40,
+     "trefferOos": 90,
+     "naeherIn": 100,
+     "erwIn": 67.1,
+     "erwOos": 65.3,
+     "liftIn": 5.2,
+     "liftOos": 24.7
+    },
+    {
+     "regel": "1H Kraft: short · 4H am POI: nein · M5 zu 1H: M5 Korr mit 1H ↓",
+     "seite": "long",
+     "nIn": 65,
+     "trefferIn": 67.7,
+     "nOos": 41,
+     "trefferOos": 80.5,
+     "naeherIn": 67.7,
+     "erwIn": 60.2,
+     "erwOos": 56.2,
+     "liftIn": 7.5,
+     "liftOos": 24.3
+    },
+    {
+     "regel": "1H Kraft: long · 4H Kraft: short · 4H am POI: Trend-POI",
+     "seite": "short",
+     "nIn": 80,
+     "trefferIn": 80,
+     "nOos": 58,
+     "trefferOos": 70.7,
+     "naeherIn": 68.8,
+     "erwIn": 58.2,
+     "erwOos": 50.5,
+     "liftIn": 21.8,
+     "liftOos": 20.2
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: unbest ↓ · OB an Wende: berührt",
+     "seite": "short",
+     "nIn": 457,
+     "trefferIn": 60.4,
+     "nOos": 342,
+     "trefferOos": 62.3,
+     "naeherIn": 51.2,
+     "erwIn": 51.7,
+     "erwOos": 54,
+     "liftIn": 8.7,
+     "liftOos": 8.3
+    },
+    {
+     "regel": "M5 Phase: Korr ↑ · 1H Phase: Trend ↑ · 4H Kraft: short",
+     "seite": "short",
+     "nIn": 169,
+     "trefferIn": 60.4,
+     "nOos": 98,
+     "trefferOos": 69.4,
+     "naeherIn": 38.5,
+     "erwIn": 46.1,
+     "erwOos": 53.9,
+     "liftIn": 14.3,
+     "liftOos": 15.5
+    },
+    {
+     "regel": "1H Phase: Trend ↑ · 4H Kraft: short · M5 zu 1H: M5 Korr mit 1H ↑",
+     "seite": "short",
+     "nIn": 169,
+     "trefferIn": 60.4,
+     "nOos": 98,
+     "trefferOos": 69.4,
+     "naeherIn": 38.5,
+     "erwIn": 46.1,
+     "erwOos": 53.9,
+     "liftIn": 14.3,
+     "liftOos": 15.5
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 1H Kraft: long · 4H Kraft: short",
+     "seite": "short",
+     "nIn": 120,
+     "trefferIn": 80.8,
+     "nOos": 74,
+     "trefferOos": 70.3,
+     "naeherIn": 63.3,
+     "erwIn": 59.2,
+     "erwOos": 52.5,
+     "liftIn": 21.6,
+     "liftOos": 17.8
+    },
+    {
+     "regel": "M5 Phase: unbest ↑ · 1H Kraft: short · 4H Kraft: keine",
+     "seite": "short",
+     "nIn": 99,
+     "trefferIn": 70.7,
+     "nOos": 39,
+     "trefferOos": 82.1,
+     "naeherIn": 64.6,
+     "erwIn": 59.2,
+     "erwOos": 57.8,
+     "liftIn": 11.5,
+     "liftOos": 24.3
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 1H Phase: unbest ↓ · 1H Major LS: nein",
+     "seite": "short",
+     "nIn": 479,
+     "trefferIn": 64.1,
+     "nOos": 391,
+     "trefferOos": 67.8,
+     "naeherIn": 62.2,
+     "erwIn": 58.8,
+     "erwOos": 60.2,
+     "liftIn": 5.3,
+     "liftOos": 7.6
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 1H Major LS: nein · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 479,
+     "trefferIn": 64.1,
+     "nOos": 391,
+     "trefferOos": 67.8,
+     "naeherIn": 62.2,
+     "erwIn": 58.8,
+     "erwOos": 60.2,
+     "liftIn": 5.3,
+     "liftOos": 7.6
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 4H Major LS: Low gesweept · Sweep an Wende: nein",
+     "seite": "short",
+     "nIn": 93,
+     "trefferIn": 67.7,
+     "nOos": 159,
+     "trefferOos": 67.9,
+     "naeherIn": 64.5,
+     "erwIn": 61.7,
+     "erwOos": 56.2,
+     "liftIn": 6,
+     "liftOos": 11.7
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 4H Major LS: nein · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 671,
+     "trefferIn": 76.3,
+     "nOos": 466,
+     "trefferOos": 78.5,
+     "naeherIn": 100,
+     "erwIn": 70.7,
+     "erwOos": 71.7,
+     "liftIn": 5.6,
+     "liftOos": 6.8
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 1H Phase: unbest ↓ · 4H am POI: nein",
+     "seite": "short",
+     "nIn": 421,
+     "trefferIn": 65.3,
+     "nOos": 388,
+     "trefferOos": 67.5,
+     "naeherIn": 63.7,
+     "erwIn": 59.7,
+     "erwOos": 60.1,
+     "liftIn": 5.6,
+     "liftOos": 7.4
+    },
+    {
+     "regel": "1H Phase: unbest ↓ · 4H am POI: nein · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 421,
+     "trefferIn": 65.3,
+     "nOos": 388,
+     "trefferOos": 67.5,
+     "naeherIn": 63.7,
+     "erwIn": 59.7,
+     "erwOos": 60.1,
+     "liftIn": 5.6,
+     "liftOos": 7.4
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H am POI: nein · 4H Major LS: Low gesweept",
+     "seite": "short",
+     "nIn": 122,
+     "trefferIn": 66.4,
+     "nOos": 189,
+     "trefferOos": 65.1,
+     "naeherIn": 60.7,
+     "erwIn": 60.3,
+     "erwOos": 54.7,
+     "liftIn": 6.1,
+     "liftOos": 10.4
+    },
+    {
+     "regel": "M5 Phase: Trend ↑ · 1H Phase: Trend ↑ · 4H Phase: Korr ↓",
+     "seite": "short",
+     "nIn": 299,
+     "trefferIn": 62.2,
+     "nOos": 460,
+     "trefferOos": 65.2,
+     "naeherIn": 58.9,
+     "erwIn": 56.1,
+     "erwOos": 58.7,
+     "liftIn": 6.1,
+     "liftOos": 6.5
+    },
+    {
+     "regel": "1H Phase: Trend ↑ · 4H Phase: Korr ↓ · M5 zu 1H: M5 Trend mit 1H ↑",
+     "seite": "short",
+     "nIn": 299,
+     "trefferIn": 62.2,
+     "nOos": 460,
+     "trefferOos": 65.2,
+     "naeherIn": 58.9,
+     "erwIn": 56.1,
+     "erwOos": 58.7,
+     "liftIn": 6.1,
+     "liftOos": 6.5
+    },
+    {
+     "regel": "4H Kraft: short · 4H am POI: Trend-POI · M5 näheres Target: short",
+     "seite": "short",
+     "nIn": 223,
+     "trefferIn": 79.8,
+     "nOos": 102,
+     "trefferOos": 85.3,
+     "naeherIn": 100,
+     "erwIn": 70.3,
+     "erwOos": 71.6,
+     "liftIn": 9.5,
+     "liftOos": 13.7
+    },
+    {
+     "regel": "M5 Phase: Korr ↑ · 1H Phase: Korr ↑ · 4H Kraft: short",
+     "seite": "long",
+     "nIn": 74,
+     "trefferIn": 62.2,
+     "nOos": 45,
+     "trefferOos": 66.7,
+     "naeherIn": 47.3,
+     "erwIn": 48.2,
+     "erwOos": 46.1,
+     "liftIn": 14,
+     "liftOos": 20.6
+    },
+    {
+     "regel": "1H Phase: Korr ↑ · 4H Kraft: short · M5 zu 1H: M5 Korr mit 1H ↑",
+     "seite": "long",
+     "nIn": 74,
+     "trefferIn": 62.2,
+     "nOos": 45,
+     "trefferOos": 66.7,
+     "naeherIn": 47.3,
+     "erwIn": 48.2,
+     "erwOos": 46.1,
+     "liftIn": 14,
+     "liftOos": 20.6
+    },
+    {
+     "regel": "1H Kraft: long · 4H Kraft: short · M5 zu 1H: M5 Trend gegen 1H ↓",
+     "seite": "short",
+     "nIn": 60,
+     "trefferIn": 76.7,
+     "nOos": 33,
+     "trefferOos": 66.7,
+     "naeherIn": 75,
+     "erwIn": 62.7,
+     "erwOos": 42.9,
+     "liftIn": 14,
+     "liftOos": 23.8
+    },
+    {
+     "regel": "M5 wahrscheinlich: neutral · 1H Phase: Korr ↓ · 1H am POI: Gegen-POI",
+     "seite": "long",
+     "nIn": 105,
+     "trefferIn": 63.8,
+     "nOos": 120,
+     "trefferOos": 64.2,
+     "naeherIn": 54.3,
+     "erwIn": 53.7,
+     "erwOos": 51.8,
+     "liftIn": 10.1,
+     "liftOos": 12.4
+    }
+   ]
+  },
+  "einzel": [
+   {
+    "name": "M5 Wende-Seite",
+    "werte": [
+     {
+      "wert": "short",
+      "n": 13108,
+      "long": 41.6,
+      "erwLong": 42,
+      "naeher": 69.8,
+      "longH1": 41.4,
+      "longH2": 41.8,
+      "longGbp": 42.6,
+      "longEur": 40.5,
+      "klein": false
+     },
+     {
+      "wert": "long",
+      "n": 12993,
+      "long": 55.4,
+      "erwLong": 55,
+      "naeher": 69.1,
+      "longH1": 54.4,
+      "longH2": 56.6,
+      "longGbp": 56,
+      "longEur": 54.9,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "M5 Phase",
+    "werte": [
+     {
+      "wert": "Trend ↑",
+      "n": 7358,
+      "long": 40.4,
+      "erwLong": 41.9,
+      "naeher": 70.3,
+      "longH1": 39.8,
+      "longH2": 41.1,
+      "longGbp": 41.2,
+      "longEur": 39.6,
+      "klein": false
+     },
+     {
+      "wert": "Trend ↓",
+      "n": 7210,
+      "long": 57.3,
+      "erwLong": 55.5,
+      "naeher": 70.1,
+      "longH1": 57.4,
+      "longH2": 57.3,
+      "longGbp": 57,
+      "longEur": 57.7,
+      "klein": false
+     },
+     {
+      "wert": "Korr ↑",
+      "n": 3979,
+      "long": 44.8,
+      "erwLong": 45.1,
+      "naeher": 68.3,
+      "longH1": 44.9,
+      "longH2": 44.6,
+      "longGbp": 44.7,
+      "longEur": 44.9,
+      "klein": false
+     },
+     {
+      "wert": "Korr ↓",
+      "n": 3621,
+      "long": 51.1,
+      "erwLong": 51.8,
+      "naeher": 69,
+      "longH1": 49.1,
+      "longH2": 53.3,
+      "longGbp": 53.4,
+      "longEur": 49,
+      "klein": false
+     },
+     {
+      "wert": "unbest ↓",
+      "n": 2001,
+      "long": 53.1,
+      "erwLong": 51.5,
+      "naeher": 69,
+      "longH1": 55,
+      "longH2": 51.1,
+      "longGbp": 54.7,
+      "longEur": 51.4,
+      "klein": false
+     },
+     {
+      "wert": "unbest ↑",
+      "n": 1932,
+      "long": 44.4,
+      "erwLong": 44.7,
+      "naeher": 67.4,
+      "longH1": 46.7,
+      "longH2": 41.2,
+      "longGbp": 45.3,
+      "longEur": 43.5,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "M5 wahrscheinlich",
+    "werte": [
+     {
+      "wert": "neutral",
+      "n": 14517,
+      "long": 48.2,
+      "erwLong": 48.6,
+      "naeher": 70.3,
+      "longH1": 47.1,
+      "longH2": 49.5,
+      "longGbp": 48.3,
+      "longEur": 48.1,
+      "klein": false
+     },
+     {
+      "wert": "long",
+      "n": 5847,
+      "long": 45.5,
+      "erwLong": 45.4,
+      "naeher": 67.5,
+      "longH1": 44.5,
+      "longH2": 46.7,
+      "longGbp": 45.9,
+      "longEur": 45.1,
+      "klein": false
+     },
+     {
+      "wert": "short",
+      "n": 5737,
+      "long": 52.2,
+      "erwLong": 51.2,
+      "naeher": 69.3,
+      "longH1": 53,
+      "longH2": 51.2,
+      "longGbp": 55.1,
+      "longEur": 49,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "1H Phase",
+    "werte": [
+     {
+      "wert": "Korr ↓",
+      "n": 7763,
+      "long": 45.7,
+      "erwLong": 44.9,
+      "naeher": 70.5,
+      "longH1": 44.7,
+      "longH2": 47,
+      "longGbp": 45.4,
+      "longEur": 46,
+      "klein": false
+     },
+     {
+      "wert": "Korr ↑",
+      "n": 6005,
+      "long": 53.6,
+      "erwLong": 52,
+      "naeher": 69.8,
+      "longH1": 53,
+      "longH2": 54.2,
+      "longGbp": 55.2,
+      "longEur": 52.1,
+      "klein": false
+     },
+     {
+      "wert": "Trend ↓",
+      "n": 4450,
+      "long": 51.6,
+      "erwLong": 51.8,
+      "naeher": 68.4,
+      "longH1": 50.1,
+      "longH2": 53.4,
+      "longGbp": 54.2,
+      "longEur": 49.4,
+      "klein": false
+     },
+     {
+      "wert": "Trend ↑",
+      "n": 3550,
+      "long": 44.8,
+      "erwLong": 46.6,
+      "naeher": 66.6,
+      "longH1": 45,
+      "longH2": 44.6,
+      "longGbp": 45.8,
+      "longEur": 43.8,
+      "klein": false
+     },
+     {
+      "wert": "unbest ↓",
+      "n": 2543,
+      "long": 44.3,
+      "erwLong": 47.7,
+      "naeher": 71,
+      "longH1": 45.2,
+      "longH2": 43.6,
+      "longGbp": 46.6,
+      "longEur": 41.2,
+      "klein": false
+     },
+     {
+      "wert": "unbest ↑",
+      "n": 1790,
+      "long": 48.9,
+      "erwLong": 48.9,
+      "naeher": 69.6,
+      "longH1": 49.4,
+      "longH2": 48.5,
+      "longGbp": 48,
+      "longEur": 50.7,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "4H Phase",
+    "werte": [
+     {
+      "wert": "Korr ↓",
+      "n": 9309,
+      "long": 46.6,
+      "erwLong": 48.3,
+      "naeher": 69.2,
+      "longH1": 45.8,
+      "longH2": 47.6,
+      "longGbp": 47.4,
+      "longEur": 45.9,
+      "klein": false
+     },
+     {
+      "wert": "Trend ↓",
+      "n": 8683,
+      "long": 48.3,
+      "erwLong": 47.8,
+      "naeher": 70.1,
+      "longH1": 47.2,
+      "longH2": 49.6,
+      "longGbp": 49,
+      "longEur": 47.5,
+      "klein": false
+     },
+     {
+      "wert": "Trend ↑",
+      "n": 4637,
+      "long": 51.3,
+      "erwLong": 50.9,
+      "naeher": 68.1,
+      "longH1": 52.1,
+      "longH2": 50.1,
+      "longGbp": 53.4,
+      "longEur": 49.4,
+      "klein": false
+     },
+     {
+      "wert": "Korr ↑",
+      "n": 3366,
+      "long": 50.2,
+      "erwLong": 47.5,
+      "naeher": 70.2,
+      "longH1": 49.1,
+      "longH2": 51.1,
+      "longGbp": 49.8,
+      "longEur": 50.8,
+      "klein": false
+     },
+     {
+      "wert": "unbest ↑",
+      "n": 77,
+      "long": 58.4,
+      "erwLong": 54.1,
+      "naeher": 85.7,
+      "longH1": 58.4,
+      "longH2": null,
+      "longGbp": 59.4,
+      "longEur": 50,
+      "klein": false
+     },
+     {
+      "wert": "unbest ↓",
+      "n": 29,
+      "long": 31,
+      "erwLong": 53.6,
+      "naeher": 44.8,
+      "longH1": 31,
+      "longH2": null,
+      "longGbp": null,
+      "longEur": 31,
+      "klein": true
+     }
+    ]
+   },
+   {
+    "name": "1H Kraft",
+    "werte": [
+     {
+      "wert": "keine",
+      "n": 18587,
+      "long": 48.8,
+      "erwLong": 48.6,
+      "naeher": 69.7,
+      "longH1": 48.8,
+      "longH2": 48.7,
+      "longGbp": 49.5,
+      "longEur": 48.1,
+      "klein": false
+     },
+     {
+      "wert": "long",
+      "n": 4334,
+      "long": 48.5,
+      "erwLong": 49,
+      "naeher": 68.9,
+      "longH1": 46.6,
+      "longH2": 50.8,
+      "longGbp": 49.1,
+      "longEur": 48,
+      "klein": false
+     },
+     {
+      "wert": "short",
+      "n": 3180,
+      "long": 46.8,
+      "erwLong": 47.1,
+      "naeher": 69.1,
+      "longH1": 44,
+      "longH2": 50.2,
+      "longGbp": 48.8,
+      "longEur": 43.7,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "4H Kraft",
+    "werte": [
+     {
+      "wert": "keine",
+      "n": 17238,
+      "long": 47.7,
+      "erwLong": 48.1,
+      "naeher": 69.5,
+      "longH1": 47.6,
+      "longH2": 47.7,
+      "longGbp": 47.4,
+      "longEur": 47.9,
+      "klein": false
+     },
+     {
+      "wert": "long",
+      "n": 5057,
+      "long": 48.9,
+      "erwLong": 48.1,
+      "naeher": 69,
+      "longH1": 46.8,
+      "longH2": 52.4,
+      "longGbp": 50.4,
+      "longEur": 47.6,
+      "klein": false
+     },
+     {
+      "wert": "short",
+      "n": 3806,
+      "long": 51.7,
+      "erwLong": 50.9,
+      "naeher": 69.8,
+      "longH1": 50.3,
+      "longH2": 53.9,
+      "longGbp": 55.2,
+      "longEur": 46.2,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "1H am POI",
+    "werte": [
+     {
+      "wert": "nein",
+      "n": 23766,
+      "long": 48.2,
+      "erwLong": 48.4,
+      "naeher": 69.6,
+      "longH1": 47.7,
+      "longH2": 48.9,
+      "longGbp": 48.9,
+      "longEur": 47.6,
+      "klein": false
+     },
+     {
+      "wert": "Gegen-POI",
+      "n": 1512,
+      "long": 50.3,
+      "erwLong": 49.5,
+      "naeher": 68.4,
+      "longH1": 49.7,
+      "longH2": 51,
+      "longGbp": 52.2,
+      "longEur": 48.3,
+      "klein": false
+     },
+     {
+      "wert": "Trend-POI",
+      "n": 823,
+      "long": 52.1,
+      "erwLong": 48,
+      "naeher": 66.6,
+      "longH1": 50.6,
+      "longH2": 54,
+      "longGbp": 54.7,
+      "longEur": 47.2,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "4H am POI",
+    "werte": [
+     {
+      "wert": "nein",
+      "n": 23148,
+      "long": 48.3,
+      "erwLong": 48.2,
+      "naeher": 69.4,
+      "longH1": 47.8,
+      "longH2": 48.9,
+      "longGbp": 49.1,
+      "longEur": 47.5,
+      "klein": false
+     },
+     {
+      "wert": "Gegen-POI",
+      "n": 1964,
+      "long": 52,
+      "erwLong": 51.3,
+      "naeher": 68.1,
+      "longH1": 52.2,
+      "longH2": 51.9,
+      "longGbp": 55.4,
+      "longEur": 47.6,
+      "klein": false
+     },
+     {
+      "wert": "Trend-POI",
+      "n": 989,
+      "long": 46.1,
+      "erwLong": 49.9,
+      "naeher": 72.8,
+      "longH1": 43,
+      "longH2": 56.2,
+      "longGbp": 41.7,
+      "longEur": 51.6,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "4H Major LS",
+    "werte": [
+     {
+      "wert": "nein",
+      "n": 23912,
+      "long": 48.4,
+      "erwLong": 48.5,
+      "naeher": 69.6,
+      "longH1": 47.9,
+      "longH2": 49.1,
+      "longGbp": 49,
+      "longEur": 47.8,
+      "klein": false
+     },
+     {
+      "wert": "High gesweept",
+      "n": 1622,
+      "long": 51.2,
+      "erwLong": 50.1,
+      "naeher": 66.9,
+      "longH1": 44,
+      "longH2": 53.5,
+      "longGbp": 54.4,
+      "longEur": 47.8,
+      "klein": false
+     },
+     {
+      "wert": "Low gesweept",
+      "n": 567,
+      "long": 42.2,
+      "erwLong": 44.1,
+      "naeher": 71.4,
+      "longH1": 49.3,
+      "longH2": 29,
+      "longGbp": 44,
+      "longEur": 41.2,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "1H Major LS",
+    "werte": [
+     {
+      "wert": "nein",
+      "n": 26052,
+      "long": 48.5,
+      "erwLong": 48.5,
+      "naeher": 69.5,
+      "longH1": 47.9,
+      "longH2": 49.2,
+      "longGbp": 49.4,
+      "longEur": 47.6,
+      "klein": false
+     },
+     {
+      "wert": "Low gesweept",
+      "n": 33,
+      "long": 33.3,
+      "erwLong": 55.4,
+      "naeher": 60.6,
+      "longH1": 0,
+      "longH2": 39.3,
+      "longGbp": 20,
+      "longEur": 75,
+      "klein": false
+     },
+     {
+      "wert": "High gesweept",
+      "n": 16,
+      "long": 87.5,
+      "erwLong": 50.5,
+      "naeher": 62.5,
+      "longH1": 100,
+      "longH2": 85.7,
+      "longGbp": 100,
+      "longEur": 85.7,
+      "klein": true
+     }
+    ]
+   },
+   {
+    "name": "M5 zu 1H",
+    "werte": [
+     {
+      "wert": "M5 Trend mit 1H ↓",
+      "n": 4276,
+      "long": 55.9,
+      "erwLong": 54.7,
+      "naeher": 70.5,
+      "longH1": 55.3,
+      "longH2": 56.5,
+      "longGbp": 55.7,
+      "longEur": 56.1,
+      "klein": false
+     },
+     {
+      "wert": "M5 Trend gegen 1H ↓",
+      "n": 3839,
+      "long": 39.2,
+      "erwLong": 39.6,
+      "naeher": 71.1,
+      "longH1": 39.4,
+      "longH2": 38.8,
+      "longGbp": 40.4,
+      "longEur": 38,
+      "klein": false
+     },
+     {
+      "wert": "M5 Trend mit 1H ↑",
+      "n": 3519,
+      "long": 41.7,
+      "erwLong": 44.5,
+      "naeher": 69.5,
+      "longH1": 40.3,
+      "longH2": 43.3,
+      "longGbp": 42.1,
+      "longEur": 41.3,
+      "klein": false
+     },
+     {
+      "wert": "M5 Trend gegen 1H ↑",
+      "n": 2934,
+      "long": 59.4,
+      "erwLong": 56.7,
+      "naeher": 69.5,
+      "longH1": 60.7,
+      "longH2": 58.3,
+      "longGbp": 58.8,
+      "longEur": 60.3,
+      "klein": false
+     },
+     {
+      "wert": "M5 Korr mit 1H ↓",
+      "n": 2318,
+      "long": 48.8,
+      "erwLong": 50.9,
+      "naeher": 67.8,
+      "longH1": 46.7,
+      "longH2": 50.8,
+      "longGbp": 50.9,
+      "longEur": 47,
+      "klein": false
+     },
+     {
+      "wert": "M5 Korr gegen 1H ↓",
+      "n": 2133,
+      "long": 42.4,
+      "erwLong": 42.8,
+      "naeher": 71.2,
+      "longH1": 43.3,
+      "longH2": 41.2,
+      "longGbp": 42.3,
+      "longEur": 42.4,
+      "klein": false
+     },
+     {
+      "wert": "M5 Korr mit 1H ↑",
+      "n": 1846,
+      "long": 47.6,
+      "erwLong": 47.8,
+      "naeher": 65,
+      "longH1": 46.5,
+      "longH2": 49.4,
+      "longGbp": 47.2,
+      "longEur": 47.9,
+      "klein": false
+     },
+     {
+      "wert": "M5 Korr gegen 1H ↑",
+      "n": 1303,
+      "long": 55.2,
+      "erwLong": 53.4,
+      "naeher": 71.2,
+      "longH1": 52.5,
+      "longH2": 58.8,
+      "longGbp": 57.6,
+      "longEur": 52.8,
+      "klein": false
+     },
+     {
+      "wert": "M5 unbest mit 1H ↓",
+      "n": 1178,
+      "long": 51.2,
+      "erwLong": 51.1,
+      "naeher": 68.8,
+      "longH1": 52.6,
+      "longH2": 50,
+      "longGbp": 53,
+      "longEur": 49.3,
+      "klein": false
+     },
+     {
+      "wert": "M5 unbest gegen 1H ↓",
+      "n": 1012,
+      "long": 43.1,
+      "erwLong": 44.3,
+      "naeher": 67.6,
+      "longH1": 42.1,
+      "longH2": 44.4,
+      "longGbp": 44.5,
+      "longEur": 41.9,
+      "klein": false
+     },
+     {
+      "wert": "M5 unbest mit 1H ↑",
+      "n": 920,
+      "long": 45.8,
+      "erwLong": 45.2,
+      "naeher": 67.2,
+      "longH1": 51.6,
+      "longH2": 37.5,
+      "longGbp": 46.1,
+      "longEur": 45.5,
+      "klein": false
+     },
+     {
+      "wert": "M5 unbest gegen 1H ↑",
+      "n": 823,
+      "long": 55.8,
+      "erwLong": 52.2,
+      "naeher": 69.4,
+      "longH1": 57.9,
+      "longH2": 53,
+      "longGbp": 57.1,
+      "longEur": 54.3,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "M5 näheres Target",
+    "werte": [
+     {
+      "wert": "long",
+      "n": 13266,
+      "long": 67.7,
+      "erwLong": 67.7,
+      "naeher": 67.7,
+      "longH1": 67,
+      "longH2": 68.4,
+      "longGbp": 68.1,
+      "longEur": 67.1,
+      "klein": false
+     },
+     {
+      "wert": "short",
+      "n": 12835,
+      "long": 28.7,
+      "erwLong": 28.7,
+      "naeher": 71.3,
+      "longH1": 28,
+      "longH2": 29.4,
+      "longGbp": 28.9,
+      "longEur": 28.5,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "OB an Wende",
+    "werte": [
+     {
+      "wert": "berührt",
+      "n": 14771,
+      "long": 48.7,
+      "erwLong": 48.5,
+      "naeher": 69.7,
+      "longH1": 48.3,
+      "longH2": 49.2,
+      "longGbp": 49.4,
+      "longEur": 48,
+      "klein": false
+     },
+     {
+      "wert": "nein",
+      "n": 5986,
+      "long": 49,
+      "erwLong": 49.2,
+      "naeher": 70.7,
+      "longH1": 48,
+      "longH2": 50.1,
+      "longGbp": 50.2,
+      "longEur": 47.8,
+      "klein": false
+     },
+     {
+      "wert": "frisch",
+      "n": 5344,
+      "long": 47.3,
+      "erwLong": 47.6,
+      "naeher": 67.4,
+      "longH1": 46.6,
+      "longH2": 48.1,
+      "longGbp": 48,
+      "longEur": 46.5,
+      "klein": false
+     }
+    ]
+   },
+   {
+    "name": "Sweep an Wende",
+    "werte": [
+     {
+      "wert": "nein",
+      "n": 20806,
+      "long": 48.5,
+      "erwLong": 48.6,
+      "naeher": 69.6,
+      "longH1": 48,
+      "longH2": 49.1,
+      "longGbp": 49.4,
+      "longEur": 47.6,
+      "klein": false
+     },
+     {
+      "wert": "ja",
+      "n": 5280,
+      "long": 48.5,
+      "erwLong": 48.2,
+      "naeher": 68.7,
+      "longH1": 47.6,
+      "longH2": 49.4,
+      "longGbp": 49.1,
+      "longEur": 47.8,
+      "klein": false
+     },
+     {
+      "wert": "major",
+      "n": 15,
+      "long": 26.7,
+      "erwLong": 29.5,
+      "naeher": 80,
+      "longH1": 12.5,
+      "longH2": 42.9,
+      "longGbp": 37.5,
+      "longEur": 14.3,
+      "klein": true
+     }
+    ]
+   }
+  ]
+ }
+}
