@@ -24,11 +24,7 @@ const FAELLE = [
   ['2026-02-02T15:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.35363, U]], // Protected erreicht, LS 26.01. 07:00
   ['2026-02-02T19:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.35363, U]],
   ['2026-02-02T23:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.36226, U]], // Korrektur-Tief 02.02. 15:00 bestätigt
-  // Retest gold, aber neutral: das letzte HL 02.02. 15:00 ist per Schlusskurs nicht überwunden (Kraft gegen den Trend erst danach, 03-htf-bias.md);
-  // zudem bremst ein bullisches 4H-Major-Inducement die Bären. Philip: „mein fehler. am 04.02. 07:00 steht auch noch ein bullisches 4h major
-  // inducement gegen die bären. dann heben wir das auf, dann war das quatsch von mir“. Fachlich spricht das Major Inducement vom Pivot
-  // 01.07.2025 11:00 für Short; es liegt vor dem Start der Struktur-2.0-Daten, deshalb ist neutral das richtige Algo-Ergebnis.
-  ['2026-02-04T07:00', 1.37319, '2026-01-30T15:00', '2026-02-04T07:00', [1.37873, N], [1.36226, N]],
+  ['2026-02-04T07:00', 1.37319, '2026-01-30T15:00', '2026-02-04T07:00', [1.37873, U], [1.36226, G]],
 ];
 
 describe('H4 POI: Philips Replay-Fälle GBP', () => {

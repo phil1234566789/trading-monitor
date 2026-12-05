@@ -88,16 +88,12 @@ describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
 
 // „long-target und short-poi liegen auf einer linie … die POI-OB länger nach rechts ziehen, damit man das Label lesen kann“
 describe('H4 Analyse: Zeichnung 04.02.', () => {
-  // Short-Target neutral statt fett: das letzte HL 02.02. 15:00 ist per Schlusskurs nicht überwunden (03-htf-bias.md), dazu bremst ein bullisches
-  // 4H-Major-Inducement die Bären. Philip: „mein fehler. am 04.02. 07:00 steht auch noch ein bullisches 4h major inducement gegen die bären.
-  // dann heben wir das auf, dann war das quatsch von mir“. Fachlich spricht das Major Inducement vom Pivot 01.07.2025 11:00 für Short; es liegt
-  // vor dem Start der Struktur-2.0-Daten, deshalb ist neutral das richtige Algo-Ergebnis.
-  it('15:00: Retest am 4H-OB 30.01. 15:00 ist gold, Short-Target neutral', () => {
+  it('15:00: Retest am 4H-OB 30.01. 15:00 ist gold, Short-Target fett', () => {
     const asOf = bisSchluss('2026-02-04T15:00'), a = analyse(asOf), out = zeichne(a, asOf), [box] = boxen(out, '4H-OB Retest');
     expect(a.targets.find(t => t.art === 'poi')).toMatchObject({ gold: true, ob: { startTime: B('2026-01-30T15:00') } });
     expect(box._zone.startTime).toBe(B('2026-01-30T15:00'));
     const t = out.find(p => p._level && p._options.label === 'Short-Target');
-    expect([t._options.lineWidth, !!t._options.labelBold]).toEqual([2, false]);
+    expect([t._options.lineWidth, t._options.labelBold]).toEqual([4, true]);
   });
 
   it('19:00: keine POI-Linie; Short-POI-Box nach rechts mit Label, Long-Target mit eigener Linie auf derselben Kante', () => {
