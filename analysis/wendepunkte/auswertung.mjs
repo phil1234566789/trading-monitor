@@ -1,11 +1,13 @@
 // Auswertung der Wendepunkt-Messung: liest local-data/wendepunkte/roh/*.jsonl, schreibt ergebnis-<tf>.json (Kennzahlen, versioniert)
-// und artifact/wenden-<tf>.json (kompakte Zeilen fürs Artifact).   node analysis/wendepunkte/auswertung.mjs
+// und artifact/wenden-<tf>.json (kompakte Zeilen fürs Artifact).   node analysis/wendepunkte/auswertung.mjs [range]
+// Mit "range": Wenden der Range-ZigZag (roh-range/), Dateien mit Endung -range.
 // Bewertung nach Winrate zuerst (CLAUDE.md), Max-DD daneben, ΣR nur als Beiwert. Ein Merkmal gilt erst als Befund, wenn es in beiden
 // Halbjahren UND beiden Assets in dieselbe Richtung vom Basiswert abweicht (Gegenprüfung gegen Zufallstreffer der Merkmalssuche).
 import fs from 'node:fs';
 import { phaseText } from './daten.mjs';
 
-const ROH = 'local-data/wendepunkte/roh', HIER = 'analysis/wendepunkte';
+const X = process.argv[2] === 'range' ? '-range' : '';
+const ROH = `local-data/wendepunkte/roh${X}`, HIER = 'analysis/wendepunkte';
 const SITE = 'https://phil1234566789.github.io/trading-monitor/';
 const BAR = { '4H': '4h', '1H': '1h', M5: '5m' };
 const HALB = Date.parse('2026-07-01T00:00Z') / 1000;
@@ -154,8 +156,8 @@ for (const tf of ['4H', '1H', 'M5']) {
   const a = auswerten(tf);
   if (!a) continue;
   const { ws, ...kennz } = a;
-  fs.writeFileSync(`${HIER}/ergebnis-${tf}.json`, JSON.stringify(kennz, null, 1));
-  fs.writeFileSync(`${HIER}/artifact/ergebnis-${tf}.json`, JSON.stringify(kennz));
-  fs.writeFileSync(`${HIER}/artifact/wenden-${tf}.json`, JSON.stringify(ws.map(zeile)));
+  fs.writeFileSync(`${HIER}/ergebnis${X}-${tf}.json`, JSON.stringify(kennz, null, 1));
+  fs.writeFileSync(`${HIER}/artifact/ergebnis${X}-${tf}.json`, JSON.stringify(kennz));
+  fs.writeFileSync(`${HIER}/artifact/wenden${X}-${tf}.json`, JSON.stringify(ws.map(zeile)));
   console.log(tf, JSON.stringify(kennz.basis), JSON.stringify(kennz.erkennung.trend), kennz.paare.length);
 }

@@ -1,6 +1,8 @@
 // Wendepunkt-Messung (Brain-Task wendepunkt-messung-…): jede Wende der Zickzack-Linie einer Struktur-2.0-Ebene in einem Monat, mit dem
 // Stand an der Wende-Kerze (kein Vorgriff) und dem, was Struktur 2.0 später für die Strecke zeigt.
-//   node analysis/wendepunkte/messeWenden.mjs <GBPUSD|EURUSD> <4H|1H|M5> <JJJJ-MM>   → local-data/wendepunkte/roh/<inst>-<tf>-<monat>.jsonl
+//   node analysis/wendepunkte/messeWenden.mjs <GBPUSD|EURUSD> <4H|1H|M5> <JJJJ-MM> [range]   → local-data/wendepunkte/roh[-range]/<inst>-<tf>-<monat>.jsonl
+// Mit "range": Wenden der Range-ZigZag der H4 Analyse (analyse.ranges, Linie Trendstart → Extrem, h4AnalyseZigzag.js). Kandidat = jede neue
+// Trend-Range in knownAt-Reihenfolge wie trendRanges(); Wende = Trendstart, bekannt erst mit dem Segment, das den Trend zeigt.
 // Zickzack = zigzag(level) aus timeline.js, die Linie des Phasen-Panes. Kandidat = jedes Pivot, das bei seiner Bestätigung (knownAt) das
 // Ende dieser Linie ist; ob es Wende blieb, zeigt erst die Linie am Ende ("hielt"). So zählen auch die Wenden, die später überboten wurden.
 import fs from 'node:fs';
@@ -9,7 +11,8 @@ import { strukturAnalyse, phaseAt, zigzag, m5Zonen, BAR_SEC, lsInducementTier, c
 import { instrumentConfig } from '../../src/instrumentConfig.js';
 import { ladeKerzen, kette, berlin, offset, phaseText } from './daten.mjs';
 
-const [inst, TF, monat] = process.argv.slice(2);
+const [inst, TF, monat, DEF] = process.argv.slice(2);
+const RANGE = DEF === 'range';
 const VON = Date.parse(`${monat}-01T00:00Z`) / 1000;
 const BIS = (d => (d.setUTCMonth(d.getUTCMonth() + 1), d.getTime() / 1000))(new Date(VON * 1000));
 const PIP = instrumentConfig(inst).pip;
@@ -18,7 +21,8 @@ const OB_TFS = { '4H': ['4H', '1H'], '1H': ['4H', '1H', 'M15'], M5: ['4H', '1H',
 
 const K = ladeKerzen(inst);
 // M5 wie das Chart-Pane (~10 Wochen vor dem Stand), plus zwei Wochen nach Monatsende für das spätere Bild der Strecke.
-const chain = kette(inst, K, { m5Von: VON - 70 * 86400, m5Bis: BIS + 14 * 86400 });
+// Range: die Erkennung kommt Wochen nach dem Trendstart, deshalb M5 länger nach Monatsende (Kind-Phase der 1H).
+const chain = kette(inst, K, { m5Von: VON - 70 * 86400, m5Bis: BIS + (RANGE ? 60 : 14) * 86400 });
 const L = chain.levels[TF], sec = L.sec, cs = L.candles;
 const M5 = K['5m'];
 const idxAt = (arr, t) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m].time < t) lo = m + 1; else hi = m; } return lo; };
@@ -44,10 +48,37 @@ function extremZeit(w) {
 }
 
 // Kausale Kandidaten: Pivots in knownAt-Reihenfolge, Zickzack inkrementell wie zigzag() (zwei gleichartige → das extremere).
-const final = new Set(zigzag(L).map(p => `${p.typ}|${p.zeit}`));
-const finalListe = zigzag(L);
+// Range-Linie: Trendstarts als Punkte, dazu das letzte Extrem (Start eines Trends = Extrem des vorigen, siehe trendRanges()).
+const rangePunkte = asOf => {
+  const rs = strukturAnalyse(chain, { tf: TF, asOf }).ranges;
+  return [...rs.map(r => ({ typ: r.start.typ, zeit: r.start.zeit, preis: r.start.preis })), ...(rs.at(-1)?.ende ? [rs.at(-1).ende] : [])];
+};
+let finalListe = RANGE ? null : zigzag(L);
+let final = new Set((finalListe ?? []).map(p => `${p.typ}|${p.zeit}`));
 const kand = [];
-{
+if (RANGE) {
+  // Wie trendRanges(): Segmente in Reihenfolge, neue Range bei neuem (Richtung, trendVon); kausal sortiert nach knownAt.
+  const starts = [];
+  let last = null;
+  for (const r of [...L.segments].filter(r => r.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt)) {
+    if (r.trendVon == null || (r.richtung !== 'up' && r.richtung !== 'down')) continue;
+    if (last && last.von === r.trendVon && last.richtung === r.richtung) continue;
+    last = { richtung: r.richtung, von: r.trendVon };
+    const c = kerze(r.trendVon), d = r.richtung === 'up' ? 1 : -1;
+    if (!c || c.time !== r.trendVon) continue;
+    const p = { typ: d > 0 ? 'low' : 'high', zeit: r.trendVon, preis: d > 0 ? c.low : c.high, knownAt: r.knownAt };
+    const vor = starts.filter(q => q.typ === p.typ).at(-1), gegen = starts.filter(q => q.typ !== p.typ).at(-1);
+    starts.push(p);
+    if (p.zeit >= VON && p.zeit < BIS && p.zeit >= (chain.levels['4H'].start ?? -Infinity)) kand.push({ p, vor, gegen });
+  }
+  // Gehalten = der Trendstart steht noch in den Ranges, wenn die nächste neue Range erscheint. Ein Endstand (asOf Jahresende) taugt nicht:
+  // strukturAnalyse rechnet im Fenster (imFenster), ältere Ranges fallen dort heraus.
+  const naechstBekannt = p => starts.find(q => q.knownAt > p.knownAt)?.knownAt ?? cs.at(-1).time + sec;
+  const gehalten = starts.filter(p => p.zeit >= VON - 30 * 86400 && p.zeit < BIS + 30 * 86400)
+    .filter(p => rangePunkte(naechstBekannt(p)).some(q => q.typ === p.typ && q.zeit === p.zeit));
+  finalListe = gehalten.sort((a, b) => a.zeit - b.zeit);
+  final = new Set(finalListe.map(p => `${p.typ}|${p.zeit}`));
+} else {
   const zz = [];
   for (const p of [...L.pivots].filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit)) {
     const last = zz.at(-1);
@@ -153,7 +184,8 @@ function trade(w, d, tgt) {
   return { status: 'offen', entry, sl, tp, rr: reward / risk, riskPips: pips(risk) };
 }
 
-const out = fs.createWriteStream(`local-data/wendepunkte/roh/${inst}-${TF}-${monat}.jsonl`);
+fs.mkdirSync(`local-data/wendepunkte/roh${RANGE ? '-range' : ''}`, { recursive: true });
+const out = fs.createWriteStream(`local-data/wendepunkte/roh${RANGE ? '-range' : ''}/${inst}-${TF}-${monat}.jsonl`);
 for (const { p: w, vor, gegen } of kand) {
   const d = w.typ === 'low' ? 1 : -1, tW = w.zeit + sec, k = kerze(w.zeit);
   const hielt = final.has(`${w.typ}|${w.zeit}`);
@@ -201,6 +233,8 @@ for (const { p: w, vor, gegen } of kand) {
     htf: Object.fromEntries(HTF.map(tf => [tf, kontext(tf, tW, w.preis)])),
     targetBeiBestaetigung: tgt, trade: trade(w, d, tgt),
   };
+  // Range-Wenden werden erst Tage nach der Wende-Kerze bekannt: Stand zum Erkennungszeitpunkt für Endboss und Kreuztabelle.
+  if (RANGE) rec.bekannt = { targetLong: eigenK.targetLong, targetShort: eigenK.targetShort, htf: Object.fromEntries(HTF.map(tf => [tf, kontext(tf, w.knownAt, w.preis)])) };
   out.write(JSON.stringify(rec) + '\n');
 }
 out.end();

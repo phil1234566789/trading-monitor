@@ -1,0 +1,203 @@
+{
+ "pivot": {
+  "ebenen": {
+   "4H": {
+    "n": 708,
+    "hielt": 89.8,
+    "gegenBruch": 50.4,
+    "trades": 683,
+    "wr": 41.4,
+    "maxDD": 22.6,
+    "sumR": 101.5,
+    "rrMedian": 1.75,
+    "trendSpaetMedian": 48,
+    "trendNie": 40.9,
+    "trendN": 279,
+    "bekanntMedian": 3,
+    "bekanntP75": 3
+   },
+   "1H": {
+    "n": 2799,
+    "hielt": 88.6,
+    "gegenBruch": 49.9,
+    "trades": 2753,
+    "wr": 37.8,
+    "maxDD": 88.4,
+    "sumR": 112.3,
+    "rrMedian": 1.98,
+    "trendSpaetMedian": 39,
+    "trendNie": 47.9,
+    "trendN": 794,
+    "bekanntMedian": 3,
+    "bekanntP75": 3
+   },
+   "M5": {
+    "n": 30039,
+    "hielt": 87.9,
+    "gegenBruch": 49.9,
+    "trades": 29684,
+    "wr": 38,
+    "maxDD": 225.9,
+    "sumR": 1097.1,
+    "rrMedian": 1.83,
+    "trendSpaetMedian": 59,
+    "trendNie": 50.5,
+    "trendN": 10697,
+    "bekanntMedian": 3,
+    "bekanntP75": 3
+   }
+  },
+  "excelLage": {
+   "n": 1809,
+   "wr": 42.9,
+   "rr": 1.71,
+   "rProTrade": 0.19,
+   "teile": {
+    "H1": 42.7,
+    "H2": 43.2,
+    "GBP": 42.8,
+    "EUR": 43
+   },
+   "spiegel": {
+    "n": 847,
+    "wr": 42.1,
+    "rr": 1.5,
+    "rProTrade": -0.01
+   }
+  },
+  "obFilter": {
+   "htf": {
+    "n": 7061,
+    "wr": 43.6,
+    "rr": 1.62,
+    "rProTrade": 0.19
+   },
+   "ohne": {
+    "n": 6720,
+    "wr": 34.6,
+    "rr": 2.1,
+    "rProTrade": -0.02
+   },
+   "alle": {
+    "n": 29684,
+    "wr": 38,
+    "rr": 1.83,
+    "rProTrade": 0.04
+   }
+  },
+  "endboss": {
+   "n": 26101,
+   "naeher": 69.5,
+   "wendeSeite": 56.9,
+   "zeit": {
+    "abstandOos": 69.5,
+    "geprueft": 4335,
+    "mittelLiftOos": 0.4,
+    "liftHaelt": 338,
+    "mitLiftIn": 1281
+   },
+   "asset": {
+    "abstandOos": 69.4,
+    "geprueft": 4284,
+    "mittelLiftOos": 0.6,
+    "liftHaelt": 318,
+    "mitLiftIn": 1502
+   }
+  }
+ },
+ "range": {
+  "ebenen": {
+   "4H": {
+    "n": 22,
+    "hielt": 100,
+    "gegenBruch": 59.1,
+    "trades": 18,
+    "wr": 83.3,
+    "maxDD": 1,
+    "sumR": 4.7,
+    "rrMedian": 0.36,
+    "trendSpaetMedian": 143,
+    "trendNie": 33.3,
+    "trendN": 18,
+    "bekanntMedian": 37,
+    "bekanntP75": 84
+   },
+   "1H": {
+    "n": 77,
+    "hielt": 100,
+    "gegenBruch": 61,
+    "trades": 67,
+    "wr": 62.7,
+    "maxDD": 6.9,
+    "sumR": -1.9,
+    "rrMedian": 0.54,
+    "trendSpaetMedian": 130,
+    "trendNie": 2.3,
+    "trendN": 44,
+    "bekanntMedian": 36,
+    "bekanntP75": 72
+   },
+   "M5": {
+    "n": 876,
+    "hielt": 99.4,
+    "gegenBruch": 57.3,
+    "trades": 782,
+    "wr": 63.8,
+    "maxDD": 40,
+    "sumR": -27.5,
+    "rrMedian": 0.48,
+    "trendSpaetMedian": null,
+    "trendNie": 0,
+    "trendN": 661,
+    "bekanntMedian": 29,
+    "bekanntP75": 59
+   }
+  },
+  "excelLage": {
+   "n": 0,
+   "teile": {},
+   "spiegel": {
+    "n": 0
+   }
+  },
+  "obFilter": {
+   "htf": {
+    "n": 403,
+    "wr": 67,
+    "rr": 0.45,
+    "rProTrade": 0
+   },
+   "ohne": {
+    "n": 77,
+    "wr": 63.6,
+    "rr": 0.46,
+    "rProTrade": -0.06
+   },
+   "alle": {
+    "n": 782,
+    "wr": 63.8,
+    "rr": 0.48,
+    "rProTrade": -0.04
+   }
+  },
+  "endboss": {
+   "n": 778,
+   "naeher": 64.8,
+   "wendeSeite": 38.3,
+   "zeit": {
+    "abstandOos": 60.1,
+    "geprueft": 598,
+    "mittelLiftOos": 3.9,
+    "liftHaelt": 103,
+    "mitLiftIn": 313
+   },
+   "asset": {
+    "abstandOos": 64.8,
+    "geprueft": 505,
+    "mittelLiftOos": 1.5,
+    "liftHaelt": 42,
+    "mitLiftIn": 183
+   }
+  }
+ }
+}

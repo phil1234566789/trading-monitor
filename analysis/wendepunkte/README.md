@@ -13,6 +13,10 @@ Reproduktion (Rohdaten bleiben in `local-data/wendepunkte/`, gitignored):
 4. `node analysis/wendepunkte/auswertung.mjs`: schreibt `ergebnis-<tf>.json` und die Artifact-Daten.
 5. `node analysis/wendepunkte/alleMonate.mjs 4H,1H,M5 2 messeTargets.mjs`, dann `node analysis/wendepunkte/auswertungTargets.mjs`:
    Target-Messungen (Einstufung, Target-Typen, Endboss mit Abstands-Baseline und Out-of-Sample-Prüfung) → `ergebnis-targets.json`.
-6. `node analysis/wendepunkte/kontrollfall.mjs EURUSD "2026-11-02 18:55"`: berechnet Philips Handfall.
+6. Range-ZigZag der H4 Analyse als Wende-Definition: dieselben Schritte mit `range` als letztem Argument
+   (`alleMonate.mjs 4H,1H,M5 12 messeWenden.mjs range`, `alleMonate.mjs 4H,1H,M5 12 verzugVoll.mjs range`, `auswertung.mjs range`,
+   `auswertungTargets.mjs range`) → `roh-range/`, `ergebnis-range-*.json`. `node analysis/wendepunkte/vergleich.mjs` stellt beide
+   Definitionen in `artifact/vergleich.json` gegenüber.
+7. `node analysis/wendepunkte/kontrollfall.mjs EURUSD "2026-11-02 18:55"`: berechnet Philips Handfall.
 
 Begriffe und Grenzen der Messung stehen im Artifact (Abschnitt „Messweise und Grenzen“).

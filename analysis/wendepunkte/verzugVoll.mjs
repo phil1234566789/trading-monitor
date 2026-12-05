@@ -1,12 +1,12 @@
 // Nachlauf zu messeWenden.mjs: Für gehaltene Wenden, deren Strecke Str 2.0 später als Trend in Wende-Richtung zeigt, die live aber bis zum
 // Ende des Folgeschenkels keinen solchen Trend zeigte, die erste Live-Anzeige ohne Deckel suchen (bis 60 Tage).
-//   node analysis/wendepunkte/verzugVoll.mjs <GBPUSD|EURUSD> <4H|1H|M5> <JJJJ-MM>   → ergänzt erkanntTrendVollBars in der Roh-Datei
+//   node analysis/wendepunkte/verzugVoll.mjs <GBPUSD|EURUSD> <4H|1H|M5> <JJJJ-MM> [range]   → ergänzt erkanntTrendVollBars in der Roh-Datei
 import fs from 'node:fs';
 import { phaseAt } from '../../src/chartTechnik/index.ts';
 import { ladeKerzen, kette } from './daten.mjs';
 
-const [inst, TF, monat] = process.argv.slice(2);
-const datei = `local-data/wendepunkte/roh/${inst}-${TF}-${monat}.jsonl`;
+const [inst, TF, monat, DEF] = process.argv.slice(2);
+const datei = `local-data/wendepunkte/roh${DEF === 'range' ? '-range' : ''}/${inst}-${TF}-${monat}.jsonl`;
 const rows = fs.readFileSync(datei, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
 const DIR = { up: 1, down: -1 };
 const offen = rows.filter(w => w.hielt && DIR[w.phaseSpaeter.phase] === (w.seite === 'long' ? 1 : -1) && w.erkanntTrendBars == null);

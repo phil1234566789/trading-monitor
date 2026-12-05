@@ -37,13 +37,16 @@ button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)
 details{margin:8px 0;border:1px solid var(--line);background:var(--bg)}summary{padding:10px 12px;cursor:pointer;font-weight:600}details>div{padding:0 12px 12px}
 .excel td{white-space:nowrap}.excel td.w{white-space:normal;min-width:14em}
 a{color:var(--co)}:root[data-theme=dark] a{color:#7d9bff}
+body[data-def=range] .nur-pivot,body[data-def=pivot] .nur-range{display:none}
+.defnav{display:flex;flex-wrap:wrap;gap:6px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}.defnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);text-decoration:none;color:var(--ink)}.defnav a[aria-current=page]{background:var(--co);color:#fff;border-color:var(--co)}
 @media(max-width:600px){table{font-size:13px}.bars .row{grid-template-columns:1fr}}
 </style></head><body>
 <header class="strip"><h1 id="titel">Welches Target zuerst kommt, sagt der Abstand, nicht die Einstufung; für den M5-Entry trägt nur eine HTF-Lage, und die vielleicht nur im Abwärtsmarkt</h1>
-<p>GBPUSD und EURUSD, 2026 (Archiv bis 04.12.). Jede Wende der Zickzack-Linie im Phasen-Pane, gemessen mit dem Stand an der Wende-Kerze, ohne Vorgriff. <span id="stand"></span></p></header>
+<p>GBPUSD und EURUSD, 2026 (Archiv bis 04.12.). <span class="nur-pivot">Wende-Definition: jede Wende der Zickzack-Linie im Phasen-Pane, kausal ab der Bestätigung des Pivots.</span><span class="nur-range">Wende-Definition: Range-ZigZag der H4 Analyse (Linie Trendstart → Extrem); Wende = Trendstart, kausal erst, wenn Str 2.0 den neuen Trend zeigt.</span> <span id="stand"></span></p></header>
+<nav class="defnav" aria-label="Wende-Definition"><a href="#pivot" data-def="pivot">Pane-Pivot-Linie</a><a href="#range" data-def="range">Range-ZigZag (H4 Analyse)</a><a href="#vergleich">Vergleich beider</a></nav>
 
 <section class="band"><div class="kpis" id="kpis"></div></section>
-<section class="band zone" id="m5regeln"><h2>Für den M5-Entry: Regel-Kandidaten (Vorschläge, nicht übernommen)</h2><div class="prose">
+<section class="band zone nur-pivot" id="m5regeln"><h2>Für den M5-Entry: Regel-Kandidaten (Vorschläge, nicht übernommen)</h2><div class="prose">
 <p>Gemessen an 30 039 M5-Wenden (GBPUSD und EURUSD, ganzes Jahr 2026), jeweils mit dem 4H- und 1H-Stand von Struktur 2.0 zum Zeitpunkt der Wende. Kein Vorgriff: Alles ist auf den Stand an der Wende bzw. an der Bestätigung gerechnet. Jede Zeile hält in beiden Halbjahren und bei beiden Assets.</p>
 <div class="scroll"><table><tr><th></th><th>Lage</th><th class="n">n</th><th class="n">WR</th><th>Stärke</th></tr>
 <tr><td class="short">Short</td><td>M5-Wende gegen den M5-Trend, mit dem 4H-Trend, während die 1H aufwärts korrigiert (Philips Excel-Lage)</td><td class="n">1809</td><td class="n">42,9 %</td><td>einzige Lage mit stabil positivem R je Trade (+0,15 bis +0,23 ohne Spread); Spiegelbild für Long trägt nicht, also vielleicht Regime</td></tr>
@@ -62,7 +65,20 @@ a{color:var(--co)}:root[data-theme=dark] a{color:#7d9bff}
 <div class="legend"><span><i class="c1"></i>schon an der Wende-Kerze</span><span><i class="c2"></i>im Schenkel der Wende</span><span><i class="c3"></i>erst im Folgeschenkel</span><span><i class="c4"></i>nicht bis Ende des Folgeschenkels</span></div>
 <p class="note" id="barsNote"></p></section>
 
-<section class="band" id="befunde"><h2>Befunde</h2><div class="prose" id="befundText">
+<section class="band zone nur-range" id="rangeBefunde"><h2>Range-ZigZag: Befunde</h2><div class="prose" id="rangeText">
+<p>Wende = Trendstart einer Range der H4 Analyse (Linie Trendstart → Extrem; jeder Start ist das Extrem des vorigen Trends). Kausal ist sie erst bekannt, wenn Str 2.0 den neuen Trend zeigt. Ab dort wird gemessen: Entry bei Erkennung, SL am Trendstart, TP = Str-2.0-Target der Wende-Seite. Kontext für Kreuztabelle und Endboss = Stand bei Erkennung. Gehalten = Start steht noch in den Ranges, wenn die nächste Range erscheint.</p>
+<ol>
+<li><b>Eine Größenordnung weniger Wenden:</b> 4H 22 (n klein), 1H 77, M5 876 im ganzen Jahr (Pivot-Linie: 708 / 2799 / 30 039). Fast alle halten (99–100 %). Die Range-Linie ist die geglättete Pivot-Linie.</li>
+<li><b>Die Wende ist spät bekannt:</b> Median 29 M5-Kerzen (≈ 2,4 h), 36 1H-Kerzen (≈ 1,5 Tage), 37 4H-Kerzen (≈ 6 Handelstage) nach der Wende-Kerze. Die Pivot-Linie ist nach 3 Kerzen bekannt.</li>
+<li><b>Mess-Trades ohne Vorteil:</b> Ab Erkennung ist das Target nah, der Trendstart als SL weit weg. M5: WR 63,8 % bei RR-Median 0,48, −0,04 R je Trade (782 Trades, Max-DD 40 R). 1H: 62,7 % bei RR 0,54 (67°). 4H: 83,3 % bei RR 0,36 (18°, zu klein).</li>
+<li><b class="bad">Geändert: Die Excel-Lage gibt es hier nicht.</b> Bei Erkennung zeigt M5 immer schon den Trend in Wende-Richtung (782 von 782). Eine Wende „gegen den M5-Trend“ kommt per Konstruktion nicht vor. Am nächsten kommt Short mit 4H, gegen 1H: WR 66,7 % (n 87), −0,01 R, Teile 64 / 70 / 57 / 78, nicht stabil. Die Excel-Lage ist ein Entry der Pivot-Linie, vor dem Trendwechsel auf M5.</li>
+<li><b class="bad">Geändert: Der OB-Filter trennt kaum.</b> Wende an 4H/1H-OB 67,0 % (n 403) gegen ohne OB 63,6 % (n 77), je Trade 0,00 gegen −0,06 R. Auf der Pivot-Linie: 43,6 % gegen 34,6 %.</li>
+<li><b>Bleibt: Das nähere Target gewinnt.</b> Bei Erkennung kommt das nähere M5-Target in 64,8 % der Fälle zuerst (n 778; Pivot-Linie 69,5 %).</li>
+<li><b>Endboss etwas besser, aber dünn:</b> Lift über den Abstand out-of-sample +3,9 (Halbjahre) und +1,5 Punkte (GBP → EUR), Pivot-Linie +0,4 / +0,6. In beiden Prüfungen hält nur eine Regelfamilie: Nach einer M5-Long-Range-Wende ohne 4H-POI und ohne 4H-Major-LS kommt das Short-Target zuerst, 70–74 % out-of-sample (n 135–152), +8 bis +14 Punkte über dem Abstand. Das Spiegelbild für Short hält nicht, also besteht der Regime-Verdacht (Abwärtsjahr). Kandidat, keine Regel.</li>
+<li>Einzige Kreuzlage, die in allen vier Teilen gleich ist: Short gegen 4H und gegen 1H, WR 69,1 % (n 94), +0,11 R; Teile 68 / 71 / 69 / 69. Die Stichprobe ist klein.</li>
+</ol></div></section>
+<section class="band" id="vergleich"><h2>Vergleich: Pane-Pivot-Linie und Range-ZigZag</h2><div id="vergleichTab"><p class="note">Noch nicht gerechnet.</p></div></section>
+<section class="band nur-pivot" id="befunde"><h2>Befunde</h2><div class="prose" id="befundText">
 <h3>Etappe 1 · 4H (708 Wende-Kandidaten, davon 636 gehalten)</h3>
 <ol>
 <li><b>Der Trendwechsel kommt live spät.</b> 279 gehaltene Wenden führen in eine Strecke, die Str 2.0 später als Trend in Wende-Richtung zeigt. Bei 66 stand dieser Trend schon an der Wende (Fortsetzung). Von den übrigen 213 zeigt die Live-Kante den neuen Trend bei 90 noch im Schenkel, meist mit der Pivot-Bestätigung (Median 2 Kerzen = 8 h). Bei <b>114 (54 %) erst nach dem Folgeschenkel: im Median 48 4H-Kerzen ≈ 8 Handelstage nach der Wende</b>, ein Viertel erst nach 91 Kerzen. Das sind die echten Trendwechsel; an der Wende zeigte die Live-Kante „Korrektur im Downtrend“ (49), „Uptrend“ (34) oder „Downtrend“ (22). Ursache ist die Regel selbst: Die 4H wechselt erst beim Bruch des 0,382-CHoCH-Levels und färbt dann rückwirkend ab dem Extrem um (level.js, chochLevel). Beispiel: GBPUSD-Hoch 27.01. 19:00 (1,38684), Downtrend live erst 48 Kerzen später.</li>
@@ -115,7 +131,7 @@ a{color:var(--co)}:root[data-theme=dark] a{color:#7d9bff}
 <p class="note">Mess-Trade: Entry am Schluss der Bestätigungskerze, SL am Pivot, TP = M5-Str-2.0-Target der Wende-Seite, kein Spread. R/Trade ist nur zur Einordnung der WR angegeben (RR-Ausgleich), nicht als Bewertung.</p>
 </div></section>
 
-<section class="band zone" id="kontrolle"><h2>Kontrollfall aus Philips Tabelle</h2><div class="prose"><p>EURUSD, 02.11.2026, 18:55 Berlin, Interesse Short. Stand von Struktur 2.0 am Schluss dieser M5-Kerze (kontrollfall.mjs), gegen Philips Notiz. Alle Spalten stimmen überein; nichts angepasst.</p></div>
+<section class="band zone nur-pivot" id="kontrolle"><h2>Kontrollfall aus Philips Tabelle</h2><div class="prose"><p>EURUSD, 02.11.2026, 18:55 Berlin, Interesse Short. Stand von Struktur 2.0 am Schluss dieser M5-Kerze (kontrollfall.mjs), gegen Philips Notiz. Alle Spalten stimmen überein; nichts angepasst.</p></div>
 <div class="scroll"><table class="excel"><tr><th>Spalte</th><th>Philips Notiz</th><th>Str 2.0 gemessen</th><th>passt</th></tr>
 <tr><td>4h Analyse</td><td>Korrektur im Downtrend</td><td>Korrektur im Downtrend, Protected High 1,13800</td><td class="good">ja</td></tr>
 <tr><td>4h Targets</td><td>Long · (Short)</td><td>Long 1,13182 wahrscheinlich · Short 1,11623 unwahrscheinlich</td><td class="good">ja</td></tr>
@@ -167,6 +183,11 @@ const num = (v, d = 1) => v == null ? '–' : Number(v).toLocaleString('de-DE', 
 const pct = v => v == null ? '–' : num(v) + ' %';
 const dauer = (bars, tf) => bars == null ? '–' : (h => h >= 48 ? num(h / 24) + ' Tage' : h >= 1 ? num(h) + ' h' : num(h * 60, 0) + ' min')(bars * BARH[tf]);
 const E = {}, W = {};
+const DEF = location.hash === '#range' ? 'range' : 'pivot', X = DEF === 'range' ? '-range' : '';
+document.body.dataset.def = DEF;
+for (const a of document.querySelectorAll('.defnav a[data-def]')) if (a.dataset.def === DEF) a.setAttribute('aria-current', 'page');
+// Definition wechselt per Hash: alle Abschnitte neu laden statt doppelte Listener zu pflegen.
+addEventListener('hashchange', () => { if ((location.hash === '#range' ? 'range' : 'pivot') !== DEF && location.hash !== '#vergleich') location.reload(); });
 const lade = async f => { try { const r = await fetch(f); return r.ok ? r.json() : null; } catch { return null; } };
 
 function kpis() {
@@ -244,14 +265,38 @@ function boss(T) {
     `<details open><summary>Einzelmerkmale: Long zuerst je Wert, gegen die Abstands-Erwartung</summary><div class="scroll"><table><tr><th>Merkmal</th><th>Wert</th><th class="n">n</th><th class="n">Long zuerst</th><th class="n">erwartet (Abstand)</th><th class="n">Differenz</th><th class="n">H1</th><th class="n">H2</th><th class="n">GBP</th><th class="n">EUR</th></tr>${b.einzel.flatMap(m => m.werte.map(w => `<tr><td>${esc(m.name)}</td><td>${esc(w.wert)}</td><td class="n">${num(w.n, 0)}${w.klein ? '°' : ''}</td><td class="n">${pct(w.long)}</td><td class="n">${pct(w.erwLong)}</td><td class="n${Math.abs(w.long - w.erwLong) >= 3 ? (w.long > w.erwLong ? ' good' : ' bad') : ''}">${num(Math.round((w.long - w.erwLong) * 10) / 10)}</td><td class="n">${pct(w.longH1)}</td><td class="n">${pct(w.longH2)}</td><td class="n">${pct(w.longGbp)}</td><td class="n">${pct(w.longEur)}</td></tr>`)).join('')}</table></div></details>`;
 }
 
+function vergleich(V) {
+  if (!V?.range) return;
+  const zeile = (label, f, fmt = v => v ?? '–') => `<tr><td>${label}</td><td class="n">${fmt(f(V.pivot))}</td><td class="n">${fmt(f(V.range))}</td></tr>`;
+  const wr = s => s?.n ? `${pct(s.wr)} (n ${num(s.n, 0)}${s.n < 30 ? '°' : ''})` : '–';
+  const rows = ['4H', '1H', 'M5'].flatMap(tf => [
+    `<tr><th colspan="3">${tf}</th></tr>`,
+    zeile('Kandidaten / gehalten', v => v.ebenen[tf] && `${num(v.ebenen[tf].n, 0)} / ${pct(v.ebenen[tf].hielt)}`),
+    zeile('Trade-WR (Trades)', v => v.ebenen[tf] && `${pct(v.ebenen[tf].wr)} (${num(v.ebenen[tf].trades, 0)}${v.ebenen[tf].trades < 30 ? '°' : ''})`),
+    zeile('RR-Median · Max-DD', v => v.ebenen[tf] && `${num(v.ebenen[tf].rrMedian, 2)} · ${num(v.ebenen[tf].maxDD)} R`),
+    zeile('Wende bekannt nach (Median · p75, Kerzen)', v => v.ebenen[tf]?.bekanntMedian != null ? `${num(v.ebenen[tf].bekanntMedian, 0)} · ${num(v.ebenen[tf].bekanntP75, 0)}` : '–'),
+    zeile('Trend-Verzug: späte Fälle, Median Kerzen', v => v.ebenen[tf]?.trendSpaetMedian != null ? `${num(v.ebenen[tf].trendSpaetMedian, 0)} (${pct(v.ebenen[tf].trendNie)} spät)` : '–')]);
+  const kern = [
+    '<tr><th colspan="3">Kernaussagen (M5)</th></tr>',
+    zeile('Excel-Lage: Short gegen M5, mit 4H, gegen 1H', v => `${wr(v.excelLage)} · R/Trade ${num(v.excelLage.rProTrade, 2)}`),
+    zeile('… Teile H1 / H2 / GBP / EUR', v => ['H1', 'H2', 'GBP', 'EUR'].map(k => num(v.excelLage.teile?.[k])).join(' / ')),
+    zeile('… Spiegelbild Long', v => `${wr(v.excelLage.spiegel)} · R/Trade ${num(v.excelLage.spiegel?.rProTrade, 2)}`),
+    zeile('OB-Filter: Wende an 4H/1H-OB', v => wr(v.obFilter.htf)),
+    zeile('… ohne OB', v => wr(v.obFilter.ohne)),
+    zeile('Näheres Target zuerst (Endboss-Fälle)', v => v.endboss ? `${pct(v.endboss.naeher)} (n ${num(v.endboss.n, 0)})` : '–'),
+    zeile('Endboss: Lift über Abstand out-of-sample (Zeit · Asset)', v => v.endboss ? `${num(v.endboss.zeit.mittelLiftOos)} · ${num(v.endboss.asset.mittelLiftOos)} Pkt.` : '–')];
+  document.getElementById('vergleichTab').innerHTML = `<div class="scroll"><table><tr><th>Kennzahl</th><th class="n">Pane-Pivot-Linie</th><th class="n">Range-ZigZag</th></tr>${rows.join('')}${kern.join('')}</table></div><p class="note">° = n &lt; 30. Mess-Trade beider Definitionen: Entry bei Bestätigung, SL an der Wende, TP = Str-2.0-Target der Wende-Seite, kein Spread.</p>`;
+}
+
 (async () => {
-  const T = await lade('ergebnis-targets.json');
+  vergleich(await lade('vergleich.json'));
+  const T = await lade(`ergebnis${X}-targets.json`);
   if (T) { regeln(T); boss(T); const tfs = T.kandidaten.filter(k => k.richtungen).map(k => k.tf);
     document.getElementById('kandTabs').innerHTML = tfs.map(t => `<button type="button" data-tf="${t}">${t}</button>`).join('');
     document.getElementById('kandTabs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) kand(T, b.dataset.tf); });
     if (tfs.length) kand(T, tfs[0]); }
   else for (const id of ['regeln', 'boss']) document.getElementById(id).innerHTML = '<p class="note">Noch nicht gemessen.</p>';
-  for (const t of TF) { E[t] = await lade(`ergebnis-${t}.json`); W[t] = await lade(`wenden-${t}.json`); }
+  for (const t of TF) { E[t] = await lade(`ergebnis${X}-${t}.json`); W[t] = await lade(`wenden${X}-${t}.json`); }
   const da = TF.filter(t => E[t]);
   document.getElementById('stand').textContent = `Etappen fertig: ${da.join(', ') || 'keine'}.`;
   const tab = (id, fn) => { document.getElementById(id).innerHTML = da.map(t => `<button type="button" data-tf="${t}">${t}</button>`).join(''); document.getElementById(id).addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) fn(b.dataset.tf); }); };

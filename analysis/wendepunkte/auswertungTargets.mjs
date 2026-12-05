@@ -5,10 +5,11 @@
 //  3. Endboss: an jeder M5-Wende aus M5- und HTF-Stand vorhersagen, ob das M5-Long- oder -Short-Target zuerst kommt; Regeln aus H1 2026
 //     gebaut, an H2 2026 und am jeweils anderen Asset geprüft.
 // Erreicht = Docht auf M5, gemessen ab dem Stand bis zum Treffer (nie bis Tagesende), höchstens 14 Tage; gleiche M5-Kerze = „beide“.
-//   node analysis/wendepunkte/auswertungTargets.mjs   → analysis/wendepunkte/ergebnis-targets.json (+ artifact/)
+//   node analysis/wendepunkte/auswertungTargets.mjs [range]   → analysis/wendepunkte/ergebnis[-range]-targets.json (+ artifact/)
+// Mit "range": Endboss auf den Wenden der Range-ZigZag; Messung 1 und 2 hängen nicht an der Wende-Definition.
 import fs from 'node:fs';
 
-const HIER = 'analysis/wendepunkte', TGT = 'local-data/wendepunkte/targets', ROH = 'local-data/wendepunkte/roh';
+const HIER = 'analysis/wendepunkte', TGT = 'local-data/wendepunkte/targets', X = process.argv[2] === 'range' ? '-range' : '', ROH = `local-data/wendepunkte/roh${X}`;
 const MAX = 14 * 86400, HALB = Date.parse('2026-07-01T00:00Z') / 1000;
 const lies = (dir, tf) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.includes(`-${tf}-`))
   .flatMap(f => fs.readFileSync(`${dir}/${f}`, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse)) : [];
@@ -124,10 +125,12 @@ function kandidaten(tf) {
 const DIR = { up: 1, down: -1 };
 const lage = (h, seite) => !h?.richtung ? 'ohne' : `${h.phase === 'korrektur' ? 'Korr' : h.phase === 'unbestaetigt' ? 'unbest' : 'Trend'} ${h.richtung === 'up' ? '↑' : '↓'}`;
 function endboss() {
-  const ws = lies(ROH, 'M5').filter(w => w.phaseWende.targetLong && w.phaseWende.targetShort);
+  // Range-Wenden: Stand zum Erkennungszeitpunkt (bekannt), weil die Wende-Kerze dort Tage zurückliegt.
+  const stand = w => w.bekannt ? { p: { ...w.phaseBekannt, targetLong: w.bekannt.targetLong, targetShort: w.bekannt.targetShort }, htf: w.bekannt.htf } : { p: w.phaseWende, htf: w.htf };
+  const ws = lies(ROH, 'M5').filter(w => stand(w).p.targetLong && stand(w).p.targetShort);
   const fälle = ws.map(w => {
     // Ab Bestätigung messen: zwischen Pivot-Kerze und knownAt kann der Kurs das Extrem per Fractal-Definition nicht unterschreiten (Vorgriff).
-    const p = w.phaseWende, h4 = w.htf['4H'], h1 = w.htf['1H'], t = w.knownAt, kurs = IDX[w.inst].close(t);
+    const { p, htf } = stand(w), h4 = htf['4H'], h1 = htf['1H'], t = w.knownAt, kurs = IDX[w.inst].close(t);
     if (!(p.targetLong.preis > kurs && p.targetShort.preis < kurs)) return null;
     const naeher = Math.abs(p.targetLong.preis - kurs) < Math.abs(p.targetShort.preis - kurs) ? 'long' : 'short';
     const m = {
@@ -203,8 +206,8 @@ function endboss() {
 }
 
 const erg = { regeln: ['4H', '1H', 'M5'].map(regeln), kandidaten: ['4H', '1H', 'M5'].map(kandidaten), endboss: endboss() };
-fs.writeFileSync(`${HIER}/ergebnis-targets.json`, JSON.stringify(erg, null, 1));
-fs.writeFileSync(`${HIER}/artifact/ergebnis-targets.json`, JSON.stringify(erg));
+fs.writeFileSync(`${HIER}/ergebnis${X}-targets.json`, JSON.stringify(erg, null, 1));
+fs.writeFileSync(`${HIER}/artifact/ergebnis${X}-targets.json`, JSON.stringify(erg));
 for (const r of erg.regeln) console.log('Regeln', r.tf, r.lagen, JSON.stringify(r.basis));
 console.log('Endboss', erg.endboss.n, JSON.stringify(erg.endboss.basis));
 for (const k of ['zeit', 'asset']) { const z = erg.endboss[k]; console.log(z.label, { abstandOos: z.abstandOos, geprueft: z.geprueft, mitLiftIn: z.mitLiftIn, liftHaelt: z.liftHaelt, mittelLiftIn: z.mittelLiftIn, mittelLiftOos: z.mittelLiftOos }); }
