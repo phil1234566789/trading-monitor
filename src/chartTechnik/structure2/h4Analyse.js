@@ -157,16 +157,15 @@ const trendZu = (L, t) => ownPhaseAt(L, t, t).richtung ?? phaseAt(L, t, { asOf: 
 
 // Alles, was die Targets zum Stand t brauchen. Protected erreicht = eine Kerze nach dem Pivot hat seinen Preis berührt;
 // Korrektur-Tief = tiefstes danach bestätigtes, ungetroffenes Pivot (Downtrend gespiegelt).
-function targetKontext(L, candles, t, sweepZeit = t) {
+function targetKontext(L, candles, t) {
   const c = candles.slice(0, firstAfter(candles, t - L.sec));
   const trend = trendZu(L, t), d = trend === 'up' ? 1 : -1, gegen = d > 0 ? 'low' : 'high';
-  const letzteRange = vor => { const r = trendRanges(L, t, vor).at(-1); return r?.richtung === trend ? r : null; };
-  const range = letzteRange(Infinity), piv = zigzag(L, { asOf: t });
+  const r = trendRanges(L, t).at(-1), range = r?.richtung === trend ? r : null, piv = zigzag(L, { asOf: t });
   const protectedLevel = protectedVerlauf(L, t).at(-1);
   const erreicht = protectedLevel && c.find(k => k.time > protectedLevel.zeit && (d > 0 ? k.low <= protectedLevel.preis : k.high >= protectedLevel.preis));
   const korrekturTief = !erreicht ? null : L.pivots.filter(p => p.typ === gegen && p.knownAt <= t && p.zeit >= erreicht.time && ungetroffen(p, c))
     .reduce((a, p) => (!a || (p.preis - a.preis) * d < 0 ? p : a), null);
-  return { range, sweepRange: letzteRange(sweepZeit), protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
+  return { range, protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
     lqLevel: piv.filter(p => p.typ === gegen && !spreadHour(L, p) && ungetroffen(p, c) && lsImSchenkel(trendRanges(L, t, t).at(-1), piv, p, trend, t)) };
 }
 
@@ -207,7 +206,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
   const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: ls.filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
-    kontext: (t, k) => targetKontext(L, c4, t, k.time), retestZonen: imTrend(zonen4H).filter(z => z.dir === d), ...(tf === 'M5' && { toleranzPips: 0 }) });
+    kontext: t => targetKontext(L, c4, t), retestZonen: imTrend(zonen4H).filter(z => z.dir === d), ...(tf === 'M5' && { toleranzPips: 0 }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   const retests = st?.retests ?? [], ob4H = retests[0] ?? null;
   let sweep = null, obKind = null;

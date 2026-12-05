@@ -20,7 +20,7 @@ const FAELLE = [
   ['2026-01-30T15:00', 1.37876, '2026-01-29T23:00', '2026-01-30T11:00', [1.38142, N], [1.36425, N]], // Target erreicht
   ['2026-01-30T19:00', 1.37319, '2026-01-30T15:00', null, [1.37873, N], [1.36425, N]], // näherer neuer OB
   ['2026-02-01T19:00', 1.36996, '2026-01-30T19:00', null, [1.37573, N], [1.36425, N]],
-  ['2026-02-02T03:00', 1.36996, '2026-01-30T19:00', '2026-02-01T23:00', [1.37573, U], [1.36425, G]], // bleibt nach dem Retest POI
+  ['2026-02-02T03:00', 1.36996, '2026-01-30T19:00', '2026-02-01T23:00', [1.37573, N], [1.36425, N]], // bleibt nach dem Retest POI; neutral: Retest und LS-Kraft gegeneinander
   ['2026-02-02T15:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.35363, U]], // Protected erreicht, LS 26.01. 07:00
   ['2026-02-02T19:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.35363, U]],
   ['2026-02-02T23:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.36226, U]], // Korrektur-Tief 02.02. 15:00 bestätigt
@@ -108,11 +108,24 @@ describe('poiStand: Retest, Bruch, Ersatz', () => {
     const neu = ob(100, 102, 40);
     expect(lauf([ruhig, ruhig, [90, 111, 92], ruhig, ruhig], [...zonen, neu])).toMatchObject({ poi: neu, gold: false });
   });
-  it('gültiger LS ab Fib 0,382 dreht die Kraft, darunter nicht; gleichzeitig mit dem Retest keine Seite', () => {
+  it('gültiger LS dreht die Kraft, auch unter Fib 0,382; gleichzeitig mit dem Retest keine Seite', () => {
     const mitLs = (preis, rows) => poiStand({ candles: rows.map(([low, high, close], i) => ({ time: i * sec, low, high, close, open: close })), sec, zonen, pip, trendAt: () => 'up', kontext,
       ls: [{ typ: 'low', preis, sweepZeit: 20 }] }).kraft;
     expect(mitLs(185.4, [ruhig, ruhig, ruhig])).toBe('long'); // (300 − 185,4) / 300 = 0,382
-    expect(mitLs(186, [ruhig, ruhig, ruhig])).toBeNull();
+    expect(mitLs(186, [ruhig, ruhig, ruhig])).toBe('long');
     expect(mitLs(100, [ruhig, ruhig, [90, 111, 92]])).toBeNull();
+  });
+  // Philip, EUR 30.09. 19:00 (H1): „hier wird eine neue bärische verteidigung nach dem LS aufgebaut“, „Alter POI bleibt“; gilt, „bis dieser LS gebrochen ist oder das target erreicht worden ist“ (trading 03-htf-bias.md).
+  it('LS in Trendrichtung ist Kraft auch unter Fib 0,382; ab der Sweep-Kerze ist ein flacher OB Trend-POI, solange der LS lebt; der alte bleibt bis dahin', () => {
+    const flach = { dir: 1, bottom: 260, top: 270, knownAt: 40, startTime: 30 }; // hintere Kante 260: Fib 0,13
+    const tief = { dir: 1, bottom: 150, top: 160, knownAt: 10, startTime: 0 }; // hintere Kante 150: Fib 0,5
+    const mitLs = (zonen, sweepZeit, schluss = 285) => poiStand({ candles: [...Array(6)].map((_, i) => ({ time: i * sec, low: 272, high: 290, close: i === 5 ? schluss : 285, open: 285 })),
+      sec, zonen, pip, trendAt: () => 'up', kontext, ls: [{ typ: 'low', preis: 275, sweepZeit }] });
+    expect(mitLs([], 20).kraft).toBe('long');
+    expect(mitLs([flach], 20).trendPoi.poi).toBe(flach);
+    expect(mitLs([flach], 40).trendPoi.poi).toBeNull(); // OB vor dem LS: weiter Fib-Pflicht
+    expect(mitLs([tief], 20).trendPoi.poi).toBe(tief); // alter POI bleibt nach dem LS
+    expect(mitLs([tief, flach], 20).trendPoi.poi).toBe(flach);
+    expect(mitLs([flach], 20, 274).trendPoi.poi).toBeNull(); // Schluss unter dem LS: Ausnahme vorbei, wieder Fib-Pflicht
   });
 });

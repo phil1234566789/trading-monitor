@@ -1,8 +1,10 @@
 // H4 Analyse: POI-Zonen beider Seiten, Retest und Kraft im Verlauf des laufenden 4H-Trends (Brain-Task „H4 Analyse: POI-Kraftquellen
 // zeichnen …“). Kerze für Kerze mit Stand an deren Schluss, deshalb ohne Vorgriff. Uptrend, Downtrend gespiegelt: POI der Gegenseite =
 // bärischer OB über dem Kurs, POI der Trend-Seite = bullischer OB darunter, dessen hintere Kante mindestens 0,382 des Trends erreicht
-// (wer die Korrektur kauft, kauft günstig; flachere werden übersprungen). Ein Retest ist Kraft in Richtung des OB: Gegenseite
-// gegen den Trend, Trend-Seite mit dem Trend. Entgegengesetzte Kräfte in derselben Kerze ergeben keine.
+// (wer die Korrektur kauft, kauft günstig; flachere werden übersprungen). Ab der Sweep-Kerze eines LS in Trendrichtung zählt jeder OB ohne Fib:
+// neue Verteidigung, keine Käufer am Fib, solange der LS lebt; der alte POI bleibt, bis ein näherer kommt (trading 03-htf-bias.md, Fib-Schwelle 0,382). Ein Retest ist Kraft in Richtung
+// des OB: Gegenseite gegen den Trend, Trend-Seite mit dem Trend; ein LS in Trendrichtung ist Kraft mit dem Trend, ohne Fib-Schwelle
+// (trade-from-poi.md: LS = Kraftquelle). Entgegengesetzte Kräfte in derselben Kerze ergeben keine.
 // Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
@@ -13,7 +15,7 @@ import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneHinten, zoneVorne } from './h
 // exakt. M5 übergibt 0: dort machte 1 Pip eine Kerze 0,9 Pips unter der Box zum Retest (EUR 02.11. 15:05, test/m5PoiRetestExakt.test.js).
 export const POI_RETEST_TOLERANZ_PIPS = 1;
 
-// kontext(t, kerze): { trend, range, protectedLevel, lqLevel, korrekturTief, protectedErreicht } mit Stand t; candles: geschlossene 4H-Kerzen.
+// kontext(t): { trend, range, protectedLevel, lqLevel, korrekturTief, protectedErreicht } mit Stand t; candles: geschlossene 4H-Kerzen.
 // ls: gültige 4H-LS { typ, preis, sweepZeit }; zonen: 4H-OBs; pip: Pip-Größe. Ergebnis null, wenn es keinen Trend gibt; poi/gold/retestZeit =
 // Gegenseite, trendPoi dasselbe für die Trend-Seite. retestZonen: OBs, deren Retest-Lebenslauf mitläuft (retests = die lebenden, je OB für
 // sich): er beginnt mit der ersten Berührung nach Entstehung und endet mit dem Bruch oder sobald das Target erreicht ist, das beim Retest in
@@ -65,13 +67,13 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
   };
   // Retest-Lebenslauf je OB: leben = erste Berührung bis Ende; ende = verbraucht oder gebrochen.
   const laeufe = retestZonen.map(zone => ({ zone, retestZeit: null, ziel: null, ende: false }));
-  let gegen, eigen, kraft, ausRetest, ziele, d, mit, wider;
+  let gegen, eigen, kraft, ausRetest, ziele, d, mit, wider, lsZeit, lsPreis, lsZiel;
   for (let i = start; i <= letzte; i++) {
     const k = candles[i], t = k.time + sec;
     const ziel = seite => ziele.find(x => x.art === 'target' && x.seite === seite)?.preis;
     const getroffen = (preis, hoch) => preis != null && (hoch ? k.high >= preis : k.low <= preis);
     if (i === start || trendZu[i] !== trendZu[i - 1]) {
-      gegen = neu(null); eigen = neu(null); kraft = null; ausRetest = false; ziele = [];
+      gegen = neu(null); eigen = neu(null); kraft = null; ausRetest = false; ziele = []; lsZeit = Infinity; lsPreis = lsZiel = null;
       d = trendZu[i] === 'up' ? 1 : -1; mit = d > 0 ? 'long' : 'short'; wider = d > 0 ? 'short' : 'long';
     }
     for (const l of laeufe) if (!l.ende && k.time >= l.zone.knownAt) {
@@ -85,19 +87,25 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
 
     const frei = z.filter(x => x.zone.knownAt <= t && x.weg > k.time).map(x => x.zone);
     gegen = schritt(gegen, -d, k, frei, widerErreicht);
-    const x = kontext(t, k);
-    const tief = zone => !!x.range?.ende && fibVon(x.range, zoneHinten(zoneZu(zone, k.time))) >= LQ_TARGET_MIN_FIB;
+    const x = kontext(t);
+    // Die Ausnahme lebt mit dem LS (Philip, Runde 7): bis zum Schluss jenseits seines Levels (Bruch wie gehalten in h4Analyse.js) oder bis
+    // das Target erreicht ist, das beim Sweep in Trendrichtung galt; danach zählt auch der laufende POI wieder nur ab Fib 0,382.
+    if (lsZeit < Infinity && ((k.close - lsPreis) * d < 0 || getroffen(lsZiel, d > 0))) lsZeit = Infinity;
+    const tief = zone => zone.startTime >= lsZeit || (!!x.range?.ende && fibVon(x.range, zoneHinten(zoneZu(zone, k.time))) >= LQ_TARGET_MIN_FIB);
+    if (eigen.poi && !tief(eigen.poi)) eigen = neu(null);
     eigen = schritt(eigen, d, k, frei.filter(tief), mitErreicht);
     if ((gegen.bruch && kraft === wider) || (eigen.bruch && kraft === mit && ausRetest)) kraft = null;
 
-    const sweep = x.range?.ende && ls.some(l => l.sweepZeit === k.time && l.typ === (d > 0 ? 'low' : 'high') && fibVon(x.sweepRange ?? x.range, l.preis) >= LQ_TARGET_MIN_FIB);
+    const sweepLs = ls.find(l => l.sweepZeit === k.time && l.typ === (d > 0 ? 'low' : 'high')), sweep = !!sweepLs;
     if (sweep || eigen.retest || gegen.retest) {
       kraft = !gegen.retest ? mit : sweep || eigen.retest ? null : wider;
       ausRetest = !sweep;
     }
+    if (sweep) { lsZeit = k.time; lsPreis = sweepLs.preis; lsZiel = null; }
 
     ziele = h4Targets({ ...x, trend: trendZu[i], kurs: k.close, zonen: frei.map(x => zoneZu(x, k.time)), poi: gegen.poi && zoneZu(gegen.poi, k.time) });
     for (const l of laeufe) if (!l.ende && l.retestZeit != null) l.ziel ??= ziel(l.zone.dir > 0 ? 'long' : 'short') ?? null;
+    if (lsZeit < Infinity) lsZiel ??= ziel(mit) ?? null;
   }
   const aus = ({ poi, gold, retestZeit }) => ({ poi, gold, retestZeit });
   const retests = laeufe.filter(l => l.retestZeit != null && !l.ende)
