@@ -49,7 +49,7 @@ import {
 } from "../priceChartHitTest.js";
 import { LiquidityLinePrimitive, liquidityLevelNaturalKey } from "../liquidity.js";
 import { findNearestLiquidityTargets, findNearestObTargets } from "../findTargets.js";
-import { antiConfluenceCandidates } from "../chartTechnik/index.ts";
+import { antiConfluenceCandidates, candlesKnownAt } from "../chartTechnik/index.ts";
 import { usePriceChartLiquidity } from "../composables/usePriceChartLiquidity.js";
 import { usePriceChartDailyPivots } from "../composables/usePriceChartDailyPivots.js";
 import { sessions } from "../sessions.js";
@@ -745,8 +745,10 @@ const hasActiveMetadata = computed(() =>
 // tatsächlich gerendert oder für eine Erkennung (Pivots/OBs/EMA/Setups) genutzt werden. So bleibt
 // z.B. der Lazy-Load-Cursor (allCandles[0].time) unangetastet, und ein Verschieben von
 // replayUntil braucht keinen Refetch, nur ein erneutes refreshChart().
-function clipReplay(rows) {
-  return props.replayUntil == null ? rows : rows.filter((r) => r.time <= props.replayUntil);
+// Nur geschlossene Kerzen (Philip: „das replay lügt“): die Kerze an replayUntil zeigte sonst ihr volles OHLC aus der Zukunft.
+// bar = Zeitebene der Zeilen; Live bleibt die laufende Kerze sichtbar (candlesKnownAt).
+function clipReplay(rows, bar = props.currentBar) {
+  return candlesKnownAt(rows, props.replayUntil, barSecondsFor(bar), Math.floor(Date.now() / 1000));
 }
 
 // Gegenstück zu clipReplay für die FETCH-Seite: ein fester count/Lookback endet sonst immer bei der
@@ -883,7 +885,7 @@ function obZoneCtx() {
     // Markiert, damit die M5-OB-Erkennung in priceChartObZones.js die Spread-Hour-Fenster
     // ueberspringt (siehe markIgnoredCandles) — die Markierung sitzt hier statt dort, weil
     // priceChartObZones.js von Tests ohne Browser-Umgebung importiert wird.
-    m5Candles: markIgnored(clipReplay(getTradeSetupM5Candles()), props.symbol),
+    m5Candles: markIgnored(clipReplay(getTradeSetupM5Candles(), "5m"), props.symbol),
     dbObZones: isGoldInstrument(props.symbol) ? goldNativeObZones.value : props.dbObZones,
     symbol: props.symbol,
     replayUntil: props.replayUntil,
@@ -1511,7 +1513,7 @@ function refreshRangesMarkersInternal() {
 // H1-Pivots + Metadaten-Panel-Spiegelung neu und stößt danach die abhängigen Refreshs an
 // (Zeichnung + Market-Structure-Trendalgorithmus + Debug-Metadaten-Panel).
 function refreshRangesInternal() {
-  const { earliestTime } = computeRangesPivotsAndMetadata(clipReplay(getRangesH1Candles()), {
+  const { earliestTime } = computeRangesPivotsAndMetadata(clipReplay(getRangesH1Candles(), "1h"), {
     symbol: props.symbol,
     rangesPeriod: props.rangesPeriod,
     rangesLookbackHours: props.rangesLookbackHours,
@@ -1539,7 +1541,7 @@ async function refreshMarketStructureInternal() {
   if (!chart) return; // async fetchRangesCandles kann nach unmount noch abschließen, siehe onUnmounted
   const applied = await refreshMarketStructurePure({
     candles: clipReplay(allCandles),
-    h1CandlesClipped: clipReplay(getRangesH1Candles()),
+    h1CandlesClipped: clipReplay(getRangesH1Candles(), "1h"),
     symbol: props.symbol,
     replayUntil: props.replayUntil,
     showRanges: props.showRanges,
@@ -1567,7 +1569,7 @@ function refreshM5StructureInternal() {
   if (!chart) return;
   return refreshM5StructurePure({
     candles: clipReplay(allCandles),
-    m5CandlesClipped: clipReplay(getTradeSetupM5Candles()),
+    m5CandlesClipped: clipReplay(getTradeSetupM5Candles(), "5m"),
     symbol: props.symbol,
     replayUntil: props.replayUntil,
     showM5Structure: props.showM5Structure,
@@ -1658,7 +1660,7 @@ function refreshRangesPollingState() {
 // (Positionierung) läuft bei jedem Chart-Refresh neu.
 function computeTradeSetupsInternal() {
   computeTradeSetupsPure({
-    candles: clipReplay(getTradeSetupM5Candles()),
+    candles: clipReplay(getTradeSetupM5Candles(), "5m"),
     marketStructureState: marketStructureState.value,
     symbol: props.symbol,
     tradeSetupHistoryCount: props.tradeSetupHistoryCount,
@@ -1805,7 +1807,7 @@ const lsReactionLevels = usePriceChartLsReactionLevels();
 // Style-Watcher-Zeilen weiter unten) — hier nur noch dünne Wrapper, damit alle bestehenden
 // Call-Sites (refreshChart(), watch(...) unten) unverändert bleiben.
 function refreshEmaInternal() {
-  priceChartRsi.refreshEma(clipReplay(getTrendAnalysisM5Candles()), { showEma: props.showEma, currentBar: props.currentBar });
+  priceChartRsi.refreshEma(clipReplay(getTrendAnalysisM5Candles(), "5m"), { showEma: props.showEma, currentBar: props.currentBar });
 }
 
 function refreshRsiInternal() {

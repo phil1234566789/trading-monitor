@@ -17,8 +17,9 @@ it('never treats the target source candle or earlier candles as retouches',()=>{
  const later={...trade,targets:[{id:1,price:110,sourceTime:180}],invalidation:null};
  expect(journalTpHits(candles,later,300).map(hit=>hit.time)).toEqual([240]);
 });
+// Replay zeigt nur geschlossene Kerzen (Philip: „ich will nur geschlossene kerzen sehen“): Replay-Zeit eine Kerze später, Werte gleich.
 it('paints pink, requires a candle hit, respects replay and M1 and returns every line without invented outcome',()=>{
- let input={candles,bar:'1m',nowSec:300,replayUntil:180,selection:{...trade,draftToken:4}};
+ let input={candles,bar:'1m',nowSec:300,replayUntil:240,selection:{...trade,draftToken:4}};
  const picker=createJournalTpChartSelection(()=>input);
  expect(picker.paint(candles,'pink').filter(c=>c.color==='pink').map(c=>c.time)).toEqual([120,180]);
  const selected=picker.select(180,100);expect(selected.lines).toHaveLength(3);

@@ -20,8 +20,9 @@ export function candleTouchesOrderBlock(candle, zone) {
   return candle.low <= zone.top && candle.high >= zone.bottom;
 }
 
+// Erreichen der ferneren Kante reicht, auch nur mit dem Docht (orderblöcke.md, Kanten-Regel; Philip: „Handbuch“).
 export function candleInvalidatesOrderBlock(candle, zone) {
-  return zone.dir === 1 ? candle.low < zone.bottom : candle.high > zone.top;
+  return zone.dir === 1 ? candle.low <= zone.bottom : candle.high >= zone.top;
 }
 
 const IRRELEVANT_PCT = 0.05; // Gap kleiner als das wird gar nicht erst als Zone angelegt (HTF: 15m/1h/4h/1D)

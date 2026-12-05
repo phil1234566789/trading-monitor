@@ -33,3 +33,14 @@ export function closesPastLevel(candles: CloseCandle[], from: number, to: number
   window.queries?.set(from, {to, price, above, result});
   return result;
 }
+
+// Kerzen, die zum Zeitpunkt asOf bekannt sind (Philip: „nur geschlossene Kerzen“). Im Replay zeigt eine bei oder vor asOf
+// geöffnete, aber erst danach schließende Kerze ihr volles OHLC aus der Zukunft, sie fällt weg. Live (asOf fehlt oder liegt
+// nicht vor nowSec) gibt es keine Zukunft: die laufende Kerze bleibt mit ihrem bisherigen Stand drin. Live-Aufrufer rechnen
+// asOf und nowSec getrennt aus; LIVE_SLACK_SEC fängt die Sekunden dazwischen ab, ein so kurzer Replay-Abstand kommt nicht vor.
+const LIVE_SLACK_SEC = 60;
+export function candlesKnownAt<T extends { time: number }>(candles: T[], asOf: number | null | undefined, sec: number, nowSec: number): T[] {
+  if (asOf == null) return candles;
+  if (asOf + LIVE_SLACK_SEC >= nowSec) return candles.filter(c => c.time <= asOf);
+  return candles.filter(c => c.time + sec <= asOf);
+}

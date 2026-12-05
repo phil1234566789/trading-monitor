@@ -6,6 +6,7 @@ import { getLiquidityLevels, getObZones, getSessions } from "../db.ts";
 import { buildNearRelevantLiquidityLevels } from "./nearRelevantLiquidityLevels.ts";
 import { buildNearRelevantObZones } from "./nearRelevantObZones.ts";
 import { computeM5LiquidityAndObZones, M5_DETECTION_LOOKBACK_HOURS, M5_DETECTION_CANDLE_BUFFER, M5_BAR_SECONDS, M5_OB_RANGE_PIPS } from "./dataExport.ts";
+import { candlesKnownAt } from "../../../../src/chartTechnik/index.ts";
 import { PIP_SIZE } from "../../_shared/pipConfig.js";
 import { json } from "../jsonResponse.ts";
 
@@ -58,7 +59,7 @@ export async function buildRecentReactions({
   ]);
 
   const htfLiquidityLevels = liquidityLevelsRaw.filter((l) => l.timeframe === "1H" || l.timeframe === "4H");
-  const m5CandlesForDetection = m5DetectionRaw.filter((c) => c.time <= currentTimeSec);
+  const m5CandlesForDetection = candlesKnownAt(m5DetectionRaw, currentTimeSec, M5_BAR_SECONDS, Math.floor(Date.now() / 1000));
   const { m5LiquidityLevels, m5ObZonesAll } = computeM5LiquidityAndObZones({
     currentTimeSec,
     m5CandlesForDetection,

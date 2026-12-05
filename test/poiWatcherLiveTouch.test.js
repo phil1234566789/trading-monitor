@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   LIVE_TOUCH_WINDOW_SEC,
   findLevelTouch,
-  findZoneTouch,
+  liveZoneState,
   levelTouchPrice,
   recentCandles,
   zoneTouchPrice,
@@ -10,19 +10,26 @@ import {
 
 const candle = (time, { open = 1, high = 1, low = 1, close = 1 } = {}) => ({ time, open, high, low, close });
 
-describe("findZoneTouch", () => {
+const LONG = { dir: 1, top: 1.33508, bottom: 1.33390 };
+
+describe("liveZoneState", () => {
   // Der Fall aus dem Bug-Report (Zone 3335263, GBPUSD 1H long, 22.09.2026 10:05): der Docht
   // reicht in die Zone, die Kerze schließt wieder außerhalb — der Tick-Preis hätte nichts gesehen.
   it("erkennt einen Docht, der in derselben Kerze wieder aus der Zone läuft", () => {
     const candles = [candle(1000, { high: 1.3360, low: 1.33500, close: 1.33541 })];
-    const hit = findZoneTouch(candles, 1.33508, 1.33390);
+    const hit = liveZoneState(candles, LONG).touch;
     expect(hit).not.toBeNull();
     expect(zoneTouchPrice(hit, 1.33508, 1.33390)).toBe(1.33500);
   });
 
   it("meldet nichts, wenn die Kerze die Zone gar nicht erreicht", () => {
     const candles = [candle(1000, { high: 1.3360, low: 1.33520, close: 1.33541 })];
-    expect(findZoneTouch(candles, 1.33508, 1.33390)).toBeNull();
+    expect(liveZoneState(candles, LONG)).toEqual({ touch: null, brokenAt: null });
+  });
+
+  it("zählt eine Kerze, die die Unterkante erreicht, als Bruch statt als Touch", () => {
+    const candles = [candle(1000, { high: 1.3360, low: 1.33390, close: 1.3345 })];
+    expect(liveZoneState(candles, LONG)).toEqual({ touch: null, brokenAt: 1000 });
   });
 
   it("nimmt bei einer die Zone komplett durchlaufenden Kerze den Close als Touch-Preis", () => {

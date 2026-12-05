@@ -33,12 +33,14 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
     it(`Replay ${replay.slice(0, 16)}: spätere Kerzen in der Kette ändern nichts`, () => expect(werte(analyse(B(replay), true))).toEqual(nahe(soll)));
   }
 
-  // Philip 02.12.: „POI an die kante dieses OBs pls“ (OB 30.01. 19:00). Der Replay zeigt die letzte Kerze komplett, asOf ist ihr Schluss.
+  // Philip 02.12.: „POI an die kante dieses OBs pls“ (OB 30.01. 19:00). Der Replay zeigt nur geschlossene Kerzen, asOf ist der Schluss der
+  // letzten; deshalb steht jeder Fall eine 4H-Kerze später als am 02.12. (Philip 05.12.: „dass es schon immer sehr störend war, dass der
+  // replay eine kerze zu viel angezeigt hat“).
   const jetzt = B('2026-11-20T00:00+01:00');
   for (const [replay, soll] of [
-    ['2026-01-29T09:00+01:00', { 'long-target': 1.38684, 'short-target': 1.37481 }],
-    ['2026-01-30T07:00+01:00', { 'long-target': 1.38142, 'short-poi': 1.37876, 'short-target': 1.36996 }],
-    ['2026-02-01T19:00+01:00', { 'long-target': 1.37573, 'short-poi': 1.36996, 'short-target': 1.36425 }],
+    ['2026-01-29T13:00+01:00', { 'long-target': 1.38684, 'short-target': 1.37481 }],
+    ['2026-01-30T11:00+01:00', { 'long-target': 1.38142, 'short-poi': 1.37876, 'short-target': 1.36996 }],
+    ['2026-02-01T23:00+01:00', { 'long-target': 1.37573, 'short-poi': 1.36996, 'short-target': 1.36425 }],
   ]) {
     it(`4H-Chart, Replay ${replay.slice(0, 16)}: bis zum Schluss der letzten gezeigten Kerze`, () =>
       expect(werte(analyse(closedReplayEvaluationTime(B(replay), jetzt, g, '4h')))).toEqual(nahe(soll)));
@@ -48,7 +50,8 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
     const r = B('2026-02-01T19:00+01:00');
     for (const [bar, sec] of [['5m', 300], ['1h', 3600]]) {
       const asOf = closedReplayEvaluationTime(r, jetzt, [{ time: r - sec }, { time: r }, { time: r + sec }], bar);
-      expect(asOf).toBe(r + sec);
+      // Die bei r öffnende Kerze ist im Replay noch nicht da; Wissensstand = Schluss der Kerze davor.
+      expect(asOf).toBe(r);
       expect(werte(analyse(asOf))).toEqual(nahe({ 'long-target': 1.37873, 'short-poi': 1.37319, 'short-target': 1.36425 }));
     }
   });

@@ -38,7 +38,7 @@ export default {
       link: 'orderblöcke.md#allgemeines-zu-orderblöcken',
     },
     candleTouchesOrderBlock: { text: 'Kerze berührt die Zone, sobald sich ihre Spanne mit der Zone überschneidet (Kante zählt).' },
-    candleInvalidatesOrderBlock: { text: 'Bullischer OB ist ungültig, sobald ein Tief unter die Unterkante fällt; bärisch gespiegelt. Die Kante selbst zählt nicht.' },
+    candleInvalidatesOrderBlock: { text: 'Bullischer OB ist ungültig, sobald ein Tief die Unterkante erreicht oder unterschreitet; bärisch gespiegelt. Die Kante selbst zählt schon.' },
     orderBlockLifecycle: {
       text: 'Zustand eines OB bis asOf: unberührt, berührt (erste Berührung = Retest) oder invalidiert (erste Kerze jenseits der Gegenkante). '
         + 'Invalidiert gewinnt: die brechende Kerze ist kein Retest, danach zählt keine Kerze mehr. Nur geschlossene Kerzen bis asOf.',
@@ -75,9 +75,9 @@ export default {
       overlay: (r, c) => ({ zones: [{ ...ZONE, endTime: T0 + 900 }], ...candleMarks('berührt', 'frei')(r, c) }),
     },
     {
-      fn: 'candleInvalidatesOrderBlock', name: 'Unterkante zählt nicht, darunter schon', candles: TOUCH,
-      description: 'Synthetisch, Long-Zone 1,30000–1,30100: Kerze 3 berührt die Unterkante exakt (gültig), Kerze 4 und Kerze 1 fallen darunter.',
-      run: (c) => c.map((x) => candleInvalidatesOrderBlock(x, ZONE)), expected: [true, false, false, true],
+      fn: 'candleInvalidatesOrderBlock', name: 'Unterkante zählt schon, darunter auch', candles: TOUCH,
+      description: 'Synthetisch, Long-Zone 1,30000–1,30100: Kerze 3 berührt die Unterkante exakt (ungültig, Handbuch-Kantenregel), Kerze 4 und Kerze 1 fallen darunter.',
+      run: (c) => c.map((x) => candleInvalidatesOrderBlock(x, ZONE)), expected: [true, false, true, true],
       overlay: (r, c) => ({ zones: [{ ...ZONE, endTime: T0 + 900 }], ...candleMarks('ungültig', 'gültig')(r, c) }),
     },
     {
