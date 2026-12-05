@@ -8,41 +8,14 @@
 //   node analysis/wendepunkte/auswertungTargets.mjs [range]   → analysis/wendepunkte/ergebnis[-range]-targets.json (+ artifact/)
 // Mit "range": Endboss auf den Wenden der Range-ZigZag; Messung 1 und 2 hängen nicht an der Wende-Definition.
 import fs from 'node:fs';
+import { m5Index, MAX } from './m5Treffer.mjs';
 
 const HIER = 'analysis/wendepunkte', TGT = 'local-data/wendepunkte/targets', X = process.argv[2] === 'range' ? '-range' : '', ROH = `local-data/wendepunkte/roh${X}`;
-const MAX = 14 * 86400, HALB = Date.parse('2026-07-01T00:00Z') / 1000;
+const HALB = Date.parse('2026-07-01T00:00Z') / 1000;
 const lies = (dir, tf) => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.includes(`-${tf}-`))
   .flatMap(f => fs.readFileSync(`${dir}/${f}`, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse)) : [];
 
-// Erst-Treffer in O(log n): Sparse-Tables über High/Low der M5-Kerzen, Blöcke überspringen, die den Preis nicht erreichen.
-function index(inst) {
-  const k = JSON.parse(fs.readFileSync(`local-data/wendepunkte/${inst}-5m.json`));
-  const time = k.map(c => c[0]), hi = [k.map(c => c[2])], lo = [k.map(c => c[3])];
-  for (let j = 1; 1 << j <= k.length; j++) {
-    const h = 1 << (j - 1), n = k.length - (1 << j) + 1;
-    hi.push(Array.from({ length: n }, (_, i) => Math.max(hi[j - 1][i], hi[j - 1][i + h])));
-    lo.push(Array.from({ length: n }, (_, i) => Math.min(lo[j - 1][i], lo[j - 1][i + h])));
-  }
-  const ab = t => { let a = 0, b = time.length; while (a < b) { const m = (a + b) >> 1; if (time[m] < t) a = m + 1; else b = m; } return a; };
-  // Zeit der ersten M5-Kerze ab t, die preis erreicht (d=+1: High ≥ preis), sonst null (auch nach MAX).
-  const treffer = (t, preis, d) => {
-    let pos = ab(t);
-    for (let j = hi.length - 1; j >= 0; j--) {
-      const tab = d > 0 ? hi[j] : lo[j];
-      if (pos < tab.length && (d > 0 ? tab[pos] < preis : tab[pos] > preis)) pos += 1 << j;
-    }
-    return pos < time.length && time[pos] - t <= MAX ? time[pos] : null;
-  };
-  // Extrem in Richtung d von t bis vor bis (exklusiv).
-  const extrem = (t, bis, d) => {
-    let x = d > 0 ? -Infinity : Infinity;
-    for (let i = ab(t); i < time.length && time[i] < bis; i++) x = d > 0 ? Math.max(x, k[i][2]) : Math.min(x, k[i][3]);
-    return x;
-  };
-  const close = t => k[ab(t) - 1]?.[4];
-  return { treffer, extrem, close };
-}
-const IDX = { GBPUSD: index('GBPUSD'), EURUSD: index('EURUSD') };
+const IDX = { GBPUSD: m5Index('GBPUSD'), EURUSD: m5Index('EURUSD') };
 
 const q = (a, n) => (n ? Math.round(a / n * 1000) / 10 : null);
 const gruppe = (xs, f) => xs.reduce((m, x) => ((m[f(x)] ??= []).push(x), m), {});

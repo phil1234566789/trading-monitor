@@ -1,0 +1,535 @@
+{
+ "stand": "2026-12-05T11:18:47.859Z",
+ "ereignisse": 148,
+ "entschieden": 148,
+ "alle": {
+  "lage": {
+   "alle mit LS": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 75,
+     "lsZuerst": 46.7,
+     "baseline": 60,
+     "lsNaeher": 20,
+     "wennNaeher": 66.7,
+     "wennFerner": 41.7
+    }
+   },
+   "gemischt": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 5,
+     "lsZuerst": 60,
+     "baseline": 60,
+     "lsNaeher": 20,
+     "wennNaeher": 100,
+     "wennFerner": 50
+    }
+   },
+   "4H+1H gegen LS": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 68,
+     "lsZuerst": 25,
+     "baseline": 72.1,
+     "lsNaeher": 14.7,
+     "wennNaeher": 40,
+     "wennFerner": 22.4
+    }
+   },
+   "alle": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 148,
+     "lsZuerst": 37.2,
+     "baseline": 65.5,
+     "lsNaeher": 17.6,
+     "wennNaeher": 57.7,
+     "wennFerner": 32.8
+    }
+   }
+  },
+  "libEinstufung": {
+   "wahrscheinlich": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 147,
+     "lsZuerst": 37.4,
+     "baseline": 66,
+     "lsNaeher": 17,
+     "wennNaeher": 60,
+     "wennFerner": 32.8
+    }
+   },
+   "neutral": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 1,
+     "lsZuerst": 0,
+     "baseline": 0,
+     "lsNaeher": 100,
+     "wennNaeher": 0,
+     "wennFerner": null
+    }
+   },
+   "unwahrscheinlich": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    }
+   }
+  }
+ },
+ "lagen": {
+  "lage": {
+   "alle mit LS": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 63,
+     "lsZuerst": 42.9,
+     "baseline": 65.1,
+     "lsNaeher": 23.8,
+     "wennNaeher": 66.7,
+     "wennFerner": 35.4
+    }
+   },
+   "gemischt": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 5,
+     "lsZuerst": 60,
+     "baseline": 60,
+     "lsNaeher": 20,
+     "wennNaeher": 100,
+     "wennFerner": 50
+    }
+   },
+   "4H+1H gegen LS": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 55,
+     "lsZuerst": 25.5,
+     "baseline": 72.7,
+     "lsNaeher": 16.4,
+     "wennNaeher": 44.4,
+     "wennFerner": 21.7
+    }
+   },
+   "alle": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 123,
+     "lsZuerst": 35.8,
+     "baseline": 68.3,
+     "lsNaeher": 20.3,
+     "wennNaeher": 60,
+     "wennFerner": 29.6
+    }
+   }
+  },
+  "libEinstufung": {
+   "wahrscheinlich": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 122,
+     "lsZuerst": 36.1,
+     "baseline": 68.9,
+     "lsNaeher": 19.7,
+     "wennNaeher": 62.5,
+     "wennFerner": 29.6
+    }
+   },
+   "neutral": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 1,
+     "lsZuerst": 0,
+     "baseline": 0,
+     "lsNaeher": 100,
+     "wennNaeher": 0,
+     "wennFerner": null
+    }
+   },
+   "unwahrscheinlich": {
+    "H1": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    },
+    "H2": {
+     "n": 0,
+     "lsZuerst": null,
+     "baseline": null,
+     "lsNaeher": null,
+     "wennNaeher": null,
+     "wennFerner": null
+    }
+   }
+  }
+ },
+ "jeInstrument": {
+  "GBPUSD": {
+   "lage": {
+    "alle mit LS": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 63,
+      "lsZuerst": 42.9,
+      "baseline": 65.1,
+      "lsNaeher": 23.8,
+      "wennNaeher": 66.7,
+      "wennFerner": 35.4
+     }
+    },
+    "gemischt": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 5,
+      "lsZuerst": 60,
+      "baseline": 60,
+      "lsNaeher": 20,
+      "wennNaeher": 100,
+      "wennFerner": 50
+     }
+    },
+    "4H+1H gegen LS": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 55,
+      "lsZuerst": 25.5,
+      "baseline": 72.7,
+      "lsNaeher": 16.4,
+      "wennNaeher": 44.4,
+      "wennFerner": 21.7
+     }
+    },
+    "alle": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 123,
+      "lsZuerst": 35.8,
+      "baseline": 68.3,
+      "lsNaeher": 20.3,
+      "wennNaeher": 60,
+      "wennFerner": 29.6
+     }
+    }
+   },
+   "libEinstufung": {
+    "wahrscheinlich": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 122,
+      "lsZuerst": 36.1,
+      "baseline": 68.9,
+      "lsNaeher": 19.7,
+      "wennNaeher": 62.5,
+      "wennFerner": 29.6
+     }
+    },
+    "neutral": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 1,
+      "lsZuerst": 0,
+      "baseline": 0,
+      "lsNaeher": 100,
+      "wennNaeher": 0,
+      "wennFerner": null
+     }
+    },
+    "unwahrscheinlich": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     }
+    }
+   }
+  },
+  "EURUSD": {
+   "lage": {
+    "alle mit LS": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     }
+    },
+    "gemischt": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     }
+    },
+    "4H+1H gegen LS": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     }
+    },
+    "alle": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     }
+    }
+   },
+   "libEinstufung": {
+    "wahrscheinlich": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     }
+    },
+    "neutral": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     }
+    },
+    "unwahrscheinlich": {
+     "H1": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     },
+     "H2": {
+      "n": 0,
+      "lsZuerst": null,
+      "baseline": null,
+      "lsNaeher": null,
+      "wennNaeher": null,
+      "wennFerner": null
+     }
+    }
+   }
+  }
+ }
+}
