@@ -5,17 +5,18 @@ import {m1FvgEntryPrefill} from '../src/m1FvgEntrySelection.js';
 import {createM1FvgEntryProjection} from '../src/m1FvgEntryProjection.js';
 import {createM1FvgChartSelection} from '../src/m1FvgChartSelection.js';
 const at=clock=>Date.parse(`2026-10-27T${clock}:00+01:00`)/1000;
+// Replay zeigt nur geschlossene Kerzen (Philip: „ich will nur geschlossene kerzen sehen“): Replay-Zeit eine Kerze später, Werte gleich.
 it('shows all native b confirmations without selecting a FVG and keeps simultaneous impulses gold with a pink border',()=>{
- const input={candles:native,bar:'1m',replayUntil:at('08:34'),nowSec:at('09:00'),selection:{direction:'short',variant:'retestReaction'}};
+ const input={candles:native,bar:'1m',replayUntil:at('08:35'),nowSec:at('09:00'),selection:{direction:'short',variant:'retestReaction'}};
  const picker=createM1FvgChartSelection(()=>input),painted=picker.paint(native,'gold','pink');
  expect(painted.find(c=>c.time===at('08:34'))).toMatchObject({color:'pink',borderColor:'pink'});
  expect(painted.find(c=>c.time===at('08:25')).color).toBe('gold');
- input.replayUntil=at('08:33');
+ input.replayUntil=at('08:34');
  expect(picker.paint(native.filter(c=>c.time<=at('08:33')),'gold','pink').some(c=>c.time===at('08:34'))).toBe(false);
  input.selection=null;expect(picker.paint(native,'gold','pink')).toBe(native);
 });
 it('shows every a confirmation on its third closed candle without any selection click',()=>{
- const picker=createM1FvgChartSelection(()=>({candles:native,bar:'1m',replayUntil:at('08:26'),nowSec:at('09:00'),selection:{direction:'short',variant:'immediate'}}));
+ const picker=createM1FvgChartSelection(()=>({candles:native,bar:'1m',replayUntil:at('08:27'),nowSec:at('09:00'),selection:{direction:'short',variant:'immediate'}}));
  expect(picker.paint(native,'gold','pink').find(c=>c.time===at('08:26'))).toMatchObject({color:'pink',borderColor:'pink'});
 });
 it('is identical to the selected-FVG prefill for both variants/directions including gaps and ignored candles',()=>{

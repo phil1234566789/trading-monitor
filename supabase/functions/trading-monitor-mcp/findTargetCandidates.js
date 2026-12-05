@@ -11,10 +11,10 @@ import { fetchForexCandles } from "./forexCandles.ts";
 import { getLiquidityLevels, getObZones, getSessions } from "./db.ts";
 import { detectLiquidityLevels, filterRelevantLevels, LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT } from "../_shared/liquidityDetection.ts";
 import { markIgnored } from "../_shared/ignoredCandles.ts";
-import { detectOrderBlocks } from "../../../src/chartTechnik/index.ts";
+import { candlesKnownAt, detectOrderBlocks, liquidityTouch, orderBlockLifecycle } from "../../../src/chartTechnik/index.ts";
 import { obMinimum } from "../_shared/instrumentConfig.js";
+import { barSecondsFor } from "./timeframes.ts";
 import { PIP_SIZE } from "../_shared/pipConfig.js";
-import { verifyLevelTouched, verifyZoneTouched } from "./verifyTouched.js";
 import { M5_DETECTION_LOOKBACK_HOURS, M5_DETECTION_CANDLE_BUFFER, M5_BAR_SECONDS, attachSessionContext } from "./tools/dataExport.ts";
 
 export const DEFAULT_LIQUIDITY_TARGET_LIMIT = 5;
@@ -75,7 +75,8 @@ export async function buildCandidatePool(instrument, currentTimeSec) {
   // Zonen/Level aus der "Zukunft" relativ zum Replay-Punkt sehen, dieselbe Kappung wie dataExport.ts.
   // Spread-Hour-Kerzen markieren, damit die Ziel-Kandidaten dieselben Level sehen wie der Chart
   // (siehe markIgnoredCandles).
-  const m5Candles = markIgnored(m5DetectionRaw.filter((c) => c.time <= currentTimeSec), sessionConfigs);
+  const m5Candles = markIgnored(candlesKnownAt(m5DetectionRaw, currentTimeSec, M5_BAR_SECONDS, Math.floor(Date.now() / 1000)), sessionConfigs);
+  const coveredByM5 = (fromSec) => m5Candles.length > 0 && fromSec >= m5Candles[0].time;
 
   const { highs, lows } = detectLiquidityLevels(m5Candles, LIQUIDITY_FRACTAL_PERIOD);
   const m5LiquidityRaw = [
@@ -99,9 +100,8 @@ export async function buildCandidatePool(instrument, currentTimeSec) {
   const m5Liquidity = m5LiquidityRaw.filter(
     (l) => !liquidityLevels.some((h) => h.direction === l.direction && Math.abs(h.price - l.price) <= SAME_PRICE_EPSILON),
   );
-  // touched gegen die echten M5-Kerzen nachgerechnet statt roh aus der DB übernommen (siehe
-  // verifyTouched.js für den Grund) — sonst rutscht ein längst durchlaufenes Level als frischer
-  // Kandidat durch, während der Chart-Dialog es korrekt aussortiert.
+  // touched gegen die M5-Kerzen nachgerechnet: poi-watcher prüft ein HTF-Objekt erst ab seiner Erkennung,
+  // die Kerzen davor nie. Nur wenn das Objekt im Kerzenfenster entstand, sonst bleibt der DB-Wert.
   const htfLiquidityVerified = liquidityLevels
     .map((l) => ({
       id: l.id,
@@ -112,14 +112,20 @@ export async function buildCandidatePool(instrument, currentTimeSec) {
       touchedTime: l.touched && l.end_time != null ? Math.floor(new Date(l.end_time).getTime() / 1000) : null,
       timeframe: l.timeframe,
     }))
-    .map((l) => verifyLevelTouched(l, m5Candles));
+    .map((l) => {
+      if (!coveredByM5(l.pivotTime)) return l;
+      // Erst nach der Fraktal-Bestätigung (period Kerzen des Level-Timeframes) zählt ein Touch.
+      const from = l.pivotTime + LIQUIDITY_FRACTAL_PERIOD * barSecondsFor(l.timeframe);
+      const hit = m5Candles.find((c) => c.time > from && liquidityTouch(c, l.price, l.direction === "high" ? 1 : -1));
+      return { ...l, touched: hit != null, touchedTime: hit?.time ?? null };
+    });
   // context/kontext wie in get_data_export (dieselbe Funktion, keine zweite Definition): die
   // Kraftabwägung baut das Label in ihren Kraft-Satz ein (forceAssessment.assessLiquidityForce),
   // bekam es über diesen Pool aber nie geliefert — Schritt 3 meldete deshalb "Major Inducement
   // 1.35593 angelaufen" OHNE den Beleg, warum das Level Major ist ("Asia-High Major (5d 13h)"), und
   // Lana leitete Alter/Identität stattdessen aus rohen Zeitstempeln her. Schritt 5 hatte das Label
   // immer (beide Quellen dort liefern es), nur dieser Pool nicht.
-  // NACH verifyLevelTouched, weil formatKontext das Alter am nachgerechneten touchedTime festmacht.
+  // NACH der Nachrechnung, weil formatKontext das Alter am nachgerechneten touchedTime festmacht.
   const htfLiquidity = attachSessionContext(
     htfLiquidityVerified.map((l) => ({ ...l, pivotTimeSec: l.pivotTime, dirNum: l.direction === "high" ? 1 : -1, touchedTimeSec: l.touchedTime })),
     sessionConfigs,
@@ -165,7 +171,11 @@ export async function buildCandidatePool(instrument, currentTimeSec) {
       startTime: Math.floor(new Date(z.start_time).getTime() / 1000),
       timeframe: z.timeframe,
     }))
-    .map((z) => (z.timeframe === "5M" ? z : verifyZoneTouched(z, m5Candles)));
+    .map((z) => {
+      if (z.timeframe === "5M" || !coveredByM5(z.startTime)) return z;
+      const { touchedAt, brokenAt } = orderBlockLifecycle(z, m5Candles, { from: z.startTime + 1 });
+      return { ...z, touched: touchedAt != null, invalidated: brokenAt != null };
+    });
   // getObZones(instrument, undefined, ...) liefert ALLE Timeframes, auch bereits persistierte 5M-
   // Zonen (z.B. über einen Pin/eine Confirmation angelegt, siehe db.ts findOrCreateObZoneId) — ohne
   // Dedup taucht so eine Zone DOPPELT auf: einmal live neu erkannt (ohne id), einmal aus der DB (MIT

@@ -103,7 +103,9 @@ describe("applyAsOfZones", () => {
   const zone = (over) => ({
     id: 1,
     timeframe: "1H",
-    top: 1.3566,
+    direction: "short",
+    // Oberkante ueber dem 09:10-Hoch: die Kerze beruehrt den Short-OB, bricht ihn aber nicht (Lib-Regel).
+    top: 1.357,
     bottom: 1.3564,
     start_time: iso(1788184800),
     touched: false,

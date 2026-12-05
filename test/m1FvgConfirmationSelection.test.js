@@ -14,13 +14,14 @@ it('retains the native valid confirmation but rejects OB breaks before both late
   for(const impulse of ['08:39','08:40','09:33'])expect(p.results.get(at(impulse)).status).toBe('invalid');
  }
 });
+// Replay zeigt nur geschlossene Kerzen (Philip: „ich will nur geschlossene kerzen sehen“): Replay-Zeit eine Kerze später, Werte gleich.
 it('selects pink confirmations in both modes, gives them priority over overlapping gold, and hits only the candle wick',()=>{
- const input={candles:native,bar:'1m',replayUntil:at('08:34'),nowSec:at('11:00'),selection:{cardKey:'position:153',draftToken:1,direction:'short',variant:'retestReaction'}};
+ const input={candles:native,bar:'1m',replayUntil:at('08:35'),nowSec:at('11:00'),selection:{cardKey:'position:153',draftToken:1,direction:'short',variant:'retestReaction'}};
  const picker=createM1FvgChartSelection(()=>input);
  expect(picker.select(at('08:34'),4004.83)).toMatchObject({status:'ready',entryTime:at('08:35'),entryPrice:4004.83,target:input.selection});
  expect(picker.select(at('08:34'),5000)).toBe(null);expect(picker.select(at('08:35'),4004.83)).toBe(null);
- input.replayUntil=at('08:33');expect(picker.select(at('08:34'),4004.83)).toBe(null);
- input.selection.variant='immediate';input.replayUntil=at('08:26');
+ input.replayUntil=at('08:34');expect(picker.select(at('08:34'),4004.83)).toBe(null);
+ input.selection.variant='immediate';input.replayUntil=at('08:27');
  expect(picker.select(at('08:26'),native.find(c=>c.time===at('08:26')).close)).toMatchObject({entryTime:at('08:27'),entryPrice:4005.43});
 });
 it('allows an exact OB edge but rejects even a wick break on retest or confirming candle, mirrored for long',()=>{
