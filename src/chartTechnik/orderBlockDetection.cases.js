@@ -1,5 +1,5 @@
 // Fälle der OB-Erkennung. Format: test/chartTechnikCases.test.js.
-import { candleInvalidatesOrderBlock, candleTouchesOrderBlock, detectOrderBlocks } from './index.ts';
+import { candleInvalidatesOrderBlock, candleTouchesOrderBlock, detectOrderBlocks, orderBlockLifecycle } from './index.ts';
 import { GBPUSD_M5_2026_09_09 } from './caseCandles/gbpusdM5_2026_09_09.js';
 
 // Bullische FVG zwischen c1.high (1,30000) und cur.low, Größe in Pips (vorher nur test/m15OrderBlocks.test.js).
@@ -23,6 +23,10 @@ const REAL = GBPUSD_M5_2026_09_09.slice(36); // ab 08:00 Berlin
 const berlin = (hhmm) => Date.parse(`2026-09-09T${hhmm}:00+02:00`) / 1000;
 const ZONE = { dir: 1, bottom: 1.3, top: 1.301, startTime: T0 };
 const k = (i, open, high, low, close) => ({ time: T0 + i * 300, open, high, low, close });
+// Lebenslauf: frei über der Zone, Retest, Bruch, danach wieder in der Zone (zählt nicht mehr).
+const LIFE = [k(0, 1.3015, 1.302, 1.3012, 1.3018), k(1, 1.3018, 1.3019, 1.3008, 1.3015), k(2, 1.3015, 1.3016, 1.2995, 1.2998), k(3, 1.2998, 1.3005, 1.2996, 1.3003)];
+const lifeOverlay = (r) => { const l = r.at(-1); return { zones: [{ ...ZONE, endTime: l.brokenAt ?? l.touchedAt ?? T0 + 900 }],
+  markers: [l.touchedAt != null && { time: l.touchedAt, text: 'Retest' }, l.brokenAt != null && { time: l.brokenAt, text: 'gebrochen' }].filter(Boolean) }; };
 const TOUCH = [k(0, 1.3005, 1.3012, 1.2998, 1.3011), k(1, 1.3014, 1.3016, 1.3011, 1.3013), k(2, 1.3013, 1.3015, 1.3, 1.3004), k(3, 1.3004, 1.3006, 1.29995, 1.3001)];
 
 export default {
@@ -35,6 +39,11 @@ export default {
     },
     candleTouchesOrderBlock: { text: 'Kerze berührt die Zone, sobald sich ihre Spanne mit der Zone überschneidet (Kante zählt).' },
     candleInvalidatesOrderBlock: { text: 'Bullischer OB ist ungültig, sobald ein Tief unter die Unterkante fällt; bärisch gespiegelt. Die Kante selbst zählt nicht.' },
+    orderBlockLifecycle: {
+      text: 'Zustand eines OB bis asOf: unberührt, berührt (erste Berührung = Retest) oder invalidiert (erste Kerze jenseits der Gegenkante). '
+        + 'Invalidiert gewinnt: die brechende Kerze ist kein Retest, danach zählt keine Kerze mehr. Nur geschlossene Kerzen bis asOf.',
+      link: 'orderblöcke.md#allgemeines-zu-orderblöcken',
+    },
   },
   cases: [
     {
@@ -70,6 +79,25 @@ export default {
       description: 'Synthetisch, Long-Zone 1,30000–1,30100: Kerze 3 berührt die Unterkante exakt (gültig), Kerze 4 und Kerze 1 fallen darunter.',
       run: (c) => c.map((x) => candleInvalidatesOrderBlock(x, ZONE)), expected: [true, false, false, true],
       overlay: (r, c) => ({ zones: [{ ...ZONE, endTime: T0 + 900 }], ...candleMarks('ungültig', 'gültig')(r, c) }),
+    },
+    {
+      fn: 'orderBlockLifecycle', name: 'Unberührt, berührt, gebrochen je asOf', candles: LIFE,
+      description: 'Synthetisch, Long-Zone 1,30000–1,30100: Kerze 2 läuft in die Zone (Retest), Kerze 3 sticht unter die Unterkante. '
+        + 'asOf vor Kerze 2 = unberührt; asOf mitten in Kerze 3 (noch offen) = berührt; Volllauf = invalidiert.',
+      run: (c) => [T0 + 300, T0 + 900 - 1, Infinity].map((asOf) => orderBlockLifecycle(ZONE, c, { from: T0, asOf, sec: 300 })),
+      expected: [
+        { state: 'untouched', touchedAt: null, brokenAt: null },
+        { state: 'touched', touchedAt: T0 + 300, brokenAt: null },
+        { state: 'invalidated', touchedAt: T0 + 300, brokenAt: T0 + 600 },
+      ],
+      overlay: lifeOverlay,
+    },
+    {
+      fn: 'orderBlockLifecycle', name: 'Brechende Kerze ist kein Retest', candles: LIFE.slice(2),
+      description: 'Synthetisch: die erste Kerze, die die Zone erreicht, sticht gleich durch die Unterkante. Invalidiert gewinnt, touchedAt bleibt leer.',
+      run: (c) => orderBlockLifecycle(ZONE, c, { from: T0 }),
+      expected: { state: 'invalidated', touchedAt: null, brokenAt: T0 + 600 },
+      overlay: (r) => lifeOverlay([r]),
     },
   ],
 };

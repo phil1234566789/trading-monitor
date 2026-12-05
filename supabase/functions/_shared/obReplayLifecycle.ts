@@ -1,5 +1,6 @@
 import { barSecondsFor } from "../trading-monitor-mcp/timeframes.ts";
 import { WATCHED_OB_TIMEFRAMES } from "./obTimeframes.js";
+import { orderBlockLifecycle } from "../../../src/chartTechnik/index.ts";
 
 // end_time enthält bei Altzeilen nur das letzte Ereignis. Touch und Invalidierung
 // deshalb aus dem gemeinsamen FXCM-Archiv getrennt rekonstruieren, nie auseinander erraten.
@@ -24,17 +25,11 @@ export async function reconstructObLifecycle<T extends Row>(rows: T[], asOf: num
     for (const row of group) {
       const knownAt = Date.parse(row.start_time) / 1000 + 2 * duration;
       if (native[0].time > knownAt) throw new Error(`Unvollständige ${tf}-Archivabdeckung für OB-Replay`);
-      let touch: number | null = null, invalidation: number | null = null;
-      for (const c of candles) {
-        if (c.time < knownAt) continue;
-        if (touch == null && c.low <= row.top && c.high >= row.bottom) touch = c.time;
-        if (row.direction === "long" ? c.low < row.bottom : c.high > row.top) {
-          invalidation = c.time;
-          break;
-        }
-      }
-      const end = touch ?? invalidation;
-      states.set(row, { ...row, touched: touch != null, invalidated: invalidation != null,
+      // Zustand aus der Lib: die brechende Kerze ist kein Touch, die Zeichnung endet trotzdem an ihr.
+      const { touchedAt, brokenAt } = orderBlockLifecycle({ dir: row.direction === "long" ? 1 : -1, top: row.top, bottom: row.bottom },
+        candles, { from: knownAt });
+      const end = touchedAt ?? brokenAt;
+      states.set(row, { ...row, touched: touchedAt != null, invalidated: brokenAt != null,
         end_time: end == null ? null : new Date(end * 1000).toISOString() });
     }
   }));

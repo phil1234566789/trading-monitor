@@ -5,6 +5,7 @@
 import { phaseAt } from './chain.js';
 import { firstAfter } from './pivots.js';
 import { zoneZu } from './zoneEdge.js';
+import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
 
 const ZIEL_ZONE_TFS = new Set(['1H', 'M15']);
 // ponytail: Cluster-Abstand 0,5 × ATR der Ebene darüber ist ein Regler, im Handbuch nicht beziffert.
@@ -41,7 +42,7 @@ function erreicht(fine, ziel, d, ref, asOf) {
 function zoneZiel(ch, levels, d, ref, price) {
   const zs = ch.zones.filter(z => ZIEL_ZONE_TFS.has(z.tf) && z.dir === -d && z.knownAt <= ref
     && (d < 0 ? z.top < price : z.bottom > price)
-    && !touched(levels, z.knownAt, ref, c => (d < 0 ? c.low <= z.top : c.high >= z.bottom)));
+    && !touched(levels, z.knownAt, ref, c => { const k = zoneZu(z, c.time); return candleTouchesOrderBlock(c, k) || candleInvalidatesOrderBlock(c, k); }));
   if (!zs.length) return null;
   const z = zoneZu(zs.reduce((a, b) => (d < 0 ? (b.top > a.top ? b : a) : (b.bottom < a.bottom ? b : a))), ref);
   return { preis: d < 0 ? z.top : z.bottom, tf: z.tf, zeit: z.startTime, zone: { tf: z.tf, startTime: z.startTime, bottom: z.bottom, top: z.top } };

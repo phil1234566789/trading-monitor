@@ -90,6 +90,26 @@ it('keine Lib-Funktion wird außerhalb der Lib unter demselben Namen neu definie
   expect(found).toEqual(NAME_DUPLICATES);
 });
 
+// OB-Zustand (berührt/gebrochen) nur über die Lib (candleTouchesOrderBlock, candleInvalidatesOrderBlock, orderBlockLifecycle):
+// eine selbst gebaute Kantenprüfung Kerze gegen top/bottom ließ einen gebrochenen OB wie einen Retest aussehen.
+// Verbleibende Stellen mit Grund; ein neuer roher Kantenvergleich macht den Test rot.
+const OB_EDGE = /\.(?:low|high)\s*[<>]=?\s*[\w.]*\b(?:top|bottom|rangeHigh|rangeLow|ob_top|ob_bottom)\b|\b(?:top|bottom|rangeHigh|rangeLow|ob_top|ob_bottom)\s*[<>]=?\s*[\w.]*\.(?:low|high)\b/g;
+const OB_EDGE_ALLOWED = {
+  'supabase/functions/poi-watcher/liveTouch.ts': [2, 'zoneTouchPrice wählt nur den Alarmpreis, kein Zustand'],
+  'supabase/functions/trading-monitor-mcp/replayAsOf.ts': [2, 'Rückrechnung touched+invalidated mit einem Prädikat; offen bis Fachentscheid (ob-zustand-lib)'],
+  'supabase/functions/trading-monitor-mcp/verifyTouched.js': [2, 'Touch ohne Bruch-Check, laut Kommentar bewusst; offen bis Fachentscheid (ob-zustand-lib)'],
+};
+
+it('kein roher OB-Kantenvergleich außerhalb der Lib', () => {
+  const found = {};
+  for (const [rel, src] of sources()) {
+    if (rel.startsWith(`${LIB}/`) || rel.startsWith('test/')) continue;
+    const hits = src.replace(/\/\/[^\n]*/g, '').match(OB_EDGE);
+    if (hits) found[rel] = hits.length;
+  }
+  expect(found).toEqual(Object.fromEntries(Object.entries(OB_EDGE_ALLOWED).map(([rel, [n]]) => [rel, n])));
+});
+
 it('bekannte Doppel-Fachlogik existiert noch (sonst Eintrag streichen)', () => {
   expect(Object.keys(KNOWN_DUPLICATES).filter((p) => !existsSync(join(ROOT, p)))).toEqual([]);
 });

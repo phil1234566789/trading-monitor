@@ -1,4 +1,4 @@
-import {detectOrderBlocks} from './chartTechnik/index.ts';
+import {detectOrderBlocks,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
 import {aggregateCandles,candlesInWindow} from './chartTechnik/index.ts';
 import {instrumentConfig,obMinimum,FOREX_MIN_FVG_PIPS} from './instrumentConfig.js';
 
@@ -23,7 +23,7 @@ function counterZones(m5,instrument,t){
    const bottom=dir===1?clean[i-2].high:clean[i].high,top=dir===1?clean[i].low:clean[i-2].low;
    if(top-bottom<=Math.max(min,1e-9))continue;
    let dead=Infinity;
-   for(let j=i+1;j<clean.length&&clean[j].time+dur<=t;j++)if(dir===1?clean[j].low<bottom:clean[j].high>top){dead=clean[j].time+dur;break;}
+   for(let j=i+1;j<clean.length&&clean[j].time+dur<=t;j++)if(candleInvalidatesOrderBlock(clean[j],{dir,top,bottom})){dead=clean[j].time+dur;break;}
    zones.push({kind:'FVG',tf,dir,top,bottom,start:clean[i-1].time,known:clean[i].time+dur,dead});
   }
  }

@@ -955,9 +955,9 @@ function refreshTradeTargetLinksInternal() {
       // Box-Ende: siehe obBoxTouchState (priceChartObZones.js) für die Priorität touchedTime ->
       // liveObZoneState -> Selbstheilung -> "letzte geladene Kerze" (Bug-Report 2026-07-31/08-07).
       if (target.kind === "ob" && target.rangeLow != null && target.rangeHigh != null) {
-        const { touched, endTime } = obBoxTouchState(target, candles, obZoneCtx());
+        const { touched, invalidated, endTime } = obBoxTouchState(target, candles, obZoneCtx());
         const primitive = new OrderBlockPrimitive(
-          { top: target.rangeHigh, bottom: target.rangeLow, startTime: target.sourceTime, endTime, touched },
+          { top: target.rangeHigh, bottom: target.rangeLow, startTime: target.sourceTime, endTime, touched, invalidated },
           {
             fillColor: cssColorScaled("tradeTarget", TRADE_SETUP_OB_FILL_RATIO),
             borderColor: cssColorScaled("tradeTarget", TRADE_SETUP_OB_BORDER_RATIO),
@@ -1085,13 +1085,13 @@ function refreshTradeConfirmationLinksInternal() {
       // OB-Bestätigungen als echte Box statt nur einer Linie (siehe refreshTradeTargetLinksInternal
       // — dieselbe Begründung, dieselbe touchedTime-vor-liveObZoneState-Priorität).
       if (confirmation.kind === "ob" && !isOrderBlockEdgeSweep(confirmation) && confirmation.rangeLow != null && confirmation.rangeHigh != null) {
-        const { touched, endTime } = obBoxTouchState(confirmation, candles, obZoneCtx());
+        const { touched, invalidated, endTime } = obBoxTouchState(confirmation, candles, obZoneCtx());
         // Pin-Kontext, vierte Art (Chat 2026-08-01, vierte Runde — Bug-Report Philip: DIESE
         // Box, "✔ OB 1,15229 #22", wurde mit der Trade-Setup-Link-Box verwechselt, war bisher
         // komplett unverdrahtet). confirmationId ist bereits die echte trade_evidence.id.
         const inPinContext = props.pinTradeConfirmationIds?.has(confirmation.id) ?? false;
         const primitive = new OrderBlockPrimitive(
-          { top: confirmation.rangeHigh, bottom: confirmation.rangeLow, startTime: confirmation.sourceTime, endTime, touched, confirmationId: confirmation.id, instrument: t.instrument },
+          { top: confirmation.rangeHigh, bottom: confirmation.rangeLow, startTime: confirmation.sourceTime, endTime, touched, invalidated, confirmationId: confirmation.id, instrument: t.instrument },
           {
             fillColor: cssColorScaled(colorKey, TRADE_SETUP_OB_FILL_RATIO),
             borderColor: cssColorScaled(colorKey, TRADE_SETUP_OB_BORDER_RATIO),
