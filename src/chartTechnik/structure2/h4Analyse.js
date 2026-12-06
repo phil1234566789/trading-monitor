@@ -176,14 +176,19 @@ const wahrscheinlichkeit = (t, kraft) => (t.ersatz ? 'unwahrscheinlich' : kraft 
 // keine Kraft (XAU 17.11. 13:10, test/m5GegenKraftBeiLs.test.js). 4H und 1H bleiben ohne Sperre, ihr Gegen-Target ist die Info nach unten.
 const hoehereTfMit = (chain, t, d) => ['4H', '1H'].every(tf => phaseAt(chain.levels[tf], t, { asOf: t }).richtung === (d > 0 ? 'up' : 'down'));
 
-// Wie strukturAnalyse auf 4H, mit den Feldnamen der Abnahme (ob4H = obRetest, ob1H = obKind).
-// BOS der Ebene as-of im Fenster der Analyse, auch die bestätigenden nach einem CHoCH: gebrochenes Pivot bis zur Bruchkerze (nur Anzeige).
+// BOS der Ebene as-of im Fenster der Analyse: Trend-BOS samt den bestätigenden nach einem CHoCH und die BOS des laufenden
+// Gegenschenkels (level.js, schenkelBos). nr zählt je Schenkel ab 1, auch über den Fensteranfang hinweg (nur Anzeige).
 // Eigene Funktion statt Feld der Analyse: deren Ergebnis ist Philips abgenommener Stand (structure2H4Abnahme), jedes neue Feld kippte ihn.
 export function strukturBos(chain, { tf = '4H', asOf }) {
-  return imFenster(chain.levels[tf], tf, asOf).events.filter(e => e.typ === 'bos' && e.level && e.knownAt <= asOf)
-    .map(e => ({ typ: e.richtung === 'up' ? 'high' : 'low', zeit: e.level.zeit, preis: e.level.preis, bis: e.zeit }));
+  const L = chain.levels[tf], ab = imFenster(L, tf, asOf).candles[0]?.time ?? Infinity, nr = new Map();
+  return [...L.events.filter(e => e.typ === 'bos' && e.level), ...(L.schenkelBos ?? [])].filter(e => e.knownAt <= asOf)
+    .sort((a, b) => a.zeit - b.zeit)
+    .map(e => { const k = `${e.richtung}|${e.von}`; nr.set(k, (nr.get(k) ?? 0) + 1); return { e, nr: nr.get(k) }; })
+    .filter(({ e }) => e.zeit >= ab)
+    .map(({ e, nr }) => ({ typ: e.richtung === 'up' ? 'high' : 'low', zeit: e.level.zeit, preis: e.level.preis, bis: e.zeit, nr }));
 }
 
+// Wie strukturAnalyse auf 4H, mit den Feldnamen der Abnahme (ob4H = obRetest, ob1H = obKind).
 export function h4Analyse(chain, opts) {
   const { obRetest, obKind, ...a } = strukturAnalyse(chain, { ...opts, tf: '4H' });
   return { ...a, ob4H: obRetest, ob1H: obKind };

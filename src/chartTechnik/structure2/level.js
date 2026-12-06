@@ -43,7 +43,25 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     for (const [von, phase] of out) rec(von, phase, richtung, 'rueckwirkend');
   };
   // level (nur BOS): das gebrochene Pivot, für die Zeichnung. Fehlt es, war es kein Pivot-Bruch (4H-CHoCH, Konsolidierungs-Ausbruch).
+  // von (nur BOS): Beginn des Schenkels, in dem der BOS liegt; danach werden sie nummeriert (h4Analyse.js, strukturBos).
   const event = (typ, zeit, preis, richtung, extra = {}) => events.push({ typ, zeit, preis, richtung, knownAt: T, ...extra });
+  // BOS im laufenden Gegenschenkel (Korrektur, unbestätigt): Schluss hinter sein letztes ungebrochenes Extrem-Pivot, dieselbe Regel
+  // wie im Trend. Nur Anzeige, deshalb nicht in events: chain.js und context.js lesen 'bos' als Trend-BOS.
+  const schenkelBos = [];
+  let leg = null;
+  const legPivot = p => {
+    if (!leg || p.typ !== typOf(leg.d) || p.zeit <= leg.von) return;
+    if (!leg.ext || leg.ext.broken || beyond(p.preis, leg.ext.preis, leg.d)) leg.ext = { ...p, broken: false };
+  };
+  function legClose(c) {
+    const von = !s.trend ? null : s.phase === 'unbestaetigt' ? s.choch.ext.zeit : s.phase === 'korrektur' ? s.korrs.at(-1)?.ext.zeit : null;
+    if (von == null) return;
+    if (leg?.von !== von || leg.d !== -s.trend) { leg = { von, d: -s.trend, ext: null }; seq.forEach(legPivot); }
+    if (leg.ext && !leg.ext.broken && beyond(c.close, leg.ext.preis, leg.d)) {
+      leg.ext.broken = true;
+      schenkelBos.push({ typ: 'bos', zeit: c.time, preis: c.close, richtung: NAME[leg.d], knownAt: T, level: pv(leg.ext), von });
+    }
+  }
 
   function setExt(p) {
     if (!s.trend || p.typ !== typOf(s.trend)) return;
@@ -58,6 +76,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       seq[seq.length - 1] = p;
     } else seq.push(p);
     setExt(p);
+    legPivot(p);
 
     if (s.konsol) {
       s.konsol.hi = Math.max(s.konsol.hi, p.typ === 'high' ? p.preis : -Infinity);
@@ -187,7 +206,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     } else s.prot = lastOf(typOf(-d));
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.phase = NAME[d];
-    event('bos', c.time, c.close, NAME[d], { level: pv(s.ext) });
+    event('bos', c.time, c.close, NAME[d], { level: pv(s.ext), von: s.trendVon });
     const ende = offen?.gegen ?? offen?.max;
     if (ende) retro([[offen.ext.zeit, 'korrektur'], [ende.zeit, NAME[d]]], NAME[d]); else emit(c.time, NAME[d]);
   }
@@ -277,7 +296,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const origin = seq.filter(p => p.typ === typOf(-b)).reduce((a, p) => (beyond(a.preis, p.preis, b) ? p : a));
       s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
       s.trendVon = origin.zeit;
-      event('bos', c.time, x, NAME[b], { level: pv(b > 0 ? h : l) });
+      event('bos', c.time, x, NAME[b], { level: pv(b > 0 ? h : l), von: s.trendVon });
       retro([[origin.zeit, NAME[b]]], NAME[b]);
       return;
     }
@@ -292,7 +311,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
         s.trend = -d; s.prot = protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
         s.trendVon = ch.ext.zeit;
         s.phase = NAME[-d]; s.choch = null; s.korrs = [];
-        event('bos', c.time, x, NAME[-d], { level: pv(ch.leg) });
+        event('bos', c.time, x, NAME[-d], { level: pv(ch.leg), von: s.trendVon });
         retro([[ch.ext.zeit, NAME[-d]]], NAME[-d]);
       // HTF: Das Protected ist der Ursprung des Trends; liegt der Kurs darunter, ist der Trend ganz zurückgelaufen.
       // Ein Bruch des Rücklauf-Pivots macht daraus keine Korrektur mehr, nur ein Schluss hinter dem alten Extrem
@@ -325,8 +344,9 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     T = c.time + sec;
     while (qi < queue.length && queue[qi].knownAt <= T) addPivot(queue[qi++]);
     onClose(c);
+    legClose(c);
   }
-  return { tf, sec, candles, atr, pivots, segments: records, events };
+  return { tf, sec, candles, atr, pivots, segments: records, events, schenkelBos };
 }
 
 // Phase einer Ebene allein (ohne Kind-Ebene): der zuletzt geschriebene bekannte Eintrag, der t abdeckt.

@@ -89,7 +89,7 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds, sic
       (p.choch ? zeig.choch : zeig.protected) ? {} : { label: "" });
   }
   // BOS kommt neu dazu und blendet deshalb ganz aus (die anderen Toggles nur ihr Label, ihre Linien gab es schon vorher).
-  if (zeig.bos) for (const b of analyse.bos ?? []) strecke(b, b.bis, "h4AnalyseBos", "BOS", { type: "bos", key: `${b.typ}|${b.zeit}|${b.bis}`, to: b.bis });
+  if (zeig.bos) for (const b of analyse.bos ?? []) strecke(b, b.bis, "h4AnalyseBos", `BOS-${b.nr}`, { type: "bos", key: `${b.typ}|${b.zeit}|${b.bis}`, to: b.bis });
   if (!barSeconds) return;
   // Long oben, Short unten beschriftet: ein Target liegt auf einer Kante der POI-Box, deren Label liegt auf der anderen Seite (labelEdge).
   const letzte = candles.at(-1).time, ende = letzte + (1 + TARGET_BARS) * barSeconds;
