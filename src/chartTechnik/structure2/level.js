@@ -42,6 +42,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     out.sort((a, b) => a[0] - b[0]);
     for (const [von, phase] of out) rec(von, phase, richtung, 'rueckwirkend');
   };
+  // level (nur BOS): das gebrochene Pivot, für die Zeichnung. Fehlt es, war es kein Pivot-Bruch (4H-CHoCH, Konsolidierungs-Ausbruch).
   const event = (typ, zeit, preis, richtung, extra = {}) => events.push({ typ, zeit, preis, richtung, knownAt: T, ...extra });
 
   function setExt(p) {
@@ -186,7 +187,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     } else s.prot = lastOf(typOf(-d));
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.phase = NAME[d];
-    event('bos', c.time, c.close, NAME[d]);
+    event('bos', c.time, c.close, NAME[d], { level: pv(s.ext) });
     const ende = offen?.gegen ?? offen?.max;
     if (ende) retro([[offen.ext.zeit, 'korrektur'], [ende.zeit, NAME[d]]], NAME[d]); else emit(c.time, NAME[d]);
   }
@@ -276,7 +277,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const origin = seq.filter(p => p.typ === typOf(-b)).reduce((a, p) => (beyond(a.preis, p.preis, b) ? p : a));
       s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
       s.trendVon = origin.zeit;
-      event('bos', c.time, x, NAME[b]);
+      event('bos', c.time, x, NAME[b], { level: pv(b > 0 ? h : l) });
       retro([[origin.zeit, NAME[b]]], NAME[b]);
       return;
     }
@@ -291,7 +292,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
         s.trend = -d; s.prot = protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
         s.trendVon = ch.ext.zeit;
         s.phase = NAME[-d]; s.choch = null; s.korrs = [];
-        event('bos', c.time, x, NAME[-d]);
+        event('bos', c.time, x, NAME[-d], { level: pv(ch.leg) });
         retro([[ch.ext.zeit, NAME[-d]]], NAME[-d]);
       // HTF: Das Protected ist der Ursprung des Trends; liegt der Kurs darunter, ist der Trend ganz zurückgelaufen.
       // Ein Bruch des Rücklauf-Pivots macht daraus keine Korrektur mehr, nur ein Schluss hinter dem alten Extrem

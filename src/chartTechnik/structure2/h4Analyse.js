@@ -177,6 +177,13 @@ const wahrscheinlichkeit = (t, kraft) => (t.ersatz ? 'unwahrscheinlich' : kraft 
 const hoehereTfMit = (chain, t, d) => ['4H', '1H'].every(tf => phaseAt(chain.levels[tf], t, { asOf: t }).richtung === (d > 0 ? 'up' : 'down'));
 
 // Wie strukturAnalyse auf 4H, mit den Feldnamen der Abnahme (ob4H = obRetest, ob1H = obKind).
+// BOS der Ebene as-of im Fenster der Analyse, auch die bestätigenden nach einem CHoCH: gebrochenes Pivot bis zur Bruchkerze (nur Anzeige).
+// Eigene Funktion statt Feld der Analyse: deren Ergebnis ist Philips abgenommener Stand (structure2H4Abnahme), jedes neue Feld kippte ihn.
+export function strukturBos(chain, { tf = '4H', asOf }) {
+  return imFenster(chain.levels[tf], tf, asOf).events.filter(e => e.typ === 'bos' && e.level && e.knownAt <= asOf)
+    .map(e => ({ typ: e.richtung === 'up' ? 'high' : 'low', zeit: e.level.zeit, preis: e.level.preis, bis: e.zeit }));
+}
+
 export function h4Analyse(chain, opts) {
   const { obRetest, obKind, ...a } = strukturAnalyse(chain, { ...opts, tf: '4H' });
   return { ...a, ob4H: obRetest, ob1H: obKind };
