@@ -84,15 +84,16 @@ function trendRanges(L, asOf, vor = Infinity) {
   const out = [];
   for (const r of L.segments) {
     if (r.knownAt > asOf || r.trendVon == null || (r.richtung !== 'up' && r.richtung !== 'down')) continue;
-    if (out.at(-1)?.von === r.trendVon && out.at(-1).richtung === r.richtung) continue;
+    // Trendstart aus level.js (LTF, per Docht mitgezogen), der jüngste bekannte gilt; ohne ihn (4H) die Kerze am Trendbeginn.
+    if (out.at(-1)?.von === r.trendVon && out.at(-1).richtung === r.richtung) { if (r.start) out.at(-1).st = r.start; continue; }
     if (out.length) out.at(-1).bis = r.knownAt;
-    out.push({ richtung: r.richtung, von: r.trendVon, bis: asOf });
+    out.push({ richtung: r.richtung, von: r.trendVon, bis: asOf, st: r.start });
   }
   const kerze = t => L.candles.find(c => c.time === t);
-  return out.map(({ richtung, von, bis }) => {
+  return out.map(({ richtung, von, bis, st }) => {
     const d = richtung === 'up' ? 1 : -1, typS = d > 0 ? 'low' : 'high', typE = d > 0 ? 'high' : 'low';
     const k = kerze(von);
-    const start = { typ: typS, zeit: von, preis: k ? (d > 0 ? k.low : k.high) : null, bis };
+    const start = st ? { typ: typS, zeit: st.zeit, preis: st.preis, bis } : { typ: typS, zeit: von, preis: k ? (d > 0 ? k.low : k.high) : null, bis };
     const ende = L.pivots.filter(p => p.typ === typE && p.zeit >= von && p.zeit < Math.min(bis, vor) && p.knownAt <= asOf)
       .reduce((a, p) => (!a || (d > 0 ? p.preis > a.preis : p.preis < a.preis) ? p : a), null);
     return { richtung, start, ende: ende && { typ: typE, zeit: ende.zeit, preis: ende.preis, bis } };
