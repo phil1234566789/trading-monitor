@@ -28,8 +28,6 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     choch: phase === 'unbestaetigt' && s.choch ? { zeit: s.choch.zeit, extZeit: s.choch.ext.zeit } : null,
     // Beginn des laufenden Trends: Kind-Signale davor gehören zur vorigen Eltern-Phase (Hysterese, chain.js).
     trendVon: s.trendVon ?? null,
-    // Trendstart (Uptrend.low/Downtrend.high) auf LTF, der einzige Wert dafür: Range-Zeichnung und LS-Gültigkeit lesen ihn hier.
-    start: s.start ? { ...s.start } : null,
   });
   const emit = (von, phase, status = 'bestaetigt') => rec(von, phase, s.trend ? NAME[s.trend] : null, status);
   // Rückwirkend umfärben; Konsolidierungen ab dem Ursprung bleiben stehen (Korrektur erst ab ihrem Ende).
@@ -58,9 +56,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   }
   function startDocht(c) {
     const v = s.trend > 0 ? c.low : c.high;
-    if (!beyond(v, s.start.preis, -s.trend) || beyond(c.close, s.start.preis, -s.trend)) return false;
-    s.start = { zeit: c.time, preis: v };
-    return true;
+    if (beyond(v, s.start.preis, -s.trend) && !beyond(c.close, s.start.preis, -s.trend)) s.start = { zeit: c.time, preis: v };
   }
   // Schluss hinter dem Trendstart: Der Trend ist ganz zurückgelaufen, Gegentrend sofort, rückwirkend ab dem Trend-Extrem,
   // ohne BOS abzuwarten (EUR M5 03.12.: 15:40 schließt unter dem Uptrend.low 15:05 → Abwärts ab dem Hoch 11:00).
@@ -270,8 +266,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     track(c);
     if (s.start && s.trend && !s.konsol) {
       if (beyond(x, s.start.preis, -s.trend)) return trendende(c);
-      // Ab Schluss der Docht-Kerze bekannt: ein Eintrag mit der laufenden Phase trägt den neuen Start (wie ein Protected-Update).
-      if (c.time > s.start.zeit && startDocht(c)) emit(c.time, s.phase);
+      if (c.time > s.start.zeit) startDocht(c);
     }
     if (s.bruch && s.trend && s.phase !== 'unbestaetigt' && chochLevel(c)) emit(c.time, s.phase);
     // Schluss hinter dem Gegen-Pivot einer Korrektur: sie war nicht zu Ende und läuft rückwirkend ab ihrem
