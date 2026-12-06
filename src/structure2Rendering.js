@@ -41,7 +41,6 @@ class Structure2Renderer {
       const x = t => xOf(ts, data.candles, data.barSeconds, t);
       data.rows.forEach((row, i) => {
         const top = i * rowH;
-        const labels = [];
         for (const iv of row.intervals) {
           const x0 = x(iv.von), x1 = x(iv.bis);
           if (x0 == null || x1 == null || x1 < 0 || x0 > W) continue;
@@ -58,21 +57,12 @@ class Structure2Renderer {
             ctx.strokeRect(xa * hr, (top + 1) * vr, (xb - xa) * hr, (rowH - 2) * vr);
             ctx.setLineDash([]);
           }
-          labels.push({ xa, xb, color, text: PHASE_LABEL[iv.phase] });
-        }
-        // Schmale Stücke auch beschriften, sonst las man an der Live-Kante das Label der Phase davor (EUR M5 03.12. 16:05).
-        // Abstand 34 px nur für breite Stücke: er hält das Zeilen-Label links frei. Von rechts gezeichnet: Überlappen
-        // sich zwei, fällt das ältere weg, das jüngste (Live-Kante) bleibt.
-        ctx.font = `${10 * vr}px ${FONT}`;
-        ctx.textBaseline = 'top';
-        let frei = Infinity;
-        for (const l of labels.reverse()) {
-          const w = ctx.measureText(l.text).width / hr;
-          const lx = Math.min(l.xb - l.xa > 70 ? l.xa + 34 : Math.max(l.xa + 2, 30), W - w - 2);
-          if (lx + w + 4 > frei) continue;
-          ctx.fillStyle = l.color;
-          ctx.fillText(l.text, lx * hr, (top + 2) * vr);
-          frei = lx;
+          if (xb - xa > 70) {
+            ctx.fillStyle = color;
+            ctx.font = `${10 * vr}px ${FONT}`;
+            ctx.textBaseline = 'top';
+            ctx.fillText(PHASE_LABEL[iv.phase], (xa + 34) * hr, (top + 2) * vr);
+          }
         }
         this._ohneKind(ctx, row, top, rowH, x, W, hr, vr);
         this._zigzag(ctx, row, top, rowH, x, W, hr, vr);

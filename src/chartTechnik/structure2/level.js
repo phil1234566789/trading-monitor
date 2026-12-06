@@ -1,7 +1,7 @@
 // Struktur 2.0: eine Ebene (4H, 1H, M15 oder M5) nach marktstruktur.md, CHoCH-Abschnitt.
 // Ergebnis ist eine Liste von Phasen-Einträgen mit knownAt: Ein rückwirkender Eintrag färbt ältere
 // Zeit um, ohne den früheren Stand zu löschen. So bleibt jede Abfrage as-of (Replay, DOB).
-import { BAR_SEC, findFractals, firstAfter } from './pivots.js';
+import { BAR_SEC, findFractals } from './pivots.js';
 import { wilderAtrValues } from '../atr.js';
 
 export const NAME = { 1: 'up', [-1]: 'down' };
@@ -17,7 +17,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   const pivots = findFractals(candles, sec, periode);
   const queue = [...pivots].filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit);
   const records = [], events = [], seq = [], konsolIntervals = [];
-  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null, korrs: [], start: null };
+  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null, korrs: [] };
   const swept = new Set();
   let T = 0;
 
@@ -43,42 +43,6 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     for (const [von, phase] of out) rec(von, phase, richtung, 'rueckwirkend');
   };
   const event = (typ, zeit, preis, richtung, extra = {}) => events.push({ typ, zeit, preis, richtung, knownAt: T, ...extra });
-
-  // Trendstart (Uptrend.low/Downtrend.high) nur auf LTF (marktstruktur.md › CHoCH, Schritt 5): Ein Docht dahinter mit
-  // Schluss davor schiebt ihn auf den Docht, schon geschlossene Kerzen seit z zählen mit. 4H hat dafür sein Protected (chochLevel).
-  function setTrendVon(z) {
-    s.trendVon = z;
-    if (protectedSchenkel) return;
-    const d = s.trend, w = k => (d > 0 ? k.low : k.high);
-    const i = firstAfter(candles, z - 1), k0 = candles[i];
-    s.start = k0 ? { zeit: k0.time, preis: w(k0) } : null;
-    for (let j = i + 1; s.start && j < candles.length && candles[j].time + sec <= T; j++) startDocht(candles[j]);
-  }
-  function startDocht(c) {
-    const v = s.trend > 0 ? c.low : c.high;
-    if (beyond(v, s.start.preis, -s.trend) && !beyond(c.close, s.start.preis, -s.trend)) s.start = { zeit: c.time, preis: v };
-  }
-  // Schluss hinter dem Trendstart: Der Trend ist ganz zurückgelaufen, Gegentrend sofort, rückwirkend ab dem Trend-Extrem,
-  // ohne BOS abzuwarten (EUR M5 03.12.: 15:40 schließt unter dem Uptrend.low 15:05 → Abwärts ab dem Hoch 11:00).
-  function trendende(c) {
-    const d = s.trend, x = c.close;
-    let ext = null;
-    for (let j = firstAfter(candles, s.trendVon - 1); j < candles.length && candles[j].time <= c.time; j++) {
-      const v = d > 0 ? candles[j].high : candles[j].low;
-      if (!ext || beyond(v, ext.preis, d)) ext = { zeit: candles[j].time, preis: v };
-    }
-    event('choch', c.time, s.start.preis, NAME[-d], { ext, trendende: true, start: { ...s.start } });
-    // Protected = letztes beim Bruch bekanntes Gegen-Pivot nach dem Extrem, sonst das Extrem. bosZeit = ext.zeit: Ein erst danach bestätigtes
-    // kleines Hoch (EUR 15:35, 1,08152) rückt nicht nach, sonst wäre 16:00 schon wieder ein CHoCH. Nur das Extrem (bis zum
-    // ersten BOS) ließ XAU M5 22.10. ab 20.10. abwärts hängen, der CHoCH 21.10. 12:40 fehlte.
-    const lp = lastOf(typOf(d));
-    s.trend = -d; s.prot = lp && lp.zeit > ext.zeit ? lp : ext; s.ext = { zeit: c.time, preis: d > 0 ? c.low : c.high, broken: true };
-    s.runExt = null; track(c);
-    s.bosZeit = ext.zeit; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
-    setTrendVon(ext.zeit);
-    event('bos', c.time, x, NAME[-d]);
-    retro([[ext.zeit, NAME[-d]]], NAME[-d]);
-  }
 
   function setExt(p) {
     if (!s.trend || p.typ !== typOf(s.trend)) return;
@@ -264,10 +228,6 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   function onClose(c) {
     const x = c.close;
     track(c);
-    if (s.start && s.trend && !s.konsol) {
-      if (beyond(x, s.start.preis, -s.trend)) return trendende(c);
-      if (c.time > s.start.zeit) startDocht(c);
-    }
     if (s.bruch && s.trend && s.phase !== 'unbestaetigt' && chochLevel(c)) emit(c.time, s.phase);
     // Schluss hinter dem Gegen-Pivot einer Korrektur: sie war nicht zu Ende und läuft rückwirkend ab ihrem
     // Extrem weiter; ältere überbotene Korrekturen schlucken die jüngeren. Ein Docht allein ist ein Sweep
@@ -297,7 +257,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       s.konsol = null;
       if (!s.trend) {
         s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(lastOf(typOf(b)) ?? {}), broken: true }; s.bosZeit = c.time;
-        setTrendVon(start ? start.zeit : c.time);
+        s.trendVon = start ? start.zeit : c.time;
         s.phase = NAME[b]; event('bos', c.time, x, NAME[b]); emit(c.time, NAME[b]);
       } else if (b === s.trend) {
         if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, b)) bos(c, b);
@@ -315,7 +275,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       // Start: Ursprung ist das extremste Gegen-Pivot davor.
       const origin = seq.filter(p => p.typ === typOf(-b)).reduce((a, p) => (beyond(a.preis, p.preis, b) ? p : a));
       s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
-      setTrendVon(origin.zeit);
+      s.trendVon = origin.zeit;
       event('bos', c.time, x, NAME[b]);
       retro([[origin.zeit, NAME[b]]], NAME[b]);
       return;
@@ -329,7 +289,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
         // HTF schützt den Wendepunkt selbst (Ursprung des neuen Trends), wie beim Start; LTF das letzte Pivot davor.
         // XAU 4H Wende 12.08.: Tief 30.06. 03:00 statt 11.08. 07:00.
         s.trend = -d; s.prot = protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
-        setTrendVon(ch.ext.zeit);
+        s.trendVon = ch.ext.zeit;
         s.phase = NAME[-d]; s.choch = null; s.korrs = [];
         event('bos', c.time, x, NAME[-d]);
         retro([[ch.ext.zeit, NAME[-d]]], NAME[-d]);
