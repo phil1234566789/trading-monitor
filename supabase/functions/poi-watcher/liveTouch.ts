@@ -27,8 +27,9 @@ export function recentCandles(m5: Candle[], nowSec: number): Candle[] {
 }
 
 // Zustand aus der Chart-Technik-Lib: eine Kerze, die die Zone durchsticht, ist Bruch, kein Touch.
-export function liveZoneState(candles: Candle[], zone: { dir: 1 | -1; top: number; bottom: number }): { touch: Candle | null; brokenAt: number | null } {
-  const { touchedAt, brokenAt } = orderBlockLifecycle(zone, candles);
+// candles markiert (nicht gefiltert): ob die Spread Hour zählt, entscheidet die Lib nach zoneSec (TF des OB).
+export function liveZoneState(candles: Candle[], zone: { dir: 1 | -1; top: number; bottom: number }, zoneSec: number): { touch: Candle | null; brokenAt: number | null } {
+  const { touchedAt, brokenAt } = orderBlockLifecycle(zone, candles, { zoneSec });
   return { touch: candles.find((c) => c.time === touchedAt) ?? null, brokenAt };
 }
 

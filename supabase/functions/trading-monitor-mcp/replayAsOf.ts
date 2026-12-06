@@ -116,7 +116,7 @@ export function applyAsOfZones<
         if (eventSec > asOfSec) row = reset;
         else if (probeDecides(eventSec, row.timeframe, asOfSec, probe)) {
           const zone = { dir: row.direction === "long" ? 1 : -1, top: row.top, bottom: row.bottom };
-          const { touchedAt, brokenAt } = orderBlockLifecycle(zone, probe, { from: eventSec, asOf: asOfSec, sec: M5_SECONDS });
+          const { touchedAt, brokenAt } = orderBlockLifecycle(zone, probe, { from: eventSec, asOf: asOfSec, sec: M5_SECONDS, zoneSec: barSecondsFor(row.timeframe) });
           const at = touchedAt ?? brokenAt;
           row = at == null ? reset : { ...row, touched: touchedAt != null, invalidated: brokenAt != null, end_time: new Date(at * 1000).toISOString() };
         }

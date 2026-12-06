@@ -195,10 +195,15 @@ export function markIgnoredCandles(candles, sessionConfigs, tzOffsetMinutesFn) {
   );
   // Nur Kerzen, die ganz im Fenster liegen: Eine 4H-Kerze ab 23:00 läuft bis 03:00 und ist keine Spread-Hour-Kerze
   // (sonst fiel XAU 4H 29.01. 23:00 als C1 aus und mit ihr der OB 30.01. 03:00).
+  const bar = candleBarSeconds(candles);
+  return candles.map((c) => (fenster.some((o) => c.time >= o.startSec && c.time + bar <= o.endSec) ? { ...c, ignored: true } : c));
+}
+
+// Kerzenlänge in Sekunden aus dem kleinsten Abstand der ersten Kerzen (Wochenend-Lücken sind größer); 0 bei weniger als zwei Kerzen.
+export function candleBarSeconds(candles) {
   let bar = Infinity;
   for (let i = 1; i < Math.min(candles.length, 50); i++) bar = Math.min(bar, candles[i].time - candles[i - 1].time);
-  if (!Number.isFinite(bar)) bar = 0;
-  return candles.map((c) => (fenster.some((o) => c.time >= o.startSec && c.time + bar <= o.endSec) ? { ...c, ignored: true } : c));
+  return Number.isFinite(bar) ? bar : 0;
 }
 
 function firstIndexAtOrAfter(candles, sec) {

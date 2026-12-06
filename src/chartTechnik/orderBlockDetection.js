@@ -15,6 +15,7 @@
 import { PIP_SIZE } from "../pipConfig.js";
 import { applyPendingEdge, c1EdgeCandidate } from "./obSessionEdge.js";
 import { FOREX_MIN_FVG_PIPS } from "../instrumentConfig.js";
+import { candleBarSeconds } from "./sessionOccurrences.js";
 
 export function candleTouchesOrderBlock(candle, zone) {
   return candle.low <= zone.top && candle.high >= zone.bottom;
@@ -37,6 +38,10 @@ const IRRELEVANT_PCT = 0.05; // Gap kleiner als das wird gar nicht erst als Zone
 // vom 1-Pip-Minimum verschluckt) — M1/M3 bleiben bei 1 Pip, da nicht Anlass des Reports.
 // M5 auf 0,4 Pip: EURUSD-Short-OB 20.11.2026 10:50 hatte eine 0,4-Pip-FVG (test/lsReactionEurM5SmallFvg).
 const LOWER_TF_LABELS = new Set(["1m", "3m", "5m"]);
+
+// Spread Hour (ignored, markIgnoredCandles) gilt bei OBs nur bis M5 (= LOWER_TF_LABELS): dort liegen keine Orders. Ab 15M zählt
+// jede Kerze für Entstehung, Touch und Bruch (orderblöcke.md, Spec test/obSpreadHourHtf). Maßgeblich ist der TF des OB.
+const SPREAD_HOUR_MAX_OB_SEC = 300;
 
 // HTF (1H/4H) Pip-Minimum NUR für Forex (Bug-Report Philip 2026-07-30: eine 4,5-Pip-1H-FVG bei
 // EURUSD wurde von der 0,05%-Prozent-Schwelle verschluckt, ~5,7 Pip bei diesem Kurs nötig) — nicht
@@ -113,13 +118,11 @@ export function advanceOrderBlocks(candles,state,from) {
     const c1 = candles[i - 2];
     const c2 = candles[i - 1];
     const cur = candles[i];
-    // Anders als die Fraktal-Erkennung darf eine `ignored`-Kerze (Spread Hour, siehe
-    // markIgnoredCandles in sessionOccurrences.js) hier NICHT einfach weggelassen werden: dann
-    // rückten ihre Nachbarn zusammen und die Bewegung über die Lücke hinweg käme als FVG heraus,
-    // die es nie gab. Also fällt das ganze Fenster aus, in dem so eine Kerze vorkommt.
-    // Das gilt nur für neue OBs: Touch und Bruch bestehender Zonen laufen auf den Folgekerzen weiter, nur die ignorierte Kerze selbst fehlt.
-    if (cur.ignored) continue;
-    const imFenster = candles[i - 3].ignored || c1.ignored || c2.ignored;
+    // Bis M5 (SPREAD_HOUR_MAX_OB_SEC) darf eine `ignored`-Kerze hier NICHT einfach weggelassen werden wie bei den Fraktalen: dann
+    // rückten ihre Nachbarn zusammen und die Bewegung über die Lücke käme als FVG heraus, die es nie gab. Also fällt das ganze
+    // Fenster aus; Touch und Bruch laufen auf den Folgekerzen weiter, nur die ignorierte Kerze selbst fehlt. Ab 15M zählt sie.
+    if (isLowerTf && cur.ignored) continue;
+    const imFenster = isLowerTf && (candles[i - 3].ignored || c1.ignored || c2.ignored);
     const refPrice = c1.close;
 
     const bullGap = cur.low - c1.high;
@@ -249,10 +252,12 @@ export function isBoxInvalidated(candles, box, dir) {
 // eine Kerze zu viel einen gebrochenen OB wie einen Retest aussehen lässt. Invalidiert gewinnt: die brechende Kerze
 // ist nie Retest, danach zählt nichts mehr. Kerzen ab from (Open-Time) und nur geschlossene bis asOf (time + sec).
 // zoneAt(zeit) liefert die Geometrie zu dieser Kerze, wenn sich eine Kante nachträglich setzt (zoneEdge.js).
-export function orderBlockLifecycle(zone, candles, { from = -Infinity, asOf = Infinity, sec = 0, zoneAt = null } = {}) {
+// zoneSec: Kerzenlänge des OB-TF; Pflicht, wenn feinere Kerzen einen HTF-OB prüfen, sonst aus den Kerzen abgeleitet.
+export function orderBlockLifecycle(zone, candles, { from = -Infinity, asOf = Infinity, sec = 0, zoneAt = null, zoneSec = candleBarSeconds(candles) } = {}) {
+  const spreadHour = zoneSec <= SPREAD_HOUR_MAX_OB_SEC;
   let touchedAt = null;
   for (const c of candles) {
-    if (c.time < from || c.ignored) continue;
+    if (c.time < from || (spreadHour && c.ignored)) continue;
     if (c.time + sec > asOf) break;
     const z = zoneAt ? zoneAt(c.time) : zone;
     if (candleInvalidatesOrderBlock(c, z)) return { state: 'invalidated', touchedAt, brokenAt: c.time };
