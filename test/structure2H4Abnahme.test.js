@@ -34,6 +34,8 @@
 // 19.01. 11:00 „(Long-Target)“, 02.02. 03:00, 07:00 und 11:00 „Long-Target“ ohne Klammern.
 // 61447e1c (Zeichnung nur bis zur letzten geschlossenen Kerze, chartKerzen; Fixture davor in ba08dd09): Philip, 08.01. 11:00 „die anzeige ist falsch“.
 // Nur Koordinaten: rechtes Ende von 464 Primitiven an 151 Ständen eine 4H-Kerze früher, keine Labels, keine anderen Felder.
+// 99677ac7 (Spread Hour sperrt OBs nur bis M5; Fixture davor in 9326042e): von Philip am 06.12. freigegeben („Abnahme-Fixture neu schreiben“),
+// am Chart NOCH NICHT GEPRÜFT. Nur Replay 28.01. 23:00: neue Box „1H-OB Retest“ (Long-OB 29.01. 00:00, 1,37965–1,38058), übrige Zeichnung rückt nach.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -49,7 +51,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('c107fda2ee56328ba9c5ec7734f792fda85daa1f3098c61929dd530901e3053d');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('02fba66bd6864f797ac6b26684b99191f002c32fc10f01bf5a72e5de05ad451f');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
