@@ -3,6 +3,7 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { detectOrderBlocks, type Candle } from "../_shared/orderBlocks.ts";
 import { orderBlockLifecycle } from "../../../src/chartTechnik/index.ts";
+import { barSecondsFor } from "../trading-monitor-mcp/timeframes.ts";
 import { obMinimum } from '../_shared/instrumentConfig.js';
 import { detectLiquidityLevels } from "../_shared/liquidity.ts";
 import { unprocessedTimeframes } from "./fxcmRefresh.js";
@@ -325,10 +326,12 @@ Deno.serve(async (req) => {
       const currentPrice = forexBatch.currentPrice;
       // Touch-Fenster für die 1H/4H-Objekte weiter unten (siehe liveTouch.ts): dieselben
       // M5-Kerzen, die ohnehin für die Trade-Setup-Erkennung geladen werden.
-      // Gefiltert statt markiert: liveZoneState/findLevelTouch (liveTouch.ts) kennen das Flag
-      // nicht, ein Rollover-Docht wuerde dort sonst weiterhin als Touch durchgehen.
+      // Gefiltert statt markiert: findLevelTouch (liveTouch.ts) kennt das Flag nicht, ein
+      // Rollover-Docht wuerde dort sonst weiterhin als Touch durchgehen.
       m5ByInstrument[cfg.instrument] = withoutIgnored(forexBatch.candlesByTf.get("M5")!, ignoreSessions);
       const recentM5 = recentCandles(m5ByInstrument[cfg.instrument], Math.floor(now.getTime() / 1000));
+      // OB-Zonen dagegen markiert: auf 1H/4H zählt die Spread Hour für Touch/Bruch (Lib, orderBlockLifecycle).
+      const recentM5Ob = recentCandles(forexBatch.candlesByTf.get("M5")!, Math.floor(now.getTime() / 1000));
       // Zonen werden für jedes Instrument immer erkannt/gespeichert (Charts brauchen
       // das weiterhin) — `shouldSend` entscheidet nur, ob dafür auch wirklich eine
       // Telegram-Nachricht rausgeht (nur innerhalb des Alarmfensters aus trading_schedules,
@@ -355,7 +358,7 @@ Deno.serve(async (req) => {
         const applyLiveState = async (rows: ObZoneRow[]) => {
           for (const row of rows) {
             if (row.invalidated || row.touched) continue;
-            const { touch, brokenAt } = liveZoneState(recentM5, { dir: row.direction === "long" ? 1 : -1, top: row.top, bottom: row.bottom });
+            const { touch, brokenAt } = liveZoneState(recentM5Ob, { dir: row.direction === "long" ? 1 : -1, top: row.top, bottom: row.bottom }, barSecondsFor(tf));
             if (!touch && brokenAt == null) continue;
             const end = touch?.time ?? brokenAt!;
             const { error } = await supabase
@@ -407,7 +410,7 @@ Deno.serve(async (req) => {
             // fetchTouchedZones auf touched=true filtert). Nur ein NEUER Live-Touch setzt
             // eine bereits invalidierte Zone nicht mehr auf touched.
             // Bricht die jüngste M5 die Zone, ist das kein Touch; invalidated schreibt der nächste HTF-Schluss.
-            const liveHit = z.touched || z.invalidated ? null : liveZoneState(recentM5, z).touch;
+            const liveHit = z.touched || z.invalidated ? null : liveZoneState(recentM5Ob, z, barSecondsFor(tf)).touch;
             if (!z.touched && (wasTouchedInDb || liveHit)) {
               z.touched = true;
             }

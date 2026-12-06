@@ -1,5 +1,5 @@
-// Eine Spread-Hour-Kerze im Fenster verhindert nur neue OBs. Touch und Bruch bestehender Zonen laufen in den drei Folgekerzen weiter,
-// die Spread-Hour-Kerze selbst zählt nicht.
+// Touch und Bruch bestehender Zonen laufen in den Kerzen nach der Spread Hour weiter. Auf 1H zählt die Spread-Hour-Kerze selbst auch
+// (test/obSpreadHourHtf: Spread Hour nur bis M5); M5-Gegenprobe unten.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { detectOrderBlocks as frontend } from '../src/chartTechnik/index.ts';
@@ -38,11 +38,21 @@ for (const [name, detect] of [['Frontend', frontend], ['Edge Functions', backend
         expect(lauf(touch)[0]).toMatchObject({ invalidated: false, touched: true, touchedTime: (5 + abstand) * 3600 });
       });
     }
-    it('die Spread-Hour-Kerze selbst bricht und berührt nichts', () => {
-      expect(lauf([k(5, 9, 14, true), k(6, 13, 14)])[0]).toMatchObject({ invalidated: false, touched: false });
+    it('1H: die Spread-Hour-Kerze selbst bricht', () => {
+      expect(lauf([k(5, 9, 14, true), k(6, 13, 14)])[0]).toMatchObject({ invalidated: true, endTime: 5 * 3600 });
     });
-    it('über das Fenster mit der Spread-Hour-Kerze entsteht weiter kein OB', () => {
-      expect(lauf([k(5, 13, 14, true), k(6, 16, 17), k(7, 19, 20), k(8, 22, 23)]).length).toBe(lauf([]).length);
+    it('1H: über das Fenster mit der Spread-Hour-Kerze entsteht ein OB wie ohne Markierung', () => {
+      const rest = [k(6, 16, 17), k(7, 19, 20), k(8, 22, 23)];
+      expect(lauf([k(5, 13, 14, true), ...rest])).toEqual(lauf([k(5, 13, 14), ...rest]));
+    });
+    // M5: gleiche Kerzen im 5-Minuten-Takt, Spread Hour zählt nicht.
+    const m5 = rows => rows.map(c => ({ ...c, time: c.time / 12 }));
+    const laufM5 = rest => detect(m5([...basis, ...rest]), '5m', false, 0.5);
+    it('M5: die Spread-Hour-Kerze selbst bricht und berührt nichts', () => {
+      expect(laufM5([k(5, 9, 14, true), k(6, 13, 14)])[0]).toMatchObject({ invalidated: false, touched: false });
+    });
+    it('M5: über das Fenster mit der Spread-Hour-Kerze entsteht weiter kein OB', () => {
+      expect(laufM5([k(5, 13, 14, true), k(6, 16, 17), k(7, 19, 20), k(8, 22, 23)]).length).toBe(laufM5([]).length);
     });
   });
 }
