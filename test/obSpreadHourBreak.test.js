@@ -1,5 +1,6 @@
 // Touch und Bruch bestehender Zonen laufen in den Kerzen nach der Spread Hour weiter. Auf 1H zählt die Spread-Hour-Kerze selbst auch
-// (test/obSpreadHourHtf: Spread Hour nur bis M5); M5-Gegenprobe unten.
+// (test/obSpreadHourHtf: Spread Hour nur bis M5); M5-Gegenprobe unten. Philip, 04.12.2026: „h4 / h1: das ist HTF, da ignorieren wir die
+// spread hour“ — die 1H-Fälle nicht ohne ihn ändern.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { detectOrderBlocks as frontend } from '../src/chartTechnik/index.ts';
