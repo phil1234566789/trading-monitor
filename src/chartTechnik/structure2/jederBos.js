@@ -1,4 +1,4 @@
-// Feine Zickzack-Linie „jeder BOS bestätigt den Trend“ (Experiment, Test-Branch), neben der Phase der Ebene. Philip: „alles was ich
+// intern-zickzack „jeder BOS bestätigt den Trend“ (Experiment, Test-Branch), neben der Phase der Ebene. Philip: „alles was ich
 // wollte war, dass ein BOS, welcher vorher ein fachlich guter BOS war den Trend bestätigt.“ und „Nein, nur BOS“. Die BOS-Menge bleibt
 // die der Ebene (Trend-BOS und BOS im Gegenschenkel, level.js); andere Brüche ändern den Trend nicht.
 import { NAME } from './level.js';

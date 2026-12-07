@@ -20,7 +20,7 @@ const STRUKTUR_BAUSTEIN = 'Baustein der Struktur 1.0, Fälle kommen mit buildMar
 const KEIN_FACHBEGRIFF = 'Hilfsfunktion ohne eigene Fachdefinition (Zeit-/Kerzen-Werkzeug, Formatierung oder Zustand)';
 const STRUKTUR2 = 'Struktur 2.0, von den H4-Abnahme-Ständen nicht durchlaufen (M5, Kontext, Pane); prüfen test/structure2Faelle, structure2Katalog, structure2Timeline, structure2Bos';
 const CASE_ALLOWLIST = Object.fromEntries(Object.entries({
-  [STRUKTUR2]: ['m5Zonen', 'structureContext', 'zielErreicht', 'messFelder', 'buildPaneRows', 'chartPivots', 'phaseIntervals', 'strukturBos', 'feinRanges'],
+  [STRUKTUR2]: ['m5Zonen', 'structureContext', 'zielErreicht', 'messFelder', 'buildPaneRows', 'chartPivots', 'phaseIntervals', 'strukturBos', 'internRanges'],
   [NOCH_KEIN_FALL]: ['pivotBeforeRangeOrigin', 'wilderAtrValues', 'closesPastLevel', 'computeEma', 'detectOrderBlockLiquidityLevels', 'filterRelevantLevels', 'selectRelevantHtfLevels', 'm1FvgBounds', 'confirmedM1Fvg', 'isUntouchedAsOf', 'computeRangesPivots', 'buildMarketStructureState', 'deriveTrendReaction', 'c1EdgeCandidate', 'applyPendingEdge', 'detectOrderBlocksWithEdge', 'isBoxInvalidated', 'orderBlockRecognitionTimes', 'orderBlockFollowsSweep', 'computeRsi', 'rsiZone', 'detectRsiDivergenceHistory', 'classifyDivergenceOutcome', 'summarizeDivergenceOutcomes', 'sessionOccurrences', 'markIgnoredCandles', 'markSessionExtremes', 'htfObCandles', 'contextForPivot', 'bonusLabelForPivot'],
   [BAUSTEIN]: ['rangeOriginTime', 'businessSecondsBetween', 'confirmedLiquidityLevels', 'advanceLiquidityTouches', 'orderBlockState', 'advanceOrderBlocks', 'orderBlockSnapshot'],
   [STRUKTUR_BAUSTEIN]: ['initMarketStructureState', 'applyMarketStructurePivot', 'applyInnerMarketStructurePivot'],

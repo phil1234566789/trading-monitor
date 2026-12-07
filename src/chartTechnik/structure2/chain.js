@@ -114,7 +114,7 @@ function normZone(x) {
   return { knownAt: x.startTime + 2 * BAR_SEC[tf], ...x, tf };
 }
 
-// Experiment (Branch, nicht main): diese Ebenen tragen zusätzlich die feine Linie (level.fein), auf der jeder BOS den Trend in seine
+// Experiment (Branch, nicht main): diese Ebenen tragen zusätzlich den intern-zickzack (level.intern), auf der jeder BOS den Trend in seine
 // Richtung bestätigt (jederBos.js). Phase, Hysterese und BOS der Ebene bleiben unberührt.
 const JEDER_BOS = ['1H', 'M5'];
 
@@ -128,7 +128,7 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
     levels[tf] = analyzeLevel(candles, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
       protectedSchenkel: HTF_EBENEN.includes(tf) });
-    if (jederBosEbenen.includes(tf)) levels[tf].fein = jederBos(levels[tf]);
+    if (jederBosEbenen.includes(tf)) levels[tf].intern = jederBos(levels[tf]);
     levels[tf].htf = HTF_EBENEN.includes(tf);
     if (start && tf === chain[0]) levels[tf].start = start;
   }

@@ -3,18 +3,18 @@
 // Kerzen aus der forex-candles-Edge-Function (cTrader).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, feinRanges, strukturBos } from '../src/chartTechnik/index.ts';
+import { analyzeChain, internRanges, strukturBos } from '../src/chartTechnik/index.ts';
 
 const fixture = name => JSON.parse(fs.readFileSync(new URL(`./fixtures/structure2/${name}.json`, import.meta.url)));
 const B = s => Date.parse(`2026-${s}+01:00`) / 1000;
 const ch = analyzeChain(fixture('eurusd-2026-11-17'));
 const asOf = B('11-17T01:40');
-const ranges = feinRanges(ch, { tf: 'M5', asOf });
+const ranges = internRanges(ch, { tf: 'M5', asOf });
 const bos = strukturBos(ch, { tf: 'M5', asOf });
 const range = (richtung, von) => ranges.find(t => t.richtung === richtung && t.start.zeit === B(von));
 const bosBei = bis => bos.find(b => b.bis === B(bis));
 
-// Nummern der BOS-Linien zählt main je Schenkel (strukturBos), nicht die feine Linie.
+// Nummern der BOS-Linien zählt main je Schenkel (strukturBos), nicht der intern-zickzack.
 // main zeichnet nach 19:10 (Bruch des Tiefs 16:50) keinen BOS mehr: Der Downtrend ab dem Hoch 16:15 trägt bis 01:40.
 describe('EUR M5 17.11. 01:40: nur BOS wechseln den Trend', () => {
   const nachBos = ranges.filter(t => t.start.zeit > B('11-16T16:15'));
@@ -47,7 +47,7 @@ describe('jederBos: jedes BOS liegt in einer gleichgerichteten Trend-Range', () 
   for (const [name, t] of [['eurusd-2026-11-17', '11-17T01:40'], ['eurusd-2026-12-03', '11-24T16:10'], ['eurusd-2026-12-03', '11-27T01:20'], ['eurusd-2026-12-03', '12-03T14:40']]) {
     it(`${name} asOf ${t}`, () => {
       const c = analyzeChain(fixture(name)), a = B(t);
-      const rs = feinRanges(c, { tf: 'M5', asOf: a });
+      const rs = internRanges(c, { tf: 'M5', asOf: a });
       const bs = strukturBos(c, { tf: 'M5', asOf: a }).filter(b => b.bis > rs[0].start.zeit);
       expect(bs.length).toBeGreaterThan(0);
       for (const b of bs) {

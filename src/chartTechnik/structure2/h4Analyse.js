@@ -192,9 +192,9 @@ export function strukturBos(chain, { tf = '4H', asOf }) {
     .map(({ e, nr }) => ({ typ: e.richtung === 'up' ? 'high' : 'low', zeit: e.level.zeit, preis: e.level.preis, bis: e.zeit, nr }));
 }
 
-// Trend-Ranges der feinen Linie (chain.js, level.fein), im selben Fenster wie die Analyse; ohne feine Linie leer.
-export function feinRanges(chain, { tf = '4H', asOf }) {
-  const F = chain.levels[tf]?.fein;
+// Trend-Ranges des intern-zickzacks (chain.js, level.intern), im selben Fenster wie die Analyse; ohne intern-zickzack leer.
+export function internRanges(chain, { tf = '4H', asOf }) {
+  const F = chain.levels[tf]?.intern;
   return F ? trendRanges(imFenster(F, tf, asOf), asOf) : [];
 }
 

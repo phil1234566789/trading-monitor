@@ -16,17 +16,17 @@ export function h4ZigzagLinien(ranges, { candles = [], sec = 14400 } = {}) {
   });
 }
 
-// sec: Kerzenlänge der Ebene (4H oder 1H). fein: untergeordnete Linie (feinRanges) gestrichelt und ohne Fib, damit sie neben der
-// übergeordneten lesbar bleibt.
-export function renderH4Zigzag(series, ranges, primitives, candles, sec = 14400, { fein = false } = {}) {
+// sec: Kerzenlänge der Ebene (4H oder 1H). intern: intern-zickzack (internRanges) gestrichelt und ohne Fib, damit sie neben der
+// swing-zickzack lesbar bleibt.
+export function renderH4Zigzag(series, ranges, primitives, candles, sec = 14400, { intern = false } = {}) {
   for (const p of primitives) series.detachPrimitive(p);
   primitives.length = 0;
   if (!ranges || !candles.length) return;
   const fib = { color: cssColor("rangeFib"), lineWidth: lineWidth("rangeFib") };
   for (const l of h4ZigzagLinien(ranges, { candles, sec })) {
-    const linie = new RangeLinePrimitive([l.start, l.extrem], { color: cssColor(l.richtung === "up" ? "structurePhaseUp" : "structurePhaseDown"), lineWidth: 1, dashed: fein });
+    const linie = new RangeLinePrimitive([l.start, l.extrem], { color: cssColor(l.richtung === "up" ? "structurePhaseUp" : "structurePhaseDown"), lineWidth: 1, dashed: intern });
     // at = Anteil vom Extrem aus, damit der Strich auf der Linie liegt.
-    const striche = fein ? [] : l.fibs.map(({ f, price }) => new FibTickPrimitive({ a: l.extrem, b: l.start, price }, { ...fib, at: f }));
+    const striche = intern ? [] : l.fibs.map(({ f, price }) => new FibTickPrimitive({ a: l.extrem, b: l.start, price }, { ...fib, at: f }));
     for (const p of [linie, ...striche]) { series.attachPrimitive(p); primitives.push(p); }
   }
 }

@@ -1969,7 +1969,7 @@ watch(selectedTradingAccountId, () => {
               <ToggleButton variant="menu" :class="{ active: a.pivots.value }" :disabled="!a.on.value" :title="a.on.value ? `${a.tf}-Pivots` : `Braucht ${a.name}`" @click="a.pivots.value = !a.pivots.value">
                 Pivots
               </ToggleButton>
-              <ToggleButton variant="menu" :class="{ active: a.zigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'Trend-Ranges als ZigZag mit Fib 0,5/0,382' : `Braucht ${a.name}`" @click="a.zigzag.value = !a.zigzag.value">
+              <ToggleButton variant="menu" :class="{ active: a.zigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'swing-zickzack mit Fib 0,5/0,382, auf 1H/M5 dazu der intern-zickzack (gestrichelt)' : `Braucht ${a.name}`" @click="a.zigzag.value = !a.zigzag.value">
                 ZigZag
               </ToggleButton>
               <ToggleButton v-for="t in a.labels" :key="t.key" variant="menu" :class="{ active: t.ref.value }" :disabled="!a.on.value" :title="a.on.value ? t.title : `Braucht ${a.name}`" @click="t.ref.value = !t.ref.value">

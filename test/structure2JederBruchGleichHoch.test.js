@@ -3,12 +3,12 @@
 // Der Schluss 16:05 unter das Tief 15:30 ist auf main ein CHoCH, kein BOS: Der Uptrend ab 08:00 bleibt.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, feinRanges, strukturBos } from '../src/chartTechnik/index.ts';
+import { analyzeChain, internRanges, strukturBos } from '../src/chartTechnik/index.ts';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/eurusd-2026-12-03.json', import.meta.url)));
 const B = s => Date.parse(`2026-11-24T${s}+01:00`) / 1000;
 const ch = analyzeChain(d);
-const ranges = feinRanges(ch, { tf: 'M5', asOf: B('16:10') });
+const ranges = internRanges(ch, { tf: 'M5', asOf: B('16:10') });
 const bos = strukturBos(ch, { tf: 'M5', asOf: B('16:10') });
 
 describe('EUR M5 24.11.2026, Replay 16:10: CHoCH 16:05 wechselt den Trend nicht', () => {
