@@ -259,14 +259,16 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       gebrochen.add(p);
       if (s.trend !== b) {
         const kand = seq.filter(q => q.typ === typOf(-b) && q.zeit >= (s.trendVon ?? -Infinity) && q.zeit < c.time);
-        const origin = kand.length ? kand.reduce((a, q) => (beyond(a.preis, q.preis, b) ? q : a)) : p;
+        let origin = kand.length ? kand.reduce((a, q) => (beyond(a.preis, q.preis, b) ? q : a)) : p;
+        // Kurs-Extrem seit dem letzten BOS zählt mit: ein Gleich-Hoch wird kein Fraktal (EUR 24.11. 15:35/15:40 je 1,09799).
+        if (s.runExt && beyond(s.runExt.preis, origin.preis, -b)) origin = s.runExt;
         if (s.trend) event('choch', c.time, p.preis, NAME[b], { ext: pv(origin) });
         s.trend = b; s.trendVon = origin.zeit; s.phase = NAME[b];
-        s.prot = lastOf(typOf(-b)); s.ext = { ...p, broken: true }; s.bosZeit = c.time; s.runExt = null;
+        s.prot = lastOf(typOf(-b)); s.ext = { ...p, broken: true }; s.bosZeit = c.time; s.runExt = null; track(c);
         event('bos', c.time, x, NAME[b], { level: pv(p), von: s.trendVon });
         retro([[origin.zeit, NAME[b]]], NAME[b]);
       } else {
-        s.prot = lastOf(typOf(-b)); s.ext = { ...p, broken: true }; s.bosZeit = c.time; s.runExt = null;
+        s.prot = lastOf(typOf(-b)); s.ext = { ...p, broken: true }; s.bosZeit = c.time; s.runExt = null; track(c);
         event('bos', c.time, x, NAME[b], { level: pv(p), von: s.trendVon });
         emit(c.time, NAME[b]);
       }

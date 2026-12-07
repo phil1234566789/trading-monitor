@@ -96,7 +96,11 @@ function trendRanges(L, asOf, vor = Infinity) {
     const ende = L.pivots.filter(p => p.typ === typE && p.zeit >= von && p.zeit < Math.min(bis, vor) && p.knownAt <= asOf)
       .reduce((a, p) => (!a || (d > 0 ? p.preis > a.preis : p.preis < a.preis) ? p : a), null);
     return { richtung, start, ende: ende && { typ: typE, zeit: ende.zeit, preis: ende.preis, bis } };
-  }).filter(t => t.start.preis != null);
+  }).filter(t => t.start.preis != null).map((t, i, a) => {
+    // Das Ende ist nie weniger extrem als der Start des Folgetrends (Gleich-Hoch ohne Fraktal, EUR M5 24.11. 15:35).
+    const n = a[i + 1]?.start, d = t.richtung === 'up' ? 1 : -1;
+    return n && n.zeit < vor && (!t.ende || (n.preis - t.ende.preis) * d > 0) ? { ...t, ende: { typ: n.typ, zeit: n.zeit, preis: n.preis, bis: t.start.bis } } : t;
+  });
 }
 
 // Trend lief nach dem LS-Pivot und vor der Sweep-Kerze weiter: ein Pivot in Trendrichtung jenseits des ersten Pivots in
