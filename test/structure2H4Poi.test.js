@@ -1,30 +1,32 @@
 // Spezifikation „H4 Analyse: POI-Kraftquellen, Retest gold, Wahrscheinlichkeit“ an Philips Replay-Fällen GBP 4H (02.12., Zeiten Berlin,
-// MEZ +01:00). Replay-Zeit = gezeigte Kerze, gerechnet mit ihrem Schluss. Nie aufweichen.
+// MEZ +01:00). Die Fälle stammen aus dem Replay, der die Kerze T schon zeigte; dieselben Kerzen zeigt heute Replay T + 4h (nur
+// geschlossene Kerzen, helpers/replay.js), so stehen sie hier. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import { analyse, kette, ladeKerzen, zeitpunkte } from './h4AbnahmeStand.js';
 import { POI_RETEST_TOLERANZ_PIPS, poiStand } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
+import { replayKerzen } from './helpers/replay.js';
 
 const B = s => Date.parse(`${s}+01:00`) / 1000;
 const kerzen = ladeKerzen();
 const spiegel = Object.fromEntries(Object.entries(kerzen).map(([bar, rows]) => [bar, rows.map(c => ({ time: c.time, open: 2 - c.open, high: 2 - c.low, low: 2 - c.high, close: 2 - c.close }))]));
-const stand = (replay, k = kerzen) => analyse(kette(k, B(replay) + 14400), B(replay) + 14400).a;
+const stand = (replay, k = kerzen) => analyse(kette(k, B(replay)), B(replay)).a;
 const kurz = a => Object.fromEntries(a.targets.map(t => [`${t.seite}-${t.art}`, t.art === 'poi' ? [t.preis, t.ob.startTime, t.gold, t.retestZeit] : [t.preis, t.wahrscheinlichkeit]]));
 const nahe = p => expect.closeTo(p, 6);
 const G = 'wahrscheinlich', U = 'unwahrscheinlich', N = 'neutral';
 
 // [Replay, Short-POI, POI-OB, Retest (gold) oder null, Long-Target, Short-Target]
 const FAELLE = [
-  ['2026-01-30T03:00', 1.37876, '2026-01-29T23:00', null, [1.38142, N], [1.36996, N]],
-  ['2026-01-30T11:00', 1.37876, '2026-01-29T23:00', '2026-01-30T11:00', [1.38142, U], [1.36996, G]], // Retest 0,3 Pips vor der Kante
-  ['2026-01-30T15:00', 1.37876, '2026-01-29T23:00', '2026-01-30T11:00', [1.38142, N], [1.36425, N]], // Target erreicht
-  ['2026-01-30T19:00', 1.37319, '2026-01-30T15:00', null, [1.37873, N], [1.36425, N]], // näherer neuer OB
-  ['2026-02-01T19:00', 1.36996, '2026-01-30T19:00', null, [1.37573, N], [1.36425, N]],
-  ['2026-02-02T03:00', 1.36996, '2026-01-30T19:00', '2026-02-01T23:00', [1.37573, N], [1.36425, N]], // bleibt nach dem Retest POI; neutral: Retest und LS-Kraft gegeneinander
-  ['2026-02-02T15:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.35363, U]], // Protected erreicht, LS 26.01. 07:00
-  ['2026-02-02T19:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.35363, U]],
-  ['2026-02-02T23:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.36226, U]], // Korrektur-Tief 02.02. 15:00 bestätigt
-  ['2026-02-04T07:00', 1.37319, '2026-01-30T15:00', '2026-02-04T07:00', [1.37873, U], [1.36226, G]],
+  ['2026-01-30T07:00', 1.37876, '2026-01-29T23:00', null, [1.38142, N], [1.36996, N]],
+  ['2026-01-30T15:00', 1.37876, '2026-01-29T23:00', '2026-01-30T11:00', [1.38142, U], [1.36996, G]], // Retest 0,3 Pips vor der Kante
+  ['2026-01-30T19:00', 1.37876, '2026-01-29T23:00', '2026-01-30T11:00', [1.38142, N], [1.36425, N]], // Target erreicht
+  ['2026-01-30T23:00', 1.37319, '2026-01-30T15:00', null, [1.37873, N], [1.36425, N]], // näherer neuer OB
+  ['2026-02-01T23:00', 1.36996, '2026-01-30T19:00', null, [1.37573, N], [1.36425, N]],
+  ['2026-02-02T07:00', 1.36996, '2026-01-30T19:00', '2026-02-01T23:00', [1.37573, N], [1.36425, N]], // bleibt nach dem Retest POI; neutral: Retest und LS-Kraft gegeneinander
+  ['2026-02-02T19:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.35363, U]], // Protected erreicht, LS 26.01. 07:00
+  ['2026-02-02T23:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.35363, U]],
+  ['2026-02-03T03:00', 1.37319, '2026-01-30T15:00', null, [1.37873, G], [1.36226, U]], // Korrektur-Tief 02.02. 15:00 bestätigt
+  ['2026-02-04T11:00', 1.37319, '2026-01-30T15:00', '2026-02-04T07:00', [1.37873, U], [1.36226, G]],
 ];
 
 describe('H4 POI: Philips Replay-Fälle GBP', () => {
@@ -42,7 +44,7 @@ describe('H4 POI: Philips Replay-Fälle GBP', () => {
   }
 
   it('POI-Box 30.01. 19:00 reicht von 1,36996 bis zur Chart-Oberkante 1,37573 (Philips Pin)', () => {
-    const ob = stand('2026-02-02T03:00').targets.find(t => t.art === 'poi').ob;
+    const ob = stand('2026-02-02T07:00').targets.find(t => t.art === 'poi').ob;
     expect([ob.bottom, ob.top]).toEqual([nahe(1.36996), nahe(1.37573)]);
   });
 
@@ -55,15 +57,15 @@ describe('H4 POI: Philips Replay-Fälle GBP', () => {
 describe('H4 POI: Zeichnung', () => {
   const gezeichnet = replay => {
     const out = [];
-    renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, stand(replay), { primitives: [] }, kerzen['4h'].filter(c => c.time <= B(replay)), 14400);
+    renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, stand(replay), { primitives: [] }, replayKerzen(kerzen['4h'], B(replay), '4h'), 14400);
     return out;
   };
   const strecken = replay => Object.fromEntries(gezeichnet(replay).filter(p => p._level && p._options.futureBarSeconds).map(p => [p._options.label, [p._options.lineWidth, !!p._options.labelBold]]));
 
   // Keine POI-Linie mehr („Dann können wir uns die POI Linie sogar ganz sparen“), der POI steht nur als Box.
   it('wahrscheinlich dick und fett, unwahrscheinlich dünn in Klammern, sonst normal', () => {
-    expect(strecken('2026-01-30T03:00')).toEqual({ 'Long-Target': [2, false], 'Short-Target': [2, false] });
-    expect(strecken('2026-02-02T15:00')).toEqual({ 'Long-Target': [4, true], '(Short-Target)': [1, false] });
+    expect(strecken('2026-01-30T07:00')).toEqual({ 'Long-Target': [2, false], 'Short-Target': [2, false] });
+    expect(strecken('2026-02-02T19:00')).toEqual({ 'Long-Target': [4, true], '(Short-Target)': [1, false] });
   });
 
   it('POI je Seite als eine Box bis zum Ende der Target-Strecke, Label immer sichtbar, nach dem Retest in anderer Farbe', () => {
@@ -73,7 +75,7 @@ describe('H4 POI: Zeichnung', () => {
       expect(b.every(p => p._options.forceLabel && p._options.futureBarSeconds === 14400)).toBe(true);
       return b[0];
     };
-    const vorher = box('2026-02-01T19:00', 'Short-POI'), nachher = box('2026-02-02T03:00', '4H-OB Retest');
+    const vorher = box('2026-02-01T23:00', 'Short-POI'), nachher = box('2026-02-02T07:00', '4H-OB Retest');
     expect([vorher._zone.startTime, vorher._zone.endTime]).toEqual([B('2026-01-30T19:00'), B('2026-02-01T19:00') + 11 * 14400]);
     expect(nachher._zone.startTime).toBe(B('2026-01-30T19:00'));
     expect(nachher._options.borderColor).not.toBe(vorher._options.borderColor);

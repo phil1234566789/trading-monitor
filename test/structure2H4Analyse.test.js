@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse, phaseAt, lsGueltig, trendLiefWeiter, htfObCandles, markIgnoredCandles, buildPaneRows } from '../src/chartTechnik/index.ts';
+import { replayKerzen } from './helpers/replay.js';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { analyse, kette, ladeKerzen } from './h4AbnahmeStand.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
@@ -282,7 +283,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
   const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)));
   it('Replay 08.02.: CHoCH-Level 26.01. 07:00 (1,36425) bricht am 04.02., Abwärts ab dem Hoch 27.01. 19:00', () => {
     const asOf = B('2026-02-08T19:00+01:00');
-    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': replayKerzen(g['4h'], asOf, '4h') }, { chain: ['4H'] });
     const lv = h4Analyse(ch, { asOf }).protected;
     expect(lv.some(p => p.zeit === B('2026-01-26T07:00+01:00') && p.preis === 1.36425)).toBe(true);
     const e = ch.levels['4H'].events.filter(x => x.typ === 'choch').at(-1);
@@ -294,7 +295,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
   // obwohl danach nur höhere Tiefs kommen; Sweep 09.09. 07:00. Der Trendstart selbst zählt nicht (R6).
   it('Short 09.09. 07:00: Hoch 31.08. 15:00 vor dem Downtrend.low ist ein gültiger LS', () => {
     const sweep = B('2026-09-09T07:00+02:00'), asOf = sweep + 14400;
-    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': replayKerzen(g['4h'], asOf, '4h') }, { chain: ['4H'] });
     const L = ch.levels['4H'], hoch = t => L.pivots.find(p => p.typ === 'high' && p.zeit === t);
     const ls = hoch(B('2026-08-31T15:00+02:00'));
     expect(ls.preis).toBe(1.35649);
@@ -309,7 +310,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
   // die Sweep-Kerze schließt noch über dem Hoch, ein Rückkehr-Schluss ist keine Bedingung.
   it('Short 17.11. 15:00: Hoch 16.11. 07:00 vor dem Downtrend.low ist ein gültiger LS', () => {
     const sweep = B('2026-11-17T15:00+01:00'), asOf = sweep + 14400;
-    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': replayKerzen(g['4h'], asOf, '4h') }, { chain: ['4H'] });
     const L = ch.levels['4H'], ls = L.pivots.find(p => p.typ === 'high' && p.zeit === B('2026-11-16T07:00+01:00'));
     expect(ls.preis).toBeCloseTo(1.32241, 6);
     expect(L.pivots.find(p => p.typ === 'low' && p.zeit === B('2026-11-16T23:00+01:00'))).toMatchObject({ preis: 1.31683, knownAt: B('2026-11-17T11:00+01:00') });
@@ -324,7 +325,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
     ['2026-11-16T07:00+01:00', 1.32241, '2026-11-17T15:00+01:00'],
   ]) {
     it(`Analyse zeigt den Short-LS ${pivot.slice(0, 16)} (Sweep ${sweep.slice(0, 16)}) ohne OB-Retest`, () => {
-      const at = asOf => h4Analyse(analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] }), { asOf })
+      const at = asOf => h4Analyse(analyzeChain({ instrument: 'GBPUSD', '4h': replayKerzen(g['4h'], asOf, '4h') }, { chain: ['4H'] }), { asOf })
         .ls.filter(l => l.zeit === B(pivot));
       const soll = [{ typ: 'high', zeit: B(pivot), preis: expect.closeTo(preis, 6), sweepZeit: B(sweep) }];
       expect(at(B(sweep) + 14399)).toEqual([]);
@@ -337,7 +338,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
   // 28.01. 15:00 nur das Hoch 29.01. 07:00, kein höheres.
   it('Replay 29.01. 19:00: Retest 15:00 holt ein Tief nach dem Uptrend.high, kein 4H-LS', () => {
     const asOf = B('2026-01-29T19:00+01:00');
-    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': replayKerzen(g['4h'], asOf, '4h') }, { chain: ['4H'] });
     const a = h4Analyse(ch, { asOf });
     expect(a.ob4H.retestZeit).toBe(B('2026-01-29T15:00+01:00'));
     expect(a.ranges.at(-1)).toMatchObject({ richtung: 'up', start: { zeit: B('2026-01-18T19:00+01:00'), preis: 1.33199 }, ende: { zeit: B('2026-01-27T19:00+01:00') } });
@@ -347,7 +348,7 @@ describe('GBP 4H 2026: CHoCH ist der Trendwechsel', () => {
 
   it('Replay 23.04.: CHoCH 13.04. 23:00 über 23.03. 14:00 (1,34788), Aufwärts ab dem Tief 30.03. 23:00', () => {
     const asOf = B('2026-04-23T12:00+02:00');
-    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': g['4h'].filter(c => c.time + 14400 <= asOf) }, { chain: ['4H'] });
+    const ch = analyzeChain({ instrument: 'GBPUSD', '4h': replayKerzen(g['4h'], asOf, '4h') }, { chain: ['4H'] });
     const r = buildPaneRows(ch, { asOf, from: B('2026-03-25T00:00+01:00'), rows: ['4H'] })[0].intervals.map(v => v.phase);
     expect(r).not.toContain('unbestaetigt');
     expect(phaseAt(ch.levels['4H'], B('2026-04-20T12:00+02:00'), { asOf }).richtung).toBe('up');

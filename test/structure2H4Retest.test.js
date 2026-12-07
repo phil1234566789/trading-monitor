@@ -1,21 +1,23 @@
 // Spezifikation „4H-Retest: je OB eigener Lebenslauf“ (GBP 4H, Zeiten Berlin, MEZ). „retest ob wird angezeigt, bis sie tot ist oder das nächste
-// target angelaufen wurde. mit einer zweiten OB hat das nix zu tun“. Replay-Zeit = gezeigte Kerze, gerechnet mit ihrem Schluss.
+// target angelaufen wurde. mit einer zweiten OB hat das nix zu tun“. Replay T zeigt nur bis T geschlossene Kerzen (helpers/replay.js);
+// Fälle aus dem Replay, der die Kerze T schon zeigte, stehen bei T + 4h.
 import { describe, it, expect } from 'vitest';
 import { analyse, kette, ladeKerzen } from './h4AbnahmeStand.js';
 import { poiStand } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
+import { replayKerzen } from './helpers/replay.js';
 
 const B = s => Date.parse(`${s}+01:00`) / 1000;
 const kerzen = ladeKerzen(), nahe = x => expect.closeTo(x, 6);
-const stand = replay => analyse(kette(kerzen, B(replay) + 14400), B(replay) + 14400).a;
+const stand = replay => analyse(kette(kerzen, B(replay)), B(replay)).a;
 const boxen = (a, replay) => {
   const out = [];
-  renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, kerzen['4h'].filter(c => c.time <= B(replay)), 14400);
+  renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, replayKerzen(kerzen['4h'], B(replay), '4h'), 14400);
   return out.filter(p => p._zone).map(p => [p._options.label, p._zone.startTime]);
 };
 
 describe('4H-Retest: GBP-Fälle', () => {
-  for (const replay of ['2026-02-10T07:00', '2026-02-11T07:00']) {
+  for (const replay of ['2026-02-10T11:00', '2026-02-11T11:00']) {
     it(`Replay ${replay}: nur der OB 04.02. 15:00 (Retest 09.02. 19:00), 30.01. 19:00 ist seit dem Target 1,36425 verbraucht`, () => {
       const a = stand(replay), start = B('2026-02-04T15:00');
       expect(a.retests.map(r => [r.startTime, r.retestZeit])).toEqual([[start, B('2026-02-09T19:00')]]);
@@ -26,7 +28,7 @@ describe('4H-Retest: GBP-Fälle', () => {
       expect(b.filter(([, s]) => s === start).length).toBe(1);
     });
   }
-  for (const replay of ['2026-02-04T07:00', '2026-02-04T15:00']) {
+  for (const replay of ['2026-02-04T11:00', '2026-02-04T19:00']) {
     it(`Replay ${replay}: Uptrend, der goldene Short-POI 30.01. 15:00 ist POI der Gegenseite und kein 4H-Retest in Trendrichtung`, () => {
       const a = stand(replay);
       expect([a.trend, a.ob4H, a.retests]).toEqual(['up', null, []]);

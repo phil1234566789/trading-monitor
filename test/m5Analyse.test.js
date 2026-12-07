@@ -8,12 +8,13 @@ import { createH4PinListen, h4PinQuellen } from '../src/h4AnalysePins.js';
 import { chartObjectPinCandidates } from '../src/chartObjectRegistry.js';
 import { analysePivots } from '../src/composables/usePriceChartStructure2.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
+import { replayDaten } from './helpers/replay.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-10-22.json', import.meta.url)));
 const B = s => Date.parse(`${s}+02:00`) / 1000;
 const stand = (replay, markiere = x => x) => {
   const asOf = B(replay);
-  const chain = analyzeChain(markiere(Object.fromEntries(Object.entries(d).map(([k, r]) => [k, Array.isArray(r) ? r.filter(c => c.time === undefined || c.time < asOf) : r]))));
+  const chain = analyzeChain(markiere(replayDaten(d, asOf)));
   return { asOf, chain, a: strukturAnalyse(chain, { tf: 'M5', asOf }), c5: chain.levels.M5.candles };
 };
 const zeichne = ({ a, c5 }, sicht) => {

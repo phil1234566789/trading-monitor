@@ -1,6 +1,7 @@
 // H1 Analyse: dieselbe Analyse wie H4 eine Ebene tiefer, mit eigenen Labels, Pin-Typen und Unter-Toggles (GBP, Kerzen der H4-Abnahme, Zeiten Berlin, MEZ).
 import { describe, it, expect } from 'vitest';
 import { kette, ladeKerzen } from './h4AbnahmeStand.js';
+import { replayKerzen } from './helpers/replay.js';
 import { h4Analyse, strukturAnalyse } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { createH4PinListen, h4PinQuellen } from '../src/h4AnalysePins.js';
@@ -17,7 +18,7 @@ const zeichne = (a, chartKerzen, sec, sicht, tf = '1H') => {
 };
 const h1 = replay => {
   const asOf = B(replay), chain = kette(kerzen, asOf);
-  return { asOf, chain, a: strukturAnalyse(chain, { tf: '1H', asOf }), c1: kerzen['1h'].filter(c => c.time < asOf) };
+  return { asOf, chain, a: strukturAnalyse(chain, { tf: '1H', asOf }), c1: replayKerzen(kerzen['1h'], asOf, '1h') };
 };
 const staende = REPLAYS.map(h1);
 

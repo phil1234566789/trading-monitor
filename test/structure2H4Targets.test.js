@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse, lsGueltig, h4Targets, htfObCandles, markIgnoredCandles, zoneZu, candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../src/chartTechnik/index.ts';
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
+import { replayKerzen } from './helpers/replay.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 import { closedReplayEvaluationTime } from '../src/closedCandleTimeBasis.js';
 
@@ -17,7 +18,7 @@ const markiert = rows => htfObCandles(markIgnoredCandles(rows, SESSIONS, offset)
 const chainOf = rows => analyzeChain({ instrument: 'GBPUSD', '4h': markiert(rows) }, { chain: ['4H'] });
 // alle: mit Kerzen nach asOf in der Kette (Vorgriff-Probe), sonst nur geschlossene wie im Replay.
 const analyse = (asOf, alle = false) => {
-  const zu = g.filter(c => c.time + 14400 <= asOf);
+  const zu = replayKerzen(g, asOf, '4h');
   return h4Analyse(chainOf(alle ? g : zu), { asOf });
 };
 const werte = a => Object.fromEntries(a.targets.map(t => [`${t.seite}-${t.art}`, t.preis]));
@@ -65,12 +66,12 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
 
   // Philip 02.12., Pin am Short-OB 18.02. 15:00 (1,35515–1,35815): „dieser bärische OB fehlt als Retest zeichnung“. Die Struktur-Zone endet bei
   // 1,35580, das Hoch 25.02. 15:00 (1,35655) brach sie; die Chart-Kante 1,35815 hält bis 14.04. 11:00 (Hoch 1,35890).
-  for (const replay of ['2026-02-25T15:00+01:00', '2026-02-25T19:00+01:00']) {
+  for (const replay of ['2026-02-25T19:00+01:00', '2026-02-25T23:00+01:00']) { // Replay T zeigt nur bis T geschlossene Kerzen (helpers/replay.js); Fälle aus dem Replay, der die Kerze T schon zeigte, stehen bei T + 4h.
     it(`Replay ${replay.slice(0, 16)}: 4H-Retest des Short-OB 18.02. 15:00, Box mit Chart-Oberkante gezeichnet`, () => {
-      const asOf = B(replay) + 14400, a = analyse(asOf), out = [];
+      const asOf = B(replay), a = analyse(asOf), out = [];
       expect(a.trend).toBe('down');
       expect(a.ob4H).toMatchObject({ startTime: B('2026-02-18T15:00+01:00'), dir: -1, bottom: expect.closeTo(1.35515, 6), top: expect.closeTo(1.35815, 6), retestZeit: B('2026-02-25T15:00+01:00') });
-      renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, g.filter(c => c.time < asOf), 14400);
+      renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, replayKerzen(g, asOf, '4h'), 14400);
       const box = out.find(p => p._options.label === '4H-OB Retest');
       expect([box._zone.startTime, box._zone.endTime, box._zone.top]).toEqual([B('2026-02-18T15:00+01:00'), B('2026-02-25T15:00+01:00'), expect.closeTo(1.35815, 6)]);
     });
@@ -98,7 +99,7 @@ describe('H4 Analyse: Targets und POIs, GBP', () => {
     expect((range.ende.preis - 1.34096) / (range.ende.preis - range.start.preis)).toBeCloseTo(0.477, 3);
     expect(werte(a)).toEqual(nahe({ 'long-target': 1.34914, 'short-target': 1.34096 }));
     // Das Level ist hier zugleich das Protected; ohne Protected und OBs muss es allein als LQ-Level tragen.
-    const L = chainOf(g.filter(c => c.time + 14400 <= asOf)).levels['4H'], p = L.pivots.find(x => x.typ === 'low' && x.zeit === zeit);
+    const L = chainOf(replayKerzen(g, asOf, '4h')).levels['4H'], p = L.pivots.find(x => x.typ === 'low' && x.zeit === zeit);
     expect(lsGueltig(L, p, 'up', asOf, asOf)).toBe(true);
     const nurLq = h4Targets({ trend: 'up', kurs: L.candles.at(-1).close, range, protectedLevel: undefined, lqLevel: [p], zonen: [] });
     expect(nurLq.find(t => t.seite === 'short').preis).toBeCloseTo(1.34096, 6);

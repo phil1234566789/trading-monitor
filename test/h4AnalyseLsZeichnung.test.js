@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { gezeichneteLs, renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { analyse, kette, ladeKerzen } from './h4AbnahmeStand.js';
+import { replayKerzen } from './helpers/replay.js';
 
 const ls = (typ, zeit, preis, sweepZeit) => ({ typ, zeit, preis, sweepZeit });
 const kerzen = ladeKerzen();
@@ -10,7 +11,7 @@ const LS_LABELS = ['4H Minor Inducement', '4H Medium Inducement', '4H Major Indu
 const B = s => Date.parse(`${s}+01:00`) / 1000;
 const linien = asOf => {
   const out = [], { a } = analyse(kette(kerzen, asOf), asOf);
-  renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, kerzen['4h'].filter(c => c.time <= asOf), 14400);
+  renderH4Analyse({ attachPrimitive: p => out.push(p), detachPrimitive() {} }, a, { primitives: [] }, replayKerzen(kerzen['4h'], asOf, '4h'), 14400);
   return { ls: a.ls, gezeichnet: out.filter(p => LS_LABELS.includes(p._options.label)).map(p => p._level) };
 };
 

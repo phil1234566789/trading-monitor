@@ -1,10 +1,12 @@
 // H4 Analyse, Unter-Toggle ZigZag: je Trend-Range eine Linie Start → Extrem, Fib 0,5/0,382 vom Extrem aus (GBP 4H, Zeiten Berlin, MEZ).
+// Replay T zeigt nur bis T geschlossene Kerzen (helpers/replay.js); Fälle aus dem Replay, der die Kerze T schon zeigte, stehen bei T + 4h.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, h4Analyse, htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { h4ZigzagLinien } from '../src/h4AnalyseZigzag.js';
 import { FibTickPrimitive } from '../src/marketStructureRendering';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
+import { replayKerzen } from './helpers/replay.js';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];
 const B = s => Date.parse(`${s}+01:00`) / 1000;
@@ -15,8 +17,8 @@ const markiert = rows => htfObCandles(markIgnoredCandles(rows, SESSIONS, offset)
 const nahe = x => expect.closeTo(x, 6);
 
 describe('H4 Analyse: ZigZag', () => {
-  it('Replay 10.02. 19:00: drei Trend-Linien, Fib vom Extrem aus', () => {
-    const asOf = B('2026-02-10T19:00') + 14400, rows = g.filter(c => c.time + 14400 <= asOf);
+  it('Replay 10.02. 23:00: drei Trend-Linien, Fib vom Extrem aus', () => {
+    const asOf = B('2026-02-10T23:00'), rows = replayKerzen(g, asOf, '4h');
     const a = h4Analyse(analyzeChain({ instrument: 'GBPUSD', '4h': markiert(rows) }, { chain: ['4H'] }), { asOf });
     const l = h4ZigzagLinien(a.ranges, { candles: rows });
     expect(l.map(x => [x.richtung, x.start.pivotTime, x.extrem.pivotTime])).toEqual([

@@ -9,6 +9,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, internBos, internRanges, strukturAnalyse, markIgnoredCandles, htfObCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
+import { replayDaten } from './helpers/replay.js';
 
 const B = s => Date.parse(`2026-11-${s}+01:00`) / 1000;
 const fx = n => JSON.parse(fs.readFileSync(new URL(`./fixtures/structure2/${n}.json`, import.meta.url)));
@@ -19,9 +20,9 @@ describe('XAU M5 Replay 17.11. 13:10: interne Schenkel nach dem Swing-Tief 16.11
   const d = fx('xauusd-2026-11-17');
   const S = d.sessions.map(r => ({ fromMinutes: r.from_minutes, toMinutes: r.to_minutes, days: r.days, highLowRelevant: r.high_low_relevant,
     ignoreLiquidity: r.ignore_liquidity ?? false }));
-  const off = s => berlinOffsetMinutes(s * 1000), asOf = B('17T13:10') + 300, bis = rows => rows.filter(c => c.time < asOf);
-  const ch = analyzeChain({ instrument: 'XAUUSD', '5m': markIgnoredCandles(bis(d['5m']), S, off),
-    ...Object.fromEntries(['4h', '1h', '15m'].map(bar => [bar, htfObCandles(markIgnoredCandles(bis(d[bar]), S, off), S, off)])) });
+  const off = s => berlinOffsetMinutes(s * 1000), asOf = B('17T13:10'), k = replayDaten(d, asOf);
+  const ch = analyzeChain({ instrument: 'XAUUSD', '5m': markIgnoredCandles(k['5m'], S, off),
+    ...Object.fromEntries(['4h', '1h', '15m'].map(bar => [bar, htfObCandles(markIgnoredCandles(k[bar], S, off), S, off)])) });
   const bos = internBos(ch, { tf: 'M5', asOf }), ranges = internRanges(ch, { tf: 'M5', asOf });
 
   it('Swing-Abwärtstrend bis zum Tief 16.11. 06:55, ab dort interner Aufwärtsschenkel', () => {
