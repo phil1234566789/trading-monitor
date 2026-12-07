@@ -196,7 +196,7 @@ describe('§6.4 GBP Short 19.11.2026, Entry 15:24: Trend, BOS nicht Pflicht', ()
   const d = fx('gbpusd-2026-11-19');
   const ch = chainOf(d);
 
-  it('Kontext 15:24: 1H ↓, M5 ↑ ist nur Korrektur → Trend, BOS noch nicht da', () => {
+  it('Kontext 15:24: 1H ↓, M5 ↓ → Trend, BOS noch nicht da', () => {
     const ctx = structureContext(ch, { asOf: B('2026-11-19T15:24+01:00'), tradeRichtung: 'short' });
     expect(ctx.klasse).toBe('trend');
     expect(ctx.bosPflicht).toBe(false);
@@ -206,8 +206,8 @@ describe('§6.4 GBP Short 19.11.2026, Entry 15:24: Trend, BOS nicht Pflicht', ()
     const h1 = ctx.ebenen.find(e => e.tf === '1H');
     expect(h1.richtung).toBe('down');
     expect(h1.phase).toBe('unbestaetigt');
-    // M5 ↑ seit dem Tief 04:10 (CHoCH 07:30, BOS 08:00); 15:24 im Rücksetzer, Richtung bleibt ↑.
-    expect(ctx.ebenen.find(e => e.tf === 'M5').richtung).toBe('up');
+    // Quelle „nur BOS“ (Philip: „Nein, nur BOS“): M5 ↓ ab dem Hoch 11:45 mit dem BOS 12:20, bestätigt bis 14:20.
+    expect(ctx.ebenen.find(e => e.tf === 'M5').richtung).toBe('down');
   });
 
   it('BOS 15:45: Schluss 1,31418 unter das HL 10:55 (1,31441), M5-CHoCH ↓', () => {

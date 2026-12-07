@@ -1,5 +1,5 @@
-// Spezifikationstest Variante jederBruch (M5), EUR 16./17.11.2026, asOf 17.11. 01:40 Berlin (MEZ, +01:00). Nie aufweichen.
-// Philip zu a (Bruch gegen das jüngste Hoch/Tief) und b (Ursprung nie vor dem zuletzt gebrochenen Pivot): „Ja, a + b“.
+// Spezifikationstest Variante jederBos (M5), EUR 16./17.11.2026, asOf 17.11. 01:40 Berlin (MEZ, +01:00). Nie aufweichen.
+// Quelle „nur BOS“: Philip auf die Frage, ob auch ein main-CHoCH den Trend wechselt: „Nein, nur BOS“.
 // Kerzen aus der forex-candles-Edge-Function (cTrader).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -14,34 +14,35 @@ const bos = strukturBos(ch, { tf: 'M5', asOf });
 const range = (richtung, von) => ranges.find(t => t.richtung === richtung && t.start.zeit === B(von));
 const bosBei = bis => bos.find(b => b.bis === B(bis));
 
-describe('EUR M5 17.11. 01:40: Trend wechselt bei jedem Bruch', () => {
-  it('19:50: Uptrend ab 19:40, BOS-1 am Hoch 19:30', () => {
-    expect(range('up', '11-16T19:40')).toBeTruthy();
-    expect(bosBei('11-16T19:50')).toMatchObject({ typ: 'high', zeit: B('11-16T19:30'), nr: 1 });
+// main zeichnet nach 19:10 (Bruch des Tiefs 16:50) keinen BOS mehr: Der Downtrend ab dem Hoch 16:15 trägt bis 01:40.
+describe('EUR M5 17.11. 01:40: nur BOS wechseln den Trend', () => {
+  const nachBos = ranges.filter(t => t.start.zeit > B('11-16T16:15'));
+
+  it('19:50: kein Uptrend, Downtrend ab 16:15, letzter BOS-1 am Tief 16:50 (Bruch 19:10)', () => {
+    expect(ranges.at(-1)).toMatchObject({ richtung: 'down', start: { typ: 'high', zeit: B('11-16T16:15') } });
+    expect(bos.at(-1)).toMatchObject({ typ: 'low', zeit: B('11-16T16:50'), bis: B('11-16T19:10'), nr: 1 });
+    expect(bosBei('11-16T19:50')).toBeUndefined();
   });
 
-  it('21:25: Downtrend ab 20:35', () => {
-    expect(range('down', '11-16T20:35')).toBeTruthy();
-    expect(bosBei('11-16T21:25')).toMatchObject({ typ: 'low', nr: 1 });
+  it('21:25: kein neuer Downtrend, kein BOS', () => {
+    expect(range('down', '11-16T20:35')).toBeUndefined();
+    expect(bosBei('11-16T21:25')).toBeUndefined();
   });
 
-  it('01:15: Downtrend ab 01:05', () => {
-    expect(range('down', '11-17T01:05')).toBeTruthy();
-    expect(bosBei('11-17T01:15')).toMatchObject({ typ: 'low', nr: 1 });
+  it('01:15: kein neuer Downtrend, kein BOS', () => {
+    expect(range('down', '11-17T01:05')).toBeUndefined();
+    expect(bosBei('11-17T01:15')).toBeUndefined();
   });
 
-  // Nur Charakterisierung: weicht von der Vorhersage „Uptrend ab 23:00, BOS 23:15 und 00:00“ ab, Philip entscheidet.
-  // Regel b: 23:00 liegt vor dem zuletzt gebrochenen Tief 23:15 (Bruch 23:35). Regel a: um 01:00 ist 00:15 das jüngste Hoch.
-  it('00:00: Uptrend ab 23:40, BOS-1 am Hoch 23:15, BOS-2 am Hoch 00:15 (Charakterisierung)', () => {
-    expect(range('up', '11-16T23:40')).toBeTruthy();
-    expect(bosBei('11-17T00:00')).toMatchObject({ typ: 'high', zeit: B('11-16T23:15'), nr: 1 });
-    expect(bosBei('11-17T01:00')).toMatchObject({ typ: 'high', zeit: B('11-17T00:15'), nr: 2 });
+  it('00:00: kein Uptrend, kein BOS nach 19:10', () => {
+    expect(nachBos).toEqual([]);
+    expect(bos.filter(b => b.bis > B('11-16T19:10'))).toEqual([]);
   });
 });
 
 // Invariante: Ein BOS widerspricht nie der Trend-Range, in der seine Bruchkerze liegt. Ist die Bruchkerze selbst das Extrem,
 // an dem der nächste Trend beginnt, gehört sie noch zum alten (deshalb start < bis).
-describe('jederBruch: jedes BOS liegt in einer gleichgerichteten Trend-Range', () => {
+describe('jederBos: jedes BOS liegt in einer gleichgerichteten Trend-Range', () => {
   for (const [name, t] of [['eurusd-2026-11-17', '11-17T01:40'], ['eurusd-2026-12-03', '11-24T16:10'], ['eurusd-2026-12-03', '11-27T01:20'], ['eurusd-2026-12-03', '12-03T14:40']]) {
     it(`${name} asOf ${t}`, () => {
       const c = analyzeChain(fixture(name)), a = B(t);
