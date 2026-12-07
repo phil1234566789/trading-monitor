@@ -20,8 +20,9 @@ export const POI_RETEST_TOLERANZ_PIPS = 1;
 // Gegenseite, trendPoi dasselbe für die Trend-Seite. retestZonen: OBs, deren Retest-Lebenslauf mitläuft (retests = die lebenden, je OB für
 // sich): er beginnt mit der ersten Berührung nach Entstehung und endet mit dem Bruch oder sobald das Target erreicht ist, das beim Retest in
 // Richtung des OB galt (gab es keins, das nächste). Danach ist der OB verbraucht. gegenGesperrt(k, d): true = der Retest des Gegen-POI gibt
-// an Kerze k keine Kraft gegen den Trend, solange ein LS in Trendrichtung lebt (M5 top-down, siehe h4Analyse.js).
-export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS, gegenGesperrt = () => false }) {
+// an Kerze k keine Kraft gegen den Trend, solange ein LS in Trendrichtung lebt (M5 top-down, siehe h4Analyse.js). zaehlen (M5): statt der
+// letzten Kraft zählt jede Seite ihre LS (trading 03-htf-bias.md); mehr gewinnt, gleich viele = keine Kraft. OB-Retests zählen dort nicht.
+export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS, gegenGesperrt = () => false, zaehlen = false }) {
   const letzte = candles.length - 1;
   const trend = letzte < 0 ? null : trendAt(candles[letzte].time + sec);
   if (!trend) return null;
@@ -68,13 +69,13 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
   };
   // Retest-Lebenslauf je OB: leben = erste Berührung bis Ende; ende = verbraucht oder gebrochen.
   const laeufe = retestZonen.map(zone => ({ zone, retestZeit: null, ziel: null, ende: false }));
-  let gegen, eigen, kraft, ausRetest, ziele, d, mit, wider, lsZeit, lsPreis, lsZiel;
+  let gegen, eigen, kraft, ausRetest, ziele, d, mit, wider, lsZeit, lsPreis, lsZiel, arg;
   for (let i = start; i <= letzte; i++) {
     const k = candles[i], t = k.time + sec;
     const ziel = seite => ziele.find(x => x.art === 'target' && x.seite === seite)?.preis;
     const getroffen = (preis, hoch) => preis != null && (hoch ? k.high >= preis : k.low <= preis);
     if (i === start || trendZu[i] !== trendZu[i - 1]) {
-      gegen = neu(null); eigen = neu(null); kraft = null; ausRetest = false; ziele = []; lsZeit = Infinity; lsPreis = lsZiel = null;
+      gegen = neu(null); eigen = neu(null); kraft = null; ausRetest = false; ziele = []; lsZeit = Infinity; lsPreis = lsZiel = null; arg = null;
       d = trendZu[i] === 'up' ? 1 : -1; mit = d > 0 ? 'long' : 'short'; wider = d > 0 ? 'short' : 'long';
     }
     for (const l of laeufe) if (!l.ende && k.time >= l.zone.knownAt) {
@@ -104,6 +105,17 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
       ausRetest = !sweep;
     }
     if (sweep) { lsZeit = k.time; lsPreis = sweepLs.preis; lsZiel = null; }
+    // M5-Argument LS: zählt ab dem bekannten Reaktions-OB der Trend-Seite (LS-Reaktion wie dob-setup.md; ein Gegen-OB davor = kein LS) und
+    // lebt bis zum Schluss jenseits des Sweep-Levels, anders als lsZeit (POI-Ausnahme, Runde 7) nicht nur bis zum Target (Philip: „(a)“).
+    if (zaehlen) {
+      if (arg && (k.close - arg.preis) * d < 0) arg = null;
+      if (sweep) arg = { zeit: k.time, preis: sweepLs.preis, reakt: false };
+      if (arg && !arg.reakt) {
+        const R = zonen.filter(x => x.dir === d && x.startTime > arg.zeit).sort((a, b) => a.startTime - b.startTime)[0];
+        if (zonen.some(x => x.dir === -d && x.startTime > arg.zeit && x.startTime < (R?.startTime ?? Infinity) && x.knownAt <= t)) arg = null;
+        else if (R && R.knownAt <= t) arg.reakt = true;
+      }
+    }
 
     ziele = h4Targets({ ...x, trend: trendZu[i], kurs: k.close, zonen: frei.map(x => zoneZu(x, k.time)), poi: gegen.poi && zoneZu(gegen.poi, k.time) });
     for (const l of laeufe) if (!l.ende && l.retestZeit != null) l.ziel ??= ziel(l.zone.dir > 0 ? 'long' : 'short') ?? null;
@@ -113,5 +125,7 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
   const retests = laeufe.filter(l => l.retestZeit != null && !l.ende)
     .map(l => ({ ...zoneZu(l.zone, candles[letzte].time), retestZeit: l.retestZeit }))
     .sort((a, b) => b.retestZeit - a.retestZeit || b.startTime - a.startTime);
+  // ponytail: Gegen-LS zählen 0 (poiStand verfolgt nur LS in Trendrichtung), also 1:0 oder Gleichstand; Trend-Gewicht und DOBs kommen später.
+  if (zaehlen && trendZu[letzte]) kraft = arg?.reakt ? mit : null;
   return { ...aus(gegen), kraft, trendPoi: aus(eigen), retests };
 }

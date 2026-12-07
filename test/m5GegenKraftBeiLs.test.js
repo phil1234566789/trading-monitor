@@ -34,7 +34,22 @@ describe('M5 Analyse XAU 17.11.: Retest des Long-POI gegen alle Trends bei leben
     expect(m5.ls.find(l => l.sweepZeit === B('12:45'))).toMatchObject({ typ: 'high', zeit: B('10:45') });
   });
 
-  it('Replay 13:15: Long nicht wahrscheinlich, beide Targets neutral', () => {
+  // M5 zählt die LS je Seite (h4Poi.js, zaehlen): ein LS ist Argument ab seinem Reaktions-OB bis zum Schluss jenseits des Sweep-Levels, ein OB
+  // bzw. OB-Retest allein nicht. Philip: „13:15: LS nicht erkannt, aber bullische OB. ich hab doch gesagt ein OB reicht nicht mehr.“
+  it('Replay 13:15: LS 10:45 ohne Reaktions-OB, Retest des Long-POI zählt nicht, Gleichstand', () => {
     expect(wahrscheinlichkeit(stand('13:15')('M5'))).toEqual({ short: 'neutral', long: 'neutral' });
+  });
+
+  // Philip: „13:20: LS MIT bärischer M5 OB -> das ist stärker als ein einfacher bullischer M5 OB => short-target wahrscheinlicher“.
+  it('Replay 13:20: Reaktions-OB 13:10 bekannt, Short wahrscheinlich', () => {
+    expect(wahrscheinlichkeit(stand('13:20')('M5'))).toEqual({ short: 'wahrscheinlich', long: 'unwahrscheinlich' });
+  });
+
+  // Philip: „es gibt ein bärisches M5-LS vom 17.11. 10:45 […] daher ist short wahrscheinlicher“; der LS lebt bis zum Schluss über 3868,11
+  // (Philip: „Ja, (a)“), auch nachdem das Short-Target 3859,11 vom Sweep um 13:30 erreicht ist.
+  it('Replay 14:30 (Kerzen bis 14:25): LS 10:45 lebt, Short wahrscheinlich', () => {
+    const m5 = stand('14:30')('M5');
+    expect(m5.ls.find(l => l.zeit === B('10:45'))).toMatchObject({ typ: 'high' });
+    expect(wahrscheinlichkeit(m5)).toEqual({ short: 'wahrscheinlich', long: 'unwahrscheinlich' });
   });
 });

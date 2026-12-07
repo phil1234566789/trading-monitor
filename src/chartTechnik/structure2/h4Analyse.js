@@ -173,7 +173,8 @@ function targetKontext(L, candles, t) {
     lqLevel: piv.filter(p => p.typ === gegen && !spreadHour(L, p) && ungetroffen(p, c) && lsImSchenkel(trendRanges(L, t, t).at(-1), piv, p, trend, t)) };
 }
 
-// Wahrscheinlich ist die Seite der letzten Kraft (h4Poi.js); der Ersatz nach erreichtem Protected bleibt unwahrscheinlich.
+// Wahrscheinlich ist die Seite der letzten Kraft, auf M5 die mit mehr LS (h4Poi.js, zaehlen); der Ersatz nach erreichtem Protected
+// bleibt unwahrscheinlich.
 const wahrscheinlichkeit = (t, kraft) => (t.ersatz ? 'unwahrscheinlich' : kraft == null ? 'neutral' : kraft === t.seite ? 'wahrscheinlich' : 'unwahrscheinlich');
 
 // Top-down nur für M5: zeigen 4H und 1H wie M5 in eine Richtung und lebt ein M5-LS in diese Richtung, gibt der Retest des Gegen-POI
@@ -239,7 +240,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
   const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: ls.filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
     kontext: t => targetKontext(L, c4, t), retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
-    ...(tf === 'M5' && { toleranzPips: 0, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
+    ...(tf === 'M5' && { toleranzPips: 0, zaehlen: true, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   const retests = st?.retests ?? [], ob4H = retests[0] ?? null;
   let sweep = null, obKind = null;
