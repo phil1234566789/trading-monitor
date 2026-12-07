@@ -13,7 +13,7 @@ import { createH4PinListen, h4PinQuellen } from "../h4AnalysePins.js";
 import { markHtfObCandles, markIgnored } from "../ignoredCandles.js";
 
 // Pivots der Ebene auf dem Hauptchart: 4H kleiner als die 1D-Kreise und weiter vom Docht, 1H und M5 je noch kleiner und näher, damit alle am
-// selben Extrem nebeneinander lesbar bleiben. Pivots und ZigZag nur auf Chart-TF der Ebene und kleiner (BAR_SEC).
+// selben Extrem nebeneinander lesbar bleiben. Pivots und swing-/intern-zickzack nur auf Chart-TF der Ebene und kleiner (BAR_SEC).
 const PIVOT_STYLE = {
   "4H": { radius: 4, gap: 22, high: "structurePivot4hHigh", low: "structurePivot4hLow" },
   "1H": { radius: 3, gap: 12, high: "structurePivot1hHigh", low: "structurePivot1hLow" },
@@ -40,12 +40,12 @@ export function analysePivots(chain, { analysen = {}, barSeconds, asOf, candles 
 
 export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
-  // Je Ebene eigene Zeichnung, Pivots, ZigZag und Pin-Listen.
-  const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], zigzag: [], zigzagIntern: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
+  // Je Ebene eigene Zeichnung, Pivots, beide Zickzacks und Pin-Listen.
+  const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], swingZigzag: [], internZigzag: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
   let chainKey = null, chain = null, loading = null, onLoaded = null;
 
   function create(chartInstance, rerender, candleSeriesInstance) { chart = chartInstance; onLoaded = rerender; candleSeries = candleSeriesInstance; }
-  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; for (const e of Object.values(ebenen)) { e.pivots.length = 0; e.zigzag.length = 0; e.zigzagIntern.length = 0; e.state.primitives = []; for (const l of Object.values(e.state.pins)) l.length = 0; } }
+  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; for (const e of Object.values(ebenen)) { e.pivots.length = 0; e.swingZigzag.length = 0; e.internZigzag.length = 0; e.state.primitives = []; for (const l of Object.values(e.state.pins)) l.length = 0; } }
 
   function removePane() {
     if (!series) return;
@@ -95,7 +95,7 @@ export function usePriceChartStructure2() {
 
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
-  // show = Phasen-Pane; analysen = { '4H'|'1H'|'M5': { on, pivots, zigzag, sicht } } (H4/H1/M5 Analyse mit ihren Unter-Toggles);
+  // show = Phasen-Pane; analysen = { '4H'|'1H'|'M5': { on, pivots, swingZigzag, internZigzag, sicht } } (H4/H1/M5 Analyse mit ihren Unter-Toggles);
   // alle teilen dieselbe geladene Kette.
   function refresh({ show, analysen = {}, symbol, candles, barSeconds, asOf }) {
     if (!chart) return;
@@ -109,10 +109,9 @@ export function usePriceChartStructure2() {
       renderDailyPivotMarkers(candleSeries, markerJe[tf] ?? [], e.pivots, candles, PIVOT_STYLE[tf]);
       const analyse = bereit && a.on ? { ...strukturAnalyse(chain, { tf, asOf }), bos: a.sicht.bos === false ? [] : strukturBos(chain, { tf, asOf }) } : null;
       renderH4Analyse(candleSeries, analyse, e.state, candles, barSeconds, a.sicht);
-      const zz = a.zigzag && barSeconds <= BAR_SEC[tf] && analyse;
-      renderH4Zigzag(candleSeries, zz ? analyse.ranges : null, e.zigzag, candles, BAR_SEC[tf]);
-      // intern-zickzack (Trendwechsel ab BOS) neben dem swing-zickzack, unter demselben ZigZag-Toggle: Philip will beide zugleich sehen.
-      renderH4Zigzag(candleSeries, zz ? internRanges(chain, { tf, asOf }) : null, e.zigzagIntern, candles, BAR_SEC[tf], { intern: true });
+      const zz = barSeconds <= BAR_SEC[tf] && analyse;
+      renderH4Zigzag(candleSeries, zz && a.swingZigzag ? analyse.ranges : null, e.swingZigzag, candles, BAR_SEC[tf]);
+      renderH4Zigzag(candleSeries, zz && a.internZigzag ? internRanges(chain, { tf, asOf }) : null, e.internZigzag, candles, BAR_SEC[tf], { intern: true });
     }
     if (!show) return;
     primitive.setData(bereit ? {

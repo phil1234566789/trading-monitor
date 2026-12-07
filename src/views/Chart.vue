@@ -303,19 +303,24 @@ const showRsi = useLocalStorageRef("showRsi", false);
 // Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
 const showStructure2 = useLocalStorageRef("showStructure2", true);
 // H4/H1/M5 Analyse: OB-Retest, Sweep, Kind-Retest (nicht auf M5) und Targets/POIs auf der 4H-, 1H- bzw. M5-Ebene von Struktur 2.0 (h4Analyse.js).
-// Unter-Toggles wirken nur mit ihr: Pivots der Ebene, ZigZag der Trend-Ranges mit Fib 0,5/0,382, drei Beschriftungen und die BOS-Strecken.
-const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf]) => ({
-  name: `${p} Analyse`, tf, on: useLocalStorageRef(`show${p}Analyse`, false), menuOpen: ref(false),
-  pivots: useLocalStorageRef(`show${p}Pivots`, false), zigzag: useLocalStorageRef(`show${p}Zigzag`, false),
-  labels: [
-    { key: "protected", label: "Protected", ref: useLocalStorageRef(`show${p}Protected`, true), title: "Protected-Beschriftung" },
-    { key: "choch", label: "CHoCH", ref: useLocalStorageRef(`show${p}Choch`, true), title: "CHoCH-Beschriftung" },
-    { key: "bos", label: "BOS", ref: useLocalStorageRef(`show${p}Bos`, true), title: "BOS-Strecken (gebrochenes Pivot bis zur Bruchkerze)" },
-    { key: "trend", label: "Trend-Highs/Lows", ref: useLocalStorageRef(`show${p}Trend`, true), title: "Beschriftung Uptrend/Downtrend .high/.low" },
-  ],
-}));
+// Unter-Toggles wirken nur mit ihr: Pivots der Ebene, swing-/intern-zickzack, drei Beschriftungen und die BOS-Strecken.
+// Intern-Zickzack nur auf Ebenen mit intern-Struktur (1H/M5); sein Default übernimmt den Stand des früheren gemeinsamen ZigZag-Toggles.
+const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf]) => {
+  const swingZigzag = useLocalStorageRef(`show${p}SwingZigzag`, false, { legacyKey: `show${p}Zigzag` });
+  return {
+    name: `${p} Analyse`, tf, on: useLocalStorageRef(`show${p}Analyse`, false), menuOpen: ref(false),
+    pivots: useLocalStorageRef(`show${p}Pivots`, false), swingZigzag,
+    internZigzag: tf === "4H" ? null : useLocalStorageRef(`show${p}InternZigzag`, swingZigzag.value),
+    labels: [
+      { key: "protected", label: "Protected", ref: useLocalStorageRef(`show${p}Protected`, true), title: "Protected-Beschriftung" },
+      { key: "choch", label: "CHoCH", ref: useLocalStorageRef(`show${p}Choch`, true), title: "CHoCH-Beschriftung" },
+      { key: "bos", label: "BOS", ref: useLocalStorageRef(`show${p}Bos`, true), title: "BOS-Strecken (gebrochenes Pivot bis zur Bruchkerze)" },
+      { key: "trend", label: "Trend-Highs/Lows", ref: useLocalStorageRef(`show${p}Trend`, true), title: "Beschriftung Uptrend/Downtrend .high/.low" },
+    ],
+  };
+});
 const strukturAnalysen = computed(() => Object.fromEntries(STRUKTUR_ANALYSEN.map((a) => [a.tf, {
-  on: a.on.value, pivots: a.on.value && a.pivots.value, zigzag: a.zigzag.value,
+  on: a.on.value, pivots: a.on.value && a.pivots.value, swingZigzag: a.swingZigzag.value, internZigzag: !!a.internZigzag?.value,
   sicht: Object.fromEntries(a.labels.map((t) => [t.key, t.ref.value])),
 }])));
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
@@ -1969,8 +1974,11 @@ watch(selectedTradingAccountId, () => {
               <ToggleButton variant="menu" :class="{ active: a.pivots.value }" :disabled="!a.on.value" :title="a.on.value ? `${a.tf}-Pivots` : `Braucht ${a.name}`" @click="a.pivots.value = !a.pivots.value">
                 Pivots
               </ToggleButton>
-              <ToggleButton variant="menu" :class="{ active: a.zigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'swing-zickzack mit Fib 0,5/0,382, auf 1H/M5 dazu der intern-zickzack (gestrichelt)' : `Braucht ${a.name}`" @click="a.zigzag.value = !a.zigzag.value">
-                ZigZag
+              <ToggleButton variant="menu" :class="{ active: a.swingZigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'swing-zickzack (durchgezogen) mit Fib 0,5/0,382' : `Braucht ${a.name}`" @click="a.swingZigzag.value = !a.swingZigzag.value">
+                Swing-ZigZag
+              </ToggleButton>
+              <ToggleButton v-if="a.internZigzag" variant="menu" :class="{ active: a.internZigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'intern-zickzack (gestrichelt, Trendwechsel ab BOS), ohne Fib' : `Braucht ${a.name}`" @click="a.internZigzag.value = !a.internZigzag.value">
+                Intern-ZigZag
               </ToggleButton>
               <ToggleButton v-for="t in a.labels" :key="t.key" variant="menu" :class="{ active: t.ref.value }" :disabled="!a.on.value" :title="a.on.value ? t.title : `Braucht ${a.name}`" @click="t.ref.value = !t.ref.value">
                 {{ t.label }}
