@@ -22,9 +22,11 @@ const stand = replay => {
 const wahrscheinlichkeit = a => Object.fromEntries(a.targets.filter(t => t.art === 'target').map(t => [t.seite, t.wahrscheinlichkeit]));
 
 describe('M5 Analyse XAU 17.11.: Retest des Long-POI gegen alle Trends bei lebendem M5-LS', () => {
-  it('Replay 13:10: 4H, 1H und M5 abwärts, Long-POI (OB 12:45) angetestet, bärischer M5-LS 12:45', () => {
+  // Philip zur neuen Protected-Regel (Protected nur durch BOS, ältere bleiben stehen): „okay das passt alles. akzeptiert, auch wenn es den spec-tests XAU und GBP widerspricht. specs umschreiben pls“.
+  // Seitdem ist 1H um 13:10 aufwärts (Korrektur): die alten 1H-CHoCHs 10.11./11.11. und der BOS 12.11. entfallen.
+  it('Replay 13:10: 4H und M5 abwärts, 1H aufwärts, Long-POI (OB 12:45) angetestet, bärischer M5-LS 12:45', () => {
     const a = stand('13:10');
-    expect(['4H', '1H', 'M5'].map(tf => a(tf).trend)).toEqual(['down', 'down', 'down']);
+    expect(['4H', '1H', 'M5'].map(tf => a(tf).trend)).toEqual(['down', 'up', 'down']);
     const m5 = a('M5');
     expect(m5.targets.find(t => t.art === 'poi' && t.seite === 'long')).toMatchObject({ gold: true, retestZeit: B('13:10'), ob: { startTime: B('12:45') } });
     expect(m5.ls.find(l => l.sweepZeit === B('12:45'))).toMatchObject({ typ: 'high', zeit: B('10:45') });

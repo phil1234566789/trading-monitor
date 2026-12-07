@@ -4,7 +4,7 @@
 // Öffnungszeit; asOf = Zeitpunkt, bis zu dem Kerzen abgeschlossen sein müssen. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, phaseAt, structureContext, messFelder } from '../src/chartTechnik/index.ts';
+import { analyzeChain, phaseAt, structureContext, messFelder, internRanges } from '../src/chartTechnik/index.ts';
 
 const fx = name => JSON.parse(fs.readFileSync(new URL(`./fixtures/structure2/${name}.json`, import.meta.url)));
 const B = s => Date.parse(s) / 1000;
@@ -157,14 +157,13 @@ describe('§6.4 XAU Short 22.10.2026, Entries 05:03 und 10:52: Trend', () => {
     });
   }
 
-  // Koordinator 30.11.: M5 ↑ gilt nur, wenn 04:30 kein CHoCH gegen ein M5-↓ ist. M5 läuft seit dem
-  // CHoCH 21.10. 12:40 / BOS 12:45 aufwärts (Korrektur des H1-↓ in den POI); 04:30 schließt aus einer
-  // Konsolidierung darin heraus (4.121,57 über dem LS 4.118,36). Die Klasse bleibt Trend (H1 ↓). Ohne Konsolidierung auf M5 (Philip,
-  // Brain-Task m5-analyse…) zählen die gleichen Pivots als normale Struktur: M5 ist um 05:03 Korrektur im Aufwärtstrend.
-  it('M5 05:03 aufwärts (Korrektur) aus laufendem Schenkel, kein CHoCH um 04:30', () => {
+  // Philip zur neuen Protected-Regel (Protected nur durch BOS, ältere bleiben stehen): „okay das passt alles. akzeptiert, auch wenn es den spec-tests XAU und GBP widerspricht. specs umschreiben pls“.
+  // Das ältere Protected liegt weiter weg: der Aufwärtswechsel 21.10. 12:40 / 12:45 entfällt, M5 bleibt abwärts (CHoCH ↑ erst 13:15,
+  // ohne BOS). Kein CHoCH um 04:30; die Klasse bleibt Trend (H1 ↓).
+  it('M5 05:03 abwärts, kein CHoCH um 04:30', () => {
     const asOf = B('2026-10-22T05:03+02:00');
     const ctx = structureContext(ch, { asOf, tradeRichtung: 'short' });
-    expect(ctx.ebenen.find(e => e.tf === 'M5')).toMatchObject({ phase: 'korrektur', richtung: 'up' });
+    expect(ctx.ebenen.find(e => e.tf === 'M5')).toMatchObject({ phase: 'down', richtung: 'down' });
     const chochs = ch.levels.M5.events.filter(e => e.typ === 'choch' && e.zeit >= B('2026-10-21T21:00+02:00') && e.knownAt <= asOf);
     expect(chochs).toEqual([]);
     expect(ctx.klasse).toBe('trend');
@@ -206,8 +205,10 @@ describe('§6.4 GBP Short 19.11.2026, Entry 15:24: Trend, BOS nicht Pflicht', ()
     const h1 = ctx.ebenen.find(e => e.tf === '1H');
     expect(h1.richtung).toBe('down');
     expect(h1.phase).toBe('unbestaetigt');
-    // Quelle „nur BOS“ (Philip: „Nein, nur BOS“): M5 ↓ ab dem Hoch 11:45 mit dem BOS 12:20, bestätigt bis 14:20.
-    expect(ctx.ebenen.find(e => e.tf === 'M5').richtung).toBe('down');
+    // Quelle „nur BOS“ (Philip: „Nein, nur BOS“): der intern-zickzack ist ↓ ab dem Hoch 11:45 mit dem BOS 12:20.
+    // Philip zur neuen Protected-Regel (Protected nur durch BOS, ältere bleiben stehen): „okay das passt alles. akzeptiert, auch wenn es den spec-tests XAU und GBP widerspricht. specs umschreiben pls“. Der swing-zickzack M5 ist um 15:24 aufwärts (BOS ↑ 11:00 nach dem CHoCH 10:25).
+    expect(internRanges(ch, { tf: 'M5', asOf: B('2026-11-19T15:24+01:00') }).at(-1)).toMatchObject({ richtung: 'down', start: { zeit: B('2026-11-19T11:45+01:00') } });
+    expect(ctx.ebenen.find(e => e.tf === 'M5').richtung).toBe('up');
   });
 
   it('BOS 15:45: Schluss 1,31418 unter das HL 10:55 (1,31441), M5-CHoCH ↓', () => {

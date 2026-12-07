@@ -45,8 +45,16 @@ describe('Philips Abnahme EUR M5 19.11. 08:00–13:25 (swing-zickzack)', () => {
     expect(M5.candles.filter(c => c.time > B('19T09:40') && c.time <= B('19T13:25') && c.close < 1.09829)).toEqual([]);
   });
 
-  // Offen bis Philip die Diagnose bestätigt: Schenkel-BOS im Gegenschenkel (low#1 10:30 → 10:50, low#1 12:25 → 12:40).
-  it.todo('Schenkel-BOS-1 ↓ 12:25 (Bruch 12:40) und 10:30 (Bruch 10:50)');
+  // Philip zur Diagnose (Schenkel-BOS im Gegenschenkel, kein Trend-BOS): „okay das passt alles. akzeptiert“.
+  it('Schenkel-BOS-1 ↓ am Tief 10:30 (Bruch 10:50) und am Tief 12:25 (Bruch 12:40), je Nummer 1 im Gegenschenkel', () => {
+    const schenkel = strukturBos(ch, { tf: 'M5', asOf: B('19T13:25') + 300 }).filter(b => b.typ === 'low' && b.bis >= B('19T08:00'));
+    expect(schenkel).toEqual([
+      expect.objectContaining({ nr: 1, zeit: B('19T10:30'), preis: 1.09944, bis: B('19T10:50') }),
+      expect.objectContaining({ nr: 1, zeit: B('19T12:25'), preis: 1.09966, bis: B('19T12:40') }),
+    ]);
+    expect(M5.schenkelBos.filter(e => e.zeit >= B('19T08:00') && e.zeit <= B('19T13:25')).map(e => [e.zeit, e.knownAt, e.von]))
+      .toEqual([[B('19T10:50'), B('19T10:55'), B('19T10:15')], [B('19T12:40'), B('19T12:45'), B('19T11:45')]]);
+  });
   // Offen: 08:00–08:45 Protected Low 04:45 (77412c37, Schenkel-Extrem) gegen Trendursprung 18.11. 13:45 (neue Regel).
   it.todo('Protected 08:00–08:45');
 });
