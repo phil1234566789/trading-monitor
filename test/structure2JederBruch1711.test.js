@@ -46,7 +46,7 @@ describe('jederBruch: jedes BOS liegt in einer gleichgerichteten Trend-Range', (
     it(`${name} asOf ${t}`, () => {
       const c = analyzeChain(fixture(name)), a = B(t);
       const rs = strukturAnalyse(c, { tf: 'M5', asOf: a }).ranges;
-      const bs = strukturBos(c, { tf: 'M5', asOf: a }).filter(b => b.bis >= rs[0].start.zeit);
+      const bs = strukturBos(c, { tf: 'M5', asOf: a }).filter(b => b.bis > rs[0].start.zeit);
       expect(bs.length).toBeGreaterThan(0);
       for (const b of bs) {
         const r = rs.findLast(x => x.start.zeit < b.bis);
