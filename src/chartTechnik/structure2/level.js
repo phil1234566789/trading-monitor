@@ -64,11 +64,13 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   }
 
   function setExt(p) {
+    if (jederBruch) return;
     if (!s.trend || p.typ !== typOf(s.trend)) return;
     if (!s.ext || s.ext.broken || beyond(p.preis, s.ext.preis, s.trend)) { s.ext = { ...p, broken: false }; s.runExt = null; }
   }
 
   function addPivot(p) {
+    if (jederBruch) { roh[p.typ] = p; alle.push(p); }
     const last = seq.at(-1);
     if (last && last.typ === p.typ) {
       // Zwei gleichartige Pivots hintereinander: nur das extremere zählt.
@@ -248,17 +250,22 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
 
   // Variante jederBruch (Experiment, Philip 06.12.: „wie es wäre, wenn der Trend bei jedem Bos wechselt“): Schluss über dem letzten
   // ungebrochenen High = Uptrend, unter dem letzten ungebrochenen Low = Downtrend. Keine Korrektur, kein unbestätigt; ein Wechsel
-  // gilt rückwirkend ab dem extremsten Gegen-Pivot seit Beginn des alten Trends.
-  const gebrochen = new Set();
+  // gilt rückwirkend ab dem extremsten Gegen-Pivot bzw. Kurs-Extrem seit dem zuletzt gebrochenen Pivot des alten Trends.
+  // Gebrochen wird gegen das jüngste Pivot je Typ, nicht gegen die zusammengefasste Folge (EUR 17.11.: Hoch 19:30 nach 18:20).
+  // Der Ursprung liegt nie vor dem letzten Bruch, sonst überdeckte der neue Trend rückwirkend die BOS des alten.
+  const gebrochen = new Set(), roh = {}, alle = [];
+  let letzterBruch = -Infinity;
   function jederBruchClose(c) {
     const x = c.close;
     track(c);
     for (const b of [1, -1]) {
-      const p = lastOf(typOf(b));
+      const p = roh[typOf(b)];
       if (!p || gebrochen.has(p) || !beyond(x, p.preis, b)) continue;
       gebrochen.add(p);
+      const seit = letzterBruch;
+      letzterBruch = p.zeit;
       if (s.trend !== b) {
-        const kand = seq.filter(q => q.typ === typOf(-b) && q.zeit >= (s.trendVon ?? -Infinity) && q.zeit < c.time);
+        const kand = alle.filter(q => q.typ === typOf(-b) && q.zeit > seit && q.zeit < c.time);
         let origin = kand.length ? kand.reduce((a, q) => (beyond(a.preis, q.preis, b) ? q : a)) : p;
         // Kurs-Extrem seit dem letzten BOS zählt mit: ein Gleich-Hoch wird kein Fraktal (EUR 24.11. 15:35/15:40 je 1,09799).
         if (s.runExt && beyond(s.runExt.preis, origin.preis, -b)) origin = s.runExt;
