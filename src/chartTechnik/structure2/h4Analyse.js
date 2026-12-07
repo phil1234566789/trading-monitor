@@ -192,6 +192,12 @@ export function strukturBos(chain, { tf = '4H', asOf }) {
     .map(({ e, nr }) => ({ typ: e.richtung === 'up' ? 'high' : 'low', zeit: e.level.zeit, preis: e.level.preis, bis: e.zeit, nr }));
 }
 
+// Interne BOS (internerZickzack.js) im Fenster der Analyse, as-of; nr zählt je internem Schenkel.
+export function internBos(chain, { tf = '4H', asOf }) {
+  const F = chain.levels[tf]?.intern, ab = F ? imFenster(F, tf, asOf).candles[0]?.time ?? Infinity : Infinity;
+  return F ? F.bos.filter(b => b.knownAt <= asOf && b.zeit >= ab) : [];
+}
+
 // Trend-Ranges des intern-zickzacks (chain.js, level.intern), im selben Fenster wie die Analyse; ohne intern-zickzack leer.
 export function internRanges(chain, { tf = '4H', asOf }) {
   const F = chain.levels[tf]?.intern;

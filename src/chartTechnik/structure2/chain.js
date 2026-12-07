@@ -4,7 +4,7 @@
 import { detectOrderBlocksWithEdge } from '../orderBlockDetection.js';
 import { obMinimum } from '../../instrumentConfig.js';
 import { analyzeLevel, ownPhaseAt, DIR } from './level.js';
-import { jederBos } from './jederBos.js';
+import { internerZickzack } from './internerZickzack.js';
 import { BAR_SEC, BAR_KEY, firstAfter } from './pivots.js';
 import { zoneZu } from './zoneEdge.js';
 
@@ -114,11 +114,11 @@ function normZone(x) {
   return { knownAt: x.startTime + 2 * BAR_SEC[tf], ...x, tf };
 }
 
-// Experiment (Branch, nicht main): diese Ebenen tragen zusätzlich den intern-zickzack (level.intern), auf der jeder BOS den Trend in seine
-// Richtung bestätigt (jederBos.js). Phase, Hysterese und BOS der Ebene bleiben unberührt.
-const JEDER_BOS = ['1H', 'M5'];
+// Experiment (Branch, nicht main): diese Ebenen tragen zusätzlich den intern-zickzack (level.intern, internerZickzack.js).
+// Phase, Hysterese und BOS der Ebene bleiben unberührt.
+const INTERN_EBENEN = ['1H', 'M5'];
 
-export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument, jederBosEbenen = JEDER_BOS } = {}) {
+export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument, internEbenen = INTERN_EBENEN } = {}) {
   const levels = {};
   const start = STRUKTUR_START[instrument];
   for (const tf of chain) {
@@ -128,7 +128,7 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
     levels[tf] = analyzeLevel(candles, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
       protectedSchenkel: HTF_EBENEN.includes(tf) });
-    if (jederBosEbenen.includes(tf)) levels[tf].intern = jederBos(levels[tf]);
+    if (internEbenen.includes(tf)) levels[tf].intern = internerZickzack(levels[tf]);
     levels[tf].htf = HTF_EBENEN.includes(tf);
     if (start && tf === chain[0]) levels[tf].start = start;
   }
