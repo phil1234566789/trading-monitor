@@ -5,6 +5,8 @@
 // vom swing.low bis 16.11. 15:45 * aber danach gibts goa nix mehr / Wunsch wäre: * mir werden die schenkel bis 17.11. 11:50 angezeigt
 // * dafür muss halt eben 16.11. 17:35 ein BOS nach unten sein * 16.11. 19:25 BOS nach oben * 20:40 BOS nach unten * usw.“
 // Korrektur dazu: „ah sorry 16.11. 06:55“. Und zur Zählung: „kommt nach BOS-1 ein gegnerisches BOS-1, dann fängts von vorne an, BOS-1, BOS-2“.
+// Später dazu (structure2InternExtremBruch.test.js): „Sonderregel: bei bruch des internen-schenkel-extrems = auch Trendumkehr“ und
+// „XAU-Test darf umgestellt werden“: auch nach einem Extrem-Bruch fängt die Zählung bei 1 an.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, internBos, internRanges, strukturAnalyse, markIgnoredCandles, htfObCandles } from '../src/chartTechnik/index.ts';
@@ -45,8 +47,18 @@ describe('XAU M5 Replay 17.11. 13:10: interne Schenkel nach dem Swing-Tief 16.11
     expect(ranges.at(-1).start.zeit).toBeGreaterThanOrEqual(B('17T11:50'));
   });
 
-  it('Zählung: gleiche Richtung zählt hoch, ein Gegen-BOS beginnt bei 1', () => {
-    for (let i = 1; i < bos.length; i++) expect(bos[i].nr).toBe(bos[i].richtung === bos[i - 1].richtung ? bos[i - 1].nr + 1 : 1);
+  it('Zählung: gleiche Richtung zählt hoch, ein Gegen-BOS oder ein Bruch des Schenkel-Extrems beginnt bei 1', () => {
+    // Extrem-Bruch = Drehung der internen Linie zwischen zwei BOS ohne eigenen BOS (Segment in Gegenrichtung).
+    const segs = ch.levels.M5.intern.segments;
+    const extremBruch = (a, b) => segs.some(s => s.knownAt >= a.knownAt && s.knownAt < b.knownAt && s.richtung !== a.richtung);
+    for (let i = 1; i < bos.length; i++) {
+      const [a, b] = [bos[i - 1], bos[i]];
+      expect(b.nr).toBe(b.richtung === a.richtung && !extremBruch(a, b) ? a.nr + 1 : 1);
+    }
+  });
+
+  it('nach einem Extrem-Bruch beginnen 13.11. 15:05, 13.11. 21:40 und 16.11. 06:00 wieder bei BOS-1', () => {
+    for (const [richtung, t] of [['up', '13T15:05'], ['down', '13T21:40'], ['down', '16T06:00']]) expect(bosBei(bos, richtung, t)).toMatchObject({ nr: 1 });
   });
 });
 
