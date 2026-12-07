@@ -17,10 +17,12 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   const pivots = findFractals(candles, sec, periode);
   const queue = [...pivots].filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit);
   const records = [], events = [], seq = [], konsolIntervals = [];
-  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null, korrs: [] };
+  const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null, korrs: [], prots: [] };
   const swept = new Set();
   let T = 0;
 
+  // Jedes Protected (ein BOS = ein Eintrag) bleibt gemerkt: Scheitert ein CHoCH, gilt das jüngste noch ungebrochene wieder.
+  const schuetze = (p, ersetzt = false) => { s.prot = p; if (!p) return; if (ersetzt && s.prots.length) s.prots[s.prots.length - 1] = p; else s.prots.push(p); };
   const lastOf = typ => { for (let i = seq.length - 1; i >= 0; i--) if (seq[i].typ === typ) return seq[i]; return null; };
   const pv = p => (p ? { zeit: p.zeit, preis: p.preis } : null);
   const rec = (von, phase, richtung, status) => records.push({
@@ -98,7 +100,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     // Protected = das Gegen-Pivot, aus dem der letzte BOS kam; es steht oft erst nach dem BOS fest.
     if (!protectedSchenkel && s.trend && s.phase !== 'unbestaetigt' && p.typ === typOf(-s.trend) && p.zeit < s.bosZeit
       && (!s.prot || p.zeit > s.prot.zeit)) {
-      s.prot = p;
+      schuetze(p, true);
       if (!s.konsol) emit(T - sec, s.phase);
     }
 
@@ -203,7 +205,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     if (protectedSchenkel && s.prot) {
       s.bruch = { von: s.ext.zeit, alt: s.prot, bis: c.time };
       chochLevel(c);
-    } else s.prot = lastOf(typOf(-d));
+    } else schuetze(lastOf(typOf(-d)));
     s.ext.broken = true; s.bosZeit = c.time; s.runExt = null; track(c);
     s.phase = NAME[d];
     event('bos', c.time, c.close, NAME[d], { level: pv(s.ext), von: s.trendVon });
@@ -276,7 +278,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       konsolIntervals.push({ von: s.konsol.von, bis: start && start.zeit > s.konsol.von ? start.zeit : c.time });
       s.konsol = null;
       if (!s.trend) {
-        s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(lastOf(typOf(b)) ?? {}), broken: true }; s.bosZeit = c.time;
+        s.trend = b; schuetze(lastOf(typOf(-b))); s.ext = { ...(lastOf(typOf(b)) ?? {}), broken: true }; s.bosZeit = c.time;
         s.trendVon = start ? start.zeit : c.time;
         s.phase = NAME[b]; event('bos', c.time, x, NAME[b]); emit(c.time, NAME[b]);
       } else if (b === s.trend) {
@@ -294,7 +296,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       if (!b) return;
       // Start: Ursprung ist das extremste Gegen-Pivot davor.
       const origin = seq.filter(p => p.typ === typOf(-b)).reduce((a, p) => (beyond(a.preis, p.preis, b) ? p : a));
-      s.trend = b; s.prot = lastOf(typOf(-b)); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
+      s.trend = b; schuetze(lastOf(typOf(-b))); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
       s.trendVon = origin.zeit;
       event('bos', c.time, x, NAME[b], { level: pv(b > 0 ? h : l), von: s.trendVon });
       retro([[origin.zeit, NAME[b]]], NAME[b]);
@@ -308,7 +310,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
         // BOS hinter dem Extrem des CHoCH-Schenkels: Wechsel bestätigt, rückwirkend ab dem alten Extrem.
         // HTF schützt den Wendepunkt selbst (Ursprung des neuen Trends), wie beim Start; LTF das letzte Pivot davor.
         // XAU 4H Wende 12.08.: Tief 30.06. 03:00 statt 11.08. 07:00.
-        s.trend = -d; s.prot = protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d)); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
+        s.trend = -d; schuetze(protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d))); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
         s.trendVon = ch.ext.zeit;
         s.phase = NAME[-d]; s.choch = null; s.korrs = [];
         event('bos', c.time, x, NAME[-d], { level: pv(ch.leg), von: s.trendVon });
@@ -318,8 +320,20 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       // (XAU 4H: CHoCH 22.10. unter 07.10., Rücklauf 27.10. darüber, BOS 30.10. unter das Schenkel-Tief 23.10.).
       } else if ((!protectedSchenkel && ch.rueck && beyond(x, ch.rueck.preis, d)) || beyond(x, ch.ext.preis, d)) {
         // Rücklauf-Pivot bricht statt des Extrems: der Gegenschenkel war eine Korrektur, keine Fake-Phase.
+        // Protected wird ein Pivot nur durch einen BOS (marktstruktur.md, Protected High/Low; Philip: „deswegen ist das 22:05
+        // kein CHOCH“): Das Schenkel-Extrem wird keins. Es gilt wieder das jüngste ältere Protected dieses Trends, das noch kein
+        // Schluss gebrochen hat (EUR M5 19.11.: nach dem CHoCH 13:00 steht das Tief 09:40 weiter). Das älteste ist der Ursprung,
+        // geschützt vom BOS, der den Trend bestätigt hat; sonst bliebe ein Trend mit nur einem Protected ohne CHoCH (XAU 1H 02.10.).
         const legZeit = ch.leg ? ch.leg.zeit : c.time;
-        s.prot = ch.leg ?? s.prot; s.phase = NAME[d]; s.choch = null;
+        const heil = p => p.typ === typOf(-d) && p.zeit >= (s.trendVon ?? -Infinity)
+          && !candles.some(k => k.time > p.zeit && k.time <= c.time && beyond(k.close, p.preis, -d));
+        // Ursprung kann ein laufendes Extrem ohne Pivot sein (runExt), deshalb aus der Kerze.
+        const k0 = candles.find(k => k.time === s.trendVon);
+        const ursprung = k0 && !s.prots.some(p => p.zeit === k0.time) ? [{ typ: typOf(-d), zeit: k0.time, preis: d > 0 ? k0.low : k0.high }] : [];
+        s.prots = [...ursprung, ...s.prots].filter(heil);
+        // Hat ein Schluss sogar den Ursprung gebrochen, ist kein Protected übrig: dann wie bisher das Schenkel-Extrem (XAU 1H 05.10.).
+        s.prot = s.prots.at(-1) ?? ch.leg ?? null;
+        if (!s.prots.length && s.prot) s.prots = [s.prot]; s.phase = NAME[d]; s.choch = null;
         // Der gescheiterte Gegenschenkel ist die Korrektur vom Extrem bis zum Schenkel-Extrem; ein späteres,
         // weiter reichendes Gegen-Pivot verlängert sie (korrekturPivot).
         s.korrs = ch.leg ? [{ ext: ch.ext, gegen: ch.leg, max: null, zu: false }] : [];
