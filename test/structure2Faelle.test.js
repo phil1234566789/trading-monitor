@@ -205,9 +205,12 @@ describe('§6.4 GBP Short 19.11.2026, Entry 15:24: Trend, BOS nicht Pflicht', ()
     const h1 = ctx.ebenen.find(e => e.tf === '1H');
     expect(h1.richtung).toBe('down');
     expect(h1.phase).toBe('unbestaetigt');
-    // Quelle „nur BOS“ (Philip: „Nein, nur BOS“): der intern-zickzack ist ↓ ab dem Hoch 11:45 mit dem BOS 12:20.
+    // Quelle „nur BOS“ (Philip: „Nein, nur BOS“): der intern-zickzack ist ↓ ab dem Hoch 11:45 (BOS 12:15) und seit dem intern-BOS ↑ 15:00
+    // (structure2InternBos.test.js) ↑ ab dem Tief 14:25.
     // Philip zur neuen Protected-Regel (Protected nur durch BOS, ältere bleiben stehen): „okay das passt alles. akzeptiert, auch wenn es den spec-tests XAU und GBP widerspricht. specs umschreiben pls“. Der swing-zickzack M5 ist um 15:24 aufwärts (BOS ↑ 11:00 nach dem CHoCH 10:25).
-    expect(internRanges(ch, { tf: 'M5', asOf: B('2026-11-19T15:24+01:00') }).at(-1)).toMatchObject({ richtung: 'down', start: { zeit: B('2026-11-19T11:45+01:00') } });
+    const intern = internRanges(ch, { tf: 'M5', asOf: B('2026-11-19T15:24+01:00') });
+    expect(intern.find(r => r.richtung === 'down' && r.start.zeit === B('2026-11-19T11:45+01:00'))).toBeDefined();
+    expect(intern.at(-1)).toMatchObject({ richtung: 'up', start: { zeit: B('2026-11-19T14:25+01:00') } });
     expect(ctx.ebenen.find(e => e.tf === 'M5').richtung).toBe('up');
   });
 
