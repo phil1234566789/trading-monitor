@@ -4,10 +4,10 @@
 // besonders auffällig / in XAU replay 17.11. 13:10 * hamma nen swing-downtrend bis low 16.11.55 * seitdem, gibts einen internen schenkel
 // vom swing.low bis 16.11. 15:45 * aber danach gibts goa nix mehr / Wunsch wäre: * mir werden die schenkel bis 17.11. 11:50 angezeigt
 // * dafür muss halt eben 16.11. 17:35 ein BOS nach unten sein * 16.11. 19:25 BOS nach oben * 20:40 BOS nach unten * usw.“
-// und zur Zählung: „kommt nach BOS-1 ein gegnerisches BOS-1, dann fängts von vorne an, BOS-1, BOS-2“.
+// Korrektur dazu: „ah sorry 16.11. 06:55“. Und zur Zählung: „kommt nach BOS-1 ein gegnerisches BOS-1, dann fängts von vorne an, BOS-1, BOS-2“.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, internBos, internRanges, markIgnoredCandles, htfObCandles } from '../src/chartTechnik/index.ts';
+import { analyzeChain, internBos, internRanges, strukturAnalyse, markIgnoredCandles, htfObCandles } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const B = s => Date.parse(`2026-11-${s}+01:00`) / 1000;
@@ -23,6 +23,11 @@ describe('XAU M5 Replay 17.11. 13:10: interne Schenkel nach dem Swing-Tief 16.11
   const ch = analyzeChain({ instrument: 'XAUUSD', '5m': markIgnoredCandles(bis(d['5m']), S, off),
     ...Object.fromEntries(['4h', '1h', '15m'].map(bar => [bar, htfObCandles(markIgnoredCandles(bis(d[bar]), S, off), S, off)])) });
   const bos = internBos(ch, { tf: 'M5', asOf }), ranges = internRanges(ch, { tf: 'M5', asOf });
+
+  it('Swing-Abwärtstrend bis zum Tief 16.11. 06:55, ab dort interner Aufwärtsschenkel', () => {
+    expect(strukturAnalyse(ch, { tf: 'M5', asOf }).ranges.at(-1)).toMatchObject({ richtung: 'down', ende: { typ: 'low', zeit: B('16T06:55'), preis: 3832.18 } });
+    expect(ranges.find(r => r.richtung === 'up' && r.start.zeit === B('16T06:55'))).toBeDefined();
+  });
 
   it('nach 15:45 geht es weiter: Abwärtsschenkel ab dem Hoch 15:45 bis zum Tief 17:35, mit internem BOS ↓', () => {
     expect(ranges.find(r => r.richtung === 'down' && r.start.zeit === B('16T15:45'))).toBeDefined();
