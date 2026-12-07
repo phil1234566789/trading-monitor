@@ -15,11 +15,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Fast jeder Push auf main ist ein Fast-Forward eines Branches, dessen CI auf genau dieser SHA schon grün lief; dann rechnet CI
+  # hier nicht noch einmal ~5 Minuten. Nur ein Push-Lauf zählt: ein pull_request-Lauf testet den Merge-Ref, nicht diese SHA.
+  vorab:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      gruen: ${{ steps.c.outputs.gruen }}
+    steps:
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh run list -R "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --event push --status success --json databaseId -q length)
+          echo "CI auf $GITHUB_SHA schon grün: ${n:-0} Lauf/Läufe"
+          echo "gruen=$([ "${n:-0}" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   ci:
+    needs: vorab
+    if: needs.vorab.outputs.gruen != 'true'
     uses: ./.github/workflows/ci.yml
 
+  # Kein eigener Test-Schritt mehr: build läuft nur, wenn CI auf dieser SHA grün ist (hier oder vorher auf dem Branch).
   build:
-    needs: ci
+    needs: [vorab, ci]
+    if: ${{ !cancelled() && needs.vorab.result == 'success' && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,8 +49,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Guard historical OB reaction contracts
-        run: npx vitest run test/obReactionHistoricalContract.test.js test/orderBlockReactionVerdict.test.js test/orderBlockInternalFvgs.test.js test/orderBlockReactionRetry.test.js test/orderBlockReactionTerminal.test.js test/chartDebuggerCases.test.js test/chartDebuggerFvgs.test.js test/chartDebuggerP7.test.js test/obReactionGraph.test.js test/orderBlockReaction.test.js test/doubleOrderBlocks.test.js
       - run: npm run build
         env:
           # Supabase anon-Key ist bewusst öffentlich (RLS-Policies sind die eigentliche
@@ -46,7 +65,8 @@ jobs:
   # ausrollen. Basis ist der letzte erfolgreiche Lauf, nicht github.event.before: cancel-in-progress
   # bricht Läufe ab, deren Änderungen sonst nie deployt würden.
   edge-functions:
-    needs: ci
+    needs: [vorab, ci]
+    if: ${{ !cancelled() && needs.vorab.result == 'success' && (needs.ci.result == 'success' || needs.ci.result == 'skipped') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -83,6 +103,8 @@ jobs:
 
   deploy:
     needs: build
+    # Explizit: ohne if übersprängen die Implizit-Prüfungen deploy, sobald ci (Vorfahr) übersprungen ist.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

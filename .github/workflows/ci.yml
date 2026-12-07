@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,5 +21,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run test
       - run: npm run build
+
+  # Die Tests sind fast die ganze CI-Zeit; drei Shards teilen die Dateien auf. Die Wandzeit bestimmt die langsamste Datei
+  # (structure2H4ToteObs, XAU-Jahr), mehr Shards bringen deshalb nichts.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run --shard=${{ matrix.shard }}/3
