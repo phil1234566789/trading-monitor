@@ -162,10 +162,10 @@ const showHistoricalObs = useLocalStorageRef("showHistoricalObs", false);
 const showObsM1 = useLocalStorageRef("showObsM1", false);
 const showObsM5 = useLocalStorageRef("showObsM5", false);
 const showDoubleOrderBlocks = useLocalStorageRef('showDoubleOrderBlocks',false);
-const showObs1h = useLocalStorageRef("showObs1h", true);
+const showObs1h = useLocalStorageRef("showObs1h", false);
 const showObs15m = useLocalStorageRef("showObs15m", false);
-const showObs4h = useLocalStorageRef("showObs4h", true);
-const showLiquidity = useLocalStorageRef("showLiquidity", true);
+const showObs4h = useLocalStorageRef("showObs4h", false);
+const showLiquidity = useLocalStorageRef("showLiquidity", false);
 // Debug-Hilfsmittel für die Trend-Indikator-Entwicklung: Preise an den Pivot-Linien
 // einblenden und die aktuell ausgeblendeten (bereits gesweepten) Liquiditäts-Level
 // mitanzeigen. Beide default aus, um den Chart im Normalbetrieb nicht zuzumüllen.
@@ -192,7 +192,7 @@ const dobRunOptions=computed(()=>dobRunAll.value.filter(r=>(r.instrument??"XAUUS
 watch(dobRunOptions,list=>{if(list.length&&!list.some(r=>r.id===dobPositionsRun.value))dobPositionsRun.value=list.at(-1).id;});
 const dobPositions=computed(()=>({enabled:showDobPositions.value,run:dobPositionsRun.value,showBlocked:dobPositionsShowBlocked.value,withConfig:dobPositionsWithConfig.value}));
 const brokerPositions=ref([]);
-const showTrades = useLocalStorageRef("showTrades", true);
+const showTrades = useLocalStorageRef("showTrades", false);
 // Anzahl vergangener Setups je Richtung, analog zu tradeSetupHistoryCountShort/Long im
 // tv-indikator (dort default 5, 0-50) — 0 zeigt nur das gerade aktive/letzte Setup.
 const tradeSetupHistoryCount = useLocalStorageRef("tradeSetupHistoryCount", 5);
@@ -200,13 +200,13 @@ const tradeSetupHistoryCount = useLocalStorageRef("tradeSetupHistoryCount", 5);
 // default an. Wirkt sowohl auf die gezeichneten Setups als auch auf das TSC (siehe
 // PriceChart.vue: computeTradeSetups() lässt die deaktivierte Richtung komplett weg, TSC zeigt
 // dadurch automatisch nur noch das jüngste SICHTBARE Setup).
-const showTradeSetupsLong = useLocalStorageRef("showTradeSetupsLong", true);
-const showTradeSetupsShort = useLocalStorageRef("showTradeSetupsShort", true);
+const showTradeSetupsLong = useLocalStorageRef("showTradeSetupsLong", false);
+const showTradeSetupsShort = useLocalStorageRef("showTradeSetupsShort", false);
 // localStorage-Key showTs11Levels: Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt (Altzeilen/Links/Toggles), Baustein heißt LS-Reaktion.
 const showLsReactionLevels = useLocalStorageRef("showTs11Levels", false);
 // R-Skala (2-10 R ab der nahen OB-Kante, siehe rScale.js) — eigener Toggle neben den
 // Richtungs-Schaltern: bei großer Setup-Historie sind das neun zusätzliche Marken PRO Setup.
-const showRScale = useLocalStorageRef("showRScale", true);
+const showRScale = useLocalStorageRef("showRScale", false);
 // Die Einordnung der Quoten kommt aus drQuoten.js, wo auch die Zahlen selbst stehen — hier nur der
 // R-Skala-eigene Teil davor. Getrennt gehalten war der Tooltip schon einmal veraltet (er nannte
 // noch 915 Ranges, als die Tabellen längst auf 3282 standen).
@@ -301,7 +301,7 @@ const emaDisabled = computed(() => currentBar.value !== "5m");
 // gewählten Chart-Timeframe, siehe PriceChart.vue: refreshRsiInternal), daher kein *Disabled-Pendant.
 const showRsi = useLocalStorageRef("showRsi", false);
 // Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
-const showStructure2 = useLocalStorageRef("showStructure2", false);
+const showStructure2 = useLocalStorageRef("showStructure2", true);
 // H4/H1/M5 Analyse: OB-Retest, Sweep, Kind-Retest (nicht auf M5) und Targets/POIs auf der 4H-, 1H- bzw. M5-Ebene von Struktur 2.0 (h4Analyse.js).
 // Unter-Toggles wirken nur mit ihr: Pivots der Ebene, ZigZag der Trend-Ranges mit Fib 0,5/0,382 und drei Beschriftungen.
 const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf]) => ({
@@ -353,7 +353,7 @@ const showNewsModal = ref(false);
 // wie die übrigen Indikator-Toggles.
 const showSessions = useLocalStorageRef("showSessions", true);
 // DOB-Watcher-Panel über dem MMT (abgenommene Vorschau): Toggle in der Navigation mit Herzschlag-Punkt, Daten vom dob-watcher.
-const showDobWatcher = useLocalStorageRef("showDobWatcher", true);
+const showDobWatcher = useLocalStorageRef("showDobWatcher", false);
 const dobWatcher = useDobWatcher();
 // Aktuelle Kandidaten live (nur Asset + DOB-Ebene), Protokoll-Zeilen im Replay am Zeitpunkt; der Pin-Link öffnet zusätzlich die Pins.
 function openDobWatcherChart(row) {
@@ -386,7 +386,7 @@ const visibleAnnotations = computed(() => (drawingsVisible.value ? annotations.v
 // zusammenstöpseln") — bündelt H1-Range-Analyse + M5-Trade-Setups in einer Karte im Chart. Seit
 // Chat 2026-07-27 eine echte Vue-Komponente mit festem Platz — der frühere "neben der letzten
 // Kerze"-Positionsmodus (und sein Abstands-Regler) ist entfallen, siehe TradeSetupCockpit.vue.
-const showTradeSetupCockpit = useLocalStorageRef("showTradeSetupCockpit", true);
+const showTradeSetupCockpit = useLocalStorageRef("showTradeSetupCockpit", false);
 const showDobSetupChecklist = useLocalStorageRef("showDobSetupChecklist", false);
 const route = useRoute();
 const router = useRouter();
