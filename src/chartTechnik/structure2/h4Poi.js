@@ -8,7 +8,7 @@
 // Berührt ihn der Kurs, ist er „gold“ und bleibt POI, bis sein Target erreicht ist (dann der nächste dahinter, sonst bleibt er stehen)
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
-import { zoneZu } from './zoneEdge.js';
+import { zoneZu, wegBis } from './zoneEdge.js';
 import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneHinten, zoneVorne } from './h4Targets.js';
 
 // Nur für den POI-Retest auf 4H/1H (Philip, GBP 30.01. 11:00: 0,3 Pips vor der Kante zählt als angetestet); jede andere Berührung bleibt
@@ -22,7 +22,8 @@ export const POI_RETEST_TOLERANZ_PIPS = 1;
 // Richtung des OB galt (gab es keins, das nächste). Danach ist der OB verbraucht. gegenGesperrt(k, d): true = der Retest des Gegen-POI gibt
 // an Kerze k keine Kraft gegen den Trend, solange ein LS in Trendrichtung lebt (M5 top-down, siehe h4Analyse.js). zaehlen (M5): statt der
 // letzten Kraft zählt jede Seite ihre LS (trading 03-htf-bias.md); mehr gewinnt, gleich viele = keine Kraft. OB-Retests zählen dort nicht.
-export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS, gegenGesperrt = () => false, zaehlen = false }) {
+// kerzenSerie: die ganze Kerzenserie, deren Anfang candles ist (gleiches Objekt über alle Stände), damit wegBis je Zone weiterliest.
+export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS, gegenGesperrt = () => false, zaehlen = false, kerzenSerie = candles }) {
   const letzte = candles.length - 1;
   const trend = letzte < 0 ? null : trendAt(candles[letzte].time + sec);
   if (!trend) return null;
@@ -36,8 +37,7 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
   const tol = toleranzPips * pip;
   // Erste Berührung bzw. erster Bruch je Zone; ab dann ist sie nicht mehr frei.
   const z = zonen.filter(x => x.knownAt > candles[0].time)
-    .map(zone => ({ zone, weg: candles.find(c => c.time >= zone.knownAt
-      && (candleTouchesOrderBlock(c, zoneZu(zone, c.time)) || candleInvalidatesOrderBlock(c, zoneZu(zone, c.time))))?.time ?? Infinity }));
+    .map(zone => ({ zone, weg: wegBis(kerzenSerie, zone, candles[letzte].time) }));
   // Eine Kerze im Leben eines OB (POI und Retest): Bruch, Berührung und ob mit ihr eine neue Berührungsfolge beginnt.
   const obKerze = (roh, vorher, c, toleranz) => {
     const zone = zoneZu(roh, c.time), bruch = candleInvalidatesOrderBlock(c, zone);

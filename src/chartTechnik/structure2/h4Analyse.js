@@ -8,7 +8,7 @@ import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
 import { BAR_SEC, firstAfter, schlussZurueck } from './pivots.js';
 import { h4Targets, zoneVorne } from './h4Targets.js';
-import { zoneZu } from './zoneEdge.js';
+import { zoneZu, wegBis } from './zoneEdge.js';
 import { poiStand } from './h4Poi.js';
 import { instrumentConfig } from '../../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../rangeOrigin.js';
@@ -27,14 +27,25 @@ const zonenDer = (chain, tf) => (tf === 'M5' ? m5Zonen(chain) : chain.zones).fil
 // ponytail: festes Fenster, ältere 1H-LS/-Ranges fehlen; Index nach Zeit in trendRanges/targetKontext, falls 1H mehr Rückblick braucht.
 // M5: 5 Tage (effektiv 5–10, weil ein laufender Trend ganz drin bleibt) rechneten je Stand max. 160 ms (GBP/XAU, 14.000 M5), 10 Tage bis 700 ms.
 export const FENSTER_SEC = { '1H': 30 * 86400, M5: 5 * 86400 };
+
+// Jeder Stand rechnete alles ab der ersten Kerze neu (O(n²) über alle Stände; XAU, jeder 4H-Schluss: 147 s). Was nur von der Ebene und
+// einem Zeitpunkt t abhängt (Fenster, Trend und Target-Kontext zu t), rechnet die Analyse einmal je (Ebene, t); jeder Eintrag liest nur bis t.
+const memo = (cache, L, key, f) => {
+  let m = cache.get(L);
+  if (!m) cache.set(L, (m = new Map()));
+  if (!m.has(key)) m.set(key, f());
+  return m.get(key);
+};
+const fenster = new WeakMap(), trends = new WeakMap(), kontexte = new WeakMap();
+
 function imFenster(L, tf, asOf) {
   if (!FENSTER_SEC[tf]) return L;
   // Ab dem Segment, das am Fensteranfang lief, samt dessen Trendstart: ein länger laufender Trend bleibt ganz drin.
   const r = L.segments.findLast(x => x.von <= asOf - FENSTER_SEC[tf]);
   if (!r) return L;
   const von = Math.min(r.von, r.trendVon ?? r.von);
-  return { ...L, candles: L.candles.filter(c => c.time >= von), pivots: L.pivots.filter(p => p.zeit >= von),
-    segments: L.segments.filter(r => r.von >= von), events: L.events.filter(e => e.zeit >= von) };
+  return memo(fenster, L, von, () => ({ ...L, candles: L.candles.filter(c => c.time >= von), pivots: L.pivots.filter(p => p.zeit >= von),
+    segments: L.segments.filter(r => r.von >= von), events: L.events.filter(e => e.zeit >= von) }));
 }
 const kindKerzen = (chain, tf) => chain.levels[tf] ?? (chain.kerzen?.[tf] && { candles: chain.kerzen[tf], sec: BAR_SEC[tf] });
 
@@ -88,7 +99,7 @@ function trendRanges(L, asOf, vor = Infinity) {
     if (out.length) out.at(-1).bis = r.knownAt;
     out.push({ richtung: r.richtung, von: r.trendVon, bis: asOf });
   }
-  const kerze = t => L.candles.find(c => c.time === t);
+  const kerze = t => { const c = L.candles[firstAfter(L.candles, t) - 1]; return c?.time === t ? c : undefined; };
   return out.map(({ richtung, von, bis }) => {
     const d = richtung === 'up' ? 1 : -1, typS = d > 0 ? 'low' : 'high', typE = d > 0 ? 'high' : 'low';
     const k = kerze(von);
@@ -136,32 +147,44 @@ function imFrueherenSchenkel(L, p, schluss, sweepZeit) {
 // Alle gültigen 4H-LS bis asOf, auch ohne OB-Retest (ein LS allein kann den Trend fortführen). Sweep = erste Kerze jenseits des Pivots;
 // Pivot, Trend und Gültigkeit mit Stand am Schluss dieser Kerze, ein gezeigter LS verschwindet später nicht.
 // frueherSchenkel: vorerst nur Anzeige, keine Bewertung (poiStand bekommt sie nicht).
+// candles: geschlossene Kerzen von L (Anfang von L.candles). Je Pivot sucht der nächste Stand die Sweep-Kerze dort weiter, wo der vorige
+// aufhörte; steht sie fest, ist der Eintrag (Stand an ihrem Schluss) fertig und wird nicht neu gerechnet.
+const lsJePivot = new WeakMap();
 function alleLs(L, candles, asOf) {
   const out = [];
   for (const p of L.pivots) {
     if (p.knownAt > asOf || spreadHour(L, p)) continue;
-    let i = firstAfter(candles, p.zeit);
-    while (i < candles.length && !(p.typ === 'high' ? candles[i].high > p.preis : candles[i].low < p.preis)) i++;
-    const k = candles[i], schluss = k && k.time + L.sec;
-    if (!k || p.knownAt > schluss) continue;
-    // Eigene Phase statt phaseAt: 4H liest die Richtung nicht vom Kind, und phaseAt je Pivot kostete mit 1H-Kind rund 1 s.
-    const trend = ownPhaseAt(L, schluss, schluss).richtung;
-    if (!zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit)) continue;
-    const laufend = trend === (p.typ === 'high' ? 'down' : 'up') && lsGueltig(L, p, trend, k.time);
-    if (!laufend && !imFrueherenSchenkel(L, p, schluss, k.time)) continue;
-    out.push({ typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time,
-      ...(!laufend && { frueherSchenkel: true }) });
+    const s = memo(lsJePivot, L, p, () => ({ i: firstAfter(L.candles, p.zeit), eintrag: undefined }));
+    if (s.eintrag === undefined) {
+      while (s.i < candles.length && !(p.typ === 'high' ? candles[s.i].high > p.preis : candles[s.i].low < p.preis)) s.i++;
+      if (s.i < candles.length) s.eintrag = lsEintrag(L, p, candles[s.i]);
+    }
+    if (s.eintrag) out.push({ ...s.eintrag });
   }
   return out;
 }
 
+// LS-Eintrag des Pivots p mit Sweep-Kerze k, Stand am Schluss von k; null = kein gültiger LS.
+function lsEintrag(L, p, k) {
+  const schluss = k.time + L.sec;
+  if (p.knownAt > schluss) return null;
+  // Eigene Phase statt phaseAt: 4H liest die Richtung nicht vom Kind, und phaseAt je Pivot kostete mit 1H-Kind rund 1 s.
+  const trend = ownPhaseAt(L, schluss, schluss).richtung;
+  if (!zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit)) return null;
+  const laufend = trend === (p.typ === 'high' ? 'down' : 'up') && lsGueltig(L, p, trend, k.time);
+  if (!laufend && !imFrueherenSchenkel(L, p, schluss, k.time)) return null;
+  return { typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time, ...(!laufend && { frueherSchenkel: true }) };
+}
+
 // Trend mit Stand t. Eigene Phase zuerst, phaseAt je Kerze kostete mit 1H-Kind rund 1 s; nur ohne eigene Phase (Strukturstart, vom 1H
 // geliehen) entscheidet phaseAt.
-const trendZu = (L, t) => ownPhaseAt(L, t, t).richtung ?? phaseAt(L, t, { asOf: t }).richtung;
+const trendZu = (L, t) => memo(trends, L, t, () => ownPhaseAt(L, t, t).richtung ?? phaseAt(L, t, { asOf: t }).richtung);
 
 // Alles, was die Targets zum Stand t brauchen. Protected erreicht = eine Kerze nach dem Pivot hat seinen Preis berührt;
 // Korrektur-Tief = tiefstes danach bestätigtes, ungetroffenes Pivot (Downtrend gespiegelt).
-function targetKontext(L, candles, t) {
+// candles: geschlossene Kerzen der Ebene L bis mindestens t; gelesen wird nur bis t, daher einmal je (L, t).
+const targetKontext = (L, candles, t) => memo(kontexte, L, t, () => targetKontextNeu(L, candles, t));
+function targetKontextNeu(L, candles, t) {
   const c = candles.slice(0, firstAfter(candles, t - L.sec));
   const trend = trendZu(L, t), d = trend === 'up' ? 1 : -1, gegen = d > 0 ? 'low' : 'high';
   const r = trendRanges(L, t).at(-1), range = r?.richtung === trend ? r : null, piv = zigzag(L, { asOf: t });
@@ -169,8 +192,9 @@ function targetKontext(L, candles, t) {
   const erreicht = protectedLevel && c.find(k => k.time > protectedLevel.zeit && (d > 0 ? k.low <= protectedLevel.preis : k.high >= protectedLevel.preis));
   const korrekturTief = !erreicht ? null : L.pivots.filter(p => p.typ === gegen && p.knownAt <= t && p.zeit >= erreicht.time && ungetroffen(p, c))
     .reduce((a, p) => (!a || (p.preis - a.preis) * d < 0 ? p : a), null);
+  const schenkel = trendRanges(L, t, t).at(-1);
   return { range, protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
-    lqLevel: piv.filter(p => p.typ === gegen && !spreadHour(L, p) && ungetroffen(p, c) && lsImSchenkel(trendRanges(L, t, t).at(-1), piv, p, trend, t)) };
+    lqLevel: piv.filter(p => p.typ === gegen && !spreadHour(L, p) && ungetroffen(p, c) && lsImSchenkel(schenkel, piv, p, trend, t)) };
 }
 
 // Wahrscheinlich ist die Seite der letzten Kraft, auf M5 die mit mehr LS (h4Poi.js, zaehlen); der Ersatz nach erreichtem Protected
@@ -239,7 +263,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
   const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: ls.filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
-    kontext: t => targetKontext(L, c4, t), retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
+    kontext: t => targetKontext(L, c4, t), kerzenSerie: chain.levels[tf].candles, retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
     ...(tf === 'M5' && { toleranzPips: 0, zaehlen: true, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   const retests = st?.retests ?? [], ob4H = retests[0] ?? null;
@@ -264,8 +288,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const kurs = c4.at(-1)?.close;
   // Zonen von vor den Kerzen der Ebene fehlt die Touch-Historie. LQ-Level: gültig, als käme der Sweep jetzt (Stand asOf, kein Vorgriff).
   const letzte = c4.at(-1)?.time;
-  const frei = zonen4H.filter(z => z.knownAt > c4[0]?.time && !c4.some(c => c.time >= z.knownAt
-    && (candleTouchesOrderBlock(c, zoneZu(z, c.time)) || candleInvalidatesOrderBlock(c, zoneZu(z, c.time))))).map(z => zoneZu(z, letzte));
+  const frei = zonen4H.filter(z => z.knownAt > c4[0]?.time && wegBis(chain.levels[tf].candles, z, letzte) === Infinity).map(z => zoneZu(z, letzte));
   const poi = st?.poi ? zoneZu(st.poi, letzte) : null;
   const targets = h4Targets({ ...targetKontext(L, c4, asOf), trend, kurs, zonen: frei, poi })
     .map(({ ersatz, ...t }) => (t.art === 'target' ? { ...t, wahrscheinlichkeit: wahrscheinlichkeit({ ...t, ersatz }, st?.kraft) }
