@@ -137,9 +137,9 @@ describe.each([['EURUSD', 1.1, 0.0003], ['GBPUSD', 1.3, 0.0004], ['XAUUSD', 2600
   });
 });
 
-// 20.11.2026 06:00 Berlin: EURUSD-1H-FVG mit 1,3 Pip. Chart und DOB-POI urteilen gleich: seit dem 1H-Minimum 3 Pip (Philip 22.11.)
+// 20.11.2026 06:00 Berlin: EURUSD-1H-FVG mit 1,3 Pip. Chart und DOB-POI urteilen gleich: unter dem 1H-Minimum (2 Pip)
 // beide ohne OB, mit 3,0 Pip beide mit demselben OB.
-it('DOB-POI urteilt über den EURUSD-1H-OB vom 20.11. 06:00 wie der Chart (Minimum 3 Pip)', () => {
+it('DOB-POI urteilt über den EURUSD-1H-OB vom 20.11. 06:00 wie der Chart (Minimum 2 Pip)', () => {
   const t = (iso) => Date.parse(iso) / 1000;
   const h1 = [
     { time: t('2026-11-20T03:00:00Z'), open: 1.09705, high: 1.09769, low: 1.09686, close: 1.09755 },

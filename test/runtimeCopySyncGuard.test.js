@@ -23,7 +23,6 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 // mehr: Edge Functions importieren src/chartTechnik/index.ts direkt (test/chartTechnikImportGuard.test.js).
 const VOLL_KOPIEN = [
   ["src/fxcmGoldCalendar.js", "supabase/functions/_shared/fxcmGoldCalendar.js"],
-  ["src/instrumentConfig.js", "supabase/functions/_shared/instrumentConfig.js"],
   ["src/pipConfig.js", "supabase/functions/_shared/pipConfig.js"],
 ];
 
@@ -61,6 +60,8 @@ const TEILPORTS = [
   // Laut Kopfkommentar bewusster Deno-Spiegel für das LS-Reaktion-Opt-in, mit TS-Typen und lokalen
   // Imports (liquidity.ts/ageTier.ts) statt der Browser-Helfer.
   "tradeSetupSweepSources",
+  // Backend reicht src/instrumentConfig.js nur weiter (Re-Export), damit jede Schwelle genau einen Wert hat.
+  "instrumentConfig",
 ];
 
 // Kommentare duerfen abweichen (die MCP-Kopien verweisen auf andere Nachbardateien), Import-Pfade
