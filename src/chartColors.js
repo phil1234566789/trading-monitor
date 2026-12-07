@@ -57,6 +57,8 @@ export const DEFAULT_CHART_COLORS = {
   h4AnalyseSweep: { hex: "#ffd54f", alpha: 0.95 },
   h4AnalyseChoch: { hex: "#ffa726", alpha: 0.95 },
   h4AnalyseBos: { hex: "#4dd0e1", alpha: 0.95 },
+  // Interne BOS (1H/M5) blasser als die Swing-BOS, sonst stünden zwei gleiche „BOS-n“ am selben Pivot.
+  h4AnalyseInternBos: { hex: "#b2ebf2", alpha: 0.75 },
   // Targets und POIs rechts der letzten Kerze.
   h4AnalyseLong: { hex: "#66bb6a", alpha: 0.95 },
   h4AnalyseShort: { hex: "#ec407a", alpha: 0.95 },

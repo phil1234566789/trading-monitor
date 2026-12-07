@@ -4,7 +4,7 @@
 import { LineSeries } from "lightweight-charts";
 import { fetchCandlesCached } from "../candleCache.js";
 import { fetchInitialCandles } from "../forexCandles.js";
-import { analyzeChain, strukturAnalyse, strukturBos, internRanges, BAR_SEC, buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../chartTechnik/index.ts";
+import { analyzeChain, strukturAnalyse, strukturBos, internBos, internRanges, BAR_SEC, buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../chartTechnik/index.ts";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 import { renderH4Analyse } from "../h4AnalyseRendering.js";
@@ -107,7 +107,8 @@ export function usePriceChartStructure2() {
     for (const tf of ANALYSE_TFS) {
       const e = ebenen[tf], a = an(tf);
       renderDailyPivotMarkers(candleSeries, markerJe[tf] ?? [], e.pivots, candles, PIVOT_STYLE[tf]);
-      const analyse = bereit && a.on ? { ...strukturAnalyse(chain, { tf, asOf }), bos: a.sicht.bos === false ? [] : strukturBos(chain, { tf, asOf }) } : null;
+      const analyse = bereit && a.on ? { ...strukturAnalyse(chain, { tf, asOf }), bos: a.sicht.bos === false ? [] : strukturBos(chain, { tf, asOf }),
+        internBos: a.sicht.internBos ? internBos(chain, { tf, asOf }) : [] } : null;
       renderH4Analyse(candleSeries, analyse, e.state, candles, barSeconds, a.sicht);
       const zz = barSeconds <= BAR_SEC[tf] && analyse;
       renderH4Zigzag(candleSeries, zz && a.swingZigzag ? analyse.ranges : null, e.swingZigzag, candles, BAR_SEC[tf]);

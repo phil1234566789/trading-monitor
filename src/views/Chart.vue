@@ -307,6 +307,7 @@ const showStructure2 = useLocalStorageRef("showStructure2", true);
 // Intern-Zickzack nur auf Ebenen mit intern-Struktur (1H/M5); sein Default übernimmt den Stand des früheren gemeinsamen ZigZag-Toggles.
 const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf]) => {
   const swingZigzag = useLocalStorageRef(`show${p}SwingZigzag`, false, { legacyKey: `show${p}Zigzag` });
+  const swingBos = useLocalStorageRef(`show${p}SwingBos`, true, { legacyKey: `show${p}Bos` });
   return {
     name: `${p} Analyse`, tf, on: useLocalStorageRef(`show${p}Analyse`, false), menuOpen: ref(false),
     pivots: useLocalStorageRef(`show${p}Pivots`, false), swingZigzag,
@@ -314,7 +315,8 @@ const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf
     labels: [
       { key: "protected", label: "Protected", ref: useLocalStorageRef(`show${p}Protected`, true), title: "Protected-Beschriftung" },
       { key: "choch", label: "CHoCH", ref: useLocalStorageRef(`show${p}Choch`, true), title: "CHoCH-Beschriftung" },
-      { key: "bos", label: "BOS", ref: useLocalStorageRef(`show${p}Bos`, true), title: "BOS-Strecken (gebrochenes Pivot bis zur Bruchkerze)" },
+      { key: "bos", label: "Swing-BOS", ref: swingBos, title: "Swing-BOS-Strecken (gebrochenes Pivot bis zur Bruchkerze)" },
+      ...(tf === "4H" ? [] : [{ key: "internBos", label: "Intern-BOS", ref: useLocalStorageRef(`show${p}InternBos`, swingBos.value), title: "Intern-BOS-Strecken des intern-zickzacks (blasser)" }]),
       { key: "trend", label: "Trend-Highs/Lows", ref: useLocalStorageRef(`show${p}Trend`, true), title: "Beschriftung Uptrend/Downtrend .high/.low" },
     ],
   };

@@ -29,9 +29,9 @@ export function gezeichneteLs(ls) {
 const STUFE = { minor: "Minor", medium: "Medium", major: "Major" };
 const lsLabel = (p, tf) => (tf === "M5" ? "M5-LS" : `${tf} ${STUFE[lsInducementTier(p.zeit, p.sweepZeit)]} Inducement`);
 
-// sicht: Unter-Toggles für die Beschriftung von Protected, CHoCH und Trend-Start/-Extrem und für die BOS-Strecken; fehlt ein Schlüssel, wird gezeichnet.
+// sicht: Unter-Toggles für die Beschriftung von Protected, CHoCH und Trend-Start/-Extrem und für die Swing-/Intern-BOS-Strecken; fehlt ein Schlüssel, wird gezeichnet.
 export function renderH4Analyse(series, analyse, state, candles, barSeconds, sicht = {}) {
-  const zeig = { protected: true, choch: true, trend: true, bos: true, ...sicht };
+  const zeig = { protected: true, choch: true, trend: true, bos: true, internBos: true, ...sicht };
   for (const p of state.primitives) series.detachPrimitive(p);
   state.primitives = [];
   for (const liste of Object.values(state.pins ?? {})) liste.length = 0; // in-place: die Listen sind Registry-Quellen
@@ -90,6 +90,11 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds, sic
   }
   // BOS kommt neu dazu und blendet deshalb ganz aus (die anderen Toggles nur ihr Label, ihre Linien gab es schon vorher).
   if (zeig.bos) for (const b of analyse.bos ?? []) strecke(b, b.bis, "h4AnalyseBos", `BOS-${b.nr}`, { type: "bos", key: `${b.typ}|${b.zeit}|${b.bis}`, to: b.bis });
+  // Interne BOS (internBos, internerZickzack.js): gebrochenes Pivot bis zur Bruchkerze, nr je internem Schenkel.
+  if (zeig.internBos) for (const b of analyse.internBos ?? []) {
+    const p = { typ: b.richtung === "up" ? "high" : "low", zeit: b.level.zeit, preis: b.level.preis };
+    strecke(p, b.zeit, "h4AnalyseInternBos", `BOS-${b.nr}`, { type: "bos", key: `intern|${p.typ}|${p.zeit}|${b.zeit}`, to: b.zeit });
+  }
   if (!barSeconds) return;
   // Long oben, Short unten beschriftet: ein Target liegt auf einer Kante der POI-Box, deren Label liegt auf der anderen Seite (labelEdge).
   const letzte = candles.at(-1).time, ende = letzte + (1 + TARGET_BARS) * barSeconds;
