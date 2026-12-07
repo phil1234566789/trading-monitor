@@ -13,7 +13,7 @@ const props=defineProps({modelValue:{type:Number,default:0},from:{type:Number,re
  active:{type:Boolean,default:true},
  // Nur diese Zeitpunkte sind Stände (z.B. 4H-Schlüsse ohne Wochenende): Schritte und Regler rasten darauf statt auf step.
  times:{type:Array,default:null},
- // Rot markierte Zeitpunkte auf der Leiste (Soll/Ist-Abweichung).
+ // Rot markierte Zeitpunkte auf der Leiste (IST/SOLL-Abweichung).
  marks:{type:Array,default:()=>[]}});
 const emit=defineEmits(['update:modelValue']);
 

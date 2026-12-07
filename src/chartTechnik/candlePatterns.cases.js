@@ -10,7 +10,7 @@ const XAU = [
 ].map(([open, high, low, close], i) => ({ time: T0 + i * 300, open, high, low, close }));
 const at = (hhmm) => XAU[(Number(hhmm.slice(0, 2)) - 15) * 12 + Number(hhmm.slice(3)) / 5];
 const source = { asset: 'XAUUSD', tf: 'M5' };
-// Overlays leiten sich nur aus dem Ergebnis ab: die Seite zeichnet damit Soll (expected) und Ist (Lib) übereinander.
+// Overlays leiten sich nur aus dem Ergebnis ab: die Seite zeichnet damit IST (expected) und SOLL (Lib) übereinander.
 const marks = (times, label) => (results) => ({ markers: times.map((t, i) => ({ time: at(t).time, text: label(results[i]) })) });
 const hammerText = (r) => (r ? `Hammer ${r}` : 'kein Hammer');
 

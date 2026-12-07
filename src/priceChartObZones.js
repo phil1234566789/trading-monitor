@@ -6,7 +6,7 @@
 // die Closures direkt zu lesen — dieselben Werte, die vorher aus den PriceChart.vue-internen
 // Variablen kamen.
 import { detectOrderBlocks, obZoneNaturalKey, orderBlockEndTime } from "./orderBlocks.js";
-import { candleTouchesOrderBlock, orderBlockLifecycle } from "./chartTechnik/index.ts";
+import { candleTouchesOrderBlock, candlesKnownAt, orderBlockLifecycle } from "./chartTechnik/index.ts";
 import { PIP_SIZE } from "./pipConfig.js";
 import {isChartOrderBlockTimeframe} from './chartOrderBlockPin.js';
 import { obMinimum, strategyDistance } from './instrumentConfig.js';
@@ -24,7 +24,7 @@ export function goldDisplayZone(zone, candles) {
 
 export function goldNativeZones(candles, timeframe, replayUntil) {
   const seconds = barSecondsForTimeframeCi(timeframe);
-  const closed = (candles ?? []).filter(c => replayUntil == null || c.time + seconds <= replayUntil);
+  const closed = candlesKnownAt(candles ?? [], replayUntil, seconds, Math.floor(Date.now() / 1000));
   return detectOrderBlocks(closed, timeframe, false, obMinimum('XAUUSD', timeframe))
     .map(z => ({ ...goldDisplayZone(z, closed), instrument: 'XAUUSD', timeframe }));
 }

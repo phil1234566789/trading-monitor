@@ -7,10 +7,9 @@ export function checklistEvaluationTime(replayUntil, nowSec, m5Candles = []) {
 
 export function closedReplayEvaluationTime(replayUntil, nowSec, candles, bar) {
   if (replayUntil == null) return nowSec;
-  // Replay zeigt ganze Kerzen anhand ihrer Open-Time. Nur eine tatsächlich vorhandene,
-  // inzwischen geschlossene Kerze darf den Wissensstand bis zu ihrem Schluss erweitern.
-  const latest = closedChecklistCandles(candles, bar, nowSec)
-    .findLast(c => c.time <= replayUntil);
+  // Replay zeigt nur Kerzen, die bis replayUntil geschlossen sind (clipReplay/candlesKnownAt); der Wissensstand
+  // endet am Schluss der letzten davon, nie an einer erst bei replayUntil öffnenden Kerze.
+  const latest = closedChecklistCandles(candles, bar, Math.min(nowSec, replayUntil)).at(-1);
   return latest ? latest.time + barSecondsFor(bar) : null;
 }
 

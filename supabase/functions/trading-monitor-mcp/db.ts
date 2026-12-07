@@ -1140,7 +1140,8 @@ function deriveConfirmationFromPin(pin: Record<string, any>): Partial<AddTradeCo
       kind: "ob",
       price: isLong ? oz.top : oz.bottom,
       sourceTime: oz.start_time,
-      touchedTime: oz.touched ? oz.touched_at : null,
+      // touched_at gibt es nicht mehr; bei berührten Zonen friert end_time am ersten Touch ein (detectOrderBlocks).
+      touchedTime: oz.touched ? oz.end_time : null,
       rangeLow: oz.bottom,
       rangeHigh: oz.top,
       timeframe: oz.timeframe,

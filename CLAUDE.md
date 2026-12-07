@@ -55,7 +55,12 @@ Vue/DOM/Supabase/localStorage, explicit extensions). Edge functions import `src/
 re-exports (`orderBlocks.ts`, `liquidityDetection.ts`) — list such functions in `SRC_DEPENDENT`,
 `scripts/edgeFunctionsToDeploy.mjs`. Guards: `test/chartTechnikImportGuard.test.js` (import boundary, known
 duplicates), `test/chartTechnikSnapshot.test.js` (characterization; red = behavior changed),
-`test/setup1ParityGuard.test.js`, `test/obDetectionParityGuard.test.js`. The
+`test/setup1ParityGuard.test.js`, `test/obDetectionParityGuard.test.js`.
+**Fachregeln gehören in die Lib-Funktion des Objekts, nie in den Aufrufer.** Philips Entscheidung zu einem Chart-Objekt
+(OB, LS, Pivot, FVG, Session …) kommt per Grep in die Lib-Funktion, die es erzeugt oder bewertet, mit Spec-Test und Zitat;
+kein Aufrufer filtert nach. Gilt für alle TFs und Aufrufer, außer Philip schränkt ausdrücklich ein.
+**Jeder Fachbegriff hat in der Lib genau einen Wert.** Eine Regeländerung ändert diesen Wert, keine Schattenkopie daneben.
+Ändern sich dadurch DOB-Zahlen, werden sie beziffert und gemeldet, nie umgangen. The
 Pine Script source of truth for the trade-setup tuning constants lives in a sibling
 `tv-indikator` project (`tv-indikator/src/inputs.pine`), referenced in comments but not in this
 repo.

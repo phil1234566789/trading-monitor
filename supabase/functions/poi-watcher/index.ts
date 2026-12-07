@@ -1,7 +1,9 @@
 // 4H/1H/15M-Zonen und M5-Setups aus geschlossenen FXCM-Bid-Kerzen.
 // Alarmfenster und Telegram-Schalter bleiben in der Datenbank konfiguriert.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
-import { detectOrderBlocks } from "../_shared/orderBlocks.ts";
+import { detectOrderBlocks, type Candle } from "../_shared/orderBlocks.ts";
+import { orderBlockLifecycle } from "../../../src/chartTechnik/index.ts";
+import { barSecondsFor } from "../trading-monitor-mcp/timeframes.ts";
 import { obMinimum } from '../_shared/instrumentConfig.js';
 import { detectLiquidityLevels } from "../_shared/liquidity.ts";
 import { unprocessedTimeframes } from "./fxcmRefresh.js";
@@ -18,7 +20,7 @@ import { persistTradeSetupSweeps } from "../_shared/tradeSetupSweeps.ts";
 import { markIgnored, withoutIgnored, fetchIgnoreLiquiditySessions, markHtfObCandles, fetchHighLowSessions } from "../_shared/ignoredCandles.ts";
 import {
   findLevelTouch,
-  findZoneTouch,
+  liveZoneState,
   levelTouchPrice,
   recentCandles,
   zoneTouchPrice,
@@ -38,7 +40,6 @@ interface ObZoneRow {
   direction: string;
   touched: boolean;
   notified: boolean;
-  notified_at: string | null;
   alert_price: number | null;
   top: number;
   bottom: number;
@@ -74,9 +75,9 @@ interface PinAlarmRow {
   m5_liquidity_instrument: string | null;
   m5_liquidity_direction: string | null;
   m5_liquidity_price: number | null;
-  ob_zones: { instrument: string; timeframe: string; direction: string; top: number; bottom: number; touched: boolean; invalidated: boolean } | null;
+  ob_zones: { instrument: string; timeframe: string; direction: string; top: number; bottom: number; start_time: string; touched: boolean; invalidated: boolean } | null;
   liquidity_levels: { instrument: string; timeframe: string; direction: string; price: number; touched: boolean } | null;
-  trade_setups: { instrument: string; direction: string; ob_top: number; ob_bottom: number } | null;
+  trade_setups: { instrument: string; direction: string; ob_top: number; ob_bottom: number; ob_start_time: string } | null;
 }
 
 interface PinTouchHit {
@@ -135,7 +136,14 @@ function fmt(n: number, precision: number) {
 // überhaupt erkannt wurde, sonst gäbe es die Zeile nicht). m5_liquidity_level ist ein reiner
 // Rohdaten-Snapshot ohne DB-Live-Status — hier direkter Preisvergleich gegen die beim Pinnen
 // eingefrorenen Grenzen.
-function resolvePinTouch(row: PinAlarmRow, currentPriceByInstrument: Record<string, number>): PinTouchHit | null {
+// Gepinnte M5-Box schon gebrochen (Lib-Zustand über die geladenen M5)? Dann kein „erreicht“ mehr. Ab Erkennung (Start + 2 M5).
+// ponytail: nur das geladene M5-Fenster (~25h); ein älterer Bruch bleibt unsichtbar, Ausbau: Bruch beim Pinnen mitspeichern.
+function m5BoxBroken(m5: Candle[] | undefined, dir: 1 | -1, top: number, bottom: number, startTime: string): boolean {
+  if (!m5) return false;
+  return orderBlockLifecycle({ dir, top, bottom }, m5, { from: Date.parse(startTime) / 1000 + 600 }).brokenAt != null;
+}
+
+function resolvePinTouch(row: PinAlarmRow, currentPriceByInstrument: Record<string, number>, m5ByInstrument: Record<string, Candle[]>): PinTouchHit | null {
   const precisionFor = (instrument: string) => INSTRUMENTS.find((i) => i.instrument === instrument)?.pricePrecision ?? 2;
 
   if (row.kind === "ob_zone" && row.ob_zones) {
@@ -152,6 +160,7 @@ function resolvePinTouch(row: PinAlarmRow, currentPriceByInstrument: Record<stri
     // der bestehende touched/invalidated-Weg.
     if (z.timeframe === "5M") {
       if (price > z.top || price < z.bottom) return null;
+      if (m5BoxBroken(m5ByInstrument[z.instrument], z.direction === "long" ? 1 : -1, z.top, z.bottom, z.start_time)) return null;
       return {
         instrument: z.instrument,
         message: `📌 ${z.instrument} M5-OB (${label}, gepinnt) erreicht\nZone: ${fmt(z.bottom, p)} – ${fmt(z.top, p)}\nPreis: ${fmt(price, p)}`,
@@ -178,6 +187,7 @@ function resolvePinTouch(row: PinAlarmRow, currentPriceByInstrument: Record<stri
     const s = row.trade_setups;
     const price = currentPriceByInstrument[s.instrument];
     if (price == null || price > s.ob_top || price < s.ob_bottom) return null;
+    if (m5BoxBroken(m5ByInstrument[s.instrument], s.direction === "long" ? 1 : -1, s.ob_top, s.ob_bottom, s.ob_start_time)) return null;
     const label = s.direction === "short" ? "Short" : "Long";
     const p = precisionFor(s.instrument);
     return {
@@ -271,6 +281,7 @@ Deno.serve(async (req) => {
     // kann für M5-OB/M5-Liquidity-Pins in diesem Lauf kein frischer Preis-Vergleich stattfinden,
     // der nächste Lauf mit frischen Kerzen holt das nach.
     const currentPriceByInstrument: Record<string, number> = {};
+    const m5ByInstrument: Record<string, Candle[]> = {};
     const shouldSendByInstrument: Record<string, boolean> = {};
     // Eigene Abfrage statt die Forbidden-Session-Query oben zu erweitern: die filtert per
     // .eq("danger","forbidden") und genau das darf hier NICHT gelten — Asia ist auch forbidden,
@@ -315,12 +326,12 @@ Deno.serve(async (req) => {
       const currentPrice = forexBatch.currentPrice;
       // Touch-Fenster für die 1H/4H-Objekte weiter unten (siehe liveTouch.ts): dieselben
       // M5-Kerzen, die ohnehin für die Trade-Setup-Erkennung geladen werden.
-      // Gefiltert statt markiert: findZoneTouch/findLevelTouch (liveTouch.ts) kennen das Flag
-      // nicht, ein Rollover-Docht wuerde dort sonst weiterhin als Touch durchgehen.
-      const recentM5 = recentCandles(
-        withoutIgnored(forexBatch.candlesByTf.get("M5")!, ignoreSessions),
-        Math.floor(now.getTime() / 1000),
-      );
+      // Gefiltert statt markiert: findLevelTouch (liveTouch.ts) kennt das Flag nicht, ein
+      // Rollover-Docht wuerde dort sonst weiterhin als Touch durchgehen.
+      m5ByInstrument[cfg.instrument] = withoutIgnored(forexBatch.candlesByTf.get("M5")!, ignoreSessions);
+      const recentM5 = recentCandles(m5ByInstrument[cfg.instrument], Math.floor(now.getTime() / 1000));
+      // OB-Zonen dagegen markiert: auf 1H/4H zählt die Spread Hour für Touch/Bruch (Lib, orderBlockLifecycle).
+      const recentM5Ob = recentCandles(forexBatch.candlesByTf.get("M5")!, Math.floor(now.getTime() / 1000));
       // Zonen werden für jedes Instrument immer erkannt/gespeichert (Charts brauchen
       // das weiterhin) — `shouldSend` entscheidet nur, ob dafür auch wirklich eine
       // Telegram-Nachricht rausgeht (nur innerhalb des Alarmfensters aus trading_schedules,
@@ -330,19 +341,40 @@ Deno.serve(async (req) => {
       shouldSendByInstrument[cfg.instrument] = shouldSend;
       const instrumentSummary: Record<string, unknown> = {};
 
+      // OB-Zonen: nur Zustandspflege (touched/invalidated für /protokoll, Chart, MCP, Pin-Alarm). Der eigene
+      // „OB erreicht“-Telegram ist weg (Philip: „der alarm kann einfach weg … höher qualitative alarme“).
       for (const tf of WATCHED_OB_TIMEFRAMES) {
-        // z.B. "ob_zone_4h"/"ob_zone_1h" — je Timeframe einzeln umschaltbar.
-        const alarmActive = shouldSend && isAlarmOn(`ob_zone_${tf.toLowerCase()}`);
         const candles = forexBatch.candlesByTf.get(tf);
 
         const existingRows = await fetchAllRows<ObZoneRow>((from, to) => supabase
           .from("ob_zones")
-          .select("start_time, direction, touched, notified, notified_at, alert_price, top, bottom, invalidated")
+          .select("start_time, direction, touched, notified, alert_price, top, bottom, invalidated")
           .eq("instrument", cfg.instrument)
           .eq("timeframe", tf)
           .order("id").range(from, to).returns<ObZoneRow[]>());
 
-        let notifiedCount = 0;
+        // Zeilen außerhalb des Kerzenfensters bzw. an Skip-Ticks: Live-Zustand aus den jüngsten M5 nachtragen,
+        // Bruch vor Touch (Lib). end_time friert wie in detectOrderBlocks am ersten Touch bzw. am Bruch ein.
+        const applyLiveState = async (rows: ObZoneRow[]) => {
+          for (const row of rows) {
+            if (row.invalidated || row.touched) continue;
+            const { touch, brokenAt } = liveZoneState(recentM5Ob, { dir: row.direction === "long" ? 1 : -1, top: row.top, bottom: row.bottom }, barSecondsFor(tf));
+            if (!touch && brokenAt == null) continue;
+            const end = touch?.time ?? brokenAt!;
+            const { error } = await supabase
+              .from("ob_zones")
+              .update({
+                ...(touch ? { touched: true, notified: true, alert_price: zoneTouchPrice(touch, row.top, row.bottom) } : {}),
+                ...(brokenAt != null ? { invalidated: true } : {}),
+                end_time: new Date(end * 1000).toISOString(),
+              })
+              .eq("instrument", cfg.instrument)
+              .eq("timeframe", tf)
+              .eq("direction", row.direction)
+              .eq("start_time", row.start_time);
+            if (error) throw error;
+          }
+        };
 
         if (candles) {
           // Voller Durchlauf: Zonen frisch aus den Kerzen erkennen (structural touched/
@@ -360,7 +392,6 @@ Deno.serve(async (req) => {
           );
 
           const pendingRows: Record<string, unknown>[] = [];
-          const pendingAlerts: string[] = [];
           for (const z of zones) {
             const direction = z.dir === 1 ? "long" : "short";
             const existing = existingMap.get(`${direction}_${z.startTime}`);
@@ -378,7 +409,8 @@ Deno.serve(async (req) => {
             // touched=false zurueck — Telegram-Alarm raus, aber im /protokoll unsichtbar, weil
             // fetchTouchedZones auf touched=true filtert). Nur ein NEUER Live-Touch setzt
             // eine bereits invalidierte Zone nicht mehr auf touched.
-            const liveHit = z.touched || z.invalidated ? null : findZoneTouch(recentM5, z.top, z.bottom);
+            // Bricht die jüngste M5 die Zone, ist das kein Touch; invalidated schreibt der nächste HTF-Schluss.
+            const liveHit = z.touched || z.invalidated ? null : liveZoneState(recentM5Ob, z, barSecondsFor(tf)).touch;
             if (!z.touched && (wasTouchedInDb || liveHit)) {
               z.touched = true;
             }
@@ -405,39 +437,18 @@ Deno.serve(async (req) => {
                 // detectOrderBlocks in _shared/orderBlocks.ts) — deterministisch aus der
                 // Kerzenhistorie, keine eigene Wanduhr-Bookkeeping noetig.
                 end_time: new Date(z.endTime * 1000).toISOString(),
-                // alert_price: der Preis im Moment des Touches, einmal eingefroren (wie
-                // end_time) — unabhaengig davon, ob dafuer auch wirklich eine TG-Nachricht
-                // rausging (alarmActive/Session steuern nur notified_at, nicht diesen Wert).
+                // alert_price: der Preis im Moment des Touches, einmal eingefroren (wie end_time).
                 alert_price: justTouched ? alertPrice : existing?.alert_price ?? null,
                 notified: existing ? existing.notified || justTouched : z.touched,
-                // notified_at nur bei einem echten Versand setzen (existing muss vorhanden sein,
-                // sonst ist es ein historischer Alt-Touch ohne echten Alarm) — sonst würde ein
-                // beim Deploy schon getouchtes Alt-Zone-Backlog faelschlich den Deploy-Zeitpunkt
-                // als "gerade eben benachrichtigt" zeigen.
-                notified_at: justTouched && existing && alarmActive ? new Date().toISOString() : existing?.notified_at ?? null,
               },
             );
-
-            // Bei brandneuen Zonen (kein `existing`), die schon beim ersten Erkennen touched
-            // sind, nicht alarmieren — das waere ein historischer Alt-Touch, kein "jetzt gerade".
-            if (justTouched && existing && alarmActive) {
-              notifiedCount++;
-              const label = direction === "long" ? "Bullish" : "Bearish";
-              pendingAlerts.push(
-                `📍 ${cfg.instrument} ${tf} ${label} OB erreicht\n` +
-                  `Zone: ${fmt(z.bottom, cfg.pricePrecision)} – ${fmt(z.top, cfg.pricePrecision)}\n` +
-                  `Preis: ${fmt(alertPrice, cfg.pricePrecision)}`,
-              );
-            }
           }
 
           // Ein gemeinsamer Schreibzugriff statt hunderter HTTP-Roundtrips pro Zeitrahmen.
-          // Nachrichten erst nach erfolgreicher Speicherung senden.
           if (pendingRows.length) {
             const { error } = await supabase.from("ob_zones").upsert(pendingRows, { onConflict: "instrument,timeframe,start_time,direction" });
             if (error) throw error;
           }
-          for (const message of pendingAlerts) await sendTelegram(message);
 
           // Bug-Report Philip 2026-08-23 (analog zum liquidity_levels-Fix weiter unten): eine Zone,
           // deren start_time außerhalb des gerade geholten Kerzenfensters liegt, taucht in `zones`
@@ -448,40 +459,10 @@ Deno.serve(async (req) => {
           // LIVE_TOUCH_WINDOW_SEC zurückliegt, braucht weiterhin die einmalige Archiv-Korrektur,
           // siehe backfillObZones.ts), aber besser als "nie wieder geprüft".
           const zoneKeysInWindow = new Set(zones.map((z) => `${z.dir === 1 ? "long" : "short"}_${z.startTime}`));
-          for (const row of existingRows ?? []) {
-            if (row.invalidated || row.touched) continue;
-            const rowStartSec = Math.floor(new Date(row.start_time).getTime() / 1000);
-            if (zoneKeysInWindow.has(`${row.direction}_${rowStartSec}`)) continue;
-            const hit = findZoneTouch(recentM5, row.top, row.bottom);
-            if (!hit) continue;
-            const alertPrice = zoneTouchPrice(hit, row.top, row.bottom);
+          await applyLiveState((existingRows ?? []).filter((row) =>
+            !zoneKeysInWindow.has(`${row.direction}_${Math.floor(new Date(row.start_time).getTime() / 1000)}`)));
 
-            const { error: updateOffWindowError } = await supabase
-              .from("ob_zones")
-              .update({
-                touched: true,
-                notified: true,
-                alert_price: alertPrice,
-                notified_at: alarmActive ? new Date().toISOString() : row.notified_at ?? null,
-              })
-              .eq("instrument", cfg.instrument)
-              .eq("timeframe", tf)
-              .eq("direction", row.direction)
-              .eq("start_time", row.start_time);
-            if (updateOffWindowError) throw updateOffWindowError;
-
-            if (alarmActive) {
-              notifiedCount++;
-              const label = row.direction === "long" ? "Bullish" : "Bearish";
-              await sendTelegram(
-                `📍 ${cfg.instrument} ${tf} ${label} OB erreicht\n` +
-                  `Zone: ${fmt(row.bottom, cfg.pricePrecision)} – ${fmt(row.top, cfg.pricePrecision)}\n` +
-                  `Preis: ${fmt(alertPrice, cfg.pricePrecision)}`,
-              );
-            }
-          }
-
-          instrumentSummary[tf] = { zonesSeen: zones.length, notified: notifiedCount };
+          instrumentSummary[tf] = { zonesSeen: zones.length };
         } else {
           // 4H außerhalb eines neuen H4-Kerzen: keine frischen Kerzen (siehe
           // unprocessedTimeframes) — zwischen zwei 4H-Kerzenschlüssen kann sich die
@@ -489,38 +470,9 @@ Deno.serve(async (req) => {
           // Zone berührt hat (dafür die jüngsten M5-Kerzen, siehe liveTouch.ts). Der DB-Stand
           // reicht als Zonenliste, kein detectOrderBlocks nötig — nur ein leichtes UPDATE statt
           // des vollen Upserts oben.
-          for (const row of existingRows ?? []) {
-            if (row.invalidated || row.touched) continue;
-            const hit = findZoneTouch(recentM5, row.top, row.bottom);
-            if (!hit) continue;
-            const alertPrice = zoneTouchPrice(hit, row.top, row.bottom);
+          await applyLiveState(existingRows ?? []);
 
-            const { error: updateError } = await supabase
-              .from("ob_zones")
-              .update({
-                touched: true,
-                notified: true,
-                alert_price: alertPrice,
-                notified_at: alarmActive ? new Date().toISOString() : row.notified_at ?? null,
-              })
-              .eq("instrument", cfg.instrument)
-              .eq("timeframe", tf)
-              .eq("direction", row.direction)
-              .eq("start_time", row.start_time);
-            if (updateError) throw updateError;
-
-            if (alarmActive) {
-              notifiedCount++;
-              const label = row.direction === "long" ? "Bullish" : "Bearish";
-              await sendTelegram(
-                `📍 ${cfg.instrument} ${tf} ${label} OB erreicht\n` +
-                  `Zone: ${fmt(row.bottom, cfg.pricePrecision)} – ${fmt(row.top, cfg.pricePrecision)}\n` +
-                  `Preis: ${fmt(alertPrice, cfg.pricePrecision)}`,
-              );
-            }
-          }
-
-          instrumentSummary[tf] = { zonesSeen: (existingRows ?? []).length, notified: notifiedCount, cached: true };
+          instrumentSummary[tf] = { zonesSeen: (existingRows ?? []).length, cached: true };
         }
       }
 
@@ -804,9 +756,9 @@ Deno.serve(async (req) => {
       .select(
         "id, kind, note, notified, " +
           "m5_liquidity_instrument, m5_liquidity_direction, m5_liquidity_price, " +
-          "ob_zones(instrument, timeframe, direction, top, bottom, touched, invalidated), " +
+          "ob_zones(instrument, timeframe, direction, top, bottom, start_time, touched, invalidated), " +
           "liquidity_levels(instrument, timeframe, direction, price, touched), " +
-          "trade_setups(instrument, direction, ob_top, ob_bottom)",
+          "trade_setups(instrument, direction, ob_top, ob_bottom, ob_start_time)",
       )
       .eq("notified", false)
       .returns<PinAlarmRow[]>();
@@ -814,7 +766,7 @@ Deno.serve(async (req) => {
 
     let pinNotifiedCount = 0;
     for (const row of pinRows ?? []) {
-      const hit = resolvePinTouch(row, currentPriceByInstrument);
+      const hit = resolvePinTouch(row, currentPriceByInstrument, m5ByInstrument);
       if (!hit) continue; // (noch) nicht getroffen, oder Instrument diesen Tick nicht gefetcht
 
       const alarmActive = (shouldSendByInstrument[hit.instrument] ?? false) && isAlarmOn("pin_context");

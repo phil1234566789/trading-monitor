@@ -27,7 +27,7 @@ export async function reconstructObLifecycle<T extends Row>(rows: T[], asOf: num
       if (native[0].time > knownAt) throw new Error(`Unvollständige ${tf}-Archivabdeckung für OB-Replay`);
       // Zustand aus der Lib: die brechende Kerze ist kein Touch, die Zeichnung endet trotzdem an ihr.
       const { touchedAt, brokenAt } = orderBlockLifecycle({ dir: row.direction === "long" ? 1 : -1, top: row.top, bottom: row.bottom },
-        candles, { from: knownAt });
+        candles, { from: knownAt, zoneSec: duration });
       const end = touchedAt ?? brokenAt;
       states.set(row, { ...row, touched: touchedAt != null, invalidated: brokenAt != null,
         end_time: end == null ? null : new Date(end * 1000).toISOString() });

@@ -1,5 +1,5 @@
 <script setup>
-// Ein Chart des Soll/Ist-Debuggers der Lib-Doku: Kerzen eines Replay-Stands plus fertige Primitives (wie im Chart gezeichnet).
+// Ein Chart des IST/SOLL-Debuggers der Lib-Doku: Kerzen eines Replay-Stands plus fertige Primitives (wie im Chart gezeichnet).
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createPriceChart, priceFormatFor } from '../priceChartSetup.js';
 

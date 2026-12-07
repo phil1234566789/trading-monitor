@@ -57,6 +57,7 @@ const GROUPS = [
       { key: "h4AnalyseOb", label: "H4/H1/M5 Analyse: OB-Retest" },
       { key: "h4AnalyseSweep", label: "H4/H1/M5 Analyse: Sweep" },
       { key: "h4AnalyseChoch", label: "H4/H1/M5 Analyse: Protected, CHoCH und Trend-Range" },
+      { key: "h4AnalyseBos", label: "H4/H1/M5 Analyse: BOS" },
       { key: "h4AnalyseLong", label: "H4/H1/M5 Analyse: Long-Target und Long-POI" },
       { key: "h4AnalyseShort", label: "H4/H1/M5 Analyse: Short-Target und Short-POI" },
     ],

@@ -19,8 +19,9 @@ export const POI_RETEST_TOLERANZ_PIPS = 1;
 // ls: gültige 4H-LS { typ, preis, sweepZeit }; zonen: 4H-OBs; pip: Pip-Größe. Ergebnis null, wenn es keinen Trend gibt; poi/gold/retestZeit =
 // Gegenseite, trendPoi dasselbe für die Trend-Seite. retestZonen: OBs, deren Retest-Lebenslauf mitläuft (retests = die lebenden, je OB für
 // sich): er beginnt mit der ersten Berührung nach Entstehung und endet mit dem Bruch oder sobald das Target erreicht ist, das beim Retest in
-// Richtung des OB galt (gab es keins, das nächste). Danach ist der OB verbraucht.
-export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS }) {
+// Richtung des OB galt (gab es keins, das nächste). Danach ist der OB verbraucht. gegenGesperrt(k, d): true = der Retest des Gegen-POI gibt
+// an Kerze k keine Kraft gegen den Trend, solange ein LS in Trendrichtung lebt (M5 top-down, siehe h4Analyse.js).
+export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retestZonen = [], toleranzPips = POI_RETEST_TOLERANZ_PIPS, gegenGesperrt = () => false }) {
   const letzte = candles.length - 1;
   const trend = letzte < 0 ? null : trendAt(candles[letzte].time + sec);
   if (!trend) return null;
@@ -98,7 +99,8 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
 
     const sweepLs = ls.find(l => l.sweepZeit === k.time && l.typ === (d > 0 ? 'low' : 'high')), sweep = !!sweepLs;
     if (sweep || eigen.retest || gegen.retest) {
-      kraft = !gegen.retest ? mit : sweep || eigen.retest ? null : wider;
+      const gesperrt = !sweep && !eigen.retest && lsZeit < Infinity && gegenGesperrt(k, d);
+      kraft = !gegen.retest ? mit : sweep || eigen.retest || gesperrt ? null : wider;
       ausRetest = !sweep;
     }
     if (sweep) { lsZeit = k.time; lsPreis = sweepLs.preis; lsZiel = null; }

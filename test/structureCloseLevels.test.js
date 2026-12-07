@@ -22,6 +22,7 @@ function draw(clock, { mirrored = false, closeEvaluation = true } = {}) {
 const lines = (primitives, type) => primitives.filter(p => p._options?.label?.startsWith(type));
 
 describe('M5 close levels through the shared chart renderer', () => {
+// Replay zeigt nur geschlossene Kerzen (Philip: „ich will nur geschlossene kerzen sehen“): Replay-Zeit eine Kerze später, Werte gleich.
   it('filters live unfinished candles and recomputes the same cache on replay rewind', async () => {
     const api = usePriceChartMarketStructure();
     const attached = new Set();
@@ -45,8 +46,8 @@ describe('M5 close levels through the shared chart renderer', () => {
       await refresh('09:54', null, false, false);
       await refresh('09:55', null, true, false);
       await refresh('10:05', null, true, true);
-      await refresh('10:35', at('09:45'), false, false);
-      await refresh('10:35', at('10:00'), true, true);
+      await refresh('10:35', at('09:50'), false, false);
+      await refresh('10:35', at('10:05'), true, true);
     } finally { clock.mockRestore(); api.dispose(); }
   });
   it.each([

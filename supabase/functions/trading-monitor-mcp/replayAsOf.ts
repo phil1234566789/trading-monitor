@@ -1,5 +1,6 @@
 import { LIQUIDITY_FRACTAL_PERIOD } from "../_shared/liquidityDetection.ts";
 import { barSecondsFor } from "./timeframes.ts";
+import { orderBlockLifecycle } from "../../../src/chartTechnik/index.ts";
 
 // Replay-Rueckrechnung der persistierten Zonen/Level auf den Stand "as of asOfSec", aus db.ts
 // herausgeloest (Datei ueber dem 1000-Zeilen-Backstop, und die Tests sollen ohne Supabase-Client
@@ -42,6 +43,10 @@ export interface ProbeCandle {
 //   - dazwischen (Kerze laeuft noch)     -> erste M5-Kerze suchen, die das Niveau wirklich bricht
 // Ohne M5-Abdeckung bleibt es beim alten Verhalten (Ereigniszeit gilt) — lieber die bisherige
 // Ungenauigkeit als ein neuer blinder Fleck.
+function probeDecides(eventSec: number, timeframe: string, asOfSec: number, probe: ProbeCandle[]): boolean {
+  return eventSec + barSecondsFor(timeframe) > asOfSec && probe.some((c) => c.time + M5_SECONDS >= eventSec && c.time <= asOfSec);
+}
+
 function resolveEventSec(
   eventSec: number,
   timeframe: string,
@@ -50,9 +55,7 @@ function resolveEventSec(
   breached: (c: ProbeCandle) => boolean,
 ): number | null {
   if (eventSec > asOfSec) return null;
-  if (eventSec + barSecondsFor(timeframe) <= asOfSec) return eventSec;
-  const covered = probe.some((c) => c.time + M5_SECONDS >= eventSec && c.time <= asOfSec);
-  if (!covered) return eventSec;
+  if (!probeDecides(eventSec, timeframe, asOfSec, probe)) return eventSec;
   // time + M5 <= asOfSec: nur abgeschlossene M5-Kerzen zaehlen, sonst leakt die laufende Kerze
   // dieselbe Zukunft eine Ebene tiefer.
   const hit = probe.find((c) => c.time >= eventSec && c.time + M5_SECONDS <= asOfSec && breached(c));
@@ -82,12 +85,14 @@ export function earliestAmbiguousEventSec(
 // Analog zu applyAsOf unten fuer liquidity_levels, aber fuer ob_zones: end_time ist hier der
 // Zeitpunkt, an dem die Zone entweder touched ODER invalidated wurde (siehe detectOrderBlocks in
 // _shared/orderBlocks.ts — waechst mit jeder Kerze, friert bei einem der beiden Ereignisse ein).
-// Beide Ereignisse bedeuten "Preis hat die Zone erreicht", deshalb ein gemeinsames M5-Kriterium.
+// Laeuft die Ereigniskerze noch, entscheidet die Lib auf den M5-Kerzen, welcher Zustand schon galt:
+// die brechende Kerze ist kein Touch.
 // Eine Zone, deren start_time NACH asOfSec liegt, existierte zu diesem Zeitpunkt noch nicht.
 // Bug-Report Lana 2026-08-02: get_data_export zeigte Zonen mit start_time NACH dem Replay-Cutoff.
 export function applyAsOfZones<
   T extends {
     timeframe: string;
+    direction: string;
     top: number;
     bottom: number;
     start_time: string;
@@ -107,9 +112,14 @@ export function applyAsOfZones<
       // immer zusammen) — unveraendert durchreichen statt zu raten.
       if ((row.touched || row.invalidated) && row.end_time != null) {
         const eventSec = toSec(row.end_time);
-        const resolved = resolveEventSec(eventSec, row.timeframe, asOfSec, probe, (c) => c.high >= row.bottom && c.low <= row.top);
-        if (resolved == null) row = { ...row, touched: false, invalidated: false, end_time: null };
-        else if (resolved !== eventSec) row = { ...row, end_time: new Date(resolved * 1000).toISOString() };
+        const reset = { ...row, touched: false, invalidated: false, end_time: null };
+        if (eventSec > asOfSec) row = reset;
+        else if (probeDecides(eventSec, row.timeframe, asOfSec, probe)) {
+          const zone = { dir: row.direction === "long" ? 1 : -1, top: row.top, bottom: row.bottom };
+          const { touchedAt, brokenAt } = orderBlockLifecycle(zone, probe, { from: eventSec, asOf: asOfSec, sec: M5_SECONDS, zoneSec: barSecondsFor(row.timeframe) });
+          const at = touchedAt ?? brokenAt;
+          row = at == null ? reset : { ...row, touched: touchedAt != null, invalidated: brokenAt != null, end_time: new Date(at * 1000).toISOString() };
+        }
       }
       // retested_at ist unabhaengig von end_time (Retest kann lange NACH dem Touch bestaetigt
       // werden, siehe orderblöcke.md#retest-status) — eigener Rueckrechnungs-Schritt, sonst dieselbe

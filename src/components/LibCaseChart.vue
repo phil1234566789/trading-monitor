@@ -13,23 +13,23 @@ import { caseChartGeometry } from '../libCaseChartGeometry.js';
 
 const props = defineProps({ candles: { type: Array, required: true }, overlay: { type: Object, default: () => ({}) }, symbol: { type: String, required: true },
   scale: { type: Object, default: () => ({}) },
-  // Nur bei rotem Fall: Soll gestrichelt über dem Ist (overlay), das dann durchgezogen gezeichnet wird.
+  // Nur bei rotem Fall: IST (erwarteter Fall, main) gestrichelt über dem SOLL (overlay, Lib dieses Stands), das dann durchgezogen gezeichnet wird.
   expectedOverlay: { type: Object, default: null } });
 const el = ref(null);
 let chart = null;
 const overlayPrices = ({ zones = [], levels = [], divergences = [] }) =>
   [...zones.flatMap((z) => [z.top, z.bottom]), ...levels.map((l) => l.price), ...divergences.flatMap((d) => [d.fromPrice, d.toPrice])];
-// Marker lassen sich nicht stricheln: Soll unter der Kerze (Kreis), Ist darüber (Pfeil).
-const marker = (m, isSoll) => (isSoll
-  ? { time: m.time, position: 'belowBar', shape: 'circle', color: cssColor('tradeConfirmation'), text: `Soll ${m.text}` }
-  : { time: m.time, position: 'aboveBar', shape: 'arrowDown', color: cssColor('tradeConfirmation'), text: props.expectedOverlay ? `Ist ${m.text}` : m.text });
+// Marker lassen sich nicht stricheln: IST unter der Kerze (Kreis), SOLL darüber (Pfeil).
+const marker = (m, isIst) => (isIst
+  ? { time: m.time, position: 'belowBar', shape: 'circle', color: cssColor('tradeConfirmation'), text: `IST ${m.text}` }
+  : { time: m.time, position: 'aboveBar', shape: 'arrowDown', color: cssColor('tradeConfirmation'), text: props.expectedOverlay ? `SOLL ${m.text}` : m.text });
 const markers = [...(props.overlay.markers ?? []).map((m) => marker(m, false)), ...(props.expectedOverlay?.markers ?? []).map((m) => marker(m, true))]
   .toSorted((a, b) => a.time - b.time);
 const geometry = caseChartGeometry(props.candles, [...overlayPrices(props.overlay), ...overlayPrices(props.expectedOverlay ?? {})], props.symbol, props.scale, markers);
-// Soll-Zonen ohne Füllung mit Richtungsfarbe auch im Zustand touched (OB-Rahmenfarben sind zu blass für einen gestrichelten Rahmen).
-const SOLL = {
-  zones: (z) => ({ dashed: true, fillColor: 'rgba(0, 0, 0, 0)', borderColor: cssColor(z.dir === 1 ? 'candleUp' : 'candleDown'), borderWidth: 2, label: 'Soll', forceLabel: true }),
-  levels: { dashed: true, label: 'Soll', forceLabel: true },
+// IST-Zonen ohne Füllung mit Richtungsfarbe auch im Zustand touched (OB-Rahmenfarben sind zu blass für einen gestrichelten Rahmen).
+const IST = {
+  zones: (z) => ({ dashed: true, fillColor: 'rgba(0, 0, 0, 0)', borderColor: cssColor(z.dir === 1 ? 'candleUp' : 'candleDown'), borderWidth: 2, label: 'IST', forceLabel: true }),
+  levels: { dashed: true, label: 'IST', forceLabel: true },
 };
 
 onMounted(() => {
@@ -42,7 +42,7 @@ onMounted(() => {
   series.applyOptions({ priceLineVisible: false, lastValueVisible: false, priceFormat: priceFormatFor(symbol), autoscaleInfoProvider: () => ({ priceRange: geometry.priceRange }) });
   series.priceScale().applyOptions({ scaleMargins: { top: 0, bottom: 0 } });
   series.setData(candles);
-  const precision = pricePrecisionForInstrument(symbol), soll = props.expectedOverlay;
+  const precision = pricePrecisionForInstrument(symbol), ist = props.expectedOverlay;
   const draw = ({ zones = [], levels = [], divergences = [] }, style) => {
     renderPersistedZones(series, zones.map((z) => ({ timeframe: '5M', ...z })), [], candles, null, null, style?.zones);
     // Level mit Preis-Label (wie der Debug-Modus des Charts), auch bei wenigen Kerzen: im Fallbild ist der Preis die Aussage.
@@ -50,14 +50,14 @@ onMounted(() => {
       style: style?.levels ?? { forceLabel: true } });
     for (const d of divergences) {
       const key = d.type === 'bearish' ? 'divergenceBearish' : 'divergenceBullish';
-      // Divergenz ist im Chart gestrichelt; im roten Fall trägt das Soll die Strichelung, das Ist wird durchgezogen.
+      // Divergenz ist im Chart gestrichelt; im roten Fall trägt das IST die Strichelung, das SOLL wird durchgezogen.
       series.attachPrimitive(new DivergenceLinePrimitive({ time: d.fromTime, price: d.fromPrice }, { time: d.toTime, price: d.toPrice },
-        { color: cssColor(key), lineWidth: lineWidth(key), solid: Boolean(soll) && !style,
-          label: `${style ? 'Soll ' : ''}${d.type === 'bearish' ? '▽' : '△'} RSI ${d.fromRsi.toFixed(1)} → ${d.toRsi.toFixed(1)}` }, candles, d));
+        { color: cssColor(key), lineWidth: lineWidth(key), solid: Boolean(ist) && !style,
+          label: `${style ? 'IST ' : ''}${d.type === 'bearish' ? '▽' : '△'} RSI ${d.fromRsi.toFixed(1)} → ${d.toRsi.toFixed(1)}` }, candles, d));
     }
   };
   draw(overlay);
-  if (soll) draw(soll, SOLL);
+  if (ist) draw(ist, IST);
   createSeriesMarkers(series, markers);
 });
 onBeforeUnmount(() => { chart?.remove(); chart = null; });

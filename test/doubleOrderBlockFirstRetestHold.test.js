@@ -19,11 +19,14 @@ it('rejects the native pinned pair when OB1 reaction extreme was swept before OB
  expect(detectDoubleOrderBlocks({...input,evaluatedAt:confirmation}).pairs.some(match)).toBe(false);
 });
 
-it('isolates the hold gate: equality survives while the actual sweep and missing coverage do not',()=>{
+// Gleichstand ist Bruch (Philip 05.12.2026: „Tot ist tot, da gibts keine kompromisse.“).
+it('isolates the hold gate: equality and the actual sweep break it, missing coverage leaves it unknown',()=>{
  // Pin 471 verletzt inzwischen auch die neue Preisnähe; der Hold-Vertrag darf daran nicht maskiert werden.
  vi.spyOn(priceGapPolicy,'evaluateDoubleOrderBlockPriceGap').mockReturnValue({status:'passed',reason:null,positiveZoneGap:5.03,maximum:null});
  expect(detectDoubleOrderBlocks({...input,evaluatedAt:confirmation}).pairs.some(match)).toBe(false);
- const m1Candles=input.m1Candles.map(c=>c.time>=1794220440&&c.time+60<=confirmation?{...c,low:Math.max(c.low,4094.97)}:c);
+ const lift=floor=>input.m1Candles.map(c=>c.time>=1794220440&&c.time+60<=confirmation?{...c,low:Math.max(c.low,floor)}:c);
+ expect(detectDoubleOrderBlocks({...input,m1Candles:lift(4094.97),evaluatedAt:confirmation}).pairs.some(match)).toBe(false);
+ const m1Candles=lift(4094.98);
  const pair=detectDoubleOrderBlocks({...input,m1Candles,evaluatedAt:confirmation}).pairs.find(match);
  expect(pair).toBeDefined();expect(pair.firstPenetration.extremePrice).toBe(4094.97);
  expect(pair.firstRetestHold).toMatchObject({status:'passed',checkedFrom:1794220440,checkedThrough:confirmation});

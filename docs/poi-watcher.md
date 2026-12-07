@@ -12,13 +12,19 @@ die native FXCM-Kerzenzeit, keine feste UTC-H4-Grenze. Der Cache wird erst nach 
 erfolgreichen Lauf aktualisiert.
 
 Die HTF-Touch-Prüfung verwendet auch zwischen H1/H4-Schlüssen die jüngsten geschlossenen
-M5-Kerzen (`liveTouch.ts`), damit zwischenzeitliche Dochte erfasst werden. Bestandslesungen sind
-paginiert, neue Zonen/Level werden gebündelt gespeichert. Telegram-Nachrichten folgen erst nach
-erfolgreicher Speicherung; Alarm-Schalter und Session-Gates bleiben wirksam.
+M5-Kerzen (`liveTouch.ts`), damit zwischenzeitliche Dochte erfasst werden. Den Zustand liefert die
+Lib (`orderBlockLifecycle`): eine M5, die die fernere Kante erreicht, ist Bruch (`invalidated`),
+kein Touch. Bestandslesungen sind paginiert, neue Zonen/Level werden gebündelt gespeichert.
+Telegram-Nachrichten folgen erst nach erfolgreicher Speicherung; Alarm-Schalter und Session-Gates
+bleiben wirksam.
 
 OB-Zonen pflegt der Watcher für `WATCHED_OB_TIMEFRAMES` (`_shared/obTimeframes.js`: 4H/1H/15M),
-Liquiditäts-Level nur für 4H/1H. M15 ist optional: fehlen 15m-Kerzen eines Instruments, läuft der
-Rest normal weiter. Der Alarm `ob_zone_15m` startet ausgeschaltet.
+nur als Zustand (touched/invalidated/end_time für Protokoll, Chart, MCP und Pin-Alarm); einen
+eigenen „OB erreicht“-Telegram gibt es nicht. Liquiditäts-Level pflegt er für 4H/1H. M15 ist
+optional: fehlen 15m-Kerzen eines Instruments, läuft der Rest normal weiter.
+
+Gepinnte M5-Zonen und Trade-Setup-Boxen melden „erreicht“ nur, solange die Box laut
+`orderBlockLifecycle` über die geladenen M5 (~25 h) nicht gebrochen ist.
 
 Betrieb, historische Abdeckung und Wiederherstellung: [FXCM-Feed](fxcm-feed.md).
 

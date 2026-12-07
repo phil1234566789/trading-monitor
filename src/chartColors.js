@@ -56,6 +56,7 @@ export const DEFAULT_CHART_COLORS = {
   h4AnalyseOb: { hex: "#ff7043", alpha: 0.9 },
   h4AnalyseSweep: { hex: "#ffd54f", alpha: 0.95 },
   h4AnalyseChoch: { hex: "#ffa726", alpha: 0.95 },
+  h4AnalyseBos: { hex: "#4dd0e1", alpha: 0.95 },
   // Targets und POIs rechts der letzten Kerze.
   h4AnalyseLong: { hex: "#66bb6a", alpha: 0.95 },
   h4AnalyseShort: { hex: "#ec407a", alpha: 0.95 },

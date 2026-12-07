@@ -11,10 +11,10 @@ export function libSuiteRun(suite) {
     try {
       const daten = markRaw(await suite.load());
       run.daten = daten;
-      for (const soll of daten.staende) {
+      for (const ist of daten.staende) {
         await new Promise((resolve) => setTimeout(resolve));
-        const { abweichungen } = daten.ist(soll);
-        if (abweichungen.length) run.diffs[soll.asOf] = abweichungen;
+        const { abweichungen } = daten.soll(ist);
+        if (abweichungen.length) run.diffs[ist.asOf] = abweichungen;
         run.done++;
       }
     } catch (e) {

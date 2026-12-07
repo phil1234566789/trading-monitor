@@ -19,7 +19,7 @@ const evaluated = LIB_CASES.map((c) => {
   try { result = runCase(c); } catch (e) { error = e.message; }
   const passed = !error && JSON.stringify(result) === JSON.stringify(c.expected);
   const draw = (value) => (c.overlay && c.candles ? c.overlay(value, c.candles) : {});
-  // Roter Fall: Soll (expected) gestrichelt über Ist (Lib) zeichnen; grün nur das Ergebnis wie gehabt.
+  // Roter Fall: IST (expected, main) gestrichelt über SOLL (Lib dieses Stands) zeichnen; grün nur das Ergebnis wie gehabt.
   return { ...c, result, error, passed, overlay: error ? {} : draw(result), expectedOverlay: passed ? null : draw(c.expected) };
 });
 // Mit Fällen zuerst, darunter die übrigen öffentlichen Funktionen (Allowlist in test/chartTechnikCases.test.js).
@@ -81,7 +81,7 @@ function sourceText({ source, candles }) {
 .fn-list .empty { opacity: .5; }
 .fn-list span { float: right; font-size: 11px; }
 .detail { flex: 1; min-width: 0; overflow: auto; overflow-wrap: anywhere; padding: 8px 16px; max-width: 1000px; }
-/* Soll und Ist nebeneinander brauchen die volle Breite. */
+/* IST und SOLL nebeneinander brauchen die volle Breite. */
 .detail.wide { max-width: none; }
 .case { margin: 16px 0 24px; }
 h3 { font-size: 14px; margin: 0 0 4px; }

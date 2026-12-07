@@ -62,7 +62,7 @@ class DivergenceLineRenderer {
 
       ctx.strokeStyle = this._options.color;
       ctx.lineWidth = (this._options.lineWidth ?? 1.5) * scope.horizontalPixelRatio;
-      // solid: Ist-Linie eines roten Lib-Falls, damit sie sich von der gestrichelten Soll-Linie abhebt (LibCaseChart.vue).
+      // solid: SOLL-Linie eines roten Lib-Falls, damit sie sich von der gestrichelten IST-Linie abhebt (LibCaseChart.vue).
       ctx.setLineDash(this._options.solid ? [] : [6 * scope.horizontalPixelRatio, 4 * scope.horizontalPixelRatio]);
       ctx.beginPath();
       ctx.moveTo(pts[0].x * scope.horizontalPixelRatio, pts[0].y * scope.verticalPixelRatio);

@@ -32,22 +32,26 @@
 // 19a537af und f018ff83 (LS in Trendrichtung ist Kraft ohne Fib, OB ab der Sweep-Kerze ohne Fib, solange der LS lebt; Fixture davor in eba77bc3): von Philip am 05.12. freigegeben („wenn nur das rot geworden ist,
 // was ich vorher nie angeschaut habe, dann passts“, weitergereicht), am Chart NOCH NICHT GEPRÜFT. Nur Target-Klammern in zeichnung an 4 Ständen:
 // 19.01. 11:00 „(Long-Target)“, 02.02. 03:00, 07:00 und 11:00 „Long-Target“ ohne Klammern.
+// 61447e1c (Zeichnung nur bis zur letzten geschlossenen Kerze, chartKerzen; Fixture davor in ba08dd09): Philip, 08.01. 11:00 „die anzeige ist falsch“.
+// Nur Koordinaten: rechtes Ende von 464 Primitiven an 151 Ständen eine 4H-Kerze früher, keine Labels, keine anderen Felder.
+// 99677ac7 (Spread Hour sperrt OBs nur bis M5; Fixture davor in 9326042e): von Philip am 06.12. freigegeben („Abnahme-Fixture neu schreiben“),
+// am Chart NOCH NICHT GEPRÜFT. Nur Replay 28.01. 23:00: neue Box „1H-OB Retest“ (Long-OB 29.01. 00:00, 1,37965–1,38058), übrige Zeichnung rückt nach.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { abweichungen, kette, KERZEN_DATEI, ladeKerzen, stand, STAND_DATEI, zeitpunkte } from './h4AbnahmeStand.js';
+import { abweichungen, kette, KERZEN_DATEI, ladeKerzen, replay, stand, STAND_DATEI, zeitpunkte } from './h4AbnahmeStand.js';
 
 const { staende } = JSON.parse(fs.readFileSync(STAND_DATEI));
 const kerzen = ladeKerzen();
-const pruefe = ketteZu => staende.flatMap(s => abweichungen(s, stand(ketteZu(s.asOf), kerzen['4h'], s.asOf), s.berlin));
-const keine = liste => expect(liste.slice(0, 20), `${liste.length} Abweichungen vom abgenommenen Stand (Zeit Berlin, Feld, soll → ist)`).toEqual([]);
+const pruefe = ketteZu => staende.flatMap(s => abweichungen(s, stand(ketteZu(s.asOf), kerzen['4h'], s.asOf), replay(s.asOf)));
+const keine = liste => expect(liste.slice(0, 20), `${liste.length} Abweichungen vom abgenommenen Stand (Replay-Zeit Berlin, Feld, IST → SOLL)`).toEqual([]);
 
 describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
   it('Fixture unverändert: 156 Stände, jeder 4H-Schluss, gleiche Kerzen', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('75989bfe292e7147b6ac4eb2d605d6aa2e1cd88061bb42e4514b5ed92f2867d7');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('02fba66bd6864f797ac6b26684b99191f002c32fc10f01bf5a72e5de05ad451f');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.

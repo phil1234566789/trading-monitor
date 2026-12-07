@@ -36,6 +36,7 @@ const pinTypen = (tf) => {
   [`${p}_analyse_ls`]: linie(`${name}: ${tf}-LS`, algoVersion),
   [`${p}_analyse_range`]: linie(`${name}: Trend-Range`, algoVersion),
   [`${p}_analyse_protected`]: linie(`${name}: Protected/CHoCH`, algoVersion),
+  [`${p}_analyse_bos`]: linie(`${name}: BOS`, algoVersion),
   [`${p}_analyse_target`]: {
     ...linie(`${name}: Target/POI`, algoVersion),
     label: (s, instrument) => `${s.label} ${preis(s.price, instrument)}${s.wahrscheinlichkeit && s.wahrscheinlichkeit !== "neutral" ? ` (${s.wahrscheinlichkeit})` : ""}`,

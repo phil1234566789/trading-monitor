@@ -18,7 +18,7 @@ import { computeRangesPivots, buildMarketStructureState, summarizeMarketStructur
 // extrahiert (aus orderBlocks.js, das über chartColors.js/chartZoom.js Browser-Only-Imports zieht).
 import { detectLiquidityLevels, filterRelevantLevels, LIQUIDITY_FRACTAL_PERIOD, LIQUIDITY_MAX_RELEVANT } from "../../_shared/liquidityDetection.ts";
 import { markIgnored, withoutIgnored } from "../../_shared/ignoredCandles.ts";
-import { detectOrderBlocks } from "../../../../src/chartTechnik/index.ts";
+import { candlesKnownAt, detectOrderBlocks } from "../../../../src/chartTechnik/index.ts";
 import { PIP_SIZE } from "../../_shared/pipConfig.js";
 // Dieselbe Preis-/Zeit-Relevanzlogik wie get_near_relevant_liquidity_levels/get_near_relevant_ob_zones
 // (siehe filterRelevantObZoneRows dort) — Bug-Report Philip 2026-08-30: get_data_export gab obZones
@@ -458,7 +458,7 @@ export async function buildDataExport({ instrument, dateStr, replayUntilSec, str
 
   // Nach currentTimeSec gekappt (nicht nur nach Tagesende) — sonst würde Live-Replay Zonen/Level aus
   // der "Zukunft" relativ zum Replay-Punkt sehen, derselbe Bug wie bei liquidityLevels/obZones oben.
-  const m5CandlesForDetection = m5DetectionRaw.filter((c) => c.time <= currentTimeSec);
+  const m5CandlesForDetection = candlesKnownAt(m5DetectionRaw, currentTimeSec, M5_BAR_SECONDS, Math.floor(Date.now() / 1000));
   // M5-Sweep/OB-Rohdaten ausgelagert (computeM5LiquidityAndObZones oben) — wiederverwendet von
   // get_recent_reactions (recentReactions.ts), das dieselbe Erkennung braucht, aber ohne den restlichen
   // Tages-Export (Tageskerzen/1H-Struktur) — DRY statt einer zweiten M5-Erkennungslogik.

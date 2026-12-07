@@ -12,21 +12,6 @@ export const ALARM_TYPES = [
     windowInstrument: "XAUUSD",
   },
   {
-    key: "ob_zone_4h",
-    label: "4H Order-Block erreicht",
-    description: "Preis erreicht eine erkannte 4H-Order-Block-Zone (GBPUSD/EURUSD).",
-  },
-  {
-    key: "ob_zone_1h",
-    label: "1H Order-Block erreicht",
-    description: "Preis erreicht eine erkannte 1H-Order-Block-Zone (GBPUSD/EURUSD).",
-  },
-  {
-    key: "ob_zone_15m",
-    label: "15M Order-Block erreicht",
-    description: "Preis erreicht eine erkannte 15M-Order-Block-Zone (GBPUSD/EURUSD). Startet ausgeschaltet.",
-  },
-  {
     key: "liquidity_1h",
     label: "1H Liquiditäts-Level geswept",
     description: "Ein 1H-Fraktal-Level (Hoch/Tief) wird angetestet/durchbrochen (GBPUSD/EURUSD).",

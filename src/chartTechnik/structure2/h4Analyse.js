@@ -172,6 +172,22 @@ function targetKontext(L, candles, t) {
 // Wahrscheinlich ist die Seite der letzten Kraft (h4Poi.js); der Ersatz nach erreichtem Protected bleibt unwahrscheinlich.
 const wahrscheinlichkeit = (t, kraft) => (t.ersatz ? 'unwahrscheinlich' : kraft == null ? 'neutral' : kraft === t.seite ? 'wahrscheinlich' : 'unwahrscheinlich');
 
+// Top-down nur für M5: zeigen 4H und 1H wie M5 in eine Richtung und lebt ein M5-LS in diese Richtung, gibt der Retest des Gegen-POI
+// keine Kraft (XAU 17.11. 13:10, test/m5GegenKraftBeiLs.test.js). 4H und 1H bleiben ohne Sperre, ihr Gegen-Target ist die Info nach unten.
+const hoehereTfMit = (chain, t, d) => ['4H', '1H'].every(tf => phaseAt(chain.levels[tf], t, { asOf: t }).richtung === (d > 0 ? 'up' : 'down'));
+
+// BOS der Ebene as-of im Fenster der Analyse: Trend-BOS samt den bestätigenden nach einem CHoCH und die BOS des laufenden
+// Gegenschenkels (level.js, schenkelBos). nr zählt je Schenkel ab 1, auch über den Fensteranfang hinweg (nur Anzeige).
+// Eigene Funktion statt Feld der Analyse: deren Ergebnis ist Philips abgenommener Stand (structure2H4Abnahme), jedes neue Feld kippte ihn.
+export function strukturBos(chain, { tf = '4H', asOf }) {
+  const L = chain.levels[tf], ab = imFenster(L, tf, asOf).candles[0]?.time ?? Infinity, nr = new Map();
+  return [...L.events.filter(e => e.typ === 'bos' && e.level), ...(L.schenkelBos ?? [])].filter(e => e.knownAt <= asOf)
+    .sort((a, b) => a.zeit - b.zeit)
+    .map(e => { const k = `${e.richtung}|${e.von}`; nr.set(k, (nr.get(k) ?? 0) + 1); return { e, nr: nr.get(k) }; })
+    .filter(({ e }) => e.zeit >= ab)
+    .map(({ e, nr }) => ({ typ: e.richtung === 'up' ? 'high' : 'low', zeit: e.level.zeit, preis: e.level.preis, bis: e.zeit, nr }));
+}
+
 // Wie strukturAnalyse auf 4H, mit den Feldnamen der Abnahme (ob4H = obRetest, ob1H = obKind).
 export function h4Analyse(chain, opts) {
   const { obRetest, obKind, ...a } = strukturAnalyse(chain, { ...opts, tf: '4H' });
@@ -206,7 +222,8 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
   const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: ls.filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
-    kontext: t => targetKontext(L, c4, t), retestZonen: imTrend(zonen4H).filter(z => z.dir === d), ...(tf === 'M5' && { toleranzPips: 0 }) });
+    kontext: t => targetKontext(L, c4, t), retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
+    ...(tf === 'M5' && { toleranzPips: 0, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   const retests = st?.retests ?? [], ob4H = retests[0] ?? null;
   let sweep = null, obKind = null;

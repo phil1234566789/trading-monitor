@@ -1,0 +1,63 @@
+// Struktur-2.0-Etiketten je DOB-Entry (Lauf dob-lq-sweep-v4): reine Beschreibung, kein Filter. Kette wie das Phasen-Pane im Chart
+// (usePriceChartStructure2.js): je Ebene die letzten PANE_LOAD-Kerzen, nur geschlossene (c.time + bar <= asOf), 4H/1H/15m mit
+// Session-Markierung, M5 nur mit Spread-Hour-Flag. Ein anderes Kerzenfenster ändert Pivots und Phasen, deshalb nicht die ganze Historie.
+import { analyzeChain, strukturAnalyse, phaseAt, messFelder, PANE_LOAD, PANE_ROWS, BAR_SEC, markIgnoredCandles, htfObCandles } from './chartTechnik/index.ts';
+
+const BAR_TF = { '4h': '4H', '1h': '1H', '15m': 'M15', '5m': 'M5' };
+export const DOB_STR2_KEYS = Object.freeze({ '4H': 'str2_h4', '1H': 'str2_h1', M5: 'str2_m5', kontext: 'str2_ctx' });
+
+// Letzte n geschlossene Kerzen bis asOf (Kerzen aufsteigend).
+function fenster(candles, sec, asOf, n) {
+  let hi = candles.length;
+  while (hi > 0 && candles[hi - 1].time + sec > asOf) hi--;
+  return candles.slice(Math.max(0, hi - n), hi);
+}
+
+// candles: { '4h', '1h', '15m', '5m' } roh (unmarkiert), sessions/offset wie markIgnored im Chart.
+export function dobStructure2Chain({ instrument, candles, sessions, offset, asOf }) {
+  const bars = Object.fromEntries(PANE_LOAD.map(([bar, n]) => {
+    const rows = markIgnoredCandles(fenster(candles[bar] ?? [], BAR_SEC[BAR_TF[bar]], asOf, n), sessions, offset);
+    return [bar, bar === '5m' ? rows : htfObCandles(rows, sessions, offset)];
+  }));
+  return analyzeChain({ instrument, ...bars });
+}
+
+const lsJson = (l, closed, sec, asOf) => ({ typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit, frueherSchenkel: !!l.frueherSchenkel,
+  // Schluss jenseits des Levels nach dem Sweep bis asOf: dann lebt der LS nicht mehr (h4Poi.js, LS-Ausnahme endet). Das Ende über
+  // „LS-Target erreicht“ steckt nur im Zustand von poiStand und fehlt hier.
+  gebrochen: closed.some(c => c.time > l.sweepZeit && c.time + sec <= asOf && (l.typ === 'low' ? c.close < l.preis : c.close > l.preis)) });
+
+// Eine Ebene: Phase wie im Pane (phaseAt), dazu die H4/H1/M5 Analyse (LS, Targets mit Wahrscheinlichkeit, POIs).
+function ebene(chain, tf, asOf) {
+  const L = chain.levels[tf];
+  const p = phaseAt(L, asOf, { asOf });
+  const a = strukturAnalyse(chain, { tf, asOf });
+  const ls = a.ls.map(l => lsJson(l, L.candles, L.sec, asOf));
+  const lebend = seite => ls.filter(l => !l.gebrochen && !l.frueherSchenkel && l.typ === (seite === 'long' ? 'low' : 'high'));
+  const targets = a.targets.map(t => ({ art: t.art, seite: t.seite, preis: t.preis, ...(t.wahrscheinlichkeit ? { wahrscheinlichkeit: t.wahrscheinlichkeit } : {}) }));
+  const wahrscheinlich = targets.find(t => t.art === 'target' && t.wahrscheinlichkeit === 'wahrscheinlich')?.seite ?? 'keins';
+  return { phase: p.phase ?? null, richtung: p.richtung ?? null, status: p.status ?? null, quelle: p.quelle ?? null,
+    protected: p.protected ? { zeit: p.protected.zeit, preis: p.protected.preis } : null,
+    trend: a.trend, wahrscheinlich, targets,
+    ls_long: lebend('long').length, ls_short: lebend('short').length, ls,
+    trend_poi: a.trendPoi && { seite: a.trendPoi.seite, preis: a.trendPoi.preis, gold: a.trendPoi.gold },
+    ob_retest: a.obRetest ? { startTime: a.obRetest.startTime, retestZeit: a.obRetest.retestZeit } : null,
+    kerzen_von: L.candles[0]?.time ?? null };
+}
+
+// M5-Regel „kein Gegen-Target, wenn 4H, 1H und M5 gleich laufen und ein M5-LS in diese Richtung lebt“ (trading 03-htf-bias.md) ist noch
+// nicht auf main: hier nur als Kandidat aus dem Stand am Entry markiert, damit sie nachträglich ohne Neuberechnung anwendbar ist.
+function m5TopDown(h4, h1, m5) {
+  const r = m5.trend;
+  const gleich = !!r && h4.richtung === r && h1.richtung === r;
+  const lsMit = r === 'up' ? m5.ls_long : r === 'down' ? m5.ls_short : 0;
+  const gegen = r === 'up' ? 'short' : 'long';
+  return { gleich, ls_mit: lsMit, sperre: gleich && lsMit > 0 && m5.wahrscheinlich === gegen };
+}
+
+export function dobStructure2Features({ chain, asOf, direction }) {
+  const [h4, h1, m5] = PANE_ROWS.map(tf => ebene(chain, tf, asOf));
+  const tradeRichtung = direction === 'long' ? 'long' : 'short';
+  return { [DOB_STR2_KEYS['4H']]: h4, [DOB_STR2_KEYS['1H']]: h1, [DOB_STR2_KEYS.M5]: m5,
+    [DOB_STR2_KEYS.kontext]: { asOf, ...messFelder(chain, { asOf, tradeRichtung }), m5_topdown: m5TopDown(h4, h1, m5) } };
+}

@@ -8,6 +8,7 @@ import { buildNearRelevantLiquidityLevels } from "./nearRelevantLiquidityLevels.
 import { buildNearRelevantObZones } from "./nearRelevantObZones.ts";
 import { computeCurrentEma, computeCurrentRsi } from "./reads.ts";
 import { isBoxInvalidated } from "../../_shared/orderBlocks.ts";
+import { candlesKnownAt } from "../../../../src/chartTechnik/index.ts";
 import type { DetectedTradeSetup } from "../../_shared/tradeSetup.ts";
 import { setup1StructureWindow, TRADE_SETUP_M5_CANDLE_COUNT } from "../../../../src/setup1Detection.js";
 import { detectLiveSetup1 } from "../../_shared/setup1Live.ts";
@@ -76,7 +77,7 @@ async function isSetupObStillValid(
   if (asOfSec <= obStartTime) return true;
   const count = Math.ceil((asOfSec - obStartTime) / 300) + 2;
   const candles = await fetchForexCandles(instrument, "5m", { count, toMs: asOfSec * 1000 });
-  const sinceOb = candles.filter((c) => c.time > obStartTime && c.time <= asOfSec);
+  const sinceOb = candlesKnownAt(candles, asOfSec, 300, Math.floor(Date.now() / 1000)).filter((c) => c.time > obStartTime);
   const dir: 1 | -1 = direction === "long" ? 1 : -1;
   return !isBoxInvalidated(sinceOb, { top: obTop, bottom: obBottom }, dir);
 }

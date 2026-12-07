@@ -9,7 +9,8 @@
 //
 // Datenquelle sind die M5-Kerzen, die poi-watcher ohnehin jeden Tick für die Trade-Setup-Erkennung
 // lädt — kein zusätzlicher Abruf.
-import { candleTouchesOrderBlock, type Candle } from "../_shared/orderBlocks.ts";
+import { type Candle } from "../_shared/orderBlocks.ts";
+import { orderBlockLifecycle } from "../../../src/chartTechnik/index.ts";
 import { liquidityTouch } from "../_shared/liquidityDetection.ts";
 
 // Nur das jüngste Kerzenfenster prüfen, nicht die vollen ~25h geladener M5-Historie: sonst kippt
@@ -25,9 +26,11 @@ export function recentCandles(m5: Candle[], nowSec: number): Candle[] {
   return m5.filter((c) => c.time >= nowSec - LIVE_TOUCH_WINDOW_SEC);
 }
 
-// Touch-Definitionen aus der Chart-Technik-Lib, damit Live-Alarm und Erkennung dieselbe Bedingung prüfen.
-export function findZoneTouch(candles: Candle[], top: number, bottom: number): Candle | null {
-  return candles.find((c) => candleTouchesOrderBlock(c, { top, bottom })) ?? null;
+// Zustand aus der Chart-Technik-Lib: eine Kerze, die die Zone durchsticht, ist Bruch, kein Touch.
+// candles markiert (nicht gefiltert): ob die Spread Hour zählt, entscheidet die Lib nach zoneSec (TF des OB).
+export function liveZoneState(candles: Candle[], zone: { dir: 1 | -1; top: number; bottom: number }, zoneSec: number): { touch: Candle | null; brokenAt: number | null } {
+  const { touchedAt, brokenAt } = orderBlockLifecycle(zone, candles, { zoneSec });
+  return { touch: candles.find((c) => c.time === touchedAt) ?? null, brokenAt };
 }
 
 export function findLevelTouch(

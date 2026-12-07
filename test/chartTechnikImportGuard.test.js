@@ -96,8 +96,6 @@ it('keine Lib-Funktion wird außerhalb der Lib unter demselben Namen neu definie
 const OB_EDGE = /\.(?:low|high)\s*[<>]=?\s*[\w.]*\b(?:top|bottom|rangeHigh|rangeLow|ob_top|ob_bottom)\b|\b(?:top|bottom|rangeHigh|rangeLow|ob_top|ob_bottom)\s*[<>]=?\s*[\w.]*\.(?:low|high)\b/g;
 const OB_EDGE_ALLOWED = {
   'supabase/functions/poi-watcher/liveTouch.ts': [2, 'zoneTouchPrice wählt nur den Alarmpreis, kein Zustand'],
-  'supabase/functions/trading-monitor-mcp/replayAsOf.ts': [2, 'Rückrechnung touched+invalidated mit einem Prädikat; offen bis Fachentscheid (ob-zustand-lib)'],
-  'supabase/functions/trading-monitor-mcp/verifyTouched.js': [2, 'Touch ohne Bruch-Check, laut Kommentar bewusst; offen bis Fachentscheid (ob-zustand-lib)'],
 };
 
 it('kein roher OB-Kantenvergleich außerhalb der Lib', () => {

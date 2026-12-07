@@ -303,13 +303,14 @@ const showRsi = useLocalStorageRef("showRsi", false);
 // Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
 const showStructure2 = useLocalStorageRef("showStructure2", true);
 // H4/H1/M5 Analyse: OB-Retest, Sweep, Kind-Retest (nicht auf M5) und Targets/POIs auf der 4H-, 1H- bzw. M5-Ebene von Struktur 2.0 (h4Analyse.js).
-// Unter-Toggles wirken nur mit ihr: Pivots der Ebene, ZigZag der Trend-Ranges mit Fib 0,5/0,382 und drei Beschriftungen.
+// Unter-Toggles wirken nur mit ihr: Pivots der Ebene, ZigZag der Trend-Ranges mit Fib 0,5/0,382, drei Beschriftungen und die BOS-Strecken.
 const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf]) => ({
   name: `${p} Analyse`, tf, on: useLocalStorageRef(`show${p}Analyse`, false), menuOpen: ref(false),
   pivots: useLocalStorageRef(`show${p}Pivots`, false), zigzag: useLocalStorageRef(`show${p}Zigzag`, false),
   labels: [
     { key: "protected", label: "Protected", ref: useLocalStorageRef(`show${p}Protected`, true), title: "Protected-Beschriftung" },
     { key: "choch", label: "CHoCH", ref: useLocalStorageRef(`show${p}Choch`, true), title: "CHoCH-Beschriftung" },
+    { key: "bos", label: "BOS", ref: useLocalStorageRef(`show${p}Bos`, true), title: "BOS-Strecken (gebrochenes Pivot bis zur Bruchkerze)" },
     { key: "trend", label: "Trend-Highs/Lows", ref: useLocalStorageRef(`show${p}Trend`, true), title: "Beschriftung Uptrend/Downtrend .high/.low" },
   ],
 }));
