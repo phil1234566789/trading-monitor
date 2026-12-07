@@ -113,6 +113,9 @@ function normZone(x) {
   return { knownAt: x.startTime + 2 * BAR_SEC[tf], ...x, tf };
 }
 
+// Experiment (Branch, nicht main): auf diesen Ebenen wechselt der Trend bei jedem Bruch (level.js, jederBruch).
+const JEDER_BRUCH = ['M5'];
+
 export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument } = {}) {
   const levels = {};
   const start = STRUKTUR_START[instrument];
@@ -122,7 +125,7 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     // periode Kerzen vor dem Start bleiben drin, sonst kann das Start-Pivot kein Fraktal werden.
     if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
     levels[tf] = analyzeLevel(candles, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
-      protectedSchenkel: HTF_EBENEN.includes(tf) });
+      protectedSchenkel: HTF_EBENEN.includes(tf), jederBruch: JEDER_BRUCH.includes(tf) });
     levels[tf].htf = HTF_EBENEN.includes(tf);
     if (start && tf === chain[0]) levels[tf].start = start;
   }

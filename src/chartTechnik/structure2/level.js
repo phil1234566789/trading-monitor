@@ -9,7 +9,7 @@ export const DIR = { up: 1, down: -1 };
 const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
 const typOf = d => (d > 0 ? 'high' : 'low');
 
-export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true, protectedSchenkel = false } = {}) {
+export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true, protectedSchenkel = false, jederBruch = false } = {}) {
   const sec = BAR_SEC[tf];
   if (!sec) throw new Error(`structure2: unbekannte Zeitebene ${tf}`);
   const atr = wilderAtrValues(candles);
@@ -81,7 +81,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     if (s.konsol) {
       s.konsol.hi = Math.max(s.konsol.hi, p.typ === 'high' ? p.preis : -Infinity);
       s.konsol.lo = Math.min(s.konsol.lo, p.typ === 'low' ? p.preis : Infinity);
-    } else if (konsolidierung && s.phase !== 'unbestaetigt') {
+    } else if (konsolidierung && !jederBruch && s.phase !== 'unbestaetigt') {
       const prev = seq.length >= 3 ? seq[seq.length - 3] : null;
       // „Gleich“ = innerhalb 0,25 × ATR der eigenen Ebene (Regler).
       if (prev && Math.abs(p.preis - prev.preis) <= toleranz * (atr[p.idx] ?? 0)) {
@@ -141,6 +141,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   }
 
   function korrekturPivot(p) {
+    if (jederBruch) return;
     const d = s.trend;
     if (!d || s.konsol || s.phase === 'unbestaetigt') return;
     const ks = s.korrs, k = ks.at(-1);
@@ -245,7 +246,36 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     if (!s.runExt || beyond(v, s.runExt.preis, s.trend)) s.runExt = { zeit: c.time, preis: v };
   }
 
+  // Variante jederBruch (Experiment, Philip 06.12.: „wie es wäre, wenn der Trend bei jedem Bos wechselt“): Schluss über dem letzten
+  // ungebrochenen High = Uptrend, unter dem letzten ungebrochenen Low = Downtrend. Keine Korrektur, kein unbestätigt; ein Wechsel
+  // gilt rückwirkend ab dem extremsten Gegen-Pivot seit Beginn des alten Trends.
+  const gebrochen = new Set();
+  function jederBruchClose(c) {
+    const x = c.close;
+    track(c);
+    for (const b of [1, -1]) {
+      const p = lastOf(typOf(b));
+      if (!p || gebrochen.has(p) || !beyond(x, p.preis, b)) continue;
+      gebrochen.add(p);
+      if (s.trend !== b) {
+        const kand = seq.filter(q => q.typ === typOf(-b) && q.zeit >= (s.trendVon ?? -Infinity) && q.zeit < c.time);
+        const origin = kand.length ? kand.reduce((a, q) => (beyond(a.preis, q.preis, b) ? q : a)) : p;
+        if (s.trend) event('choch', c.time, p.preis, NAME[b], { ext: pv(origin) });
+        s.trend = b; s.trendVon = origin.zeit; s.phase = NAME[b];
+        s.prot = lastOf(typOf(-b)); s.ext = { ...p, broken: true }; s.bosZeit = c.time; s.runExt = null;
+        event('bos', c.time, x, NAME[b], { level: pv(p), von: s.trendVon });
+        retro([[origin.zeit, NAME[b]]], NAME[b]);
+      } else {
+        s.prot = lastOf(typOf(-b)); s.ext = { ...p, broken: true }; s.bosZeit = c.time; s.runExt = null;
+        event('bos', c.time, x, NAME[b], { level: pv(p), von: s.trendVon });
+        emit(c.time, NAME[b]);
+      }
+      return;
+    }
+  }
+
   function onClose(c) {
+    if (jederBruch) return jederBruchClose(c);
     const x = c.close;
     track(c);
     if (s.bruch && s.trend && s.phase !== 'unbestaetigt' && chochLevel(c)) emit(c.time, s.phase);
