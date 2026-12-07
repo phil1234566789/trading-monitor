@@ -192,6 +192,12 @@ export function strukturBos(chain, { tf = '4H', asOf }) {
     .map(({ e, nr }) => ({ typ: e.richtung === 'up' ? 'high' : 'low', zeit: e.level.zeit, preis: e.level.preis, bis: e.zeit, nr }));
 }
 
+// Trend-Ranges der feinen Linie (chain.js, level.fein), im selben Fenster wie die Analyse; ohne feine Linie leer.
+export function feinRanges(chain, { tf = '4H', asOf }) {
+  const F = chain.levels[tf]?.fein;
+  return F ? trendRanges(imFenster(F, tf, asOf), asOf) : [];
+}
+
 // Wie strukturAnalyse auf 4H, mit den Feldnamen der Abnahme (ob4H = obRetest, ob1H = obKind).
 export function h4Analyse(chain, opts) {
   const { obRetest, obKind, ...a } = strukturAnalyse(chain, { ...opts, tf: '4H' });

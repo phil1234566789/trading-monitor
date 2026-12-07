@@ -1,6 +1,6 @@
-// Variante „jeder BOS bestätigt den Trend“ (Experiment, Test-Branch). Philip: „alles was ich wollte war, dass ein BOS,
-// welcher vorher ein fachlich guter BOS war den Trend bestätigt.“ Die BOS-Menge bleibt die der Ebene (Trend-BOS und BOS im
-// Gegenschenkel, level.js); nur die Phasen werden daraus neu geschrieben. Andere Brüche ändern den Trend nicht.
+// Feine Zickzack-Linie „jeder BOS bestätigt den Trend“ (Experiment, Test-Branch), neben der Phase der Ebene. Philip: „alles was ich
+// wollte war, dass ein BOS, welcher vorher ein fachlich guter BOS war den Trend bestätigt.“ und „Nein, nur BOS“. Die BOS-Menge bleibt
+// die der Ebene (Trend-BOS und BOS im Gegenschenkel, level.js); andere Brüche ändern den Trend nicht.
 import { NAME } from './level.js';
 
 // Ein Wechsel gilt rückwirkend ab dem Kurs-Extrem des alten Trends seit seinem letzten BOS (Bruchkerze eingeschlossen):
@@ -29,9 +29,7 @@ export function jederBos(level) {
     } else {
       segments.push({ von: e.zeit, phase: NAME[b], richtung: NAME[b], status: 'bestaetigt', knownAt: e.knownAt, protected: protectedPv, choch: null, trendVon });
     }
-    // Nummerierung der BOS-Linien je Trend der Variante (h4Analyse.js, strukturBos).
-    e.von = trendVon;
     seit = e.zeit;
   }
-  return { ...level, segments, jederBos: true };
+  return { ...level, segments };
 }

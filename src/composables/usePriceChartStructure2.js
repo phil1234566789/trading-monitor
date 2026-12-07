@@ -4,7 +4,7 @@
 import { LineSeries } from "lightweight-charts";
 import { fetchCandlesCached } from "../candleCache.js";
 import { fetchInitialCandles } from "../forexCandles.js";
-import { analyzeChain, strukturAnalyse, strukturBos, BAR_SEC, buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../chartTechnik/index.ts";
+import { analyzeChain, strukturAnalyse, strukturBos, feinRanges, BAR_SEC, buildPaneRows, chartPivots, PANE_LOAD, PANE_ROWS } from "../chartTechnik/index.ts";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 import { renderH4Analyse } from "../h4AnalyseRendering.js";
@@ -41,11 +41,11 @@ export function analysePivots(chain, { analysen = {}, barSeconds, asOf, candles 
 export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
   // Je Ebene eigene Zeichnung, Pivots, ZigZag und Pin-Listen.
-  const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], zigzag: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
+  const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], zigzag: [], zigzagFein: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
   let chainKey = null, chain = null, loading = null, onLoaded = null;
 
   function create(chartInstance, rerender, candleSeriesInstance) { chart = chartInstance; onLoaded = rerender; candleSeries = candleSeriesInstance; }
-  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; for (const e of Object.values(ebenen)) { e.pivots.length = 0; e.zigzag.length = 0; e.state.primitives = []; for (const l of Object.values(e.state.pins)) l.length = 0; } }
+  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; for (const e of Object.values(ebenen)) { e.pivots.length = 0; e.zigzag.length = 0; e.zigzagFein.length = 0; e.state.primitives = []; for (const l of Object.values(e.state.pins)) l.length = 0; } }
 
   function removePane() {
     if (!series) return;
@@ -109,7 +109,10 @@ export function usePriceChartStructure2() {
       renderDailyPivotMarkers(candleSeries, markerJe[tf] ?? [], e.pivots, candles, PIVOT_STYLE[tf]);
       const analyse = bereit && a.on ? { ...strukturAnalyse(chain, { tf, asOf }), bos: a.sicht.bos === false ? [] : strukturBos(chain, { tf, asOf }) } : null;
       renderH4Analyse(candleSeries, analyse, e.state, candles, barSeconds, a.sicht);
-      renderH4Zigzag(candleSeries, a.zigzag && barSeconds <= BAR_SEC[tf] ? analyse?.ranges : null, e.zigzag, candles, BAR_SEC[tf]);
+      const zz = a.zigzag && barSeconds <= BAR_SEC[tf] && analyse;
+      renderH4Zigzag(candleSeries, zz ? analyse.ranges : null, e.zigzag, candles, BAR_SEC[tf]);
+      // Untergeordnete Linie (Trendwechsel ab BOS) unter demselben ZigZag-Toggle: Philip will beide zugleich sehen.
+      renderH4Zigzag(candleSeries, zz ? feinRanges(chain, { tf, asOf }) : null, e.zigzagFein, candles, BAR_SEC[tf], { fein: true });
     }
     if (!show) return;
     primitive.setData(bereit ? {
