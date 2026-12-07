@@ -21,11 +21,12 @@ const PIVOT_STYLE = {
 };
 const ANALYSE_TFS = ["4H", "1H", "M5"];
 
-// Pivot-Marker je Ebene. Struktur 2.0 und H4 Analyse zeigen dieselben 4H-Pivots, einmal gezeichnet; mit H4 Analyse entscheidet ihr
-// Pivots-Toggle, sonst wäre er bei aktiver Struktur 2.0 wirkungslos. Ein Pivot auf demselben Extrem wie ein gezeigtes der höheren Ebene fällt weg.
-export function analysePivots(chain, { show, analysen = {}, barSeconds, asOf, candles }) {
+// Pivot-Marker je Ebene, nur über den Pivots-Toggle der H4/H1/M5 Analyse. Struktur 2.0 zeichnet keine eigenen Pivots: ihre 4H-Pivots
+// blieben sonst bei ausgeschalteten Analyse-Pivots stehen und verschluckten am selben Extrem die 1H-Pivots.
+// Ein Pivot auf demselben Extrem wie ein gezeigtes der höheren Ebene fällt weg.
+export function analysePivots(chain, { analysen = {}, barSeconds, asOf, candles }) {
   const an = tf => analysen[tf] ?? {};
-  const pivotsAn = { "4H": an("4H").on ? an("4H").pivots : show, "1H": an("1H").on && an("1H").pivots, M5: an("M5").on && an("M5").pivots };
+  const pivotsAn = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, an(tf).on && an(tf).pivots]));
   const marker = tf => (pivotsAn[tf] && barSeconds <= BAR_SEC[tf] ? chartPivots(chain.levels[tf], { asOf, candles }) : []);
   const id = m => `${m.dir}|${m.price}|${m.structureStartTime}`;
   const out = {}, schon = new Set();
@@ -94,7 +95,7 @@ export function usePriceChartStructure2() {
 
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
-  // show = Phasen-Pane + 4H-Pivots; analysen = { '4H'|'1H'|'M5': { on, pivots, zigzag, sicht } } (H4/H1/M5 Analyse mit ihren Unter-Toggles);
+  // show = Phasen-Pane; analysen = { '4H'|'1H'|'M5': { on, pivots, zigzag, sicht } } (H4/H1/M5 Analyse mit ihren Unter-Toggles);
   // alle teilen dieselbe geladene Kette.
   function refresh({ show, analysen = {}, symbol, candles, barSeconds, asOf }) {
     if (!chart) return;
@@ -102,7 +103,7 @@ export function usePriceChartStructure2() {
     const an = tf => analysen[tf] ?? {}, eine = ANALYSE_TFS.some(tf => an(tf).on);
     const bereit = (show || eine) && candles.length && chain && chainKey?.startsWith(`${symbol}:`);
     if (show || eine) load(symbol, Math.ceil(asOf / 300) * 300); // live je neue M5-Kerze, im Replay bis zur Replay-Zeit
-    const markerJe = bereit ? analysePivots(chain, { show, analysen, barSeconds, asOf, candles }) : {};
+    const markerJe = bereit ? analysePivots(chain, { analysen, barSeconds, asOf, candles }) : {};
     for (const tf of ANALYSE_TFS) {
       const e = ebenen[tf], a = an(tf);
       renderDailyPivotMarkers(candleSeries, markerJe[tf] ?? [], e.pivots, candles, PIVOT_STYLE[tf]);

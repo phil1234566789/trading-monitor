@@ -78,7 +78,7 @@ describe('H1 Analyse', () => {
 
   it('Pivots-Toggle: 1H-Pivots nur mit H1 Analyse + Pivots, nur bis Chart-TF 1H, ohne die schon gezeigten 4H-Pivots', () => {
     const { chain, asOf, c1 } = staende[3];
-    const p = (analysen, barSeconds = 3600, show = false) => analysePivots(chain, { show, analysen, barSeconds, asOf, candles: c1 });
+    const p = (analysen, barSeconds = 3600) => analysePivots(chain, { analysen, barSeconds, asOf, candles: c1 });
     expect(p({ '1H': { on: true, pivots: false } })['1H']).toEqual([]);
     expect(p({ '1H': { on: false, pivots: true } })['1H']).toEqual([]);
     const nur1H = p({ '1H': { on: true, pivots: true } })['1H'];
@@ -90,5 +90,12 @@ describe('H1 Analyse', () => {
     expect(beide['4H'].length).toBeGreaterThan(0);
     expect(beide['1H'].some(m => vier.has(id(m)))).toBe(false);
     expect(beide['1H'].length).toBeLessThan(nur1H.length);
+  });
+
+  it('Struktur 2.0 zeichnet keine Pivots, nur H4/H1/M5 Analyse (Philip: „bitte pivots vom STruktur 2.0 entfernen, da die pivots jetzt in H4, H1, M5 Analyse stecken“)', () => {
+    const { chain, asOf, c1 } = staende[3];
+    const mitStruktur = analysePivots(chain, { show: true, analysen: { '1H': { on: true, pivots: false } }, barSeconds: 3600, asOf, candles: c1 });
+    expect(mitStruktur['4H']).toEqual([]);
+    expect(mitStruktur['1H']).toEqual([]);
   });
 });

@@ -7,7 +7,7 @@ import { cssColor } from "./chartColors.js";
 const CIRCLE_RADIUS = 6; // px, Außenring mit getrenntem Kern unterscheidet sich von einfachen Pivot-/Exit-Punkten.
 // Abstand zum Docht beibehalten (Bug-Report 2026-08-30): High nach oben, Low nach unten.
 const PRICE_GAP = 10;
-// Darstellung je Pivot-Art: dieselbe Kreisform für die 4H-Pivots von Struktur 2.0, kleiner und in eigenen Farben.
+// Darstellung je Pivot-Art: dieselbe Kreisform für die Pivots der H4/H1/M5 Analyse, kleiner und in eigenen Farben.
 const D1_STYLE = { radius: CIRCLE_RADIUS, gap: PRICE_GAP, high: "dailyPivotHigh", low: "dailyPivotLow" };
 
 function drawCircle(ctx, x, y, radius, color) {

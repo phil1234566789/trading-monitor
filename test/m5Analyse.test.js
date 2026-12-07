@@ -74,7 +74,7 @@ describe('M5 Analyse', () => {
 
   it('Pivots-Toggle: M5-Pivots nur mit M5 Analyse + Pivots, nur bis Chart-TF M5, ohne die schon gezeigten 1H- und 4H-Pivots', () => {
     const { chain, asOf, c5 } = staende[3];
-    const p = (analysen, barSeconds = 300) => analysePivots(chain, { show: false, analysen, barSeconds, asOf, candles: c5 });
+    const p = (analysen, barSeconds = 300) => analysePivots(chain, { analysen, barSeconds, asOf, candles: c5 });
     expect(p({ M5: { on: true, pivots: false } }).M5).toEqual([]);
     expect(p({ M5: { on: false, pivots: true } }).M5).toEqual([]);
     const nurM5 = p({ M5: { on: true, pivots: true } }).M5;

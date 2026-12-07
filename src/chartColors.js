@@ -42,7 +42,7 @@ export const DEFAULT_CHART_COLORS = {
   structurePhaseKorrektur: { hex: "#42a5f5", alpha: 0.9 },
   structurePhaseKonsolidierung: { hex: "#9e9e9e", alpha: 0.9 },
   structurePhaseUnbestaetigt: { hex: "#ab47bc", alpha: 0.9 },
-  // 4H-Pivots von Struktur 2.0 auf dem Hauptchart: andere Töne als die 1D-Kreise (rot/grün), damit beide
+  // 4H-Pivots der H4 Analyse auf dem Hauptchart: andere Töne als die 1D-Kreise (rot/grün), damit beide
   // an derselben Kerze unterscheidbar bleiben.
   structurePivot4hHigh: { hex: "#ffa726", alpha: 0.95 },
   structurePivot4hLow: { hex: "#29b6f6", alpha: 0.95 },
