@@ -1,0 +1,45 @@
+// Spezifikationstest Break & Retest (Brain-Task break-retest-erkennung-struktur-2-0). Philips Beispiele, nie aufweichen. Zeiten Berlin (MEZ).
+// Philip: „gilt solange, bis das B&R nicht hält oder bis zum nächsten target.“ Fachregel: trading orderblöcke.md › Variante: Break & Retest
+// ohne OB-Retest („nach dem BOS läuft der Preis nur bis zum gebrochenen Level zurück“), marktstruktur.md › BOS (Rollenwechsel).
+// EUR: dieselbe M5-Fixture wie structure2InternExtremBruch.test.js; GBP: forex_candles 08.–11.12. (M5 + 1H).
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import { breakRetests } from '../src/chartTechnik/index.ts';
+import { replayKerzen } from './helpers/replay.js';
+
+const lade = f => JSON.parse(fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
+const eur = lade('structure2/eurusd-2026-12-03.json'), gbp = lade('breakRetest/gbpusd-2026-12-11.json');
+const B = s => Date.parse(`${s}+01:00`) / 1000;
+const br = (d, bar, sec, T, levelZeit) => breakRetests(replayKerzen(d[bar], T, bar), { sec, instrument: d.instrument, asOf: T })
+  .find(x => x.level.zeit === B(levelZeit));
+const kurz = x => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, status: x.status };
+
+describe('Philips B&R-Beispiele', () => {
+  it('EUR 30.11.: „Break des Levels von 09:00, Retest um 13:05“', () => {
+    expect(kurz(br(eur, '5m', 300, B('2026-11-30T18:00'), '2026-11-30T09:00'))).toMatchObject(
+      { richtung: 'short', retest: B('2026-11-30T13:05'), status: 'gehalten' });
+  });
+
+  it('EUR 27.11.: „Break des Levels von 11:05, Retest um 15:40“', () => {
+    expect(kurz(br(eur, '5m', 300, B('2026-11-27T18:00'), '2026-11-27T11:05'))).toMatchObject(
+      { richtung: 'short', retest: B('2026-11-27T15:40'), status: 'gehalten' });
+  });
+
+  it('EUR 27.11.: „Break des Levels von 08:35, Retest um 13:15“ (09:15 berührt direkt nach dem Bruch, ist aber kein Retest)', () => {
+    expect(kurz(br(eur, '5m', 300, B('2026-11-27T18:00'), '2026-11-27T08:35'))).toMatchObject(
+      { richtung: 'short', break: B('2026-11-27T09:10'), retest: B('2026-11-27T13:15'), status: 'gehalten' });
+  });
+
+  // Philip: „Replay 11.12. 23:00: Das BOS-1-Level vom 09.12. 20:00 wird nach unten gebrochen, dann retestet, und das Level hält.
+  // Nächstes Target ist das downtrend.low, das Tief vom 11.12. um 05:00.“ Das Level ist das 1H-BOS-1 (H1 Analyse).
+  it('GBP Replay 11.12. 23:00, 1H: Level 09.12. 20:00 hält, Target Tief 11.12. 05:00', () => {
+    expect(kurz(br(gbp, '1h', 3600, B('2026-12-11T23:00'), '2026-12-09T20:00'))).toMatchObject(
+      { richtung: 'short', break: B('2026-12-10T15:00'), target: B('2026-12-11T05:00'), status: 'laeuft' });
+  });
+
+  it('GBP Replay 11.12. 23:00, M5: dasselbe Level (Pivot 20:15) läuft, Target-Preis = Tief des 11.12. 05:00-1H', () => {
+    const x = br(gbp, '5m', 300, B('2026-12-11T23:00'), '2026-12-09T20:15');
+    expect(x).toMatchObject({ richtung: 'short', status: 'laeuft' });
+    expect(x.target.preis).toBeCloseTo(1.28967, 5);
+  });
+});

@@ -1,0 +1,39 @@
+import { createSeriesMarkers } from "lightweight-charts";
+import { LiquidityLinePrimitive } from "../liquidity.js";
+import { cssColor } from "../chartColors.js";
+import { breakRetests } from "../chartTechnik/index.ts";
+
+const STATUS = { laeuft: "B&R läuft", gehalten: "B&R gehalten", nicht_gehalten: "B&R nicht gehalten" };
+
+// Indikator „Break & Retest“ (Indikatoren-Menü): Level-Linie bis zur Entscheidung, Break-/Retest-Marker, Target nur solange es läuft.
+// Erkennung und Status kommen ganz aus der Lib (breakRetests); hier wird nur gezeichnet.
+export function usePriceChartBreakRetest() {
+  let primitives = [], series = null, markers = null;
+  function clear() {
+    primitives.forEach((p) => series?.detachPrimitive(p));
+    primitives = [];
+    markers?.setMarkers([]);
+  }
+  function render(target, { candles, barSeconds, instrument, show }) {
+    if (series !== target) { clear(); markers?.detach(); markers = null; series = target; }
+    clear();
+    if (!show || !target || !candles?.length || !barSeconds) return;
+    markers ??= createSeriesMarkers(target, []);
+    const letzte = candles.at(-1).time, list = [];
+    const linie = (p, bis, color, label, dashed) => {
+      const l = new LiquidityLinePrimitive({ price: p.preis, pivotTime: p.zeit, endTime: bis },
+        { color, lineWidth: 1, dashed, label, forceLabel: true, labelSide: p.typ === "high" ? "end-above" : "end-below" }, candles);
+      target.attachPrimitive(l);
+      primitives.push(l);
+    };
+    for (const b of breakRetests(candles, { sec: barSeconds, instrument })) {
+      const short = b.richtung === "short", color = cssColor(short ? "h4AnalyseShort" : "h4AnalyseLong");
+      linie(b.level, b.ende ?? letzte, color, STATUS[b.status], false);
+      if (b.status === "laeuft") linie({ ...b.target, typ: b.level.typ, zeit: b.retest.zeit }, letzte, color, "B&R-Target", true);
+      list.push({ time: b.break.zeit, position: short ? "aboveBar" : "belowBar", shape: short ? "arrowDown" : "arrowUp", color, text: "Break" },
+        { time: b.retest.zeit, position: short ? "aboveBar" : "belowBar", shape: "circle", color, text: "Retest" });
+    }
+    markers.setMarkers(list.sort((a, b) => a.time - b.time));
+  }
+  return { render, clear };
+}

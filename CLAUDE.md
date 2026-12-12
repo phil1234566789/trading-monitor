@@ -232,6 +232,7 @@ applies when explicitly invoked, not to every session in this repo.
 - Prefer small, targeted edits with a comment explaining the non-obvious reasoning over
   refactoring for its own sake — this is a solo hobby project with a lot of hard-won bugfix
   history encoded in comments; don't erase that context while "cleaning up."
+- **Neue Lib-Erkennung:** Umsetzer sucht automatisch 20 positive + 10 negative Beispiele (Chart-Link je Beispiel) zum Durchblättern; Philips Urteile werden Spec-Tests.
 - **DRY within a single runtime, even for a trivial one-liner.** Before writing new logic, check
   whether the same computation already exists elsewhere in the same runtime (frontend or backend)
   and reuse/extract it instead of writing a second copy — "it's just one line" is not an exemption,

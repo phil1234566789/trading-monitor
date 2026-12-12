@@ -175,6 +175,8 @@ const showPivotSweeps = useLocalStorageRef("showPivotSweeps", false, { legacyKey
 const showObSweeps = useLocalStorageRef("showObSweeps", false);
 // Liquidität 2.0: nur starke LS (liquidity2.js), eigener Toggle neben dem alten Algo für den Vorher/Nachher-Vergleich.
 const showLiquidity2 = useLocalStorageRef("showLiquidity2", false);
+// Break & Retest (breakRetests, Struktur 2.0): erst Indikator zum Prüfen, fließt in nichts ein.
+const showBreakRetest = useLocalStorageRef("showBreakRetest", false);
 const showTradeSetups = useLocalStorageRef("showTradeSetups", true);
 // Ein/Ausblenden der eigenen geloggten Trades (Entry/Exit-Marker, verlinkte M5-OB-Box, Target-
 // Linien) — Untermenü-Feinschalter unter dem übergeordneten "Trades"-Toggle (showTradeSetups),
@@ -1534,7 +1536,7 @@ watch([currentSymbol, currentBar], () => {
   replayTime.value = selection.replayTime;
 }, { immediate: true, flush: 'sync' });
 const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, SYMBOLS);
-useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive}, SYMBOLS);
+useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive, showBreakRetest}, SYMBOLS);
 const replayInputValue = useReplayInput(replayTime, toDatetimeLocal,
   () => [currentSymbol.value, currentBar.value, replayActive.value]);
 // "+1 Kerze"-Button: den Zeitpunkt der nächsten geladenen Kerze im aktuellen Timeframe holt
@@ -1591,7 +1593,7 @@ const indikatorenMenuOpen = ref(false);
 // Sessions seit Chat 2026-07-29 NICHT mehr dabei ("ich deaktiviere gerne Indikatoren um mehr zu
 // sehen, aber Sessions eig nie — die geben mir Orientierung zur Charthistorie") — eigener,
 // permanenter Toggle links neben News statt im Sammel-Dropdown, siehe Template.
-const INDIKATOREN_REFS = [showEma, showRsi, showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks];
+const INDIKATOREN_REFS = [showEma, showRsi, showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks, showBreakRetest];
 const indikatorenActive = computed(() => INDIKATOREN_REFS.some((r) => r.value));
 // War bis 2026-08-30 eine reine JS-Variable (nicht in localStorage) — ein Reload zwischen
 // Ausblenden und Wieder-Einblenden (z.B. Tab zu/wieder auf am nächsten Handelstag) verlor den
@@ -1599,8 +1601,9 @@ const indikatorenActive = computed(() => INDIKATOREN_REFS.some((r) => r.value));
 // während Liquidity/OBs (Default true) wieder anzeigten — sah aus wie "EMA und RSI schalten sich
 // immer wieder von selbst aus". Bug-Report Philip 2026-08-30.
 const indikatorenSavedState = useLocalStorageRef("indikatorenSavedState", null);
-// Snapshot ist nach Index gespeichert: Struktur 2.0 + H4/H1/M5 (Index 2-5) sind ins Analyse-Menü gewandert.
-if (indikatorenSavedState.value?.length === INDIKATOREN_REFS.length + 4) indikatorenSavedState.value = indikatorenSavedState.value.toSpliced(2, 4);
+// Snapshot ist nach Index gespeichert: Struktur 2.0 + H4/H1/M5 (Index 2-5) sind ins Analyse-Menü gewandert (damals 15 Refs + 4);
+// neue Refs kommen hinten dazu, ein kürzerer Snapshot lässt sie aus.
+if (indikatorenSavedState.value?.length === 19) indikatorenSavedState.value = indikatorenSavedState.value.toSpliced(2, 4);
 function toggleIndikatoren() {
   if (!toggleIndicatorGroup(INDIKATOREN_REFS,indikatorenSavedState)) {
     // Noch nie über diesen Button ausgeblendet (z.B. alle Sub-Toggles waren schon einzeln aus) —
@@ -2010,6 +2013,12 @@ watch(selectedTradingAccountId, () => {
               </ToggleButton>
             </div>
           </div>
+
+          <div class="toggle-dropdown-divider"></div>
+
+          <ToggleButton variant="menu" :class="{ active: showBreakRetest }" title="Gebrochenes Pivot-Level, Retest als Wendepunkt am Level; gilt bis Schluss zurück oder Target" @click="showBreakRetest = !showBreakRetest">
+            Break &amp; Retest
+          </ToggleButton>
 
           <div class="toggle-dropdown-divider"></div>
 
@@ -2493,6 +2502,7 @@ watch(selectedTradingAccountId, () => {
     :show-pivot-sweeps="showPivotSweeps"
     :show-ob-sweeps="showObSweeps"
     :show-liquidity2="showLiquidity2"
+    :show-break-retest="showBreakRetest"
     :pinned-chart-objects="pinnedChartObjects"
     :hovered-chart-object-id="hoveredChartObjectId"
     :show-liquidity-debug="showLiquidityDebug"

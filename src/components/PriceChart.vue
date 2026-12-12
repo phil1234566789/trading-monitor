@@ -102,6 +102,7 @@ import { usePriceChartTradeSetupDrawing } from "../composables/usePriceChartTrad
 import { renderTradeMarkers } from "../tradeMarkers.js";
 import { barSecondsFor, REPLAY_LOOKAHEAD_SEC } from "../timeframes.js";
 import { usePriceChartLsReactionLevels } from "../composables/usePriceChartLsReactionLevels.js";
+import { usePriceChartBreakRetest } from "../composables/usePriceChartBreakRetest.js";
 import {
   fetchInitialCandles as fetchInitialForexCandles,
   fetchRecentCandles as fetchRecentForexCandles,
@@ -243,6 +244,7 @@ const props = defineProps({
   showPivotSweeps: { type: Boolean, default: false },
   showObSweeps: { type: Boolean, default: false },
   showLiquidity2: { type: Boolean, default: false },
+  showBreakRetest: { type: Boolean, default: false },
   // Gepinnte Registry-Chartobjekte dieses Charts ([{ id, type, snapshot }]) und die Id des gehoverten Pins.
   pinnedChartObjects: { type: Array, default: () => [] },
   hoveredChartObjectId: { type: String, default: null },
@@ -1461,7 +1463,9 @@ function refreshLiquidityInternal() {
     currentBar: props.currentBar,
   });
   refreshPinnedChartObjects();
+  breakRetest.render(candleSeries, { candles: clipReplay(allCandles), barSeconds: barSecondsFor(props.currentBar), instrument: props.symbol, show: props.showBreakRetest });
 }
+const breakRetest = usePriceChartBreakRetest();
 
 // Registry-Pins: Halo auf den gezeichneten Primitives kippen, fehlende aus dem Snapshot zeichnen. Nach jedem
 // Liquiditäts-Refresh (neue Primitives) und bei Pin-Änderung; Hover kippt nur die Optionen (applyChartObjectHover).
@@ -2423,7 +2427,7 @@ watch(()=>props.dobTrade,renderDobTradeOverlay);
 watch(()=>[props.dobPositions,props.showTradeSetups],dobPositions.refresh,{deep:true});
 watch(() => props.dbObZones, refreshPoiZonesInternal);
 watch(() => props.showHistoricalObs, refreshPoiZonesInternal);
-watch(() => [props.showLiquidity, props.showPivotSweeps, props.showObSweeps, props.showLiquidity2], refreshLiquidityInternal);
+watch(() => [props.showLiquidity, props.showPivotSweeps, props.showObSweeps, props.showLiquidity2, props.showBreakRetest], refreshLiquidityInternal);
 watch(() => props.dbLiquidityLevelsHtf, refreshLiquidityInternal);
 watch(() => props.dbDailyPivots, refreshDailyPivotsInternal);
 watch(() => props.showLiquidityDebug, () => {
