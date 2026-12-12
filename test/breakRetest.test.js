@@ -12,12 +12,14 @@ const eur = lade('structure2/eurusd-2026-12-03.json'), gbp = lade('breakRetest/g
 const B = s => Date.parse(`${s}+01:00`) / 1000;
 const br = (d, bar, sec, T, levelZeit) => breakRetests(replayKerzen(d[bar], T, bar), { sec, instrument: d.instrument, asOf: T })
   .find(x => x.level.zeit === B(levelZeit));
-const kurz = x => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, status: x.status };
+const kurz = x => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, engulfing: x.engulfing?.zeit, status: x.status };
+// Status nach Philips Entscheidung „bei B&R reicht eine engulfing“: 'haelt' (Engulfing ab Retest, früher 'laeuft'), 'target' (früher 'gehalten').
 
 describe('Philips B&R-Beispiele', () => {
-  it('EUR 30.11.: „Break des Levels von 09:00, Retest um 13:05“', () => {
-    expect(kurz(br(eur, '5m', 300, B('2026-11-30T18:00'), '2026-11-30T09:00'))).toMatchObject(
-      { richtung: 'short', retest: B('2026-11-30T13:05'), status: 'gehalten' });
+  // Offen: Philip prüft. Er nannte „Break des Levels von 09:00, Retest um 13:05“; nach seiner Entscheidung „nur BOS Level“ (alle seine
+  // BOS-konformen Beispiele sind Swing-BOS) ist 09:00 kein Level: die Struktur 2.0 kennt dort keinen BOS (Lib-Fall „offen: Philip prüft · EUR M5 30.11.“).
+  it('EUR 30.11., Tief 09:00: kein Swing-BOS, kein B&R (offen: Philip prüft)', () => {
+    expect(br(eur, '5m', 300, B('2026-11-30T18:00'), '2026-11-30T09:00')).toBeUndefined();
   });
 
   // Philip nannte „Break des Levels von 11:05, Retest um 15:40“; nach seiner Entscheidung „Lass mal mit Toleranz 0 anfangen“
@@ -33,26 +35,26 @@ describe('Philips B&R-Beispiele', () => {
 
   it('EUR 27.11.: „Break des Levels von 08:35, Retest um 13:15“ (09:15 berührt direkt nach dem Bruch, ist aber kein Retest)', () => {
     expect(kurz(br(eur, '5m', 300, B('2026-11-27T18:00'), '2026-11-27T08:35'))).toMatchObject(
-      { richtung: 'short', break: B('2026-11-27T09:10'), retest: B('2026-11-27T13:15'), status: 'gehalten' });
+      { richtung: 'short', break: B('2026-11-27T09:10'), retest: B('2026-11-27T13:15'), engulfing: B('2026-11-27T13:50'), status: 'target' });
   });
 
   // Philip: „Replay 11.12. 23:00: Das BOS-1-Level vom 09.12. 20:00 wird nach unten gebrochen, dann retestet, und das Level hält.
   // Nächstes Target ist das downtrend.low, das Tief vom 11.12. um 05:00.“ Das Level ist das 1H-BOS-1 (H1 Analyse).
   it('GBP Replay 11.12. 23:00, 1H: Level 09.12. 20:00 hält, Target Tief 11.12. 05:00', () => {
     expect(kurz(br(gbp, '1h', 3600, B('2026-12-11T23:00'), '2026-12-09T20:00'))).toMatchObject(
-      { richtung: 'short', break: B('2026-12-10T15:00'), target: B('2026-12-11T05:00'), status: 'laeuft' });
+      { richtung: 'short', break: B('2026-12-10T15:00'), target: B('2026-12-11T05:00'), engulfing: B('2026-12-11T14:00'), status: 'haelt' });
   });
 
   it('GBP Replay 11.12. 23:00, M5: dasselbe Level (Pivot 20:15) läuft, Target-Preis = Tief des 11.12. 05:00-1H', () => {
     const x = br(gbp, '5m', 300, B('2026-12-11T23:00'), '2026-12-09T20:15');
-    expect(x).toMatchObject({ richtung: 'short', status: 'laeuft' });
+    expect(x).toMatchObject({ richtung: 'short', status: 'haelt' });
     expect(x.target.preis).toBeCloseTo(1.28967, 5);
   });
 
   // Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“. 14:00 berührt das Level, 15:00 ist das Pivot.
   it('GBP 1H: BOS-4-Level 12.11. 04:00, Retest 13.11. 15:00, hält', () => {
     expect(kurz(br(gbpNov, '1h', 3600, B('2026-11-14T00:00'), '2026-11-12T04:00'))).toMatchObject(
-      { richtung: 'short', break: B('2026-11-12T15:00'), retest: B('2026-11-13T15:00'), status: 'gehalten' });
+      { richtung: 'short', break: B('2026-11-12T15:00'), retest: B('2026-11-13T15:00'), engulfing: B('2026-11-13T16:00'), status: 'target' });
   });
 
   it('GBP 1H 11.12.: „11:00 safe“ ist der Retest', () => {

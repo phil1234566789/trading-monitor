@@ -1,11 +1,13 @@
-// Break & Retest (trading orderblöcke.md › Variante: Break & Retest ohne OB-Retest; marktstruktur.md › BOS: das Level wechselt die Rolle).
-// Level = jedes Pivot (Fraktal 2/2) der Serie, nicht nur BOS-Level (EUR 30.11. 09:00 und 27.11. 11:05 sind keine). Break = erster Schluss
-// jenseits. Retest = erstes Gegen-Pivot danach, dessen Docht das Level erreicht: ein Wendepunkt, keine bloße Berührung (EUR 27.11.: 09:15
-// berührt direkt nach dem Bruch, Philips Retest ist 13:15). Target = Extrem zwischen Break und Retest (GBP 11.12.: Tief 05:00).
-// Gilt bis Schluss zurück durchs Level (nicht gehalten) oder bis das Target erreicht ist (gehalten); test/breakRetest.test.js.
-import { findFractals } from './pivots.js';
+// Break & Retest (trading marktstruktur.md › Break & Retest; orderblöcke.md › Variante: Break & Retest ohne OB-Retest).
+// Level = nur Swing-BOS-Level der Struktur 2.0 (strukturBos), kein Intern-BOS, kein bloßes Pivot (Philip: „bei B&R sind nur BOS LEvel erlaubt“;
+// alle seine Beispiele sind Swing-BOS). Break = erster Schluss jenseits. Retest = erstes Gegen-Pivot danach, dessen Docht das Level erreicht:
+// ein Wendepunkt, keine bloße Berührung (EUR 27.11.: 09:15 berührt direkt nach dem Bruch, Philips Retest ist 13:15). Target = Extrem zwischen
+// Break und Retest (GBP 11.12.: Tief 05:00). Gilt bis Schluss zurück durchs Level (nicht gehalten) oder bis das Target erreicht ist; test/breakRetest.test.js.
+import { findFractals, BAR_SEC, BAR_KEY } from './pivots.js';
+import { analyzeChain } from './chain.js';
+import { strukturBos } from './h4Analyse.js';
 import { strategyDistance } from '../../instrumentConfig.js';
-import { levelToleranz } from '../levelReaction.js';
+import { levelToleranz, hasReactionFromLevel } from '../levelReaction.js';
 
 // Retest-Toleranz: levelToleranz (levelReaction.js). Nur für die Galerie (mitVerworfenen): bis so weit jenseits davon = knapp verfehlt.
 const KNAPP_PIPS = 1.5;
@@ -13,8 +15,11 @@ const FOREX_PIP = 0.0001;
 
 // candles: geschlossene Kerzen einer Ebene, aufsteigend; sec: Kerzenlänge. Ergebnis je gebrochenem Level mit Retest:
 // { richtung: 'short'|'long', level: {typ, zeit, preis}, break: {zeit, close}, retest: {zeit, preis, knownAt}, target: {zeit, preis},
-//   status: 'laeuft'|'gehalten'|'nicht_gehalten', ende: Zeit der Kerze, die den Status entschied (null solange läuft) }.
-// mitVerworfenen: zusätzlich Fast-Treffer mit status 'verworfen' und grund ('schluss_zurueck' | 'retest_knapp_verfehlt').
+//   engulfing: {zeit} | null, status, ende: Zeit der Kerze, die den Status entschied (null solange offen) }.
+// Status (Philip: „bei B&R reicht eine engulfing“): 'wartet' = Retest ohne Engulfing; 'haelt' = ab der Retest-Kerze eine Engulfing in
+// Reaktionsrichtung (hasReactionFromLevel), vor einem Schluss zurück; 'nicht_gehalten' = Schluss zurück durchs Level; 'target' = Target erreicht.
+// mitVerworfenen: zusätzlich Fast-Treffer mit status 'verworfen' und grund ('schluss_zurueck' | 'retest_knapp_verfehlt'), als Diagnose an jedem Pivot,
+// auch ohne Swing-BOS.
 export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVerworfenen = false }) {
   const cs = candles.filter(c => c.time + sec <= asOf);
   const piv = findFractals(cs, sec).filter(p => p.knownAt <= asOf);
@@ -22,6 +27,10 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
   for (const p of piv) gegenAn[p.typ].set(p.idx, p);
   // Vergleich auf Tick-Rundung, sonst kippt ein Docht genau auf der Toleranz an der Fließkomma-Darstellung.
   const eps = 1e-9, tol = levelToleranz(instrument), knapp = strategyDistance(KNAPP_PIPS * FOREX_PIP, instrument);
+  // Swing-BOS der Ebene, as-of der entscheidenden Kerze: das Fenster der Analyse wandert mit, ein alter BOS fiele bei asOf = jetzt heraus.
+  const tf = Object.keys(BAR_SEC).find(k => BAR_SEC[k] === sec), keyTf = BAR_KEY[tf];
+  const chain = cs.length ? analyzeChain({ instrument, [keyTf]: cs }, { chain: [tf] }) : null;
+  const swingBos = (p, t) => strukturBos(chain, { tf, asOf: t }).some(x => x.zeit === p.zeit && x.typ === p.typ);
   const out = [];
   for (const p of piv) {
     const d = p.typ === 'low' ? -1 : 1, L = p.preis, jenseits = x => (x - L) * d > eps;
@@ -50,13 +59,17 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
     }
     if (r < 0) continue;
     const q = gegen.get(r), target = ext;
-    let status = 'laeuft', ende = null;
+    if (!swingBos(p, q.knownAt)) continue;
+    let status = null, ende = null;
     for (let k = r + 1; k < cs.length; k++) {
       const c = cs[k];
-      if (((d < 0 ? c.low : c.high) - target.preis) * d >= -eps) { status = 'gehalten'; ende = c.time; break; }
+      if (((d < 0 ? c.low : c.high) - target.preis) * d >= -eps) { status = 'target'; ende = c.time; break; }
       if (!jenseits(c.close)) { status = 'nicht_gehalten'; ende = c.time; break; }
     }
-    out.push({ ...basis, retest: { zeit: q.zeit, preis: q.preis, knownAt: q.knownAt }, target, status, ende });
+    // Ab der Retest-Kerze (mit der Kerze davor als Vergleich); hasReactionFromLevel bricht selbst beim Schluss zurück ab.
+    const rx = hasReactionFromLevel(level, cs.slice(r - 1), d < 0 ? 'bear' : 'bull', { instrument });
+    const engulfing = rx && (ende == null || rx.zeit <= ende) ? { zeit: rx.zeit } : null;
+    out.push({ ...basis, retest: { zeit: q.zeit, preis: q.preis, knownAt: q.knownAt }, target, engulfing, status: status ?? (engulfing ? 'haelt' : 'wartet'), ende });
   }
   return out;
 }

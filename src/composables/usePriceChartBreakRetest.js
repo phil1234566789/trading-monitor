@@ -3,9 +3,9 @@ import { LiquidityLinePrimitive } from "../liquidity.js";
 import { cssColor } from "../chartColors.js";
 import { breakRetests, breakRetestLinie } from "../chartTechnik/index.ts";
 
-const STATUS = { laeuft: "B&R läuft", gehalten: "B&R gehalten", nicht_gehalten: "B&R nicht gehalten" };
+const STATUS = { wartet: "B&R wartet", haelt: "B&R hält", target: "B&R Target erreicht", nicht_gehalten: "B&R nicht gehalten" };
 
-// Indikator „Break & Retest“ (Indikatoren-Menü): Level-Linie bis zur Entscheidung, Break-/Retest-Marker, Target nur solange es läuft.
+// Indikator „Break & Retest“ (Indikatoren-Menü): Level-Linie bis zur Entscheidung, Break-/Retest-/Engulfing-Marker, Target solange offen.
 // Erkennung und Status kommen ganz aus der Lib (breakRetests); hier wird nur gezeichnet.
 export function usePriceChartBreakRetest() {
   let primitives = [], series = null, markers = null;
@@ -31,9 +31,10 @@ export function usePriceChartBreakRetest() {
       // Start wie im Lib-Fallbild (breakRetestLinie: Pivot → Retest); die Linie läuft weiter bis zur Entscheidung, Retest-Marker am Linienpunkt.
       const l = breakRetestLinie(b);
       linie({ preis: l.preis, zeit: l.von, typ: b.level.typ }, b.ende ?? letzte, color, STATUS[b.status], false);
-      if (b.status === "laeuft") linie({ ...b.target, typ: b.level.typ, zeit: b.retest.zeit }, letzte, color, "B&R-Target", true);
+      if (b.ende == null) linie({ ...b.target, typ: b.level.typ, zeit: b.retest.zeit }, letzte, color, "B&R-Target", true);
       list.push({ time: b.break.zeit, position: short ? "aboveBar" : "belowBar", shape: short ? "arrowDown" : "arrowUp", color, text: "Break" },
         { time: b.retest.zeit, position: short ? "aboveBar" : "belowBar", shape: "circle", color, text: "Retest" });
+      if (b.engulfing) list.push({ time: b.engulfing.zeit, position: short ? "aboveBar" : "belowBar", shape: "square", color, text: "Engulfing" });
     }
     markers.setMarkers(list.sort((a, b) => a.time - b.time));
   }

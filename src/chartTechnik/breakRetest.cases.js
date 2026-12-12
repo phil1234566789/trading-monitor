@@ -9,23 +9,24 @@ const B = (s) => Date.parse(`${s}+01:00`) / 1000;
 // Level-Linie vom Pivot bis zum Retest bzw. zur entscheidenden Kerze (breakRetestLinie), Richtung wie die Liquiditäts-Linien.
 const gerundet = (l) => ({ ...l, preis: Math.round(l.preis * 1e5) / 1e5 });
 const linie = (b) => { const l = breakRetestLinie(b); return { dir: b.level.typ === 'high' ? 1 : -1, price: l.preis, pivotTime: l.von, endTime: l.bis, touched: true }; };
-const kurz = (x) => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, status: x.status, ende: x.ende };
+const kurz = (x) => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, engulfing: x.engulfing?.zeit ?? null, status: x.status, ende: x.ende };
 const fall = (name, description, asset, tf, candles, sec, levelZeit, expected) => ({
   fn: 'breakRetests', name, description, source: { asset, tf }, candles, expected,
   run: (c) => kurz(breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === B(levelZeit))),
   overlay: (r, c) => {
     if (!r) return {};
     const b = breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === r.level);
-    return { levels: b ? [linie(b)] : [], markers: [{ time: r.level, text: 'Level' }, { time: r.break, text: 'Break' }, { time: r.retest, text: 'Retest' }, { time: r.target, text: 'Target' }] };
+    return { levels: b ? [linie(b)] : [], markers: [{ time: r.level, text: 'Level' }, { time: r.break, text: 'Break' }, { time: r.retest, text: 'Retest' }, ...(r.engulfing ? [{ time: r.engulfing, text: 'Engulfing' }] : []), { time: r.target, text: 'Target' }] };
   },
 });
 
 export default {
   docs: {
     breakRetests: {
-      text: 'Break & Retest je Pivot (Fraktal 2/2): Break = erster Schluss jenseits, Retest = erstes Gegen-Pivot danach, dessen Docht das Level '
-        + 'erreicht (Toleranz 0 Pip, wie bei hasReactionFromLevel beschrieben) und diesseits schließt; Target = Extrem zwischen Break und Retest. Gehalten, sobald das Target erreicht ist; '
-        + 'nicht gehalten bei einem Schluss zurück durchs Level; sonst läuft es.',
+      text: 'Break & Retest an Swing-BOS-Levels der Struktur 2.0 (kein Intern-BOS, kein bloßes Pivot). Break = erster Schluss jenseits, Retest = erstes '
+        + 'Gegen-Pivot danach, dessen Docht das Level erreicht (Toleranz 0 Pip, wie bei hasReactionFromLevel beschrieben) und diesseits schließt; '
+        + 'Target = Extrem zwischen Break und Retest. Status: „wartet“ = Retest ohne Engulfing; „hält“ = ab der Retest-Kerze eine Engulfing in '
+        + 'Reaktionsrichtung (eine reicht, hasReactionFromLevel); „nicht gehalten“ = Schluss zurück durchs Level; „Target erreicht“.',
       link: 'marktstruktur.md#break--retest',
     },
     breakRetestLinie: { text: 'Linie eines Break & Retest auf dem Level-Preis: vom Level-Pivot (dessen Hoch bzw. Tief) bis zum Retest. '
@@ -33,27 +34,28 @@ export default {
       + 'Die Fallbilder der Lib-Doku zeichnen B&R-Level damit.' },
   },
   cases: [
-    fall('EUR M5 27.11.: Tief 08:35 (Swing-BOS 3, Intern-BOS 2), Retest 13:15, gehalten',
+    fall('EUR M5 27.11.: Tief 08:35 (Swing-BOS 3, Intern-BOS 2), Retest 13:15, Engulfing 13:50, Target erreicht',
       'Philip: „Break des Levels von 08:35, Retest um 13:15“. 09:15 berührt direkt nach dem Bruch, ist aber kein Gegen-Pivot. Target ist das Tief 11:05, erreicht 14:10.',
       'EURUSD', 'M5', EURUSD_M5_2026_11_27, 300, '2026-11-27T08:35',
-      { richtung: 'short', level: B('2026-11-27T08:35'), break: B('2026-11-27T09:10'), retest: B('2026-11-27T13:15'), target: B('2026-11-27T11:05'), status: 'gehalten', ende: B('2026-11-27T14:10') }),
-    fall('GBP 1H Replay 11.12. 23:00: BOS-1-Level 09.12. 20:00, Retest 11.12. 11:00, läuft',
+      { richtung: 'short', level: B('2026-11-27T08:35'), break: B('2026-11-27T09:10'), retest: B('2026-11-27T13:15'), target: B('2026-11-27T11:05'), engulfing: B('2026-11-27T13:50'), status: 'target', ende: B('2026-11-27T14:10') }),
+    fall('GBP 1H Replay 11.12. 23:00: BOS-1-Level 09.12. 20:00, Retest 11.12. 11:00, Engulfing 14:00, hält',
       'Philip: „Das BOS-1-Level vom 09.12. 20:00 wird nach unten gebrochen, dann retestet, und das Level hält. Nächstes Target ist das Tief vom 11.12. um 05:00.“',
       'GBPUSD', '1H', GBPUSD_H1_2026_12_09, 3600, '2026-12-09T20:00',
-      { richtung: 'short', level: B('2026-12-09T20:00'), break: B('2026-12-10T15:00'), retest: B('2026-12-11T11:00'), target: B('2026-12-11T05:00'), status: 'laeuft', ende: null }),
-    fall('GBP M5 Replay 11.12. 23:00: dasselbe Level (Pivot 20:15, Swing-BOS 6), läuft',
+      { richtung: 'short', level: B('2026-12-09T20:00'), break: B('2026-12-10T15:00'), retest: B('2026-12-11T11:00'), target: B('2026-12-11T05:00'), engulfing: B('2026-12-11T14:00'), status: 'haelt', ende: null }),
+    fall('GBP M5 Replay 11.12. 23:00: dasselbe Level (Pivot 20:15, Swing-BOS 6), Engulfing 11:10, hält',
       'Dasselbe Level wie im 1H-Fall auf M5. Target ist das Tief der 1H-Kerze 11.12. 05:00 (M5 05:10). Retest 11:05 (Hoch 1,29725); '
         + 'das Pivot 10:00 fehlt 0,5 Pip und zählt bei Toleranz 0 nicht.',
       'GBPUSD', 'M5', GBPUSD_M5_2026_12_09, 300, '2026-12-09T20:15',
-      { richtung: 'short', level: B('2026-12-09T20:15'), break: B('2026-12-10T15:30'), retest: B('2026-12-11T11:05'), target: B('2026-12-11T05:10'), status: 'laeuft', ende: null }),
-    fall('GBP 1H: BOS-4-Level 12.11. 04:00, Retest 13.11. 15:00, gehalten',
+      { richtung: 'short', level: B('2026-12-09T20:15'), break: B('2026-12-10T15:30'), retest: B('2026-12-11T11:05'), target: B('2026-12-11T05:10'), engulfing: B('2026-12-11T11:10'), status: 'haelt', ende: null }),
+    fall('GBP 1H: BOS-4-Level 12.11. 04:00, Retest 13.11. 15:00, Engulfing 16:00, Target erreicht',
       'Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“. 14:00 berührt das Level, 15:00 ist das Gegen-Pivot.',
       'GBPUSD', '1H', GBPUSD_H1_2026_11_12, 3600, '2026-11-12T04:00',
-      { richtung: 'short', level: B('2026-11-12T04:00'), break: B('2026-11-12T15:00'), retest: B('2026-11-13T15:00'), target: B('2026-11-13T13:00'), status: 'gehalten', ende: B('2026-11-13T16:00') }),
+      { richtung: 'short', level: B('2026-11-12T04:00'), break: B('2026-11-12T15:00'), retest: B('2026-11-13T15:00'), target: B('2026-11-13T13:00'), engulfing: B('2026-11-13T16:00'), status: 'target', ende: B('2026-11-13T16:00') }),
     {
       fn: 'breakRetests', name: 'EUR M5 27.11.: Tief 11:05 (1,09549), 15:40 knapp verfehlt: 0,1 Pip fehlen, Toleranz 0, kein Retest',
       description: 'Philip nannte „Break des Levels von 11:05, Retest um 15:40“. Das Hoch um 15:40 ist 1,09548, dem Level fehlen 0,1 Pip. '
-        + 'Bei Toleranz 0 zählt knapp verfehlt nicht: kein B&R. Die Lib meldet 15:40 nur als verworfenen Kandidaten (retest_knapp_verfehlt).',
+        + 'Bei Toleranz 0 zählt knapp verfehlt nicht: kein B&R. Die Lib meldet 15:40 nur als verworfenen Kandidaten (retest_knapp_verfehlt). '
+        + 'Unabhängig davon ist 11:05 kein Swing-BOS-Level.',
       source: { asset: 'EURUSD', tf: 'M5' }, candles: EURUSD_M5_2026_11_27.filter((k) => k.time >= Date.parse('2026-11-27T10:45:00+01:00') / 1000 && k.time <= Date.parse('2026-11-27T16:00:00+01:00') / 1000),
       chart: { barSpacing: 8 },
       run: (c) => {
@@ -90,18 +92,20 @@ export default {
       const chain = analyzeChain({ instrument: 'EURUSD', '5m': EURUSD_M5_2026_11_30 }, { chain: ['M5'] });
       const swing = strukturBos(chain, { tf: 'M5', asOf }), intern = internBos(chain, { tf: 'M5', asOf });
       const br = breakRetests(EURUSD_M5_2026_11_30, { sec: 300, instrument: 'EURUSD', asOf }).find((x) => x.level.zeit === level);
+      // Philips Level ohne BOS: Linie und Marker aus seinen Angaben (Tief 09:00 bis Retest 13:05), Break = erster Schluss darunter.
+      const tief = EURUSD_M5_2026_11_30.find((k) => k.time === level), bruch = EURUSD_M5_2026_11_30.find((k) => k.time > level && k.close < tief.low);
       const fenster = EURUSD_M5_2026_11_30.filter((k) => k.time >= B('2026-11-30T06:00'));
       return {
         fn: 'breakRetests', name: 'offen: Philip prüft · EUR M5 30.11.: Tief 09:00 (1,09098), Retest 13:05, kein BOS-Level',
         description: 'Philip: „Break des Levels von 09:00, Retest um 13:05“. Die Struktur 2.0 der Lib (M5, Stand 14:00) hat am Tief 09:00 weder einen '
           + 'Swing- noch einen Intern-BOS: Im Bild stehen Swing-Zickzack (durchgezogen), Intern-Zickzack (gestrichelt) und alle BOS-Strecken, die die Lib '
-          + 'im Umfeld kennt. Die Linie 09:00 bis 13:05 ist das Level mit Break und Retest, wie Philip es nennt.',
+          + 'im Umfeld kennt. Die Linie 09:00 bis 13:05 ist das Level mit Break und Retest, wie Philip es nennt. Weil B&R nur an Swing-BOS-Levels gilt, findet die Lib hier kein B&R.',
         source: { asset: 'EURUSD', tf: 'M5' }, candles: fenster, chart: { barSpacing: 8 },
-        run: () => ({ swingBos: swing.some((b) => b.zeit === level), internBos: intern.some((b) => b.level.zeit === level) }),
-        expected: { swingBos: false, internBos: false },
+        run: () => ({ swingBos: swing.some((b) => b.zeit === level), internBos: intern.some((b) => b.level.zeit === level), breakRetest: !!br }),
+        expected: { swingBos: false, internBos: false, breakRetest: false },
         overlay: () => ({
-          levels: br ? [linie(br)] : [],
-          markers: br ? [{ time: level, text: 'Level 09:00' }, { time: br.break.zeit, text: 'Break' }, { time: br.retest.zeit, text: 'Retest 13:05' }] : [],
+          levels: [{ dir: -1, price: tief.low, pivotTime: level, endTime: B('2026-11-30T13:05'), touched: true }],
+          markers: [{ time: level, text: 'Level 09:00' }, { time: bruch.time, text: 'Break' }, { time: B('2026-11-30T13:05'), text: 'Retest 13:05' }],
           struktur: { tf: 'M5', sec: 300, asOf, bos: swing, internBos: intern, swing: swingRanges(chain, { tf: 'M5', asOf }), intern: internRanges(chain, { tf: 'M5', asOf }) },
         }),
       };
