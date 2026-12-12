@@ -8,7 +8,7 @@ import { breakRetests } from '../src/chartTechnik/index.ts';
 import { replayKerzen } from './helpers/replay.js';
 
 const lade = f => JSON.parse(fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
-const eur = lade('structure2/eurusd-2026-12-03.json'), gbp = lade('breakRetest/gbpusd-2026-12-11.json');
+const eur = lade('structure2/eurusd-2026-12-03.json'), gbp = lade('breakRetest/gbpusd-2026-12-11.json'), gbpNov = lade('breakRetest/gbpusd-1h-2026-11-13.json');
 const B = s => Date.parse(`${s}+01:00`) / 1000;
 const br = (d, bar, sec, T, levelZeit) => breakRetests(replayKerzen(d[bar], T, bar), { sec, instrument: d.instrument, asOf: T })
   .find(x => x.level.zeit === B(levelZeit));
@@ -41,5 +41,15 @@ describe('Philips B&R-Beispiele', () => {
     const x = br(gbp, '5m', 300, B('2026-12-11T23:00'), '2026-12-09T20:15');
     expect(x).toMatchObject({ richtung: 'short', status: 'laeuft' });
     expect(x.target.preis).toBeCloseTo(1.28967, 5);
+  });
+
+  // Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“. 14:00 berührt das Level, 15:00 ist das Pivot.
+  it('GBP 1H: BOS-4-Level 12.11. 04:00, Retest 13.11. 15:00, hält', () => {
+    expect(kurz(br(gbpNov, '1h', 3600, B('2026-11-14T00:00'), '2026-11-12T04:00'))).toMatchObject(
+      { richtung: 'short', break: B('2026-11-12T15:00'), retest: B('2026-11-13T15:00'), status: 'gehalten' });
+  });
+
+  it('GBP 1H 11.12.: „11:00 safe“ ist der Retest', () => {
+    expect(br(gbp, '1h', 3600, B('2026-12-11T23:00'), '2026-12-09T20:00').retest.zeit).toBe(B('2026-12-11T11:00'));
   });
 });
