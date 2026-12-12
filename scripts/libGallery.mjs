@@ -33,7 +33,9 @@ export const pip = s => (s === 'XAUUSD' ? 0.1 : 0.0001); // Anzeige: XAU in 10 C
 export const preis = (s, p) => p.toFixed(s === 'XAUUSD' ? 2 : 5);
 // Gleichmäßig über die Kandidaten verteilt (nicht die ersten n), damit die Galerie mehrere Tage und Lagen zeigt.
 export const verteilt = (liste, n) => (liste.length <= n ? liste : Array.from({ length: n }, (_, i) => liste[Math.floor((i + 0.5) * liste.length / n)]));
-export const chartLink = (s, replay, param) => `${DOB_SITE_URL}#/?instrument=${s}&bar=5m&replay=${replay}${param ? `&${param}` : ''}`;
+// GALERIE_BASIS=http://localhost:<port>/trading-monitor/ verlinkt auf den lokalen Dev-Server statt auf GitHub Pages.
+const BASIS = process.env.GALERIE_BASIS ?? DOB_SITE_URL;
+export const chartLink = (s, replay, param) => `${BASIS}#/?instrument=${s}&bar=5m&replay=${replay}${param ? `&${param}` : ''}`;
 
 // k: { s, kerzen, von, bis (Zeiten des Ausschnitts), titel, tag, negativ, linien: [{ preis, von, bis?, farbe, gestrichelt? }],
 //   marker: [{ zeit, text, oben, farbe }], zeilen: [[name, wert]], link, linkText }
