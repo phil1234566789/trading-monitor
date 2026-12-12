@@ -1,6 +1,7 @@
 // Fälle Break & Retest. Format: test/chartTechnikCases.test.js. Spezifikation: test/breakRetest.test.js (Philips Beispiele).
 // Nur Philips Beispiele an BOS-Levels (Philip: „bei B&R sind nur BOS LEvel erlaubt“); weitere Fälle nach seiner Entscheidung Swing/Intern.
-import { breakRetests, breakRetestLinie } from './index.ts';
+import { breakRetests, breakRetestLinie, analyzeChain, strukturBos, internBos, swingRanges, internRanges } from './index.ts';
+import { EURUSD_M5_2026_11_30 } from './caseCandles/eurusdM5_2026_11_30.js';
 import { EURUSD_M5_2026_11_27 } from './caseCandles/eurusdM5_2026_11_27.js';
 import { GBPUSD_H1_2026_12_09, GBPUSD_M5_2026_12_09, GBPUSD_H1_2026_11_12 } from './caseCandles/breakRetestBos.js';
 
@@ -83,5 +84,27 @@ export default {
       expected: { preis: 1.09549, von: B('2026-11-27T11:05'), bis: B('2026-11-27T15:40') },
       overlay: (r) => ({ levels: [{ dir: -1, price: r.preis, pivotTime: r.von, endTime: r.bis, touched: true }], markers: [{ time: r.bis, text: 'knapp verfehlt' }] }),
     },
+    // Offen: Philip prüft. Er nannte „Break des Levels von 09:00, Retest um 13:05“; die Struktur 2.0 kennt dort kein BOS-Level.
+    (() => {
+      const asOf = B('2026-11-30T14:00'), level = B('2026-11-30T09:00');
+      const chain = analyzeChain({ instrument: 'EURUSD', '5m': EURUSD_M5_2026_11_30 }, { chain: ['M5'] });
+      const swing = strukturBos(chain, { tf: 'M5', asOf }), intern = internBos(chain, { tf: 'M5', asOf });
+      const br = breakRetests(EURUSD_M5_2026_11_30, { sec: 300, instrument: 'EURUSD', asOf }).find((x) => x.level.zeit === level);
+      const fenster = EURUSD_M5_2026_11_30.filter((k) => k.time >= B('2026-11-30T06:00'));
+      return {
+        fn: 'breakRetests', name: 'offen: Philip prüft · EUR M5 30.11.: Tief 09:00 (1,09098), Retest 13:05, kein BOS-Level',
+        description: 'Philip: „Break des Levels von 09:00, Retest um 13:05“. Die Struktur 2.0 der Lib (M5, Stand 14:00) hat am Tief 09:00 weder einen '
+          + 'Swing- noch einen Intern-BOS: Im Bild stehen Swing-Zickzack (durchgezogen), Intern-Zickzack (gestrichelt) und alle BOS-Strecken, die die Lib '
+          + 'im Umfeld kennt. Die Linie 09:00 bis 13:05 ist das Level mit Break und Retest, wie Philip es nennt.',
+        source: { asset: 'EURUSD', tf: 'M5' }, candles: fenster, chart: { barSpacing: 8 },
+        run: () => ({ swingBos: swing.some((b) => b.zeit === level), internBos: intern.some((b) => b.level.zeit === level) }),
+        expected: { swingBos: false, internBos: false },
+        overlay: () => ({
+          levels: br ? [linie(br)] : [],
+          markers: br ? [{ time: level, text: 'Level 09:00' }, { time: br.break.zeit, text: 'Break' }, { time: br.retest.zeit, text: 'Retest 13:05' }] : [],
+          struktur: { tf: 'M5', sec: 300, asOf, bos: swing, internBos: intern, swing: swingRanges(chain, { tf: 'M5', asOf }), intern: internRanges(chain, { tf: 'M5', asOf }) },
+        }),
+      };
+    })(),
   ],
 };

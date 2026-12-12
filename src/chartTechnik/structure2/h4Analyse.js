@@ -224,6 +224,11 @@ export function internBos(chain, { tf = '4H', asOf }) {
 }
 
 // Trend-Ranges des intern-zickzacks (chain.js, level.intern), im selben Fenster wie die Analyse; ohne intern-zickzack leer.
+// Swing-Zickzack einer Ebene ohne die übrige Analyse (die braucht die höheren Ebenen); für Fallbilder mit nur M5.
+export function swingRanges(chain, { tf = '4H', asOf }) {
+  return chain.levels[tf] ? trendRanges(imFenster(chain.levels[tf], tf, asOf), asOf) : [];
+}
+
 export function internRanges(chain, { tf = '4H', asOf }) {
   const F = chain.levels[tf]?.intern;
   return F ? trendRanges(imFenster(F, tf, asOf), asOf) : [];

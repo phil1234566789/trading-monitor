@@ -10,6 +10,8 @@ import { cssColor } from '../chartColors.js';
 import { lineWidth } from '../chartLineWidths.js';
 import { fmtPrice, pricePrecisionForInstrument } from '../format.js';
 import { caseChartGeometry } from '../libCaseChartGeometry.js';
+import { renderH4Analyse } from '../h4AnalyseRendering.js';
+import { renderH4Zigzag } from '../h4AnalyseZigzag.js';
 
 const props = defineProps({ candles: { type: Array, required: true }, overlay: { type: Object, default: () => ({}) }, symbol: { type: String, required: true },
   scale: { type: Object, default: () => ({}) },
@@ -57,6 +59,14 @@ onMounted(() => {
     }
   };
   draw(overlay);
+  // Struktur-2.0-Sicht wie im Chart (M5 Analyse): Swing- und Intern-Zickzack, Swing- und Intern-BOS-Strecken.
+  const st = overlay.struktur;
+  if (st) {
+    renderH4Analyse(series, { asOf: st.asOf, ls: [], retests: [], targets: [], ranges: [], protected: [], bos: st.bos, internBos: st.internBos },
+      { tf: st.tf, primitives: [] }, candles, null);
+    renderH4Zigzag(series, st.swing, [], candles, st.sec);
+    renderH4Zigzag(series, st.intern, [], candles, st.sec, { intern: true });
+  }
   if (ist) draw(ist, IST);
   createSeriesMarkers(series, markers);
   // Breiter als die Seite: ans rechte Ende scrollen, dort liegt das Ergebnis (Retest, Engulfing, Bruch); der Anfang ist per Scroll erreichbar.
