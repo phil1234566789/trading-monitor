@@ -75,7 +75,7 @@ function sourceText({ source, candles }) {
         <span v-if="f.count" :class="f.failed ? 'bad' : f.pending ? 'muted' : 'ok'">{{ f.failed ? `✗ ${f.failed}` : f.pending ? '…' : '✓' }} {{ f.count }}</span>
       </ToggleButton>
     </nav>
-    <main class="detail" :class="{ wide: selected.suites.length }">
+    <main class="detail">
       <h2>{{ selected.name }}</h2>
       <p v-if="doc">{{ doc.text }} <a v-if="doc.link" :href="TRADING_DOC_BASE + doc.link" target="_blank" rel="noopener">Fachdoku im trading-Repo</a></p>
       <p v-else class="muted">{{ selected.count ? 'Noch keine Fachbeschreibung.' : 'Noch kein Fall und keine Fachbeschreibung.' }}</p>
@@ -87,6 +87,7 @@ function sourceText({ source, candles }) {
       <section v-for="c in visibleCases" :key="c.id" class="case" :class="{ wackel: c.wackel }" :data-fall="c.name">
         <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}
           <span v-if="comments[c.key]" class="note" :class="{ bad: comments[c.key].verdict === 'passt_nicht' }">💬 {{ comments[c.key].verdict === 'passt_nicht' ? 'passt nicht' : comments[c.key].verdict ?? 'Kommentar' }}</span></h3>
+        <div class="case-main">
         <p v-if="c.wackel" class="wackel-label"><strong>Wackelkandidat</strong> · {{ c.wackel }}</p>
         <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
         <p v-if="c.description">{{ c.description }}</p>
@@ -96,7 +97,8 @@ function sourceText({ source, candles }) {
           <p class="result bad"><span>Lib liefert</span> <code>{{ c.error ?? json(c.result) }}</code></p>
           <ul v-if="!c.error" class="result bad diff"><li v-for="line in caseDiff(c.expected, c.result, json)" :key="line">{{ line }}</li></ul>
         </template>
-        <LibCaseComment :lib-case="c" :saved="comments[c.key]" @saved="onSaved" />
+        </div>
+        <LibCaseComment class="case-side" :lib-case="c" :saved="comments[c.key]" @saved="onSaved" />
       </section>
     </main>
   </div>
@@ -107,10 +109,12 @@ function sourceText({ source, candles }) {
 .fn-list { width: 280px; flex: none; overflow: auto; display: flex; flex-direction: column; padding: 8px; border-right: 1px solid #2a2e39; }
 .fn-list .empty { opacity: .5; }
 .fn-list span { float: right; font-size: 11px; }
-.detail { flex: 1; min-width: 0; overflow: auto; overflow-wrap: anywhere; padding: 8px 16px; max-width: 1000px; }
-/* IST und SOLL nebeneinander brauchen die volle Breite. */
-.detail.wide { max-width: none; }
-.case { margin: 16px 0 24px; }
+.detail { flex: 1; min-width: 0; overflow: auto; overflow-wrap: anywhere; padding: 8px 16px; }
+/* Volle Breite, Urteil rechts neben dem Chart: beim Trading wird jeder Platz genutzt (Philip: „niemals so ein schmaleres layout“). */
+.case { margin: 16px 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); column-gap: 24px; align-items: start; }
+.case > h3 { grid-column: 1 / -1; }
+.case-side { position: sticky; top: 0; }
+@media (max-width: 1100px) { .case { grid-template-columns: minmax(0, 1fr); } .case-side { position: static; } }
 .case.wackel { border-left: 3px solid var(--orange); padding-left: 12px; }
 .wackel-label { display: inline-block; margin: 4px 0; padding: 2px 8px; border-radius: 4px; background: var(--orange-bg); color: var(--orange); font-size: 12px; }
 .wackel-text { font-size: 11px; color: var(--orange); margin-left: 6px; }

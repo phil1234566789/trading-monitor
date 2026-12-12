@@ -108,6 +108,7 @@ export default {
     },
     {
       fn: 'hasReactionFromLevel', name: 'EUR M5 27.11. Level 1,09549 (Tief 11:05): 15:40 knapp verfehlt, 0,1 Pip fehlen, Toleranz 0, keine Berührung',
+      wackel: 'knapp verfehlt bei Toleranz 0; ob eine Toleranz gebraucht wird, zeigen Statistik-Läufe (Philip: „Erst nach Statistik-Lauf entscheiden, ob nötig“)',
       source: { asset: 'EURUSD', tf: 'M5' }, candles: EURUSD_M5_2026_11_27.filter((k) => k.time >= Date.parse('2026-11-27T10:45:00+01:00') / 1000 && k.time <= Date.parse('2026-11-27T16:00:00+01:00') / 1000),
       chart: { barSpacing: 8 },
       description: 'Gesucht ab dem Break 14:10. Das Hoch um 15:40 ist 1,09548, dem Level fehlen 0,1 Pip; bei Toleranz 0 ist das keine Berührung, '
