@@ -93,10 +93,11 @@ export default {
       run: (c) => ['12:00', '14:00'].map((t) => candleBodyBeatsCounterWick(c[at(c, t)], 'bear')), expected: [false, true],
     },
     {
-      fn: 'hasReactionFromLevel', name: 'GBP 1H Level 1,29706 (09.12. 20:00): Berührung 10:00, Reaktion 14:00', source, candles: GBPUSD_H1_2026_12_11,
-      description: '09:00 fehlt 1,3 Pip, 10:00 nur 0,5 Pip und zählt als Berührung. Die erste bärische Engulfing danach ist 14:00.',
+      fn: 'hasReactionFromLevel', name: 'GBP 1H Level 1,29706 (09.12. 20:00): Berührung 11:00, Reaktion 14:00', source, candles: GBPUSD_H1_2026_12_11,
+      description: 'Toleranz 0 (Philip: „Toleranz ist 0 und der algo soll diesen parameter verwenden“): 09:00 fehlen 1,3 Pip, 10:00 fehlen 0,5 Pip, beide keine Berührung. '
+        + '11:00 erreicht 1,29725 und ist die Berührung. Die erste bärische Engulfing danach ist 14:00.',
       run: (c) => hasReactionFromLevel({ preis: 1.29706 }, c, 'bear', { instrument: 'GBPUSD' }),
-      expected: { zeit: berlin('14:00'), beruehrung: berlin('10:00') },
+      expected: { zeit: berlin('14:00'), beruehrung: berlin('11:00') },
       overlay: (r) => ({ levels: [{ dir: 1, price: 1.29706, pivotTime: berlin('00:00'), endTime: berlin('16:00'), touched: !!r }],
         markers: r ? [{ time: r.beruehrung, text: 'Berührung' }, { time: r.zeit, text: 'Engulfing' }] : [] }),
     },

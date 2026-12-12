@@ -24,10 +24,11 @@ describe('isEngulfing, GBP 1H 11.12. (bärisch)', () => {
 });
 
 describe('hasReactionFromLevel, GBP 1H Level 09.12. 20:00', () => {
-  it('„bärische reaction gesucht ab 11.12. 09:00 ODER 10:00“ → Engulfing 14:00', () => {
+  // Philip nannte „bärische reaction gesucht ab 11.12. 09:00 ODER 10:00“; nach seiner Entscheidung „Lass mal mit Toleranz 0 anfangen“
+  // („Toleranz ist 0 und der algo soll diesen parameter verwenden“) fehlen 09:00 1,3 und 10:00 0,5 Pip: Berührung erst 11:00 (Hoch 1,29725).
+  it('Toleranz 0: Berührung 11:00, Engulfing 14:00', () => {
     const r = hasReactionFromLevel(LEVEL, h1.filter(c => c.time >= B('00:00')), 'bear', { instrument: 'GBPUSD' });
-    expect(r?.zeit).toBe(B('14:00'));
-    expect([B('09:00'), B('10:00')]).toContain(r.beruehrung);
+    expect(r).toEqual({ zeit: B('14:00'), beruehrung: B('11:00') });
   });
 });
 

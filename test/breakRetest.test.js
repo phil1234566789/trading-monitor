@@ -20,9 +20,15 @@ describe('Philips B&R-Beispiele', () => {
       { richtung: 'short', retest: B('2026-11-30T13:05'), status: 'gehalten' });
   });
 
-  it('EUR 27.11.: „Break des Levels von 11:05, Retest um 15:40“', () => {
-    expect(kurz(br(eur, '5m', 300, B('2026-11-27T18:00'), '2026-11-27T11:05'))).toMatchObject(
-      { richtung: 'short', retest: B('2026-11-27T15:40'), status: 'gehalten' });
+  // Philip nannte „Break des Levels von 11:05, Retest um 15:40“; nach seiner Entscheidung „Lass mal mit Toleranz 0 anfangen“
+  // („Toleranz ist 0 und der algo soll diesen parameter verwenden“) zählt 15:40 nicht: knapp verfehlt zählt nicht.
+  it('EUR 27.11., Level 11:05 (1,09549): 15:40 fehlen 0,1 Pip, kein Retest bei Toleranz 0', () => {
+    expect(br(eur, '5m', 300, B('2026-11-27T18:00'), '2026-11-27T11:05')).toBeUndefined();
+    const T = B('2026-11-27T18:00');
+    const knapp = breakRetests(replayKerzen(eur['5m'], T, '5m'), { sec: 300, instrument: 'EURUSD', asOf: T, mitVerworfenen: true })
+      .find(x => x.level.zeit === B('2026-11-27T11:05') && x.kandidat?.zeit === B('2026-11-27T15:40'));
+    expect(knapp).toMatchObject({ status: 'verworfen', grund: 'retest_knapp_verfehlt', kandidat: { preis: 1.09548 } });
+    expect(knapp.fehltPreis).toBeCloseTo(0.00001, 8);
   });
 
   it('EUR 27.11.: „Break des Levels von 08:35, Retest um 13:15“ (09:15 berührt direkt nach dem Bruch, ist aber kein Retest)', () => {
