@@ -39,5 +39,20 @@ export default {
       'Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“. 14:00 berührt das Level, 15:00 ist das Gegen-Pivot.',
       'GBPUSD', '1H', GBPUSD_H1_2026_11_12, 3600, '2026-11-12T04:00',
       { richtung: 'short', level: B('2026-11-12T04:00'), break: B('2026-11-12T15:00'), retest: B('2026-11-13T15:00'), target: B('2026-11-13T13:00'), status: 'gehalten', ende: B('2026-11-13T16:00') }),
+    {
+      fn: 'breakRetests', name: 'EUR M5 27.11.: Tief 11:05 (1,09549), 15:40 knapp verfehlt: 0,1 Pip fehlen, Toleranz 0, kein Retest',
+      description: 'Philip nannte „Break des Levels von 11:05, Retest um 15:40“. Das Hoch um 15:40 ist 1,09548, dem Level fehlen 0,1 Pip. '
+        + 'Bei Toleranz 0 zählt knapp verfehlt nicht: kein B&R. Die Lib meldet 15:40 nur als verworfenen Kandidaten (retest_knapp_verfehlt).',
+      source: { asset: 'EURUSD', tf: 'M5' }, candles: EURUSD_M5_2026_11_27.filter((k) => k.time >= Date.parse('2026-11-27T10:45:00+01:00') / 1000 && k.time <= Date.parse('2026-11-27T16:00:00+01:00') / 1000),
+      chart: { barSpacing: 8 },
+      run: (c) => {
+        const alle = breakRetests(c, { sec: 300, instrument: 'EURUSD', mitVerworfenen: true }).filter((x) => x.level.zeit === B('2026-11-27T11:05'));
+        const k = alle.find((x) => x.kandidat?.zeit === B('2026-11-27T15:40'));
+        return { br: alle.some((x) => x.status !== 'verworfen'), kandidat: k && { zeit: k.kandidat.zeit, preis: k.kandidat.preis, grund: k.grund, fehltPips: Math.round(k.fehltPreis * 1e5) / 10 } };
+      },
+      expected: { br: false, kandidat: { zeit: B('2026-11-27T15:40'), preis: 1.09548, grund: 'retest_knapp_verfehlt', fehltPips: 0.1 } },
+      overlay: () => ({ levels: [{ dir: 1, price: 1.09549, pivotTime: B('2026-11-27T11:05'), endTime: B('2026-11-27T16:00'), touched: false }],
+        markers: [{ time: B('2026-11-27T11:05'), text: 'Level' }, { time: B('2026-11-27T14:10'), text: 'Break' }, { time: B('2026-11-27T15:40'), text: '0,1 Pip fehlen' }] }),
+    },
   ],
 };

@@ -1,6 +1,7 @@
 // Fälle Engulfing und Reaktion vom Level. Format: test/chartTechnikCases.test.js. Spezifikation: test/levelReaction.test.js.
 import { candleBodyBeatsCounterWick, isEngulfing, hasReactionFromLevel } from './index.ts';
 import { GBPUSD_H1_2026_12_11 } from './caseCandles/gbpusdH1_2026_12_11.js';
+import { EURUSD_M5_2026_11_27 } from './caseCandles/eurusdM5_2026_11_27.js';
 import { BEISPIELE, ENGULFING_JA, ENGULFING_NEIN, REAKTION_JA, REAKTION_NEIN } from './caseCandles/levelReactionExamples.js';
 
 const berlin = (hhmm) => Date.parse(`2026-12-11T${hhmm}:00+01:00`) / 1000;
@@ -100,6 +101,17 @@ export default {
       expected: { zeit: berlin('14:00'), beruehrung: berlin('11:00') },
       overlay: (r) => ({ levels: [{ dir: 1, price: 1.29706, pivotTime: berlin('00:00'), endTime: berlin('16:00'), touched: !!r }],
         markers: r ? [{ time: r.beruehrung, text: 'Berührung' }, { time: r.zeit, text: 'Engulfing' }] : [] }),
+    },
+    {
+      fn: 'hasReactionFromLevel', name: 'EUR M5 27.11. Level 1,09549 (Tief 11:05): 15:40 knapp verfehlt, 0,1 Pip fehlen, Toleranz 0, keine Berührung',
+      source: { asset: 'EURUSD', tf: 'M5' }, candles: EURUSD_M5_2026_11_27.filter((k) => k.time >= Date.parse('2026-11-27T10:45:00+01:00') / 1000 && k.time <= Date.parse('2026-11-27T16:00:00+01:00') / 1000),
+      chart: { barSpacing: 8 },
+      description: 'Gesucht ab dem Break 14:10. Das Hoch um 15:40 ist 1,09548, dem Level fehlen 0,1 Pip; bei Toleranz 0 ist das keine Berührung, '
+        + 'bis 16:00 erreicht keine Kerze das Level, also keine Reaktion.',
+      run: (c) => hasReactionFromLevel({ preis: 1.09549 }, c.filter((k) => k.time > Date.parse('2026-11-27T14:10:00+01:00') / 1000), 'bear', { instrument: 'EURUSD' }),
+      expected: null,
+      overlay: () => ({ levels: [{ dir: 1, price: 1.09549, pivotTime: Date.parse('2026-11-27T11:05:00+01:00') / 1000, endTime: Date.parse('2026-11-27T16:00:00+01:00') / 1000, touched: false }],
+        markers: [{ time: Date.parse('2026-11-27T15:40:00+01:00') / 1000, text: '0,1 Pip fehlen' }] }),
     },
     ...beispielFaelle.filter((c) => c.fn === 'hasReactionFromLevel'),
   ],

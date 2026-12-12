@@ -1,7 +1,7 @@
 <script setup>
 // Lib-Dokumentation: jede öffentliche Funktion der Chart-Technik-Lib mit Fachbeschreibung und allen Fällen als Kerzenbild.
 // Die Fälle und Fall-Reihen sind dieselben Daten, die Vitest prüft (src/libDocsCases.js); ✓/✗ rechnet die Seite hier im Browser neu.
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import * as lib from '../chartTechnik/index.ts';
 import { LIB_CASES, LIB_DOCS, LIB_SUITES, TRADING_DOC_BASE, runCase } from '../libDocsCases.js';
@@ -38,6 +38,8 @@ const functions = computed(() => Object.keys(lib).filter((name) => typeof lib[na
 // Ladefehler zeigt das globale Supabase-Banner; die Seite bleibt ohne Kommentare benutzbar.
 const comments = ref({});
 onMounted(async () => { try { comments.value = await fetchLibCaseComments(); } catch { /* Banner */ } });
+// Direktlink auf einen Fall: ?fn=<Funktion>&fall=<Fallname>.
+watch(() => route.query.fall, async (fall) => { await nextTick(); if (fall) document.querySelector(`[data-fall="${CSS.escape(fall)}"]`)?.scrollIntoView(); }, { immediate: true });
 const onSaved = (key, row) => { const next = { ...comments.value }; if (row) next[key] = row; else delete next[key]; comments.value = next; };
 const FILTER = { alle: 'alle Fälle', kommentiert: 'nur kommentierte', passt_nicht: 'nur „passt nicht“' };
 const filter = ref('alle');
@@ -79,7 +81,7 @@ function sourceText({ source, candles }) {
         <ChoiceChips v-model="filter" :options="FILTER" aria-label="Fälle filtern" />
         <span class="muted">{{ visibleCases.length }} von {{ selected.cases.length }}</span>
       </div>
-      <section v-for="c in visibleCases" :key="c.id" class="case">
+      <section v-for="c in visibleCases" :key="c.id" class="case" :data-fall="c.name">
         <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}
           <span v-if="comments[c.key]" class="note" :class="{ bad: comments[c.key].verdict === 'passt_nicht' }">💬 {{ comments[c.key].verdict === 'passt_nicht' ? 'passt nicht' : comments[c.key].verdict ?? 'Kommentar' }}</span></h3>
         <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
