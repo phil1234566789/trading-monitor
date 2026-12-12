@@ -39,6 +39,12 @@ it('Fälle nennen nur öffentliche Funktionen, jede mit Fachbeschreibung', () =>
   expect(LIB_SUITES.filter((s) => s.fns.some((name) => !PUBLIC.includes(name))).map((s) => s.id)).toEqual([]);
 });
 
+// Philips Kommentare hängen an fn + Fallname (lib_case_comments); ein doppelter Name würde zwei Fälle verkoppeln.
+it('Fallnamen sind je Funktion eindeutig', () => {
+  const keys = LIB_CASES.map((c) => c.key);
+  expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([]);
+});
+
 // Die Seite lädt die Fall-Reihen per import statt fs; der volle IST/SOLL-Lauf steht in test/structure2H4Abnahme.test.js.
 it('Fall-Reihen laden über denselben Weg wie die Seite', async () => {
   for (const suite of LIB_SUITES) {

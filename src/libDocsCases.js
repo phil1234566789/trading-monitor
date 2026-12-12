@@ -2,11 +2,14 @@
 // (test/chartTechnikCases.test.js) und die Seite #/lib-dokumentation, damit beide nicht auseinanderlaufen.
 const modules = import.meta.glob('./chartTechnik/*.cases.js', { eager: true });
 
+// Stabile Fall-Kennung für Philips Kommentare (lib_case_comments): wandert nicht mit, wenn davor ein Fall eingefügt wird.
+export const caseKey = (c) => `${c.fn}::${c.name}`;
+
 export const LIB_DOCS = {};
 export const LIB_CASES = [];
 for (const [path, { default: file }] of Object.entries(modules)) {
   Object.assign(LIB_DOCS, file.docs);
-  file.cases.forEach((c, i) => LIB_CASES.push({ ...c, id: `${c.fn}-${i}`, file: path.slice(2) }));
+  file.cases.forEach((c, i) => LIB_CASES.push({ ...c, id: `${c.fn}-${i}`, key: caseKey(c), file: path.slice(2) }));
 }
 
 export const TRADING_DOC_BASE = 'https://github.com/phil1234566789/trading/blob/main/';

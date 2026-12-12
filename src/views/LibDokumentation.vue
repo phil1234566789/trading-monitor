@@ -1,7 +1,7 @@
 <script setup>
 // Lib-Dokumentation: jede öffentliche Funktion der Chart-Technik-Lib mit Fachbeschreibung und allen Fällen als Kerzenbild.
 // Die Fälle und Fall-Reihen sind dieselben Daten, die Vitest prüft (src/libDocsCases.js); ✓/✗ rechnet die Seite hier im Browser neu.
-import { computed } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import * as lib from '../chartTechnik/index.ts';
 import { LIB_CASES, LIB_DOCS, LIB_SUITES, TRADING_DOC_BASE, runCase } from '../libDocsCases.js';
@@ -10,8 +10,11 @@ import { fmtDate } from '../format.js';
 import { formatBerlinTime } from '../berlinTime.js';
 import { caseDiff } from '../libCaseDiff.js';
 import ToggleButton from '../components/ui/ToggleButton.vue';
+import ChoiceChips from '../components/ui/ChoiceChips.vue';
 import LibCaseChart from '../components/LibCaseChart.vue';
 import LibSuiteDebugger from '../components/LibSuiteDebugger.vue';
+import LibCaseComment from '../components/LibCaseComment.vue';
+import { fetchLibCaseComments } from '../libCaseComments.js';
 
 const route = useRoute(), router = useRouter();
 const evaluated = LIB_CASES.map((c) => {
@@ -30,6 +33,17 @@ const functions = computed(() => Object.keys(lib).filter((name) => typeof lib[na
   const failed = cases.filter((c) => !c.passed).length + suites.filter((s) => Object.keys(runs[s.id].diffs).length).length;
   return { name, cases, suites, count: cases.length + suites.length, failed, pending: suites.some((s) => !suiteFertig(runs[s.id])) };
 }).sort((a, b) => Number(!a.count) - Number(!b.count)));
+
+// Philips Kommentare je Fall (Supabase lib_case_comments), Filter über alle Fälle der gewählten Funktion.
+// Ladefehler zeigt das globale Supabase-Banner; die Seite bleibt ohne Kommentare benutzbar.
+const comments = ref({});
+onMounted(async () => { try { comments.value = await fetchLibCaseComments(); } catch { /* Banner */ } });
+const onSaved = (key, row) => { const next = { ...comments.value }; if (row) next[key] = row; else delete next[key]; comments.value = next; };
+const FILTER = { alle: 'alle Fälle', kommentiert: 'nur kommentierte', passt_nicht: 'nur „passt nicht“' };
+const filter = ref('alle');
+const zeigt = (c) => filter.value === 'alle' || (filter.value === 'kommentiert' ? !!comments.value[c.key] : comments.value[c.key]?.verdict === 'passt_nicht');
+const commentCount = (f) => f.cases.filter((c) => comments.value[c.key]).length;
+const visibleCases = computed(() => selected.value.cases.filter(zeigt));
 
 const selected = computed(() => functions.value.find((f) => f.name === route.query.fn) ?? functions.value[0]);
 const select = (name) => router.replace({ query: { fn: name } });
@@ -52,6 +66,7 @@ function sourceText({ source, candles }) {
       <ToggleButton v-for="f in functions" :key="f.name" variant="menu" :class="{ active: f.name === selected.name, empty: !f.count }"
         :title="f.count ? '' : 'noch kein Fall'" @click="select(f.name)">
         {{ f.name }}
+        <span v-if="commentCount(f)" class="note" :title="`${commentCount(f)} kommentiert`">💬 {{ commentCount(f) }}</span>
         <span v-if="f.count" :class="f.failed ? 'bad' : f.pending ? 'muted' : 'ok'">{{ f.failed ? `✗ ${f.failed}` : f.pending ? '…' : '✓' }} {{ f.count }}</span>
       </ToggleButton>
     </nav>
@@ -60,8 +75,13 @@ function sourceText({ source, candles }) {
       <p v-if="doc">{{ doc.text }} <a v-if="doc.link" :href="TRADING_DOC_BASE + doc.link" target="_blank" rel="noopener">Fachdoku im trading-Repo</a></p>
       <p v-else class="muted">{{ selected.count ? 'Noch keine Fachbeschreibung.' : 'Noch kein Fall und keine Fachbeschreibung.' }}</p>
       <LibSuiteDebugger v-for="s in selected.suites" :key="s.id" :suite="s" />
-      <section v-for="c in selected.cases" :key="c.id" class="case">
-        <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}</h3>
+      <div v-if="selected.cases.length" class="filter">
+        <ChoiceChips v-model="filter" :options="FILTER" aria-label="Fälle filtern" />
+        <span class="muted">{{ visibleCases.length }} von {{ selected.cases.length }}</span>
+      </div>
+      <section v-for="c in visibleCases" :key="c.id" class="case">
+        <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}
+          <span v-if="comments[c.key]" class="note" :class="{ bad: comments[c.key].verdict === 'passt_nicht' }">💬 {{ comments[c.key].verdict === 'passt_nicht' ? 'passt nicht' : comments[c.key].verdict ?? 'Kommentar' }}</span></h3>
         <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
         <p v-if="c.description">{{ c.description }}</p>
         <LibCaseChart v-if="c.candles" :candles="c.candles" :overlay="c.overlay" :expected-overlay="c.expectedOverlay" :symbol="symbolOf(c)" :scale="c.chart" />
@@ -70,6 +90,7 @@ function sourceText({ source, candles }) {
           <p class="result bad"><span>Lib liefert</span> <code>{{ c.error ?? json(c.result) }}</code></p>
           <ul v-if="!c.error" class="result bad diff"><li v-for="line in caseDiff(c.expected, c.result, json)" :key="line">{{ line }}</li></ul>
         </template>
+        <LibCaseComment :lib-case="c" :saved="comments[c.key]" @saved="onSaved" />
       </section>
     </main>
   </div>
@@ -88,6 +109,8 @@ h3 { font-size: 14px; margin: 0 0 4px; }
 .meta, .muted { color: #787b86; font-size: 12px; }
 .result { font-size: 12px; word-break: break-all; }
 .diff { margin: 2px 0; padding-left: 18px; }
+.filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.note { font-size: 11px; color: #91b8ff; margin-left: 6px; }
 .ok { color: #26a69a; }
 .bad { color: #ef5350; }
 a { color: #2962ff; }

@@ -10,7 +10,8 @@ const source = { asset: 'GBPUSD', tf: '1H' };
 
 // Beispiele M5 (caseCandles/levelReactionExamples.js): je Funktion 20 positive + 10 negative Fälle.
 const um = (t) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(t * 1000);
-const kopf = (b) => `${b.s.slice(0, 3)} M5 ${b.dir === 'bear' ? 'bärisch' : 'bullisch'}, Level ${b.level.preis} (${um(b.level.zeit)})`;
+const px = (b, p) => p.toFixed(b.s === 'XAUUSD' ? 2 : 5);
+const kopf = (b) => `${b.s.slice(0, 3)} M5 ${b.dir === 'bear' ? 'bärisch' : 'bullisch'}, Level ${px(b, b.level.preis)} (${um(b.level.zeit)})`;
 const quelle = (b) => ({ asset: b.s, tf: 'M5' });
 const nachBreak = (b, c) => c.filter((k) => k.time > b.breakZeit);
 const levelLinie = (b, c, r) => ({ dir: b.dir === 'bear' ? 1 : -1, price: b.level.preis, pivotTime: Math.max(b.level.zeit, c[0].time), endTime: c.at(-1).time, touched: !!r });
@@ -22,7 +23,7 @@ const pips = (b, x) => (x / (b.s === 'XAUUSD' ? 0.1 : 0.0001)).toFixed(1);
 const GRUND = {
   schwach: (b, p, k) => `Farbe und Schluss stimmen, aber der Körper (${pips(b, Math.abs(k.close - k.open))}) ist kleiner als der Gegen-Docht `
     + `(${pips(b, b.dir === 'bear' ? Math.min(k.open, k.close) - k.low : k.high - Math.max(k.open, k.close))}).`,
-  nichtJenseits: (b, p, k) => `Farbe stimmt, aber Schluss ${k.close} liegt nicht ${b.dir === 'bear' ? `unter dem Tief ${p.low}` : `über dem Hoch ${p.high}`} der Kerze davor.`,
+  nichtJenseits: (b, p, k) => `Farbe stimmt, aber Schluss ${px(b, k.close)} liegt nicht ${b.dir === 'bear' ? `unter dem Tief ${px(b, p.low)}` : `über dem Hoch ${px(b, p.high)}`} der Kerze davor.`,
   farbe: (b) => `Kerze in Gegenfarbe (${b.dir === 'bear' ? 'grün' : 'rot'}).`,
 };
 const ALLE = [...MIT_REAKTION, ...SCHLUSS_DURCH];
@@ -36,7 +37,7 @@ const beispielFaelle = [
     source: quelle(b), candles: b.candles, description: `Gesucht ab der Kerze nach dem Break ${um(b.breakZeit)}.`, ...reaktion(b), expected: b.reaktion })),
   ...SCHLUSS_DURCH.map((b) => { const d = b.dir === 'bear' ? 1 : -1, k = nachBreak(b, b.candles).find((q) => (q.close - b.level.preis) * d > 0);
     return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: keine Reaktion, Schluss durchs Level ${um(k.time)}`, source: quelle(b), candles: b.candles,
-      description: `Nach dem Break ${um(b.breakZeit)} schließt ${um(k.time)} bei ${k.close} jenseits des Levels, bevor eine Engulfing kommt: das Level hat nicht gehalten.`,
+      description: `Nach dem Break ${um(b.breakZeit)} schließt ${um(k.time)} bei ${px(b, k.close)} jenseits des Levels, bevor eine Engulfing kommt: das Level hat nicht gehalten.`,
       ...reaktion(b), expected: null }; }),
 ];
 
