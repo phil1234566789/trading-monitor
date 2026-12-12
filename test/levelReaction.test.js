@@ -30,3 +30,18 @@ describe('hasReactionFromLevel, GBP 1H Level 09.12. 20:00', () => {
     expect([B('09:00'), B('10:00')]).toContain(r.beruehrung);
   });
 });
+
+// Philip: „hasReactionFromLevel(input-egal-welches-level-LS-B&R-oder-OB)“. Zone wie beim OB: Berührung = Kerze in der Zone,
+// gebrochen = Docht an der fernen Kante (candleInvalidatesOrderBlock).
+describe('hasReactionFromLevel mit Zone (OB)', () => {
+  const k = (i, open, high, low, close) => ({ time: 1000 + i * 300, open, high, low, close });
+  const ZONE = { top: 1.3010, bottom: 1.3000 };
+  it('bärische Engulfing nach dem Retest der Zone', () => {
+    const c = [k(0, 1.2990, 1.2996, 1.2988, 1.2994), k(1, 1.2994, 1.3004, 1.2992, 1.3002), k(2, 1.3002, 1.3003, 1.2984, 1.2985)];
+    expect(hasReactionFromLevel(ZONE, c, 'bear', { instrument: 'GBPUSD' })).toEqual({ zeit: c[2].time, beruehrung: c[1].time });
+  });
+  it('Docht an der fernen Kante vor der Engulfing: keine Reaktion', () => {
+    const c = [k(0, 1.2990, 1.2996, 1.2988, 1.2994), k(1, 1.2994, 1.3010, 1.2992, 1.3002), k(2, 1.3002, 1.3003, 1.2984, 1.2985)];
+    expect(hasReactionFromLevel(ZONE, c, 'bear', { instrument: 'GBPUSD' })).toBeNull();
+  });
+});
