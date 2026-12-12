@@ -1,5 +1,8 @@
 :root {
   color-scheme: dark;
+  /* App-Orange (Short-Richtung, Wackelkandidat der Lib-Doku). */
+  --orange: #ff9800;
+  --orange-bg: rgba(255, 152, 0, 0.2);
   font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -70,8 +73,8 @@ body {
    bleibt für Win/Loss (.trade-outcome) reserviert, damit Richtung und Ergebnis nicht dieselbe
    Farbsprache teilen und dadurch verwechselbar werden. */
 .trade-direction.short {
-  background: rgba(255, 152, 0, 0.2);
-  color: #ff9800;
+  background: var(--orange-bg);
+  color: var(--orange);
 }
 
 .trade-direction.long {

@@ -41,9 +41,11 @@ onMounted(async () => { try { comments.value = await fetchLibCaseComments(); } c
 // Direktlink auf einen Fall: ?fn=<Funktion>&fall=<Fallname>.
 watch(() => route.query.fall, async (fall) => { await nextTick(); if (fall) document.querySelector(`[data-fall="${CSS.escape(fall)}"]`)?.scrollIntoView(); }, { immediate: true });
 const onSaved = (key, row) => { const next = { ...comments.value }; if (row) next[key] = row; else delete next[key]; comments.value = next; };
-const FILTER = { alle: 'alle Fälle', kommentiert: 'nur kommentierte', passt_nicht: 'nur „passt nicht“' };
+// Wackelkandidat (Fall-Feld wackel: Grund): Negativfall unter Beobachtung, die Entscheidung fällt später per Statistik-Lauf.
+const FILTER = { alle: 'alle Fälle', kommentiert: 'nur kommentierte', passt_nicht: 'nur „passt nicht“', wackel: 'nur Wackelkandidaten' };
 const filter = ref('alle');
-const zeigt = (c) => filter.value === 'alle' || (filter.value === 'kommentiert' ? !!comments.value[c.key] : comments.value[c.key]?.verdict === 'passt_nicht');
+const zeigt = (c) => ({ alle: true, kommentiert: !!comments.value[c.key], passt_nicht: comments.value[c.key]?.verdict === 'passt_nicht', wackel: !!c.wackel })[filter.value];
+const wackelCount = (f) => f.cases.filter((c) => c.wackel).length;
 const commentCount = (f) => f.cases.filter((c) => comments.value[c.key]).length;
 const visibleCases = computed(() => selected.value.cases.filter(zeigt));
 
@@ -69,6 +71,7 @@ function sourceText({ source, candles }) {
         :title="f.count ? '' : 'noch kein Fall'" @click="select(f.name)">
         {{ f.name }}
         <span v-if="commentCount(f)" class="note" :title="`${commentCount(f)} kommentiert`">💬 {{ commentCount(f) }}</span>
+        <span v-if="wackelCount(f)" class="wackel-text" :title="`${wackelCount(f)} Wackelkandidat(en)`">⚠ {{ wackelCount(f) }}</span>
         <span v-if="f.count" :class="f.failed ? 'bad' : f.pending ? 'muted' : 'ok'">{{ f.failed ? `✗ ${f.failed}` : f.pending ? '…' : '✓' }} {{ f.count }}</span>
       </ToggleButton>
     </nav>
@@ -81,9 +84,10 @@ function sourceText({ source, candles }) {
         <ChoiceChips v-model="filter" :options="FILTER" aria-label="Fälle filtern" />
         <span class="muted">{{ visibleCases.length }} von {{ selected.cases.length }}</span>
       </div>
-      <section v-for="c in visibleCases" :key="c.id" class="case" :data-fall="c.name">
+      <section v-for="c in visibleCases" :key="c.id" class="case" :class="{ wackel: c.wackel }" :data-fall="c.name">
         <h3><span :class="c.passed ? 'ok' : 'bad'">{{ c.passed ? '✓' : '✗' }}</span> {{ c.name }}
           <span v-if="comments[c.key]" class="note" :class="{ bad: comments[c.key].verdict === 'passt_nicht' }">💬 {{ comments[c.key].verdict === 'passt_nicht' ? 'passt nicht' : comments[c.key].verdict ?? 'Kommentar' }}</span></h3>
+        <p v-if="c.wackel" class="wackel-label"><strong>Wackelkandidat</strong> · {{ c.wackel }}</p>
         <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
         <p v-if="c.description">{{ c.description }}</p>
         <LibCaseChart v-if="c.candles" :candles="c.candles" :overlay="c.overlay" :expected-overlay="c.expectedOverlay" :symbol="symbolOf(c)" :scale="c.chart" />
@@ -107,6 +111,9 @@ function sourceText({ source, candles }) {
 /* IST und SOLL nebeneinander brauchen die volle Breite. */
 .detail.wide { max-width: none; }
 .case { margin: 16px 0 24px; }
+.case.wackel { border-left: 3px solid var(--orange); padding-left: 12px; }
+.wackel-label { display: inline-block; margin: 4px 0; padding: 2px 8px; border-radius: 4px; background: var(--orange-bg); color: var(--orange); font-size: 12px; }
+.wackel-text { font-size: 11px; color: var(--orange); margin-left: 6px; }
 h3 { font-size: 14px; margin: 0 0 4px; }
 .meta, .muted { color: #787b86; font-size: 12px; }
 .result { font-size: 12px; word-break: break-all; }

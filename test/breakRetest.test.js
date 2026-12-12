@@ -16,9 +16,9 @@ const kurz = x => x && { richtung: x.richtung, level: x.level.zeit, break: x.bre
 // Status nach Philips Entscheidung „bei B&R reicht eine engulfing“: 'haelt' (Engulfing ab Retest, früher 'laeuft'), 'target' (früher 'gehalten').
 
 describe('Philips B&R-Beispiele', () => {
-  // Offen: Philip prüft. Er nannte „Break des Levels von 09:00, Retest um 13:05“; nach seiner Entscheidung „nur BOS Level“ (alle seine
-  // BOS-konformen Beispiele sind Swing-BOS) ist 09:00 kein Level: die Struktur 2.0 kennt dort keinen BOS (Lib-Fall „offen: Philip prüft · EUR M5 30.11.“).
-  it('EUR 30.11., Tief 09:00: kein Swing-BOS, kein B&R (offen: Philip prüft)', () => {
+  // Wackelkandidat (Negativfall unter Beobachtung): Philip nannte „Break des Levels von 09:00, Retest um 13:05“; mit „nur BOS Level“ ist 09:00
+  // kein Level („ah madig, da ist tatsächlich kein BOS dran“). Ob B&R ohne BOS gebraucht wird, entscheidet später ein Statistik-Lauf.
+  it('EUR 30.11., Tief 09:00: kein Swing-BOS, kein B&R (Wackelkandidat)', () => {
     expect(br(eur, '5m', 300, B('2026-11-30T18:00'), '2026-11-30T09:00')).toBeUndefined();
   });
 
