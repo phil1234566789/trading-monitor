@@ -1,24 +1,26 @@
 // Fälle Engulfing und Reaktion vom Level. Format: test/chartTechnikCases.test.js. Spezifikation: test/levelReaction.test.js.
 import { candleBodyBeatsCounterWick, isEngulfing, hasReactionFromLevel } from './index.ts';
 import { GBPUSD_H1_2026_12_11 } from './caseCandles/gbpusdH1_2026_12_11.js';
-import { MIT_REAKTION, SCHLUSS_DURCH, KEINE_ENGULFING } from './caseCandles/levelReactionExamples.js';
+import { BEISPIELE, ENGULFING_JA, ENGULFING_NEIN, REAKTION_JA, REAKTION_NEIN } from './caseCandles/levelReactionExamples.js';
 
 const berlin = (hhmm) => Date.parse(`2026-12-11T${hhmm}:00+01:00`) / 1000;
 const ZEITEN = ['10:00', '11:00', '12:00', '13:00', '14:00'];
 const at = (c, hhmm) => c.findIndex((k) => k.time === berlin(hhmm));
 const source = { asset: 'GBPUSD', tf: '1H' };
 
-// Beispiele M5 (caseCandles/levelReactionExamples.js): je Funktion 20 positive + 10 negative Fälle.
+// Beispiele M5 (caseCandles/levelReactionExamples.js): je Funktion 20 positive + 10 negative Fälle. Fallnamen sind Schlüssel für Philips Kommentare.
 const um = (t) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(t * 1000);
 const px = (b, p) => p.toFixed(b.s === 'XAUUSD' ? 2 : 5);
 const kopf = (b) => `${b.s.slice(0, 3)} M5 ${b.dir === 'bear' ? 'bärisch' : 'bullisch'}, Level ${px(b, b.level.preis)} (${um(b.level.zeit)})`;
 const quelle = (b) => ({ asset: b.s, tf: 'M5' });
-const nachBreak = (b, c) => c.filter((k) => k.time > b.breakZeit);
+const herkunft = (b) => (b.swingBos ? `Swing-BOS ${b.swingBos}, Break ${um(b.breakZeit)}, Retest ${um(b.retestZeit)}.` : 'Beispiel der ersten Auswahl (Level ohne Swing-BOS); geprüft wird nur die Kerze.');
+const abRetest = (b, c) => c.filter((k) => k.time >= b.retestZeit);
 const levelLinie = (b, c, r) => ({ dir: b.dir === 'bear' ? 1 : -1, price: b.level.preis, pivotTime: Math.max(b.level.zeit, c[0].time), endTime: c.at(-1).time, touched: !!r });
+const retestMarker = (b) => (b.retestZeit ? [{ time: b.retestZeit, text: 'Retest' }] : []);
 const engulfingAt = (b, zeit) => ({ run: (c) => { const i = c.findIndex((k) => k.time === zeit); return isEngulfing(c[i - 1], c[i], b.dir); },
-  overlay: (r) => ({ levels: [levelLinie(b, b.candles, r)], markers: [{ time: zeit, text: r ? 'Engulfing' : 'keine' }] }) });
-const reaktion = (b) => ({ run: (c) => hasReactionFromLevel(b.level, nachBreak(b, c), b.dir, { instrument: b.s }),
-  overlay: (r, c) => ({ levels: [levelLinie(b, c, r)], markers: r ? [{ time: r.beruehrung, text: 'Berührung' }, { time: r.zeit, text: 'Engulfing' }] : [] }) });
+  overlay: (r) => ({ levels: [levelLinie(b, b.candles, r)], markers: [...retestMarker(b), { time: zeit, text: r ? 'Engulfing' : 'keine' }] }) });
+const reaktion = (b) => ({ run: (c) => hasReactionFromLevel(b.level, abRetest(b, c), b.dir, { instrument: b.s }),
+  overlay: (r, c) => ({ levels: [levelLinie(b, c, r)], markers: [...retestMarker(b), ...(r ? [{ time: r.zeit, text: 'Engulfing' }] : [])] }) });
 const pips = (b, x) => (x / (b.s === 'XAUUSD' ? 0.1 : 0.0001)).toFixed(1);
 const GRUND = {
   schwach: (b, p, k) => `Farbe und Schluss stimmen, aber der Körper (${pips(b, Math.abs(k.close - k.open))}) ist kleiner als der Gegen-Docht `
@@ -26,18 +28,19 @@ const GRUND = {
   nichtJenseits: (b, p, k) => `Farbe stimmt, aber Schluss ${px(b, k.close)} liegt nicht ${b.dir === 'bear' ? `unter dem Tief ${px(b, p.low)}` : `über dem Hoch ${px(b, p.high)}`} der Kerze davor.`,
   farbe: (b) => `Kerze in Gegenfarbe (${b.dir === 'bear' ? 'grün' : 'rot'}).`,
 };
-const ALLE = [...MIT_REAKTION, ...SCHLUSS_DURCH];
 const beispielFaelle = [
-  ...MIT_REAKTION.map((b) => ({ fn: 'isEngulfing', name: `${kopf(b)}: Engulfing ${um(b.reaktion.zeit)}`, source: quelle(b), candles: b.candles,
-    description: `Erste ${b.dir === 'bear' ? 'bärische' : 'bullische'} Engulfing nach der Berührung ${um(b.reaktion.beruehrung)}.`, ...engulfingAt(b, b.reaktion.zeit), expected: true })),
-  ...KEINE_ENGULFING.map(({ bsp, zeit, grund }) => { const b = ALLE[bsp], i = b.candles.findIndex((k) => k.time === zeit);
+  ...ENGULFING_JA.map(({ bsp, zeit }) => { const b = BEISPIELE[bsp];
+    return { fn: 'isEngulfing', name: `${kopf(b)}: Engulfing ${um(zeit)}`, source: quelle(b), candles: b.candles,
+      description: `${herkunft(b)} ${b.dir === 'bear' ? 'Bärische' : 'Bullische'} Engulfing um ${um(zeit)}.`, ...engulfingAt(b, zeit), expected: true }; }),
+  ...ENGULFING_NEIN.map(({ bsp, zeit, grund }) => { const b = BEISPIELE[bsp], i = b.candles.findIndex((k) => k.time === zeit);
     return { fn: 'isEngulfing', name: `${kopf(b)}: ${um(zeit)} keine Engulfing`, source: quelle(b), candles: b.candles,
-      description: GRUND[grund](b, b.candles[i - 1], b.candles[i]), ...engulfingAt(b, zeit), expected: false }; }),
-  ...MIT_REAKTION.map((b) => ({ fn: 'hasReactionFromLevel', name: `${kopf(b)}: Berührung ${um(b.reaktion.beruehrung)}, Reaktion ${um(b.reaktion.zeit)}`,
-    source: quelle(b), candles: b.candles, description: `Gesucht ab der Kerze nach dem Break ${um(b.breakZeit)}.`, ...reaktion(b), expected: b.reaktion })),
-  ...SCHLUSS_DURCH.map((b) => { const d = b.dir === 'bear' ? 1 : -1, k = nachBreak(b, b.candles).find((q) => (q.close - b.level.preis) * d > 0);
-    return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: keine Reaktion, Schluss durchs Level ${um(k.time)}`, source: quelle(b), candles: b.candles,
-      description: `Nach dem Break ${um(b.breakZeit)} schließt ${um(k.time)} bei ${px(b, k.close)} jenseits des Levels, bevor eine Engulfing kommt: das Level hat nicht gehalten.`,
+      description: `${herkunft(b)} ${GRUND[grund](b, b.candles[i - 1], b.candles[i])}`, ...engulfingAt(b, zeit), expected: false }; }),
+  ...REAKTION_JA.map((bsp) => { const b = BEISPIELE[bsp];
+    return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: Retest ${um(b.retestZeit)}, Reaktion ${um(b.reaktion.zeit)}`, source: quelle(b), candles: b.candles,
+      description: `${herkunft(b)} Gesucht ab dem Retest; erste Engulfing ${um(b.reaktion.zeit)}.`, ...reaktion(b), expected: b.reaktion }; }),
+  ...REAKTION_NEIN.map((bsp) => { const b = BEISPIELE[bsp], d = b.dir === 'bear' ? 1 : -1, k = abRetest(b, b.candles).find((q) => (q.close - b.level.preis) * d > 0);
+    return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: Retest ${um(b.retestZeit)}, keine Reaktion, Schluss durchs Level ${um(k.time)}`, source: quelle(b), candles: b.candles,
+      description: `${herkunft(b)} Ab dem Retest schließt ${um(k.time)} bei ${px(b, k.close)} jenseits des Levels, bevor eine Engulfing kommt: das Level hat nicht gehalten.`,
       ...reaktion(b), expected: null }; }),
 ];
 
