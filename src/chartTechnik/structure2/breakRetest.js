@@ -5,10 +5,9 @@
 // Gilt bis Schluss zurück durchs Level (nicht gehalten) oder bis das Target erreicht ist (gehalten); test/breakRetest.test.js.
 import { findFractals } from './pivots.js';
 import { strategyDistance } from '../../instrumentConfig.js';
+import { levelToleranz } from '../levelReaction.js';
 
-// Forex-Pips, XAU skaliert über strategyDistance. EUR 27.11. 15:40 (0,1 Pip vor dem Level) ist Philips Retest, 30.11. 12:50 (0,9) nicht.
-export const BR_RETEST_TOLERANZ_PIPS = 0.5;
-// Nur für die Galerie (mitVerworfenen): ein Gegen-Pivot bis so weit jenseits der Toleranz ist ein knapp verfehlter Retest.
+// Retest-Toleranz: levelToleranz (levelReaction.js). Nur für die Galerie (mitVerworfenen): bis so weit jenseits davon = knapp verfehlt.
 const KNAPP_PIPS = 1.5;
 const FOREX_PIP = 0.0001;
 
@@ -22,7 +21,7 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
   const gegenAn = { high: new Map(), low: new Map() };
   for (const p of piv) gegenAn[p.typ].set(p.idx, p);
   // Vergleich auf Tick-Rundung, sonst kippt ein Docht genau auf der Toleranz an der Fließkomma-Darstellung.
-  const eps = 1e-9, tol = strategyDistance(BR_RETEST_TOLERANZ_PIPS * FOREX_PIP, instrument), knapp = strategyDistance(KNAPP_PIPS * FOREX_PIP, instrument);
+  const eps = 1e-9, tol = levelToleranz(instrument), knapp = strategyDistance(KNAPP_PIPS * FOREX_PIP, instrument);
   const out = [];
   for (const p of piv) {
     const d = p.typ === 'low' ? -1 : 1, L = p.preis, jenseits = x => (x - L) * d > eps;

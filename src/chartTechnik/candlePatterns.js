@@ -37,3 +37,16 @@ export function candlePatternsIn(candles){
   if(i>=2){const s=candleStar(candles[i-2],candles[i-1],c);if(s)found.push({type:'star',side:s,time:candles[i-2].time});}});
  return found;
 }
+
+// M-OB-Stärke-Regel (trading orderblöcke.md › Stärke-Regel): Körper größer als der Docht der Gegenseite (bull: oberer, bear: unterer).
+// Ein Doji fällt damit auch raus (GBP 1H 11.12. 12:00: Körper 0,6 Pip, unterer Docht 6 Pip).
+export function candleBodyBeatsCounterWick(c,dir){
+ const counter=dir==='bull'?c.high-Math.max(c.open,c.close):Math.min(c.open,c.close)-c.low;
+ return body(c)>counter;
+}
+
+// Engulfing (Philip, GBP 1H 11.12.): cur hat die Farbe von dir, schließt jenseits des Extrems von prev (bear: unter prev.low) und ist
+// stark nach candleBodyBeatsCounterWick.
+export function isEngulfing(prev,cur,dir){
+ return candleDirection(cur)===dir&&(dir==='bear'?cur.close<prev.low:cur.close>prev.high)&&candleBodyBeatsCounterWick(cur,dir);
+}
