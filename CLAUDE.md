@@ -240,6 +240,8 @@ applies when explicitly invoked, not to every session in this repo.
   calculations that quietly diverge). This is separate from the deliberate frontend/backend
   duplication documented above (that split is cross-runtime and unavoidable); duplication *within*
   one runtime should default to a shared function instead.
+- **Layouts nutzen die volle Breite.** Keine schmale oder zentrierte Spalte mit leerer Fläche daneben; beim Trading wird
+  jeder Platz genutzt (z. B. Kommentarfeld neben den Chart statt darunter).
 - **Keep the codebase clean as you go, not as a later cleanup pass.** When adding or extending
   functionality, put a distinct concern (a new algorithm, a rendering/composable piece, a reusable
   utility) into its own file rather than appending to an already-large one — decide this while
