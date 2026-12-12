@@ -1,11 +1,44 @@
 // Fälle Engulfing und Reaktion vom Level. Format: test/chartTechnikCases.test.js. Spezifikation: test/levelReaction.test.js.
 import { candleBodyBeatsCounterWick, isEngulfing, hasReactionFromLevel } from './index.ts';
 import { GBPUSD_H1_2026_12_11 } from './caseCandles/gbpusdH1_2026_12_11.js';
+import { MIT_REAKTION, SCHLUSS_DURCH, KEINE_ENGULFING } from './caseCandles/levelReactionExamples.js';
 
 const berlin = (hhmm) => Date.parse(`2026-12-11T${hhmm}:00+01:00`) / 1000;
 const ZEITEN = ['10:00', '11:00', '12:00', '13:00', '14:00'];
 const at = (c, hhmm) => c.findIndex((k) => k.time === berlin(hhmm));
 const source = { asset: 'GBPUSD', tf: '1H' };
+
+// Beispiele M5 (caseCandles/levelReactionExamples.js): je Funktion 20 positive + 10 negative Fälle.
+const um = (t) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(t * 1000);
+const kopf = (b) => `${b.s.slice(0, 3)} M5 ${b.dir === 'bear' ? 'bärisch' : 'bullisch'}, Level ${b.level.preis} (${um(b.level.zeit)})`;
+const quelle = (b) => ({ asset: b.s, tf: 'M5' });
+const nachBreak = (b, c) => c.filter((k) => k.time > b.breakZeit);
+const levelLinie = (b, c, r) => ({ dir: b.dir === 'bear' ? 1 : -1, price: b.level.preis, pivotTime: Math.max(b.level.zeit, c[0].time), endTime: c.at(-1).time, touched: !!r });
+const engulfingAt = (b, zeit) => ({ run: (c) => { const i = c.findIndex((k) => k.time === zeit); return isEngulfing(c[i - 1], c[i], b.dir); },
+  overlay: (r) => ({ levels: [levelLinie(b, b.candles, r)], markers: [{ time: zeit, text: r ? 'Engulfing' : 'keine' }] }) });
+const reaktion = (b) => ({ run: (c) => hasReactionFromLevel(b.level, nachBreak(b, c), b.dir, { instrument: b.s }),
+  overlay: (r, c) => ({ levels: [levelLinie(b, c, r)], markers: r ? [{ time: r.beruehrung, text: 'Berührung' }, { time: r.zeit, text: 'Engulfing' }] : [] }) });
+const pips = (b, x) => (x / (b.s === 'XAUUSD' ? 0.1 : 0.0001)).toFixed(1);
+const GRUND = {
+  schwach: (b, p, k) => `Farbe und Schluss stimmen, aber der Körper (${pips(b, Math.abs(k.close - k.open))}) ist kleiner als der Gegen-Docht `
+    + `(${pips(b, b.dir === 'bear' ? Math.min(k.open, k.close) - k.low : k.high - Math.max(k.open, k.close))}).`,
+  nichtJenseits: (b, p, k) => `Farbe stimmt, aber Schluss ${k.close} liegt nicht ${b.dir === 'bear' ? `unter dem Tief ${p.low}` : `über dem Hoch ${p.high}`} der Kerze davor.`,
+  farbe: (b) => `Kerze in Gegenfarbe (${b.dir === 'bear' ? 'grün' : 'rot'}).`,
+};
+const ALLE = [...MIT_REAKTION, ...SCHLUSS_DURCH];
+const beispielFaelle = [
+  ...MIT_REAKTION.map((b) => ({ fn: 'isEngulfing', name: `${kopf(b)}: Engulfing ${um(b.reaktion.zeit)}`, source: quelle(b), candles: b.candles,
+    description: `Erste ${b.dir === 'bear' ? 'bärische' : 'bullische'} Engulfing nach der Berührung ${um(b.reaktion.beruehrung)}.`, ...engulfingAt(b, b.reaktion.zeit), expected: true })),
+  ...KEINE_ENGULFING.map(({ bsp, zeit, grund }) => { const b = ALLE[bsp], i = b.candles.findIndex((k) => k.time === zeit);
+    return { fn: 'isEngulfing', name: `${kopf(b)}: ${um(zeit)} keine Engulfing`, source: quelle(b), candles: b.candles,
+      description: GRUND[grund](b, b.candles[i - 1], b.candles[i]), ...engulfingAt(b, zeit), expected: false }; }),
+  ...MIT_REAKTION.map((b) => ({ fn: 'hasReactionFromLevel', name: `${kopf(b)}: Berührung ${um(b.reaktion.beruehrung)}, Reaktion ${um(b.reaktion.zeit)}`,
+    source: quelle(b), candles: b.candles, description: `Gesucht ab der Kerze nach dem Break ${um(b.breakZeit)}.`, ...reaktion(b), expected: b.reaktion })),
+  ...SCHLUSS_DURCH.map((b) => { const d = b.dir === 'bear' ? 1 : -1, k = nachBreak(b, b.candles).find((q) => (q.close - b.level.preis) * d > 0);
+    return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: keine Reaktion, Schluss durchs Level ${um(k.time)}`, source: quelle(b), candles: b.candles,
+      description: `Nach dem Break ${um(b.breakZeit)} schließt ${um(k.time)} bei ${k.close} jenseits des Levels, bevor eine Engulfing kommt: das Level hat nicht gehalten.`,
+      ...reaktion(b), expected: null }; }),
+];
 
 export default {
   docs: {
@@ -23,6 +56,7 @@ export default {
       run: (c) => ZEITEN.map((t) => isEngulfing(c[at(c, t) - 1], c[at(c, t)], 'bear')), expected: [false, false, false, false, true],
       overlay: (r) => ({ markers: ZEITEN.filter((_, i) => r[i]).map((t) => ({ time: berlin(t), text: 'Engulfing' })) }),
     },
+    ...beispielFaelle.filter((c) => c.fn === 'isEngulfing'),
     {
       fn: 'candleBodyBeatsCounterWick', name: 'GBP 1H 11.12.: Doji 12:00 schwach, 14:00 stark', source, candles: GBPUSD_H1_2026_12_11,
       description: '12:00: Körper 0,6 Pip, unterer Docht 6 Pip. 14:00: Körper 20 Pip, unterer Docht 0,8 Pip.',
@@ -36,5 +70,6 @@ export default {
       overlay: (r) => ({ levels: [{ dir: 1, price: 1.29706, pivotTime: berlin('00:00'), endTime: berlin('16:00'), touched: !!r }],
         markers: r ? [{ time: r.beruehrung, text: 'Berührung' }, { time: r.zeit, text: 'Engulfing' }] : [] }),
     },
+    ...beispielFaelle.filter((c) => c.fn === 'hasReactionFromLevel'),
   ],
 };
