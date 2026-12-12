@@ -4,9 +4,9 @@ import { isEngulfing } from './candlePatterns.js';
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from './orderBlockDetection.js';
 import { strategyDistance } from '../instrumentConfig.js';
 
-// Berührung eines Levels: Docht bis so viele Forex-Pips davor zählt (XAU über strategyDistance). Gilt für B&R-Retest und Reaktion.
-// EUR M5 27.11. 15:40 (0,1 Pip vor dem Level) ist Philips Retest, 30.11. 12:50 (0,9) nicht.
-export const LEVEL_TOLERANZ_PIPS = 0.5;
+// Berührung eines Preis-Levels: der Docht erreicht das Level, mindestens Gleichstand. Toleranz in Forex-Pips (XAU über strategyDistance),
+// ein Wert für B&R-Retest und Reaktion, alle TFs. Philip: „Lass mal mit Toleranz 0 anfangen.“ Startwert; Beispiel in levelReaction.cases.js.
+export const LEVEL_TOLERANZ_PIPS = 0;
 export const levelToleranz = instrument => strategyDistance(LEVEL_TOLERANZ_PIPS * 0.0001, instrument);
 const EPS = 1e-9;
 

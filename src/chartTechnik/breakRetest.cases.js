@@ -16,7 +16,7 @@ export default {
   docs: {
     breakRetests: {
       text: 'Break & Retest je Pivot (Fraktal 2/2): Break = erster Schluss jenseits, Retest = erstes Gegen-Pivot danach, dessen Docht das Level '
-        + 'bis 0,5 Pip erreicht und diesseits schließt; Target = Extrem zwischen Break und Retest. Gehalten, sobald das Target erreicht ist; '
+        + 'erreicht (Toleranz 0 Pip, wie bei hasReactionFromLevel beschrieben) und diesseits schließt; Target = Extrem zwischen Break und Retest. Gehalten, sobald das Target erreicht ist; '
         + 'nicht gehalten bei einem Schluss zurück durchs Level; sonst läuft es.',
       link: 'marktstruktur.md#break--retest',
     },
@@ -31,9 +31,10 @@ export default {
       'GBPUSD', '1H', GBPUSD_H1_2026_12_09, 3600, '2026-12-09T20:00',
       { richtung: 'short', level: B('2026-12-09T20:00'), break: B('2026-12-10T15:00'), retest: B('2026-12-11T11:00'), target: B('2026-12-11T05:00'), status: 'laeuft', ende: null }),
     fall('GBP M5 Replay 11.12. 23:00: dasselbe Level (Pivot 20:15, Swing-BOS 6), läuft',
-      'Dasselbe Level wie im 1H-Fall auf M5. Target ist das Tief der 1H-Kerze 11.12. 05:00 (M5 05:10).',
+      'Dasselbe Level wie im 1H-Fall auf M5. Target ist das Tief der 1H-Kerze 11.12. 05:00 (M5 05:10). Retest 11:05 (Hoch 1,29725); '
+        + 'das Pivot 10:00 fehlt 0,5 Pip und zählt bei Toleranz 0 nicht.',
       'GBPUSD', 'M5', GBPUSD_M5_2026_12_09, 300, '2026-12-09T20:15',
-      { richtung: 'short', level: B('2026-12-09T20:15'), break: B('2026-12-10T15:30'), retest: B('2026-12-11T10:00'), target: B('2026-12-11T05:10'), status: 'laeuft', ende: null }),
+      { richtung: 'short', level: B('2026-12-09T20:15'), break: B('2026-12-10T15:30'), retest: B('2026-12-11T11:05'), target: B('2026-12-11T05:10'), status: 'laeuft', ende: null }),
     fall('GBP 1H: BOS-4-Level 12.11. 04:00, Retest 13.11. 15:00, gehalten',
       'Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“. 14:00 berührt das Level, 15:00 ist das Gegen-Pivot.',
       'GBPUSD', '1H', GBPUSD_H1_2026_11_12, 3600, '2026-11-12T04:00',

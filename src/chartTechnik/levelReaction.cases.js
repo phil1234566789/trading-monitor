@@ -71,7 +71,11 @@ export default {
     isEngulfing: { text: 'Engulfing aus zwei Kerzen: die zweite hat die Farbe der Richtung, schließt jenseits des Extrems der ersten (bärisch unter deren Tief) '
       + 'und ist stark (Körper größer als der Gegen-Docht).' },
     hasReactionFromLevel: { text: 'Reaktion von einem Level jeder Art (LS, B&R, OB): ab der ersten Berührung die erste Engulfing-Kerze in Reaktionsrichtung. '
-      + 'Preis-Level (LS, B&R): Berührung = Docht bis 0,5 Pip davor; bricht ein Schluss jenseits des Levels vorher, gibt es keine Reaktion. '
+      + 'Berührung eines Preis-Levels (LS, B&R): der Docht erreicht das Level, mindestens Gleichstand. Die Toleranz ist 0 Pip, ein knapp '
+      + 'verfehltes Level zählt also nicht. Beispiel GBP 1H 11.12., Level 1,29706: Der Kerze um 10:00 fehlen 0,5 Pip, sie ist keine Berührung; '
+      + 'die Kerze um 11:00 erreicht 1,29725 und ist die Berührung. 0 ist ein Startwert; er steht einmal als LEVEL_TOLERANZ_PIPS in '
+      + 'src/chartTechnik/levelReaction.js und gilt für alle Zeiteinheiten, für diese Funktion und den B&R-Retest. '
+      + 'Bricht ein Schluss jenseits des Levels vorher, gibt es keine Reaktion. '
       + 'Zone (OB): Berührung = Kerze in der Zone; erreicht ein Docht vorher die ferne Kante, ist der OB gebrochen und es gibt keine Reaktion. '
       + 'Gesucht wird ab LS-Berührung, OB-Retest bzw. B&R-Retest.' },
   },
