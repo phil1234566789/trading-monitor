@@ -26,19 +26,22 @@ const fall = (name, description, asset, tf, candles, sec, levelZeit, expected) =
 export default {
   docs: {
     breakRetests: {
-      text: 'Break & Retest an Swing-BOS-Levels der Struktur 2.0 (kein Intern-BOS, kein bloßes Pivot). Break = erster Schluss jenseits, Retest = erstes '
-        + 'Gegen-Pivot danach, dessen Docht das Level erreicht (Toleranz 0 Pip, wie bei hasReactionFromLevel beschrieben) und diesseits schließt; '
-        + 'Target = Extrem zwischen Break und Retest. Status: „wartet“ = Retest ohne Engulfing; „hält“ = ab der Retest-Kerze eine Engulfing in '
-        + 'Reaktionsrichtung (eine reicht, hasReactionFromLevel); „nicht gehalten“ = Schluss zurück durchs Level; „Target erreicht“.',
+      text: 'Break & Retest an Swing-BOS-Levels der Struktur 2.0 (kein Intern-BOS, kein bloßes Pivot). Kein Entry-Signal. Break = erster Schluss jenseits. '
+        + 'Retest = erste Berührung des Levels (Toleranz 0 Pip, wie bei hasReactionFromLevel beschrieben) nach dem Target-Extrem, ohne Pivot-Bedingung; '
+        + 'der Kurs muss nach dem Break einmal weg gewesen sein (eine Kerze ohne Berührung), eine Kerze mit neuem Extrem setzt den Break fort. '
+        + 'Target = Extrem in Break-Richtung seit dem Break. Gerechnet wird nur mit geschlossenen Kerzen: macht der Kurs vor einer Engulfing ein neues '
+        + 'Extrem, wandern Target und Retest zur nächsten Berührung. Fix ist der B&R mit „hält“ oder „nicht gehalten“. Status: „wartet“ = Berührung ohne '
+        + 'Engulfing; „hält“ = ab der Retest-Kerze eine Engulfing in Reaktionsrichtung (eine reicht, hasReactionFromLevel); „nicht gehalten“ = Schluss '
+        + 'zurück durchs Level; „Target erreicht“ = nach „hält“ das Target erreicht.',
       link: 'marktstruktur.md#break--retest',
     },
     breakRetestLinie: { text: 'Linie eines Break & Retest auf dem Level-Preis: vom Level-Pivot (dessen Hoch bzw. Tief) bis zum Retest. '
-      + 'Ohne Retest (verworfen) endet sie an der Kerze, die den Fall entschieden hat: der knapp verfehlte Kandidat oder der Schluss zurück durchs Level. '
+      + 'Ohne Retest (verworfen, knapp verfehlt) endet sie an der Kerze mit dem knappsten Docht. '
       + 'Die Fallbilder der Lib-Doku zeichnen B&R-Level damit.' },
   },
   cases: [
     fall('EUR M5 27.11.: Tief 08:35 (Swing-BOS 3, Intern-BOS 2), Retest 13:15, Engulfing 13:50, Target erreicht',
-      'Philip: „Break des Levels von 08:35, Retest um 13:15“. 09:15 berührt direkt nach dem Bruch, ist aber kein Gegen-Pivot. Target ist das Tief 11:05, erreicht 14:10.',
+      'Philip: „Break des Levels von 08:35, Retest um 13:15“. 09:15 berührt direkt nach dem Bruch, der Kurs war noch nicht weg: Fortsetzung des Breaks, kein Retest. Target ist das Tief 11:05, erreicht 14:10.',
       'EURUSD', 'M5', EURUSD_M5_2026_11_27, 300, '2026-11-27T08:35',
       { richtung: 'short', level: B('2026-11-27T08:35'), break: B('2026-11-27T09:10'), retest: B('2026-11-27T13:15'), target: B('2026-11-27T11:05'), engulfing: B('2026-11-27T13:50'), status: 'target', ende: B('2026-11-27T14:10') }),
     fall('GBP 1H Replay 11.12. 23:00: BOS-1-Level 09.12. 20:00, Retest 11.12. 11:00, Engulfing 14:00, hält',
@@ -51,9 +54,11 @@ export default {
       'GBPUSD', 'M5', GBPUSD_M5_2026_12_09, 300, '2026-12-09T20:15',
       { richtung: 'short', level: B('2026-12-09T20:15'), break: B('2026-12-10T15:30'), retest: B('2026-12-11T11:05'), target: B('2026-12-11T05:10'), engulfing: B('2026-12-11T11:10'), status: 'haelt', ende: null }),
     fall('GBP 1H: BOS-4-Level 12.11. 04:00, Retest 13.11. 15:00, Engulfing 16:00, Target erreicht',
-      'Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“. 14:00 berührt das Level, 15:00 ist das Gegen-Pivot.',
+      'Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“ und „warum gilt die 13.11. 14:00 nicht schon als Retest '
+        + 'Berührung?“. Seit der Regel „erste Berührung nach dem Target-Extrem“ ist 14:00 der Retest (Target Tief 13:00). Die Engulfing 16:00 erreicht '
+        + 'zugleich das Target. Der Fallname stammt von vor der Regeländerung, er bleibt wegen des Kommentars.',
       'GBPUSD', '1H', GBPUSD_H1_2026_11_12, 3600, '2026-11-12T04:00',
-      { richtung: 'short', level: B('2026-11-12T04:00'), break: B('2026-11-12T15:00'), retest: B('2026-11-13T15:00'), target: B('2026-11-13T13:00'), engulfing: B('2026-11-13T16:00'), status: 'target', ende: B('2026-11-13T16:00') }),
+      { richtung: 'short', level: B('2026-11-12T04:00'), break: B('2026-11-12T15:00'), retest: B('2026-11-13T14:00'), target: B('2026-11-13T13:00'), engulfing: B('2026-11-13T16:00'), status: 'target', ende: B('2026-11-13T16:00') }),
     {
       fn: 'breakRetests', name: 'EUR M5 27.11.: Tief 11:05 (1,09549), 15:40 knapp verfehlt: 0,1 Pip fehlen, Toleranz 0, kein Retest',
       wackel: 'knapp verfehlt bei Toleranz 0; ob eine Toleranz gebraucht wird, zeigen Statistik-Läufe (Philip: „Erst nach Statistik-Lauf entscheiden, ob nötig“)',

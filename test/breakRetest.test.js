@@ -51,10 +51,19 @@ describe('Philips B&R-Beispiele', () => {
     expect(x.target.preis).toBeCloseTo(1.28967, 5);
   });
 
-  // Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“. 14:00 berührt das Level, 15:00 ist das Pivot.
-  it('GBP 1H: BOS-4-Level 12.11. 04:00, Retest 13.11. 15:00, hält', () => {
+  // Philip: „GBP 1h TF · BOS-4 12.11. 04:00 · B&R mit candles 13.11. 14:00, 13.11. 15:00“ und zur Lib-Doku „warum gilt die 13.11. 14:00 nicht
+  // schon als Retest Berührung?“; Regel seitdem „erste Berührung nach dem Target-Extrem“ („passt“). Die Engulfing 16:00 erreicht zugleich das Target.
+  it('GBP 1H: BOS-4-Level 12.11. 04:00, Retest 13.11. 14:00 (Berührung), Engulfing 16:00, Target erreicht', () => {
     expect(kurz(br(gbpNov, '1h', 3600, B('2026-11-14T00:00'), '2026-11-12T04:00'))).toMatchObject(
-      { richtung: 'short', break: B('2026-11-12T15:00'), retest: B('2026-11-13T15:00'), engulfing: B('2026-11-13T16:00'), status: 'target' });
+      { richtung: 'short', break: B('2026-11-12T15:00'), retest: B('2026-11-13T14:00'), target: B('2026-11-13T13:00'), engulfing: B('2026-11-13T16:00'), status: 'target' });
+  });
+
+  // Kausal: nur bis T geschlossene Kerzen. 09:15 berührt direkt nach dem Bruch (der Kurs war noch nicht weg), also kein Retest; nach der
+  // Berührung 13:15 wartet der B&R, mit der Engulfing 13:50 hält er.
+  it('EUR 27.11., Level 08:35 im Replay: 09:25 kein B&R, 13:20 Retest 13:15 wartet, 13:55 hält', () => {
+    expect(br(eur, '5m', 300, B('2026-11-27T09:25'), '2026-11-27T08:35')).toBeUndefined();
+    expect(kurz(br(eur, '5m', 300, B('2026-11-27T13:20'), '2026-11-27T08:35'))).toMatchObject({ retest: B('2026-11-27T13:15'), status: 'wartet' });
+    expect(kurz(br(eur, '5m', 300, B('2026-11-27T13:55'), '2026-11-27T08:35'))).toMatchObject({ retest: B('2026-11-27T13:15'), engulfing: B('2026-11-27T13:50'), status: 'haelt' });
   });
 
   it('GBP 1H 11.12.: „11:00 safe“ ist der Retest', () => {
