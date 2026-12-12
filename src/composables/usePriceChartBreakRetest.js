@@ -1,7 +1,7 @@
 import { createSeriesMarkers } from "lightweight-charts";
 import { LiquidityLinePrimitive } from "../liquidity.js";
 import { cssColor } from "../chartColors.js";
-import { breakRetests } from "../chartTechnik/index.ts";
+import { breakRetests, breakRetestLinie } from "../chartTechnik/index.ts";
 
 const STATUS = { laeuft: "B&R läuft", gehalten: "B&R gehalten", nicht_gehalten: "B&R nicht gehalten" };
 
@@ -28,7 +28,9 @@ export function usePriceChartBreakRetest() {
     };
     for (const b of breakRetests(candles, { sec: barSeconds, instrument })) {
       const short = b.richtung === "short", color = cssColor(short ? "h4AnalyseShort" : "h4AnalyseLong");
-      linie(b.level, b.ende ?? letzte, color, STATUS[b.status], false);
+      // Start wie im Lib-Fallbild (breakRetestLinie: Pivot → Retest); die Linie läuft weiter bis zur Entscheidung, Retest-Marker am Linienpunkt.
+      const l = breakRetestLinie(b);
+      linie({ preis: l.preis, zeit: l.von, typ: b.level.typ }, b.ende ?? letzte, color, STATUS[b.status], false);
       if (b.status === "laeuft") linie({ ...b.target, typ: b.level.typ, zeit: b.retest.zeit }, letzte, color, "B&R-Target", true);
       list.push({ time: b.break.zeit, position: short ? "aboveBar" : "belowBar", shape: short ? "arrowDown" : "arrowUp", color, text: "Break" },
         { time: b.retest.zeit, position: short ? "aboveBar" : "belowBar", shape: "circle", color, text: "Retest" });

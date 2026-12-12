@@ -60,3 +60,7 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
   }
   return out;
 }
+
+// Linie vom Level-Pivot (dessen Hoch/Tief) bis zur Kerze, die den Fall entscheidet: Retest, sonst knapp verfehlter Kandidat bzw.
+// Schluss zurück (verworfen). Philip: „bei B&R bitte ne Linie vom Level.low /high bis zum retest ziehen“. Lib-Doku und Indikator.
+export const breakRetestLinie = (b) => ({ preis: b.level.preis, von: b.level.zeit, bis: b.retest?.zeit ?? b.kandidat?.zeit ?? b.ende });

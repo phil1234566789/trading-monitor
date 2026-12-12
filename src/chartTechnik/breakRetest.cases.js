@@ -1,15 +1,22 @@
 // Fälle Break & Retest. Format: test/chartTechnikCases.test.js. Spezifikation: test/breakRetest.test.js (Philips Beispiele).
 // Nur Philips Beispiele an BOS-Levels (Philip: „bei B&R sind nur BOS LEvel erlaubt“); weitere Fälle nach seiner Entscheidung Swing/Intern.
-import { breakRetests } from './index.ts';
+import { breakRetests, breakRetestLinie } from './index.ts';
 import { EURUSD_M5_2026_11_27 } from './caseCandles/eurusdM5_2026_11_27.js';
 import { GBPUSD_H1_2026_12_09, GBPUSD_M5_2026_12_09, GBPUSD_H1_2026_11_12 } from './caseCandles/breakRetestBos.js';
 
 const B = (s) => Date.parse(`${s}+01:00`) / 1000;
+// Level-Linie vom Pivot bis zum Retest bzw. zur entscheidenden Kerze (breakRetestLinie), Richtung wie die Liquiditäts-Linien.
+const gerundet = (l) => ({ ...l, preis: Math.round(l.preis * 1e5) / 1e5 });
+const linie = (b) => { const l = breakRetestLinie(b); return { dir: b.level.typ === 'high' ? 1 : -1, price: l.preis, pivotTime: l.von, endTime: l.bis, touched: true }; };
 const kurz = (x) => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, status: x.status, ende: x.ende };
 const fall = (name, description, asset, tf, candles, sec, levelZeit, expected) => ({
   fn: 'breakRetests', name, description, source: { asset, tf }, candles, expected,
   run: (c) => kurz(breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === B(levelZeit))),
-  overlay: (r) => (r ? { markers: [{ time: r.level, text: 'Level' }, { time: r.break, text: 'Break' }, { time: r.retest, text: 'Retest' }, { time: r.target, text: 'Target' }] } : {}),
+  overlay: (r, c) => {
+    if (!r) return {};
+    const b = breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === r.level);
+    return { levels: b ? [linie(b)] : [], markers: [{ time: r.level, text: 'Level' }, { time: r.break, text: 'Break' }, { time: r.retest, text: 'Retest' }, { time: r.target, text: 'Target' }] };
+  },
 });
 
 export default {
@@ -20,6 +27,9 @@ export default {
         + 'nicht gehalten bei einem Schluss zurück durchs Level; sonst läuft es.',
       link: 'marktstruktur.md#break--retest',
     },
+    breakRetestLinie: { text: 'Linie eines Break & Retest auf dem Level-Preis: vom Level-Pivot (dessen Hoch bzw. Tief) bis zum Retest. '
+      + 'Ohne Retest (verworfen) endet sie an der Kerze, die den Fall entschieden hat: der knapp verfehlte Kandidat oder der Schluss zurück durchs Level. '
+      + 'Die Fallbilder der Lib-Doku zeichnen B&R-Level damit.' },
   },
   cases: [
     fall('EUR M5 27.11.: Tief 08:35 (Swing-BOS 3, Intern-BOS 2), Retest 13:15, gehalten',
@@ -51,8 +61,27 @@ export default {
         return { br: alle.some((x) => x.status !== 'verworfen'), kandidat: k && { zeit: k.kandidat.zeit, preis: k.kandidat.preis, grund: k.grund, fehltPips: Math.round(k.fehltPreis * 1e5) / 10 } };
       },
       expected: { br: false, kandidat: { zeit: B('2026-11-27T15:40'), preis: 1.09548, grund: 'retest_knapp_verfehlt', fehltPips: 0.1 } },
-      overlay: () => ({ levels: [{ dir: 1, price: 1.09549, pivotTime: B('2026-11-27T11:05'), endTime: B('2026-11-27T16:00'), touched: false }],
+      overlay: (r, c) => ({ levels: breakRetests(c, { sec: 300, instrument: 'EURUSD', mitVerworfenen: true })
+        .filter((x) => x.level.zeit === B('2026-11-27T11:05') && x.kandidat?.zeit === B('2026-11-27T15:40')).map(linie),
         markers: [{ time: B('2026-11-27T11:05'), text: 'Level' }, { time: B('2026-11-27T14:10'), text: 'Break' }, { time: B('2026-11-27T15:40'), text: '0,1 Pip fehlen' }] }),
+    },
+    {
+      fn: 'breakRetestLinie', name: 'GBP 1H: Level 09.12. 20:00 bis Retest 11.12. 11:00',
+      description: 'Philip: „bei B&R bitte ne Linie vom Level.low /high bis zum retest ziehen“. Die Linie liegt auf dem Level-Preis, beginnt am Pivot und endet am Retest.',
+      source: { asset: 'GBPUSD', tf: '1H' }, candles: GBPUSD_H1_2026_12_09,
+      run: (c) => gerundet(breakRetestLinie(breakRetests(c, { sec: 3600, instrument: 'GBPUSD' }).find((x) => x.level.zeit === B('2026-12-09T20:00')))),
+      expected: { preis: 1.29706, von: B('2026-12-09T20:00'), bis: B('2026-12-11T11:00') },
+      overlay: (r) => ({ levels: [{ dir: -1, price: r.preis, pivotTime: r.von, endTime: r.bis, touched: true }], markers: [{ time: r.bis, text: 'Retest' }] }),
+    },
+    {
+      fn: 'breakRetestLinie', name: 'EUR M5 27.11.: ohne Retest endet die Linie an der knapp verfehlten Kerze 15:40',
+      description: 'Verworfener Fall (0,1 Pip fehlen, Toleranz 0): die Linie endet an der Kerze, die den Fall entschieden hat.',
+      source: { asset: 'EURUSD', tf: 'M5' }, candles: EURUSD_M5_2026_11_27.filter((k) => k.time >= B('2026-11-27T10:45') && k.time <= B('2026-11-27T16:00')),
+      chart: { barSpacing: 8 },
+      run: (c) => gerundet(breakRetestLinie(breakRetests(c, { sec: 300, instrument: 'EURUSD', mitVerworfenen: true })
+        .find((x) => x.level.zeit === B('2026-11-27T11:05') && x.kandidat?.zeit === B('2026-11-27T15:40')))),
+      expected: { preis: 1.09549, von: B('2026-11-27T11:05'), bis: B('2026-11-27T15:40') },
+      overlay: (r) => ({ levels: [{ dir: -1, price: r.preis, pivotTime: r.von, endTime: r.bis, touched: true }], markers: [{ time: r.bis, text: 'knapp verfehlt' }] }),
     },
   ],
 };

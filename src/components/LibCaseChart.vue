@@ -15,7 +15,7 @@ const props = defineProps({ candles: { type: Array, required: true }, overlay: {
   scale: { type: Object, default: () => ({}) },
   // Nur bei rotem Fall: IST (erwarteter Fall, main) gestrichelt über dem SOLL (overlay, Lib dieses Stands), das dann durchgezogen gezeichnet wird.
   expectedOverlay: { type: Object, default: null } });
-const el = ref(null);
+const el = ref(null), frame = ref(null);
 let chart = null;
 const overlayPrices = ({ zones = [], levels = [], divergences = [] }) =>
   [...zones.flatMap((z) => [z.top, z.bottom]), ...levels.map((l) => l.price), ...divergences.flatMap((d) => [d.fromPrice, d.toPrice])];
@@ -59,12 +59,14 @@ onMounted(() => {
   draw(overlay);
   if (ist) draw(ist, IST);
   createSeriesMarkers(series, markers);
+  // Breiter als die Seite: ans rechte Ende scrollen, dort liegt das Ergebnis (Retest, Engulfing, Bruch); der Anfang ist per Scroll erreichbar.
+  frame.value.scrollLeft = frame.value.scrollWidth;
 });
 onBeforeUnmount(() => { chart?.remove(); chart = null; });
 </script>
 
 <template>
-  <div class="lib-case-scroll"><div ref="el" :style="{ width: `${geometry.width}px`, height: `${geometry.height}px` }"></div></div>
+  <div ref="frame" class="lib-case-scroll"><div ref="el" :style="{ width: `${geometry.width}px`, height: `${geometry.height}px` }"></div></div>
 </template>
 
 <style scoped>

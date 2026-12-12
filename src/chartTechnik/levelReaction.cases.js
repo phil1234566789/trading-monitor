@@ -32,10 +32,14 @@ const ORDNUNG = { LS: 0, OB: 1, 'B&R': 2, pivot: 3 };
 const nachArt = (liste) => [...liste].sort((x, y) => ORDNUNG[BEISPIELE[x.bsp ?? x].art] - ORDNUNG[BEISPIELE[y.bsp ?? y].art]);
 const quelle = (b) => ({ asset: b.s, tf: 'M5' });
 const abStart = (b, c) => c.filter((k) => k.time >= b.start);
+// B&R: Linie vom Level-Pivot bis zum Retest (b.start = retest.zeit aus breakRetests, wie breakRetestLinie).
 const levelLinie = (b, c, r) => (b.level.preis != null
-  ? { levels: [{ dir: b.dir === 'bear' ? 1 : -1, price: b.level.preis, pivotTime: Math.max(b.level.zeit, c[0].time), endTime: c.at(-1).time, touched: !!r }] }
+  ? { levels: [{ dir: b.dir === 'bear' ? 1 : -1, price: b.level.preis, pivotTime: Math.max(b.level.zeit, c[0].time), endTime: b.art === 'B&R' ? b.start : c.at(-1).time, touched: !!r }] }
   : { zones: [{ top: b.level.top, bottom: b.level.bottom, startTime: Math.max(b.level.zeit, c[0].time), endTime: c.at(-1).time, dir: b.dir === 'bear' ? -1 : 1 }] });
-const startMarker = (b) => (b.start ? [{ time: b.start, text: STARTWORT[b.art] }] : []);
+// B&R: Ausschnitt ab dem Level-Pivot, oft Stunden vor dem Retest; schmalere Kerzen statt endlos scrollen. Den Retest zeigt das Linienende,
+// ein eigener Marker direkt neben der Engulfing würde die Kerzen wieder auf Marker-Abstand spreizen.
+const bild = (b) => (b.art === 'B&R' && b.candles.length > 60 ? { chart: { barSpacing: Math.max(3, Math.floor(1100 / b.candles.length)) } } : {});
+const startMarker = (b) => (b.start && b.art !== 'B&R' ? [{ time: b.start, text: STARTWORT[b.art] }] : []);
 const engulfingAt = (b, zeit) => ({ run: (c) => { const i = c.findIndex((k) => k.time === zeit); return isEngulfing(c[i - 1], c[i], b.dir); },
   overlay: (r) => ({ ...levelLinie(b, b.candles, r), markers: [...startMarker(b), { time: zeit, text: r ? 'Engulfing' : 'keine' }] }) });
 const reaktion = (b) => ({ run: (c) => hasReactionFromLevel(b.level, abStart(b, c), b.dir, { instrument: b.s }),
@@ -51,16 +55,16 @@ const BRUCH = { LS: 'schließt jenseits des Levels', 'B&R': 'schließt jenseits 
 const bruchZeit = (b) => b.candles.at(-4).time; // Fenster endet 3 Kerzen nach dem Bruch (Auswahl)
 const beispielFaelle = [
   ...nachArt(ENGULFING_JA).map(({ bsp, zeit }) => { const b = BEISPIELE[bsp];
-    return { fn: 'isEngulfing', name: `${kopf(b)}: Engulfing ${um(zeit)}`, source: quelle(b), candles: b.candles,
+    return { fn: 'isEngulfing', name: `${kopf(b)}: Engulfing ${um(zeit)}`, source: quelle(b), candles: b.candles, ...bild(b),
       description: `${HERKUNFT[b.art](b)} ${b.dir === 'bear' ? 'Bärische' : 'Bullische'} Engulfing um ${um(zeit)}.`, ...engulfingAt(b, zeit), expected: true }; }),
   ...nachArt(ENGULFING_NEIN).map(({ bsp, zeit, grund }) => { const b = BEISPIELE[bsp], i = b.candles.findIndex((k) => k.time === zeit);
-    return { fn: 'isEngulfing', name: `${kopf(b)}: ${um(zeit)} keine Engulfing`, source: quelle(b), candles: b.candles,
+    return { fn: 'isEngulfing', name: `${kopf(b)}: ${um(zeit)} keine Engulfing`, source: quelle(b), candles: b.candles, ...bild(b),
       description: `${HERKUNFT[b.art](b)} ${GRUND[grund](b, b.candles[i - 1], b.candles[i])}`, ...engulfingAt(b, zeit), expected: false }; }),
   ...nachArt(REAKTION_JA).map((bsp) => { const b = BEISPIELE[bsp];
-    return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: ${STARTWORT[b.art]} ${um(b.start)}, Reaktion ${um(b.reaktion.zeit)}`, source: quelle(b), candles: b.candles,
+    return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: ${STARTWORT[b.art]} ${um(b.start)}, Reaktion ${um(b.reaktion.zeit)}`, source: quelle(b), candles: b.candles, ...bild(b),
       description: `${HERKUNFT[b.art](b)} Gesucht ab ${um(b.start)}; erste Engulfing ${um(b.reaktion.zeit)}.`, ...reaktion(b), expected: b.reaktion }; }),
   ...nachArt(REAKTION_NEIN).map((bsp) => { const b = BEISPIELE[bsp], t = bruchZeit(b);
-    return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: ${STARTWORT[b.art]} ${um(b.start)}, keine Reaktion, gebrochen ${um(t)}`, source: quelle(b), candles: b.candles,
+    return { fn: 'hasReactionFromLevel', name: `${kopf(b)}: ${STARTWORT[b.art]} ${um(b.start)}, keine Reaktion, gebrochen ${um(t)}`, source: quelle(b), candles: b.candles, ...bild(b),
       description: `${HERKUNFT[b.art](b)} Gesucht ab ${um(b.start)}: ${um(t)} ${BRUCH[b.art]}, bevor eine Engulfing kommt. Das Level hat nicht gehalten.`,
       ...reaktion(b), expected: null }; }),
 ];
