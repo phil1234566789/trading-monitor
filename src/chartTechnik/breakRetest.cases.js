@@ -12,11 +12,14 @@ const linie = (b) => { const l = breakRetestLinie(b); return { dir: b.level.typ 
 const kurz = (x) => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, engulfing: x.engulfing?.zeit ?? null, status: x.status, ende: x.ende };
 const fall = (name, description, asset, tf, candles, sec, levelZeit, expected) => ({
   fn: 'breakRetests', name, description, source: { asset, tf }, candles, expected,
+  // Lange Fälle (M5 über zwei Tage) schmaler statt kilometerbreit; den Retest zeigt das Linienende, ein eigener Marker neben der Engulfing
+  // würde die Kerzen wieder auf Marker-Abstand spreizen (Philip: „die Candles sind total in die Breite verzerrt“).
+  ...(candles.length > 150 ? { chart: { barSpacing: Math.max(2, Math.floor(1100 / candles.length)) } } : {}),
   run: (c) => kurz(breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === B(levelZeit))),
   overlay: (r, c) => {
     if (!r) return {};
     const b = breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === r.level);
-    return { levels: b ? [linie(b)] : [], markers: [{ time: r.level, text: 'Level' }, { time: r.break, text: 'Break' }, { time: r.retest, text: 'Retest' }, ...(r.engulfing ? [{ time: r.engulfing, text: 'Engulfing' }] : []), { time: r.target, text: 'Target' }] };
+    return { levels: b ? [linie(b)] : [], markers: [{ time: r.level, text: 'Level' }, { time: r.break, text: 'Break' }, ...(candles.length > 150 ? [] : [{ time: r.retest, text: 'Retest' }]), ...(r.engulfing ? [{ time: r.engulfing, text: 'Engulfing' }] : []), { time: r.target, text: 'Target' }] };
   },
 });
 
