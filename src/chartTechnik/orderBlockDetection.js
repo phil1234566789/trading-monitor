@@ -96,6 +96,14 @@ export function detectOrderBlocksWithEdge(candles, timeframe, isForex = true, mi
     : {dir,startTime,top,bottom}));
 }
 
+// FVG zwischen c1 und c3 (Mitte c2) in Richtung dir (1 bullisch, -1 bärisch), relevant ab der Mindestgröße der OB-Erkennung (minGapAbs aus
+// orderBlockState). Einzige FVG-Definition der Lib; Break & Retest prüft den impulsiven Break damit.
+export function fvgRelevant(c1, c3, dir, minGapAbs) {
+  const gap = dir > 0 ? c3.low - c1.high : c1.low - c3.high;
+  // Ohne Mindestgröße bleibt eine echte positive Lücke Pflicht; Epsilon darf keine Null-FVG erzeugen.
+  return minGapAbs === 0 ? gap > 0 : minGapAbs != null ? gap >= minGapAbs - GAP_EPSILON : (gap / c1.close) * 100 >= IRRELEVANT_PCT;
+}
+
 export function orderBlockState(timeframe,isForex,minGapOverride) {
   const isLowerTf = LOWER_TF_LABELS.has(timeframe);
   const isHtfForexPip = isForex && HTF_FOREX_LABELS.has(timeframe);
@@ -123,17 +131,10 @@ export function advanceOrderBlocks(candles,state,from) {
     // Fenster aus; Touch und Bruch laufen auf den Folgekerzen weiter, nur die ignorierte Kerze selbst fehlt. Ab 15M zählt sie.
     if (isLowerTf && cur.ignored) continue;
     const imFenster = isLowerTf && (candles[i - 3].ignored || c1.ignored || c2.ignored);
-    const refPrice = c1.close;
-
     const bullGap = cur.low - c1.high;
     const bearGap = c1.low - cur.high;
-    const bullGapPct = (bullGap / refPrice) * 100;
-    const bearGapPct = (bearGap / refPrice) * 100;
-    // Ohne Mindestgröße bleibt eine echte positive Lücke Pflicht; Epsilon darf keine Null-FVG erzeugen.
-    const bullRelevant = minGapAbs === 0 ? bullGap > 0
-      : minGapAbs != null ? bullGap >= minGapAbs - GAP_EPSILON : bullGapPct >= IRRELEVANT_PCT;
-    const bearRelevant = minGapAbs === 0 ? bearGap > 0
-      : minGapAbs != null ? bearGap >= minGapAbs - GAP_EPSILON : bearGapPct >= IRRELEVANT_PCT;
+    const bullRelevant = fvgRelevant(c1, cur, 1, minGapAbs);
+    const bearRelevant = fvgRelevant(c1, cur, -1, minGapAbs);
 
     if (bullRelevant && !imFenster) {
       for (const z of active[1]) z.active = false;

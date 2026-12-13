@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { breakRetests } from '../src/chartTechnik/index.ts';
 import { replayKerzen } from './helpers/replay.js';
+import { GBPUSD_H1_2026_12_02, GBPUSD_M5_2026_12_07 } from '../src/chartTechnik/caseCandles/breakRetestTiefe.js';
+import { GBPUSD_M5_2026_12_04, GBPUSD_M5_2026_12_01 } from '../src/chartTechnik/caseCandles/breakRetestFehlausbruch.js';
 
 const lade = f => JSON.parse(fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
 const eur = lade('structure2/eurusd-2026-12-03.json'), gbp = lade('breakRetest/gbpusd-2026-12-11.json'), gbpNov = lade('breakRetest/gbpusd-1h-2026-11-13.json');
@@ -68,5 +70,29 @@ describe('Philips B&R-Beispiele', () => {
 
   it('GBP 1H 11.12.: „11:00 safe“ ist der Retest', () => {
     expect(br(gbp, '1h', 3600, B('2026-12-11T23:00'), '2026-12-09T20:00').retest.zeit).toBe(B('2026-12-11T11:00'));
+  });
+});
+
+// Erledigte Levels: kein B&R, kein zweiter Break (Philip: „nein man“). grund aus mitVerworfenen.
+describe('Philips Negativfälle: Level für B&R erledigt', () => {
+  const erledigt = (candles, sec, levelZeit) => {
+    const l = breakRetests(candles, { sec, instrument: 'GBPUSD', mitVerworfenen: true }).filter(x => x.level.zeit === B(levelZeit));
+    return { breakRetest: l.some(x => x.status !== 'verworfen'), grund: l.find(x => x.status === 'verworfen')?.grund ?? null };
+  };
+  it('Retest zu tief: „zu tief heißt erledigt. ist einfach kein B&R“ (GBP 1H 04.12. 14:00, M5 07.12. 14:30 und 12:15)', () => {
+    expect(erledigt(GBPUSD_H1_2026_12_02, 3600, '2026-12-02T17:00')).toEqual({ breakRetest: false, grund: 'retest_zu_tief' });
+    expect(erledigt(GBPUSD_M5_2026_12_07, 300, '2026-12-07T11:00')).toEqual({ breakRetest: false, grund: 'retest_zu_tief' });
+    expect(erledigt(GBPUSD_M5_2026_12_07, 300, '2026-12-07T10:20')).toEqual({ breakRetest: false, grund: 'retest_zu_tief' });
+  });
+  it('Fehlausbruch: „das Level 04.12. 14:35 wird nicht erfolgreich nach oben gebrochen“ (GBP M5 07.12. 09:35)', () => {
+    expect(erledigt(GBPUSD_M5_2026_12_04, 300, '2026-12-04T14:35')).toEqual({ breakRetest: false, grund: 'fehlausbruch' });
+  });
+  it('Fehlausbruch GBP M5 01.12. 15:00: auch der echte Bruch 16:00 ergibt kein B&R mehr', () => {
+    expect(erledigt(GBPUSD_M5_2026_12_01, 300, '2026-12-01T14:45')).toEqual({ breakRetest: false, grund: 'fehlausbruch' });
+  });
+  // „muss der break schon impulsiv durch das level gehen. also minimum müsste eine FVG noch nach dem Level entstehen. Beispiel wäre GBPUSD · 1H ·
+  // Di, 08.12.26 00:00–Fr, 11.12.26 22:00“: FVG 14:00/15:00/16:00 mit der Break-Kerze als Mitte, das Level 1,29706 liegt in der Lücke.
+  it('Impulsiver Break: Philips Beispiel GBP 1H 10.12. 15:00 bleibt ein B&R', () => {
+    expect(br(gbp, '1h', 3600, B('2026-12-11T23:00'), '2026-12-09T20:00').break.zeit).toBe(B('2026-12-10T15:00'));
   });
 });

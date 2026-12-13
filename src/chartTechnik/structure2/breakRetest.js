@@ -6,12 +6,17 @@
 import { findFractals, BAR_SEC, BAR_KEY } from './pivots.js';
 import { analyzeChain } from './chain.js';
 import { strukturBos } from './h4Analyse.js';
-import { strategyDistance } from '../../instrumentConfig.js';
+import { strategyDistance, obMinimum } from '../../instrumentConfig.js';
 import { levelToleranz, hasReactionFromLevel } from '../levelReaction.js';
+import { fvgRelevant, orderBlockState } from '../orderBlockDetection.js';
 
 // Retest-Toleranz: levelToleranz (levelReaction.js). Nur für die Galerie (mitVerworfenen): bis so weit jenseits davon = knapp verfehlt.
 const KNAPP_PIPS = 1.5;
 const FOREX_PIP = 0.0001;
+// Retest zu tief = kein B&R (Philip: „zu tief heißt erledigt. ist einfach kein B&R“): Docht der Retest-Kerze höchstens so weit durchs Level,
+// in Forex-Pip je Ebene, Gold über strategyDistance. VORLÄUFIG, Philip entscheidet die Werte am Bild („in echt sind das vll maximal 3,4 pips“).
+export const RETEST_MAX_TIEFE_PIPS = { '4H': 8, '1H': 4, M15: 3, M5: 2.2 };
+const OB_LABEL = { '4H': '4H', '1H': '1H', M15: '15M', M5: '5m' };
 
 // candles: geschlossene Kerzen einer Ebene, aufsteigend; sec: Kerzenlänge. Ergebnis je gebrochenem Level mit Retest:
 // { richtung: 'short'|'long', level: {typ, zeit, preis}, break: {zeit, close}, retest: {zeit, preis, knownAt}, target: {zeit, preis},
@@ -19,8 +24,11 @@ const FOREX_PIP = 0.0001;
 // Status: 'wartet' = Berührung ohne Engulfing, noch nicht fix; 'haelt' = Engulfing ab der Retest-Kerze (hasReactionFromLevel, „bei B&R reicht eine
 // engulfing“); 'nicht_gehalten' = Schluss zurück durchs Level; 'target' = nach „hält“ das Target erreicht. Fix ist ein B&R mit „hält“ oder
 // „nicht gehalten“; bis dahin wandert er mit jedem neuen Extrem.
+// Ein Level ist für B&R erledigt (kein B&R, kein neuer Break-Kandidat; Philip: „nein man“ auf die Frage nach einem zweiten Break):
+// 'fehlausbruch' = Schluss zurück durchs Level, bevor der Kurs nach dem Break weg war; 'retest_zu_tief' = Docht der Retest-Kerze weiter als
+// RETEST_MAX_TIEFE_PIPS durchs Level; 'kein_fvg' = Break nicht impulsiv, siehe impulsiv() unten.
 // mitVerworfenen: Levels ohne Retest, deren knappster Docht seit dem Break bis KNAPP_PIPS jenseits der Toleranz blieb, als
-// status 'verworfen', grund 'retest_knapp_verfehlt' (Galerie-Diagnose, auch ohne Swing-BOS).
+// status 'verworfen', grund 'retest_knapp_verfehlt' (Galerie-Diagnose, auch ohne Swing-BOS); erledigte Swing-BOS-Levels mit ihrem grund.
 export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVerworfenen = false }) {
   const cs = candles.filter(c => c.time + sec <= asOf);
   const piv = findFractals(cs, sec).filter(p => p.knownAt <= asOf);
@@ -30,6 +38,15 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
   const tf = Object.keys(BAR_SEC).find(k => BAR_SEC[k] === sec), keyTf = BAR_KEY[tf];
   const chain = cs.length ? analyzeChain({ instrument, [keyTf]: cs }, { chain: [tf] }) : null;
   const swingBos = (p, t) => strukturBos(chain, { tf, asOf: t }).some(x => x.zeit === p.zeit && x.typ === p.typ);
+  const maxTiefe = strategyDistance(RETEST_MAX_TIEFE_PIPS[tf] * FOREX_PIP, instrument);
+  const minGap = orderBlockState(OB_LABEL[tf], false, obMinimum(instrument, OB_LABEL[tf])).minGapAbs;
+  // Impulsiver Break (Philip: „muss der break schon impulsiv durch das level gehen. also minimum müsste eine FVG noch nach dem Level
+  // entstehen“): eine relevante FVG in Break-Richtung (fvgRelevant, Mindestgröße wie die OB-Erkennung), Break-Kerze frühestens als c2,
+  // c3 spätestens die Target-Kerze; ihre ferne Kante (c3) liegt jenseits des Levels, das Level darf in der Lücke liegen (GBP 1H 10.12. 15:00).
+  const impulsiv = (b, bis, d, L) => {
+    for (let i = b + 1; i <= bis; i++) if (fvgRelevant(cs[i - 2], cs[i], d, minGap) && ((d > 0 ? cs[i].low : cs[i].high) - L) * d > eps) return true;
+    return false;
+  };
   const out = [];
   for (const p of piv) {
     const d = p.typ === 'low' ? -1 : 1, L = p.preis, jenseits = x => (x - L) * d > eps;
@@ -38,11 +55,13 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
     while (b < cs.length && !jenseits(cs[b].close)) b++;
     if (b >= cs.length) continue;
     const level = { typ: p.typ, zeit: p.zeit, preis: L }, basis = { richtung: d < 0 ? 'short' : 'long', level, break: { zeit: cs[b].time, close: cs[b].close } };
-    let ext = { zeit: cs[b].time, preis: extremVon(cs[b]) }, r = -1, rx = null, engulfing = null, status = null, ende = null, naechster = null, weg = false;
+    let ext = { zeit: cs[b].time, preis: extremVon(cs[b]) }, extIdx = b, r = -1, rx = null, engulfing = null, status = null, ende = null, naechster = null, weg = false, erledigt = null;
     for (let j = b + 1; j < cs.length && !ende; j++) {
       const c = cs[j], neuesExtrem = (extremVon(c) - ext.preis) * d > eps, fehlt = (L - docht(c)) * -d; // fehlt > 0: Docht bleibt diesseits
       if (r < 0) {
-        if (neuesExtrem) ext = { zeit: c.time, preis: extremVon(c) };
+        if (neuesExtrem) { ext = { zeit: c.time, preis: extremVon(c) }; extIdx = j; }
+        // Fehlausbruch: Schluss zurück, bevor der Kurs weg war (GBP M5 07.12. 09:35, 01.12. 15:00).
+        if (!weg && !jenseits(c.close)) { erledigt = { grund: 'fehlausbruch', ende: c.time }; break; }
         // Retest erst, wenn der Kurs nach dem Break weg war (eine Kerze ohne Berührung): EUR 27.11. 09:15 berührt direkt nach dem Bruch und
         // gehört noch zum Break, Philips Retest ist 13:15. Eine Kerze mit neuem Extrem setzt den Break fort, auch wenn sie das Level berührt.
         if (neuesExtrem || fehlt > tol + eps || !weg) {
@@ -51,6 +70,8 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
             naechster = { kandidat: { zeit: c.time, preis: docht(c) }, fehltPreis: fehlt };
           continue;
         }
+        if (-fehlt > maxTiefe + eps) { erledigt = { grund: 'retest_zu_tief', ende: c.time, kandidat: { zeit: c.time, preis: docht(c) } }; break; }
+        if (!impulsiv(b, extIdx, d, L)) { erledigt = { grund: 'kein_fvg', ende: c.time }; break; }
         r = j;
         rx = hasReactionFromLevel(level, cs.slice(r - 1), d < 0 ? 'bear' : 'bull', { instrument });
       }
@@ -62,6 +83,10 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
       }
       if ((extremVon(c) - ext.preis) * d >= -eps) { status = 'target'; ende = c.time; }
       else if (!jenseits(c.close)) { status = 'nicht_gehalten'; ende = c.time; }
+    }
+    if (erledigt) {
+      if (mitVerworfenen && swingBos(p, erledigt.ende + sec)) out.push({ ...basis, status: 'verworfen', ...erledigt });
+      continue;
     }
     if (r < 0) {
       if (mitVerworfenen && naechster) out.push({ ...basis, status: 'verworfen', grund: 'retest_knapp_verfehlt', ...naechster });
