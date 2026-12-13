@@ -10,12 +10,21 @@ import { replayKerzen } from './helpers/replay.js';
 const lade = f => JSON.parse(fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
 const eur = lade('structure2/eurusd-2026-12-03.json'), gbp = lade('breakRetest/gbpusd-2026-12-11.json'), gbpNov = lade('breakRetest/gbpusd-1h-2026-11-13.json');
 const B = s => Date.parse(`${s}+01:00`) / 1000;
+const eurOkt = lade('breakRetest/eurusd-m5-2026-10-07.json'), S = s => Date.parse(`${s}+02:00`) / 1000; // Oktober = MESZ
 const br = (d, bar, sec, T, levelZeit) => breakRetests(replayKerzen(d[bar], T, bar), { sec, instrument: d.instrument, asOf: T })
   .find(x => x.level.zeit === B(levelZeit));
 const kurz = x => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, engulfing: x.engulfing?.zeit, status: x.status };
 // Status nach Philips Entscheidung „bei B&R reicht eine engulfing“: 'haelt' (Engulfing ab Retest, früher 'laeuft'), 'target' (früher 'gehalten').
 
 describe('Philips B&R-Beispiele', () => {
+  // Philip: „die 07:00 candle schafft es nicht einen Preis höher zu drücken als die 06:55 candle, also wüsste ich nciht wo das Problem ist.“
+  // und „bitte als positives Beispiel aufnehmen“. Ein Schluss über dem Level ohne höheres Hoch als die Retest-Kerze beendet nichts.
+  it('EUR M5 07.10.: Tief 04:20, Retest 06:55, 07:00 schließt darüber ohne höheres Hoch, Engulfing 07:10, Target erreicht', () => {
+    const x = breakRetests(replayKerzen(eurOkt['5m'], S('2026-10-07T08:00'), '5m'), { sec: 300, instrument: 'EURUSD', asOf: S('2026-10-07T08:00') })
+      .find(b => b.level.zeit === S('2026-10-07T04:20'));
+    expect(kurz(x)).toMatchObject({ richtung: 'short', break: S('2026-10-07T06:15'), retest: S('2026-10-07T06:55'), engulfing: S('2026-10-07T07:10'), status: 'target' });
+  });
+
   // Wackelkandidat (Negativfall unter Beobachtung): Philip nannte „Break des Levels von 09:00, Retest um 13:05“; mit „nur BOS Level“ ist 09:00
   // kein Level („ah madig, da ist tatsächlich kein BOS dran“). Ob B&R ohne BOS gebraucht wird, entscheidet später ein Statistik-Lauf.
   it('EUR 30.11., Tief 09:00: kein Swing-BOS, kein B&R (Wackelkandidat)', () => {
