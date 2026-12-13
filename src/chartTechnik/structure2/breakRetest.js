@@ -7,7 +7,7 @@ import { findFractals, BAR_SEC, BAR_KEY } from './pivots.js';
 import { analyzeChain } from './chain.js';
 import { strukturBos } from './h4Analyse.js';
 import { strategyDistance, obMinimum } from '../../instrumentConfig.js';
-import { levelToleranz, hasReactionFromLevel } from '../levelReaction.js';
+import { levelToleranz, hasReactionFromLevel, levelGebrochen } from '../levelReaction.js';
 import { fvgRelevant, orderBlockState } from '../orderBlockDetection.js';
 
 // Retest-Toleranz: levelToleranz (levelReaction.js). Nur für die Galerie (mitVerworfenen): bis so weit jenseits davon = knapp verfehlt.
@@ -23,7 +23,8 @@ const OB_LABEL = { '4H': '4H', '1H': '1H', M15: '15M', M5: '5m' };
 // { richtung: 'short'|'long', level: {typ, zeit, preis}, break: {zeit, close}, retest: {zeit, preis, knownAt}, target: {zeit, preis},
 //   engulfing: {zeit} | null, status, ende: Zeit der Kerze, die den Status entschied (null solange offen) }.
 // Status: 'wartet' = Berührung ohne Engulfing, noch nicht fix; 'haelt' = Engulfing ab der Retest-Kerze (hasReactionFromLevel, „bei B&R reicht eine
-// engulfing“); 'nicht_gehalten' = Schluss zurück durchs Level; 'target' = nach „hält“ das Target erreicht. Fix ist ein B&R mit „hält“ oder
+// engulfing“); 'nicht_gehalten' = vor der Engulfing überbietet eine spätere Kerze das Extrem der Retest-Kerze (levelGebrochen mit grenze)
+// weiter als RETEST_MAX_TIEFE_PIPS durchs Level (bis dahin wandert die Grenze auf ihr Extrem), ein Schluss durchs Level allein beendet nichts; 'target' = nach „hält“ das Target erreicht. Fix ist ein B&R mit „hält“ oder
 // „nicht gehalten“; bis dahin wandert er mit jedem neuen Extrem.
 // Ein Level ist für B&R erledigt (kein B&R, kein neuer Break-Kandidat; Philip: „nein man“ auf die Frage nach einem zweiten Break):
 // 'fehlausbruch' = Schluss zurück durchs Level, bevor der Kurs nach dem Break weg war; 'retest_zu_tief' = Docht der Retest-Kerze weiter als
@@ -56,9 +57,17 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
     while (b < cs.length && !jenseits(cs[b].close)) b++;
     if (b >= cs.length) continue;
     const level = { typ: p.typ, zeit: p.zeit, preis: L }, basis = { richtung: d < 0 ? 'short' : 'long', level, break: { zeit: cs[b].time, close: cs[b].close } };
-    let ext = { zeit: cs[b].time, preis: extremVon(cs[b]) }, extIdx = b, r = -1, rx = null, engulfing = null, status = null, ende = null, naechster = null, weg = false, erledigt = null;
+    const dir = d < 0 ? 'bear' : 'bull';
+    let ext = { zeit: cs[b].time, preis: extremVon(cs[b]) }, extIdx = b, r = -1, rx = null, haltLevel = null, engulfing = null, status = null, ende = null, naechster = null, weg = false, erledigt = null;
     for (let j = b + 1; j < cs.length && !ende; j++) {
       const c = cs[j], neuesExtrem = (extremVon(c) - ext.preis) * d > eps, fehlt = (L - docht(c)) * -d; // fehlt > 0: Docht bleibt diesseits
+      // Überbietet eine Kerze vor der Engulfing das Extrem der Retest-Kerze: bis zur Tiefen-Schwelle wandert nur die Grenze auf ihr Extrem, der
+      // Retest bleibt die erste Berührung (GBP 1H 13.11.: Retest 14:00, 15:00 0,6 Pip höher, Engulfing 16:00 = gehalten); darüber nicht gehalten.
+      if (r >= 0 && !engulfing && levelGebrochen(haltLevel, c, dir)) {
+        if (-fehlt > maxTiefe + eps) { status = 'nicht_gehalten'; ende = c.time; continue; }
+        haltLevel = { preis: L, grenze: docht(c) };
+        rx = hasReactionFromLevel(haltLevel, cs.slice(r - 1), dir, { instrument });
+      }
       if (r < 0) {
         if (neuesExtrem) { ext = { zeit: c.time, preis: extremVon(c) }; extIdx = j; }
         // Fehlausbruch: Schluss zurück, bevor der Kurs weg war (GBP M5 07.12. 09:35, 01.12. 15:00).
@@ -74,16 +83,15 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
         if (-fehlt > maxTiefe + eps) { erledigt = { grund: 'retest_zu_tief', ende: c.time, kandidat: { zeit: c.time, preis: docht(c) } }; break; }
         if (!impulsiv(b, extIdx, d, L)) { erledigt = { grund: 'kein_fvg', ende: c.time }; break; }
         r = j;
-        rx = hasReactionFromLevel(level, cs.slice(r - 1), d < 0 ? 'bear' : 'bull', { instrument });
+        haltLevel = { preis: L, grenze: docht(cs[r]) };
+        rx = hasReactionFromLevel(haltLevel, cs.slice(r - 1), dir, { instrument });
       }
       if (!engulfing) {
-        if (!jenseits(c.close)) { status = 'nicht_gehalten'; ende = c.time; continue; }
         // Engulfing geht vor: auch wenn die Engulfing-Kerze selbst das Target erreicht (GBP 1H 13.11. 16:00), hält das Level erst.
         if (rx?.zeit === c.time) engulfing = { zeit: c.time };
         else { if (neuesExtrem) { ext = { zeit: c.time, preis: extremVon(c) }; r = -1; } continue; }
       }
       if ((extremVon(c) - ext.preis) * d >= -eps) { status = 'target'; ende = c.time; }
-      else if (!jenseits(c.close)) { status = 'nicht_gehalten'; ende = c.time; }
     }
     if (erledigt) {
       if (mitVerworfenen && swingBos(p, erledigt.ende + sec)) out.push({ ...basis, status: 'verworfen', ...erledigt });

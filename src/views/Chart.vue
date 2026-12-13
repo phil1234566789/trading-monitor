@@ -2043,7 +2043,7 @@ watch(selectedTradingAccountId, () => {
               <ToggleButton variant="menu" :class="{ active: showBreakRetestM5 }" @click="showBreakRetestM5 = !showBreakRetestM5">M5 · im M5- und H1-Chart</ToggleButton>
               <ToggleButton variant="menu" :class="{ active: showBreakRetestH1 }" @click="showBreakRetestH1 = !showBreakRetestH1">H1 · bis zum H1-Chart</ToggleButton>
               <div class="toggle-dropdown-divider"></div>
-              <ToggleButton variant="menu" :class="{ active: showBrNichtGehalten }" title="Aus: B&amp;R mit Schluss zurück durchs Level ganz ausblenden" @click="showBrNichtGehalten = !showBrNichtGehalten">
+              <ToggleButton variant="menu" :class="{ active: showBrNichtGehalten }" title="Aus: B&amp;R ganz ausblenden, bei denen eine Kerze vor der Engulfing das Retest-Extrem zu weit überbietet" @click="showBrNichtGehalten = !showBrNichtGehalten">
                 B&amp;R nicht gehalten
               </ToggleButton>
               <ToggleButton variant="menu" :class="{ active: showBrRetestLabel }" @click="showBrRetestLabel = !showBrRetestLabel">

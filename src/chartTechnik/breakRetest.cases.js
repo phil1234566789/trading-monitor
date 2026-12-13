@@ -6,7 +6,7 @@ import { EURUSD_M5_2026_11_27 } from './caseCandles/eurusdM5_2026_11_27.js';
 import { GBPUSD_H1_2026_12_09, GBPUSD_M5_2026_12_09, GBPUSD_H1_2026_11_12 } from './caseCandles/breakRetestBos.js';
 import { GBPUSD_H1_2026_12_02, GBPUSD_M5_2026_12_07 } from './caseCandles/breakRetestTiefe.js';
 import { GBPUSD_M5_2026_12_04, GBPUSD_M5_2026_12_01 } from './caseCandles/breakRetestFehlausbruch.js';
-import { EURUSD_M5_2026_10_07 } from './caseCandles/breakRetestNichtGehalten.js';
+import { EURUSD_M5_2026_10_07 } from './caseCandles/breakRetestRetestExtrem.js';
 
 const B = (s) => Date.parse(`${s}+01:00`) / 1000;
 // Level-Linie vom Pivot bis zum Retest bzw. zur entscheidenden Kerze (breakRetestLinie), Richtung wie die Liquiditäts-Linien.
@@ -58,8 +58,9 @@ export default {
         + 'der Kurs muss nach dem Break einmal weg gewesen sein (eine Kerze ohne Berührung), eine Kerze mit neuem Extrem setzt den Break fort. '
         + 'Target = Extrem in Break-Richtung seit dem Break. Gerechnet wird nur mit geschlossenen Kerzen: macht der Kurs vor einer Engulfing ein neues '
         + 'Extrem, wandern Target und Retest zur nächsten Berührung. Fix ist der B&R mit „hält“ oder „nicht gehalten“. Status: „wartet“ = Berührung ohne '
-        + 'Engulfing; „hält“ = ab der Retest-Kerze eine Engulfing in Reaktionsrichtung (eine reicht, hasReactionFromLevel); „nicht gehalten“ = Schluss '
-        + 'zurück durchs Level; „Target erreicht“ = nach „hält“ das Target erreicht. '
+        + 'Engulfing; „hält“ = ab der Retest-Kerze eine Engulfing in Reaktionsrichtung (eine reicht, hasReactionFromLevel); „nicht gehalten“ = vor der '
+        + 'Engulfing überbietet eine Kerze das Extrem der Retest-Kerze weiter durchs Level als RETEST_MAX_TIEFE_PIPS (bis dahin wird ihr Extrem die neue '
+        + 'Grenze; ein Schluss durchs Level allein beendet nach dem Retest nichts); „Target erreicht“ = nach „hält“ das Target erreicht. '
         + 'Ein Level ist für B&R erledigt (kein B&R, kein zweiter Break): Fehlausbruch = Schluss zurück durchs Level, bevor der Kurs nach dem Break weg war; '
         + 'Retest zu tief = Docht der Retest-Kerze weiter durchs Level als RETEST_MAX_TIEFE_PIPS (vorläufig 1H 4 Pip, M5 2,2 Pip, Gold über strategyDistance; 4H 8 und M15 3 Pip sind ungemessene Platzhalter); '
         + 'kein impulsiver Break = bis zum Target keine FVG in Break-Richtung (Mindestgröße wie die OB-Erkennung), Break-Kerze frühestens als mittlere Kerze, '
@@ -172,24 +173,26 @@ export default {
       description: 'Philip: „gbp M5 break 01.12. 15:00 · des BOS Levels 01.12. 14:45 · ist ein negativ beispiel. ich sehe mehrere gründe“. 15:10 schließt '
         + 'wieder über dem Level, bevor der Kurs weg war (Fehlausbruch): das Level ist erledigt, auch der echte Bruch um 16:00 ergibt kein B&R mehr.',
       alle: GBPUSD_M5_2026_12_01, levelZeit: '2026-12-01T14:45', fenster: ['2026-12-01T14:15', '2026-12-01T16:30'], grund: 'fehlausbruch' }),
-    // Noch kein Urteil von Philip: Fall zum Ansehen („einfach in lib als beispiel aufnehmen und mir dann zeigen“). Oktober = MESZ (+02:00).
+    // Philip zum Fall: „keine ahnung woher diese regel kommt, aber das ist quatsch. die 07:00 candle schafft es nicht einen Preis höher zu drücken als
+    // die 06:55 candle, also wüsste ich nciht wo das Problem ist.“ Nicht gehalten erst, wenn eine Kerze das Retest-Extrem überbietet. Oktober = MESZ.
     (() => {
       const S = (t) => Date.parse(`2026-10-07T${t}+02:00`) / 1000, alle = EURUSD_M5_2026_10_07;
       const b = () => breakRetests(alle, { sec: 300, instrument: 'EURUSD' }).find((x) => x.level.zeit === S('04:20'));
       const pips = (p) => Math.round(p * 1e5) / 10;
       return {
-        fn: 'breakRetests', name: 'EUR M5 07.10.: Tief 04:20 (1,12330), Break 06:15, Retest 06:55 sticht 0,9 Pip durchs Level, 07:00 schließt 0,5 Pip darüber, nicht gehalten',
-        description: 'Kein gehaltenes B&R: Das Level ist ein Swing-BOS und der Retest 06:55 geht nur 0,9 Pip durchs Level (Schwelle M5 2,2 Pip), '
-          + 'aber 07:00 schließt 0,5 Pip darüber zurück, bevor eine Engulfing kam. 06:45 und 06:50 verfehlen das Level um 0,4 und 0,3 Pip (Toleranz 0).',
-        source: { asset: 'EURUSD', tf: 'M5' }, candles: alle.filter((k) => k.time >= S('04:10') && k.time <= S('07:10')),
+        fn: 'breakRetests', name: 'EUR M5 07.10.: Tief 04:20 (1,12330), Retest 06:55, 07:00 schließt darüber ohne höheres Hoch, Engulfing 07:10, Target erreicht',
+        description: 'Philip: „die 07:00 candle schafft es nicht einen Preis höher zu drücken als die 06:55 candle, also wüsste ich nciht wo das Problem ist.“ '
+          + 'Der Schluss 07:00 liegt 0,5 Pip über dem Level, das Hoch (1,12335) bleibt unter dem der Retest-Kerze (1,12339): kein „nicht gehalten“. '
+          + 'Engulfing 07:10, Target (Tief 06:25, 1,12279) um 07:25 erreicht.',
+        source: { asset: 'EURUSD', tf: 'M5' }, candles: alle.filter((k) => k.time >= S('04:15') && k.time <= S('07:25')),
         run: () => {
           const x = b(), k = (t) => alle.find((c) => c.time === t);
-          return x && { status: x.status, break: x.break.zeit, retest: x.retest.zeit, ende: x.ende, engulfing: x.engulfing?.zeit ?? null,
-            retestTiefePips: pips(k(x.retest.zeit).high - x.level.preis), schlussDrueberPips: pips(k(x.ende).close - x.level.preis) };
+          return x && { status: x.status, break: x.break.zeit, retest: x.retest.zeit, engulfing: x.engulfing?.zeit ?? null, ende: x.ende,
+            retestTiefePips: pips(k(x.retest.zeit).high - x.level.preis) };
         },
-        expected: { status: 'nicht_gehalten', break: S('06:15'), retest: S('06:55'), ende: S('07:00'), engulfing: null, retestTiefePips: 0.9, schlussDrueberPips: 0.5 },
-        // Retest = Linienende (06:55); ein eigener Marker direkt neben „+0,5“ spreizte die Kerzen und schöbe das Level aus dem Bild.
-        overlay: (r) => r ? { levels: [linie(b())], markers: [{ time: S('04:20'), text: 'Level' }, { time: r.break, text: 'Break' }, { time: r.ende, text: '+0,5' }] } : {},
+        expected: { status: 'target', break: S('06:15'), retest: S('06:55'), engulfing: S('07:10'), ende: S('07:25'), retestTiefePips: 0.9 },
+        // Retest = Linienende (06:55), Target nennt die Beschreibung: weitere Marker spreizten die Kerzen und schöben das Level aus dem Bild.
+        overlay: (r) => r ? { levels: [linie(b())], markers: [{ time: S('04:20'), text: 'Level' }, { time: r.break, text: 'Break' }, { time: r.engulfing, text: 'Engulfing' }] } : {},
       };
     })(),
   ],

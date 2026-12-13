@@ -1,4 +1,4 @@
-// Echte Kerzen für den B&R-Fall EUR M5 07.10. (breakRetest.cases.js): 06.10. 00:00 bis 07.10. 10:40 (Berlin, MESZ), Vorgeschichte für den Swing-BOS.
+// Echte Kerzen für den B&R-Fall EUR M5 07.10. (breakRetest.cases.js, Schluss über dem Level ohne höheres Hoch): 06.10. 00:00 bis 07.10. 10:40 (Berlin, MESZ), Vorgeschichte für den Swing-BOS.
 // Zeilen [time, open, high, low, close], Rohwerte aus cTrader unverändert.
 const kerzen = (rows) => rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close }));
 
