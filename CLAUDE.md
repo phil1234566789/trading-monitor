@@ -233,6 +233,8 @@ applies when explicitly invoked, not to every session in this repo.
   refactoring for its own sake — this is a solo hobby project with a lot of hard-won bugfix
   history encoded in comments; don't erase that context while "cleaning up."
 - **Neue Lib-Erkennung:** Umsetzer sucht automatisch 20 positive + 10 negative Beispiele und legt sie als Fälle in `src/chartTechnik/*.cases.js` an (Seite `#/lib-dokumentation`, zugleich Vitest); Philips Urteile werden Spec-Fälle. Philips Kommentare zu Fällen stehen in Supabase `lib_case_comments` (offen: `resolved_at is null`, Schlüssel `case_key` = `fn::Fallname`); erledigte setzt der Agent auf `resolved_at = now()`.
+- **Neuer Chart-Indikator oder neues Chart-Objekt ist erst fertig, wenn Philip es anpinnen und im Trade-Setup-Cockpit
+  auswählen kann.** Das steht als Abnahmekriterium in jedem Brief; fehlt es, ist der Task nicht „review“.
 - **DRY within a single runtime, even for a trivial one-liner.** Before writing new logic, check
   whether the same computation already exists elsewhere in the same runtime (frontend or backend)
   and reuse/extract it instead of writing a second copy — "it's just one line" is not an exemption,
