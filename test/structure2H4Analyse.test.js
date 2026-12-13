@@ -108,12 +108,16 @@ describe('XAU 4H März 2026: Phasen as-of', () => {
     expect(phasen(asOf, B('2026-03-02T12:00+01:00')).map(v => v[0])).toEqual(['down']);
   });
 
-  // Abwärts erst nach dem BOS unter das letzte 1H-Tief vor dem Hoch 10.03. 16:00 (am 11./12.03.); bis dahin Korrektur.
-  it('Replay 12.03. 12:00: 1H korrigiert vom LL 03.03. 16:00 bis zum Hoch 10.03. 16:00, danach abwärts', () => {
+  // Schenkel-Wende: Der Schluss 10.03. 14:00 hinter den Start des internen Abwärtsschenkels (Hoch 08.03. 23:00) dreht 1H
+  // rückwirkend ab dem LL 03.03. 16:00 nach oben, statt weiter zu korrigieren (von Philip abgenommen).
+  it('Replay 12.03. 12:00: 1H aufwärts vom LL 03.03. 16:00 bis zum Hoch 10.03. 16:00, danach abwärts, Korrektur, CHoCH', () => {
     const asOf = B('2026-03-12T12:00+01:00');
     const r = buildPaneRows(chainAt(asOf), { asOf, from: B('2026-03-03T16:00+01:00'), rows: ['1H'] })[0];
-    expect(r.intervals.map(v => v.phase)).toEqual(['korrektur', 'down']);
-    expect([r.intervals[0].von, r.intervals[0].bis]).toEqual([B('2026-03-03T16:00+01:00'), B('2026-03-10T16:00+01:00')]);
+    expect(r.intervals.map(v => [v.phase, v.von, v.bis])).toEqual([
+      ['up', B('2026-03-03T16:00+01:00'), B('2026-03-10T16:00+01:00')],
+      ['down', B('2026-03-10T16:00+01:00'), B('2026-03-12T01:00+01:00')],
+      ['korrektur', B('2026-03-12T01:00+01:00'), B('2026-03-12T10:00+01:00')],
+      ['unbestaetigt', B('2026-03-12T10:00+01:00'), asOf]]);
   });
 
   it('Replay 06.03. 17:44: Februar ist ein einziger Korrektur-Schenkel vom LL 02.02. 07:00 bis zum HH 02.03.', () => {

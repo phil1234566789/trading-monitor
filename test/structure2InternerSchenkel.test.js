@@ -1,6 +1,6 @@
 // Spezifikation Schenkel-Wende 1H (marktstruktur.md › Interner Schenkel) an Philips Fall XAU 1H November 2026, Berlin (MEZ).
 // BOS-1 über das Pivot 06.11. 20:00 → bullisch ab 09.11. 01:00; BOS-1 unter 10.11. 04:00 → Korrektur ab 10.11. 10:00;
-// Schluss unter das interne Schenkel-Tief 06.11. 14:00 mit der Kerze 10.11. 17:00 → Downtrend. Nie aufweichen.
+// Schluss unter das interne Schenkel-Tief 06.11. 14:00 mit der Kerze 10.11. 17:00 (BOS-2) → Downtrend. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, phaseAt } from '../src/chartTechnik/index.ts';
@@ -28,7 +28,7 @@ describe('XAU 1H Schenkel-Wende November 2026', () => {
     expect(phaseAt(L, B('2026-11-10T18:00'), { asOf: B('2026-11-10T18:00') })).toMatchObject({ phase: 'down', richtung: 'down' });
     const wende = L.events.find(e => e.typ === 'bos' && e.schenkel && e.zeit === B('2026-11-10T17:00'));
     expect(wende).toMatchObject({ richtung: 'down', preis: 4022.12, level: { zeit: B('2026-11-06T14:00'), preis: 4028.18 } });
-    // Rückwirkend ab dem Kurs-Extrem seit dem Schenkel-Start: Hoch 09.11. 21:00 (4.148,51).
+    // Rückwirkend ab dem alten Extrem (Kurs-Extrem seit Trendbeginn): Hoch 09.11. 21:00 (4.148,51).
     expect(wende.von).toBe(B('2026-11-09T21:00'));
   });
 
@@ -39,5 +39,18 @@ describe('XAU 1H Schenkel-Wende November 2026', () => {
   it('der Bruch eines internen Pivots im Schenkel ist nur Korrektur, keine Wende (10.11. 10:00 unter 10.11. 04:00)', () => {
     const L = h1At(B('2026-11-10T11:00'));
     expect(L.events.some(e => e.typ === 'bos' && e.schenkel && e.zeit === B('2026-11-10T10:00'))).toBe(false);
+  });
+});
+
+// Philip: Für die Wende braucht es zwei interne BOS ohne gegnerischen BOS dazwischen. EUR 1H 20.11.: Der Schluss 14:00 (1,09938)
+// über den Schenkel-Start 08:00 (1,09896) ist nur BOS-1, weil der bärische Intern-BOS 11:00 (unter das HL 03:00) dazwischen liegt.
+describe('EUR 1H 20.11.2026: Bruch des Schenkel-Starts ohne BOS-1 davor', () => {
+  const e = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/eurusd-2026-11-20.json', import.meta.url)));
+  const L = analyzeChain(e).levels['1H'];
+
+  it('20.11. 14:00 dreht 1H nicht, es bleibt beim Abwärtstrend seit 04.11. 14:00', () => {
+    expect(L.events.some(x => x.typ === 'bos' && x.schenkel && x.zeit === B('2026-11-20T14:00'))).toBe(false);
+    const ende = B('2026-11-20T15:00');
+    expect(phaseAt(L, ende, { asOf: ende })).toMatchObject({ richtung: 'down', trendVon: B('2026-11-04T14:00') });
   });
 });

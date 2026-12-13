@@ -5,6 +5,10 @@ import { BAR_SEC, findFractals } from './pivots.js';
 import { internerZickzack } from './internerZickzack.js';
 import { wilderAtrValues } from '../atr.js';
 
+// Zwei-BOS-Wende: Bricht ein Schluss zwei verschiedene Levels (internes Pivot und Schenkel-Start), zählt das als zwei BOS.
+// Vorläufig, bis Philip die Zählung bestätigt; false = eine Kerze zählt höchstens einen BOS.
+export const ZWEI_BOS_JE_LEVEL = true;
+
 export const NAME = { 1: 'up', [-1]: 'down' };
 export const DIR = { up: 1, down: -1 };
 const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
@@ -24,8 +28,11 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   // Interne Schenkel (internerZickzack) für die Schenkel-Wende; je Richtung der jüngste bis T bekannte.
   const intern = internerSchenkel ? internerZickzack({ tf, sec, candles, pivots }) : null;
   const internLegs = intern ? intern.segments.filter(x => x.start) : [];
+  const internBos = intern ? intern.bos : [];
   const legs = { 1: null, [-1]: null };
-  let li = 0;
+  // gegen: interne BOS je Richtung seit dem letzten internen BOS der Gegenrichtung (Zwei-BOS-Wende).
+  const gegen = [];
+  let li = 0, bi = 0;
 
   // Jedes Protected (ein BOS = ein Eintrag) bleibt gemerkt: Scheitert ein CHoCH, gilt das jüngste noch ungebrochene wieder.
   const schuetze = (p, ersetzt = false) => { s.prot = p; if (!p) return; if (ersetzt && s.prots.length) s.prots[s.prots.length - 1] = p; else s.prots.push(p); };
@@ -267,11 +274,12 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     s.prots = [...neu, s.prot];
   }
 
-  // Schenkel-Wende (1H, marktstruktur.md › Interner Schenkel): Ein interner Schenkel in Trendrichtung ist innerhalb der
-  // Swing-Spanne geblieben, also nach dem letzten Swing-BOS gestartet. Der erste Schluss hinter seinem Startpunkt dreht den
-  // Swing-Trend, rückwirkend ab dem alten Extrem: Kurs-Extrem seit Trendbeginn (XAU 1H: Schenkel-Tief 06.11. 14:00, Schluss
-  // 10.11. 17:00, Abwärts ab dem Hoch 09.11. 21:00; am 04.11. Aufwärts ab dem Tief 30.10. 20:00, nicht ab dem Schenkel-Start).
-  function schenkelWende(c, leg) {
+  // Schenkel-Wende (1H, marktstruktur.md › Interner Schenkel): Der Schluss hinter dem Start eines internen Schenkels in
+  // Trendrichtung, der nach dem letzten Swing-BOS gestartet ist, dreht den Swing-Trend nur als BOS-2: Davor muss seit dem
+  // Swing-BOS schon ein interner BOS gegen den Trend stehen, ohne internen BOS in Trendrichtung dazwischen. Rückwirkend ab dem
+  // alten Extrem (XAU 1H: BOS-1 10.11. 10:00, BOS-2 17:00 unter 4.028,18, Abwärts ab 09.11. 21:00; EUR 1H 20.11. 14:00 ist
+  // nur BOS-1, weil der bärische Intern-BOS 11:00 dazwischen liegt).
+  function schenkelWende(c, start) {
     const d = s.trend;
     let ext = null;
     for (const k of candles) {
@@ -279,11 +287,11 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const v = d > 0 ? k.high : k.low;
       if (!ext || beyond(v, ext.preis, d)) ext = { zeit: k.time, preis: v };
     }
-    s.trend = -d; schuetze(lastOf(typOf(d))); s.ext = { ...leg.start, typ: typOf(-d), broken: true }; s.bosZeit = c.time;
+    s.trend = -d; schuetze(lastOf(typOf(d))); s.ext = { ...start, typ: typOf(-d), broken: true }; s.bosZeit = c.time;
     s.runExt = null; track(c);
     s.trendVon = ext.zeit; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
     protectedNachtragen(s.trendVon, -d);
-    event('bos', c.time, c.close, NAME[-d], { level: pv(leg.start), von: s.trendVon, schenkel: true });
+    event('bos', c.time, c.close, NAME[-d], { level: pv(start), von: s.trendVon, schenkel: true });
     retro([[ext.zeit, NAME[-d]]], NAME[-d]);
   }
 
@@ -292,6 +300,15 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     track(c);
     for (; li < internLegs.length && internLegs[li].knownAt <= T; li++) legs[DIR[internLegs[li].richtung]] = { ...internLegs[li], gebrochen: null };
     for (const b of [1, -1]) if (legs[b] && legs[b].gebrochen == null && beyond(x, legs[b].start.preis, -b)) legs[b].gebrochen = c.time;
+    const neu = [];
+    for (; bi < internBos.length && internBos[bi].knownAt <= T; bi++) {
+      const e = internBos[bi], r = DIR[e.richtung];
+      for (let i = gegen.length - 1; i >= 0; i--) if (gegen[i].dir === -r) gegen.splice(i, 1);
+      neu.push({ zeit: e.zeit, dir: r, level: e.level });
+    }
+    for (const b of [1, -1]) if (legs[b] && legs[b].gebrochen === c.time) neu.push({ zeit: c.time, dir: -b, level: legs[b].start, leg: legs[b] });
+    // Derselbe Level zählt einmal (EUR 20.11. 14:00: internes Hoch = Schenkel-Start 1,09896).
+    for (const e of neu) if (!gegen.some(g => g.dir === e.dir && (ZWEI_BOS_JE_LEVEL ? g.level.preis === e.level.preis : g.zeit === e.zeit))) gegen.push(e);
     if (s.bruch && s.trend && s.phase !== 'unbestaetigt' && chochLevel(c)) emit(c.time, s.phase);
     // Schluss hinter dem Gegen-Pivot einer Korrektur: sie war nicht zu Ende und läuft rückwirkend ab ihrem
     // Extrem weiter; ältere überbotene Korrekturen schlucken die jüngeren. Ein Docht allein ist ein Sweep
@@ -386,8 +403,9 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       return;
     }
 
-    const leg = legs[d];
-    if (leg && leg.gebrochen === c.time && leg.start.zeit > s.bosZeit) return schenkelWende(c, leg);
+    const g = gegen.filter(e => e.dir === -d && e.zeit > s.bosZeit && (!e.leg || e.leg.start.zeit > s.bosZeit));
+    const bruch = g.find(e => e.leg && e.zeit === c.time);
+    if (bruch && g.length >= 2) return schenkelWende(c, bruch.level);
     if (s.prot && beyond(x, s.prot.preis, -d)) return choch(c);
     if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, d)) return bos(c, d);
     // LQ-Sweep: Docht hinter dem letzten Pivot, Schluss davor. Ereignis, keine Phase.
