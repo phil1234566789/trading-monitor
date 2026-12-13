@@ -1,9 +1,10 @@
 // Fälle Break & Retest. Format: test/chartTechnikCases.test.js. Spezifikation: test/breakRetest.test.js (Philips Beispiele).
 // Nur Philips Beispiele an BOS-Levels (Philip: „bei B&R sind nur BOS LEvel erlaubt“); weitere Fälle nach seiner Entscheidung Swing/Intern.
-import { breakRetests, breakRetestLinie, analyzeChain, strukturBos, internBos, swingRanges, internRanges } from './index.ts';
+import { breakRetests, breakRetestLinie, analyzeChain, strukturBos, internBos, swingRanges, internRanges, wilderAtrValues } from './index.ts';
 import { EURUSD_M5_2026_11_30 } from './caseCandles/eurusdM5_2026_11_30.js';
 import { EURUSD_M5_2026_11_27 } from './caseCandles/eurusdM5_2026_11_27.js';
 import { GBPUSD_H1_2026_12_09, GBPUSD_M5_2026_12_09, GBPUSD_H1_2026_11_12 } from './caseCandles/breakRetestBos.js';
+import { GBPUSD_H1_2026_12_02, GBPUSD_M5_2026_12_07 } from './caseCandles/breakRetestTiefe.js';
 
 const B = (s) => Date.parse(`${s}+01:00`) / 1000;
 // Level-Linie vom Pivot bis zum Retest bzw. zur entscheidenden Kerze (breakRetestLinie), Richtung wie die Liquiditäts-Linien.
@@ -21,6 +22,28 @@ const fall = (name, description, asset, tf, candles, sec, levelZeit, expected) =
     const b = breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === r.level);
     return { levels: b ? [linie(b)] : [], markers: [{ time: r.level, text: 'Level' }, { time: r.break, text: 'Break' }, ...(candles.length > 150 ? [] : [{ time: r.retest, text: 'Retest' }]), ...(r.engulfing ? [{ time: r.engulfing, text: 'Engulfing' }] : []), { time: r.target, text: 'Target' }] };
   },
+});
+
+// Eindringtiefe der Retest-Kerze: Docht jenseits des Levels auf der Gegenseite, in Pips und in ATR(14) des TF bis zur Kerze davor (ohne Lookahead).
+const tiefeText = (c, b) => {
+  const i = c.findIndex((k) => k.time === b.retest.zeit), k = c[i], atr = wilderAtrValues(c)[i - 1];
+  const tiefe = b.richtung === 'short' ? k.high - b.level.preis : b.level.preis - k.low;
+  return `Retest ${(tiefe * 1e4).toFixed(1).replace('.', ',')} Pip durchs Level (${Math.round((tiefe / atr) * 100)} % ATR)`;
+};
+const tiefeOverlay = (c, sec, asset, levelZeit, mitRetest = true) => {
+  const b = breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === B(levelZeit));
+  if (!b) return {};
+  return { levels: [linie(b)], markers: [{ time: b.level.zeit, text: 'Level' }, { time: b.break.zeit, text: 'Break' }, ...(mitRetest ? [{ time: b.retest.zeit, text: tiefeText(c, b) }] : [])] };
+};
+// Philips Negativfall „Retest zu tief“: die Kerze darf kein Retest sein. Offen (it.fails), bis Philip die Schwelle der Eindringtiefe entschieden hat.
+const zuTief = (name, description, candles, levelZeit, retestZeit) => ({
+  fn: 'breakRetests', name, description, source: { asset: 'GBPUSD', tf: 'M5' }, candles,
+  offen: 'Regel fehlt noch: die Lib liefert diese Kerze heute als Retest, die Schwelle der Eindringtiefe entscheidet Philip',
+  chart: { barSpacing: Math.max(2, Math.floor(1100 / candles.length)) },
+  run: (c) => ({ retestHier: breakRetests(c, { sec: 300, instrument: 'GBPUSD' }).some((x) => x.level.zeit === B(levelZeit) && x.retest.zeit === B(retestZeit)) }),
+  expected: { retestHier: false },
+  // Soll ohne Retest-Marker, Ist mit der Tiefe: so liegen beide nicht deckungsgleich übereinander.
+  overlay: (r, c) => tiefeOverlay(c, 300, 'GBPUSD', levelZeit, r.retestHier),
 });
 
 export default {
@@ -121,5 +144,22 @@ export default {
         }),
       };
     })(),
+    {
+      ...fall('GBP 1H: Level 02.12. 17:00 (1,30002), Break 03.12. 02:00, Retest 04.12. 14:00 sticht 13,5 Pip durchs Level, nicht gehalten',
+        'Philip: „retest 04.12. 14:00 ist viel zu tief · dh zu krasser abstand zum level 02.12. 17:00 · können wir die toleranz messen lassen?“. '
+          + 'Die Retest-Kerze sticht mit dem Hoch 1,30137 13,5 Pip (100 % der 1H-ATR) über das gebrochene Tief und schließt 15,1 Pip darunter. '
+          + 'Die Lib zählt sie heute als Retest; ohne Engulfing schließt 17:00 zurück übers Level: nicht gehalten.',
+        'GBPUSD', '1H', GBPUSD_H1_2026_12_02, 3600, '2026-12-02T17:00',
+        { richtung: 'short', level: B('2026-12-02T17:00'), break: B('2026-12-03T02:00'), retest: B('2026-12-04T14:00'), target: B('2026-12-04T11:00'), engulfing: null, status: 'nicht_gehalten', ende: B('2026-12-04T17:00') }),
+      wackel: 'Retest zu tief, Schwelle für die Eindringtiefe noch offen',
+      overlay: (r, c) => tiefeOverlay(c, 3600, 'GBPUSD', '2026-12-02T17:00'),
+    },
+    zuTief('GBP M5 07.12.: Level 11:00 (1,29923), Break 13:35, 14:30 sticht 2,5 Pip durchs Level, kein Retest',
+      'Philip: „ist KEIN retest, das ist zu tief. egal was ihr da messt, das darf nicht dabei sein“. Das Hoch 14:30 (1,29948) liegt 2,5 Pip '
+        + '(56 % der M5-ATR) über dem gebrochenen Tief, der Schluss 2,1 Pip darüber.',
+      GBPUSD_M5_2026_12_07, '2026-12-07T11:00', '2026-12-07T14:30'),
+    zuTief('GBP M5 07.12.: Level 10:20 (1,30046), Break 10:35, 12:15 sticht 2,8 Pip durchs Level, kein Retest',
+      'Philip: „auch viel zu tief“. Das Hoch 12:15 (1,30074) liegt 2,8 Pip (65 % der M5-ATR) über dem gebrochenen Tief, der Schluss 2,3 Pip darüber.',
+      GBPUSD_M5_2026_12_07, '2026-12-07T10:20', '2026-12-07T12:15'),
   ],
 };

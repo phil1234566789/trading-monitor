@@ -89,6 +89,7 @@ function sourceText({ source, candles }) {
           <span v-if="comments[c.key]" class="note" :class="{ bad: comments[c.key].verdict === 'passt_nicht' }">💬 {{ comments[c.key].verdict === 'passt_nicht' ? 'passt nicht' : comments[c.key].verdict ?? 'Kommentar' }}</span></h3>
         <div class="case-main">
         <p v-if="c.wackel" class="wackel-label"><strong>Wackelkandidat</strong> · {{ c.wackel }}</p>
+        <p v-if="c.offen" class="wackel-label"><strong>Offen</strong> · {{ c.offen }}</p>
         <p class="meta">{{ c.source ? sourceText(c) : (c.candles ? 'synthetische Kerzen' : 'ohne Kerzen') }}</p>
         <p v-if="c.description">{{ c.description }}</p>
         <LibCaseChart v-if="c.candles" :candles="c.candles" :overlay="c.overlay" :expected-overlay="c.expectedOverlay" :symbol="symbolOf(c)" :scale="c.chart" />
