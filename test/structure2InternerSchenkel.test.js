@@ -36,6 +36,15 @@ describe('XAU 1H Schenkel-Wende November 2026', () => {
     expect(phase(B('2026-11-12T14:15')).richtung).toBe('down');
   });
 
+  // Ein Schluss über zwei Level ist BOS-1 und BOS-2 zugleich (Philips Entscheidung, ZWEI_BOS_JE_LEVEL): 04.11. 06:00 schließt
+  // über das interne Hoch 04.11. 02:00 (3.964,75) und über den Schenkel-Start 03.11. 14:00 (3.971,23).
+  it('04.11. 06:00: eine Kerze über zwei Level ist BOS-1 und BOS-2, 1H dreht auf Aufwärts ab dem Tief 30.10. 20:00', () => {
+    const L = h1At(B('2026-11-04T07:00'));
+    const wende = L.events.find(e => e.typ === 'bos' && e.schenkel && e.zeit === B('2026-11-04T06:00'));
+    expect(wende).toMatchObject({ richtung: 'up', level: { zeit: B('2026-11-03T14:00'), preis: 3971.23 }, von: B('2026-10-30T20:00') });
+    expect(phaseAt(L, B('2026-11-04T07:00'), { asOf: B('2026-11-04T07:00') }).richtung).toBe('up');
+  });
+
   it('der Bruch eines internen Pivots im Schenkel ist nur Korrektur, keine Wende (10.11. 10:00 unter 10.11. 04:00)', () => {
     const L = h1At(B('2026-11-10T11:00'));
     expect(L.events.some(e => e.typ === 'bos' && e.schenkel && e.zeit === B('2026-11-10T10:00'))).toBe(false);

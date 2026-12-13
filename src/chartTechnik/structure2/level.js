@@ -6,7 +6,7 @@ import { internerZickzack } from './internerZickzack.js';
 import { wilderAtrValues } from '../atr.js';
 
 // Zwei-BOS-Wende: Bricht ein Schluss zwei verschiedene Levels (internes Pivot und Schenkel-Start), zählt das als zwei BOS.
-// Vorläufig, bis Philip die Zählung bestätigt; false = eine Kerze zählt höchstens einen BOS.
+// Philip hat das so entschieden, ist sich aber ausdrücklich unsicher; false = eine Kerze zählt höchstens einen BOS.
 export const ZWEI_BOS_JE_LEVEL = true;
 
 export const NAME = { 1: 'up', [-1]: 'down' };
