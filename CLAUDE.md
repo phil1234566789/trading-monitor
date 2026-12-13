@@ -139,8 +139,9 @@ dual-level on purpose: a row FKs to *either* `dealing_range_id` *or* `trade_posi
 columns, `CHECK` constraint enforcing exactly one is set, not a generic `parent_type`/`parent_id`
 pair) — some evidence gives the GO for the dealing range itself, others for a specific entry. A
 generated `category` column (`'confirmation'` for `kind IN ('pivot','ob')`, `'confluence'` for
-`kind IN ('fib','rsi_divergence')`) separates a **Confirmation** ("Bestätigung", actually gives the
-GO) from a **Confluence** ("Zusatzargument", adds confidence but isn't a GO on its own — see
+`kind IN ('fib','rsi_divergence')`) separates a **Confirmation** ("Bestätigung" = Kraftquelle: bestätigt die
+Richtung, in die gehandelt wird, also die Dealing Range von–bis; die Bestätigung für einen Entry ist etwas anderes, gehört
+zur Position und liegt innerhalb einer Dealing Range) from a **Confluence** ("Zusatzargument", adds confidence — see
 `trading` repo `trade-from-poi.md#confirmation-confluence-und-anti-confluence--wie-eine-dealing-
 range-go-bekommt` for the full definition). `TradeSetupCockpit.vue` and `TradeEditModal.vue`
 (range- and position-level) render both as separate sections, sharing the same
