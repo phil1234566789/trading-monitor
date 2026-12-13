@@ -3,9 +3,9 @@ import { TIMEFRAMES } from '../timeframes.js';
 
 // Instrument, Timeframe und Replay aus einem Chart-Link übernehmen. Gemeinsam für DOB- und reine
 // Chart-Links (?instrument=…&bar=…&replay=…[&br=1]); der Link gewinnt gegen den zuletzt gespeicherten Stand.
-export function applyChartQuery(q, { currentSymbol, currentBar, replayTime, replayActive, showBreakRetest }, symbols, bar) {
-  // br=1: Break-&-Retest-Indikator an (Links der B&R-Beispielgalerie).
-  if (q.br === '1' && showBreakRetest) showBreakRetest.value = true;
+export function applyChartQuery(q, { currentSymbol, currentBar, replayTime, replayActive, breakRetestRefs = [] }, symbols, bar) {
+  // br=1: Break-&-Retest-Indikator an, H1 und M5 (Links der B&R-Beispielgalerie).
+  if (q.br === '1') breakRetestRefs.forEach((r) => { r.value = true; });
   if (symbols.includes(q.instrument)) currentSymbol.value = q.instrument;
   if (bar) currentBar.value = bar;
   const time = typeof q.replay === 'string' && q.replay.trim() ? Number(q.replay) : NaN;

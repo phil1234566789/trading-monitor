@@ -244,7 +244,8 @@ const props = defineProps({
   showPivotSweeps: { type: Boolean, default: false },
   showObSweeps: { type: Boolean, default: false },
   showLiquidity2: { type: Boolean, default: false },
-  showBreakRetest: { type: Boolean, default: false },
+  showBreakRetestH1: { type: Boolean, default: false },
+  showBreakRetestM5: { type: Boolean, default: false },
   breakRetestAnzeige: { type: Object, default: () => ({}) },
   // Gepinnte Registry-Chartobjekte dieses Charts ([{ id, type, snapshot }]) und die Id des gehoverten Pins.
   pinnedChartObjects: { type: Array, default: () => [] },
@@ -1464,9 +1465,15 @@ function refreshLiquidityInternal() {
     currentBar: props.currentBar,
   });
   refreshPinnedChartObjects();
-  breakRetest.render(candleSeries, { candles: clipReplay(allCandles), barSeconds: barSecondsFor(props.currentBar), instrument: props.symbol, show: props.showBreakRetest, anzeige: props.breakRetestAnzeige });
+  renderBreakRetestInternal();
 }
 const breakRetest = usePriceChartBreakRetest();
+// H1-B&R im kleineren TF auf den Ranges-H1-Kerzen, M5-B&R im H1-Chart auf den ohnehin geladenen Trade-Setup-M5-Kerzen (kein eigener Ladeweg).
+function renderBreakRetestInternal() {
+  breakRetest.render(candleSeries, { bar: props.currentBar, barSeconds: barSecondsFor(props.currentBar), candles: clipReplay(allCandles),
+    h1Candles: getRangesH1Candles(), m5Candles: getTradeSetupM5Candles(), replayUntil: props.replayUntil, instrument: props.symbol,
+    show: { h1: props.showBreakRetestH1, m5: props.showBreakRetestM5 }, anzeige: props.breakRetestAnzeige });
+}
 
 // Registry-Pins: Halo auf den gezeichneten Primitives kippen, fehlende aus dem Snapshot zeichnen. Nach jedem
 // Liquiditäts-Refresh (neue Primitives) und bei Pin-Änderung; Hover kippt nur die Optionen (applyChartObjectHover).
@@ -1618,6 +1625,7 @@ async function loadRangesCandles({ refresh = true } = {}) {
   if (ok && applied && refresh) {
     refreshRangesInternal();
     refreshPoiZonesInternal(); // 1H-OB-Toggle (Chat 2026-07-30) läuft auf denselben Kerzen mit
+    renderBreakRetestInternal();
   }
   return ok;
 }
@@ -1630,7 +1638,7 @@ async function loadRangesCandles({ refresh = true } = {}) {
 // Laden läuft also, solange MINDESTENS einer der vier an ist.
 function rangesNeedsData() {
   // M5-Struktur ankert am 1h-Outer-Cutoff, braucht also dieselben H1-Kerzen.
-  return props.showRanges || props.showRangesMetadata || props.showTradeSetupCockpit || props.showTradeSetups || props.showM5Structure || props.showLsReactionLevels;
+  return props.showRanges || props.showRangesMetadata || props.showTradeSetupCockpit || props.showTradeSetups || props.showM5Structure || props.showLsReactionLevels || props.showBreakRetestH1;
 }
 // An den H1-Kerzenschluss ausgerichtet statt festem Intervall (Chat 2026-07-20) — H1-Kerzen
 // ändern sich nur stündlich, ein häufigerer Poll bringt nichts außer zusätzlichen Requests.
@@ -1865,6 +1873,7 @@ async function loadTradeSetupM5({ refresh = true } = {}) {
     refreshEmaInternal();
     refreshCockpitInternal(); // sofort weiterreichen statt auf den nächsten refreshChart() zu warten
     refreshPoiZonesInternal(); // M5-OB-Toggle (Chat 2026-07-30) läuft auf denselben Kerzen mit
+    renderBreakRetestInternal();
   }
   return ok;
 }
@@ -2428,7 +2437,9 @@ watch(()=>props.dobTrade,renderDobTradeOverlay);
 watch(()=>[props.dobPositions,props.showTradeSetups],dobPositions.refresh,{deep:true});
 watch(() => props.dbObZones, refreshPoiZonesInternal);
 watch(() => props.showHistoricalObs, refreshPoiZonesInternal);
-watch(() => [props.showLiquidity, props.showPivotSweeps, props.showObSweeps, props.showLiquidity2, props.showBreakRetest, props.breakRetestAnzeige], refreshLiquidityInternal);
+watch(() => [props.showLiquidity, props.showPivotSweeps, props.showObSweeps, props.showLiquidity2], refreshLiquidityInternal);
+watch(() => [props.showBreakRetestM5, props.breakRetestAnzeige], renderBreakRetestInternal);
+watch(() => props.showBreakRetestH1, () => { refreshRangesPollingState(); renderBreakRetestInternal(); });
 watch(() => props.dbLiquidityLevelsHtf, refreshLiquidityInternal);
 watch(() => props.dbDailyPivots, refreshDailyPivotsInternal);
 watch(() => props.showLiquidityDebug, () => {

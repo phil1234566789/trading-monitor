@@ -176,7 +176,16 @@ const showObSweeps = useLocalStorageRef("showObSweeps", false);
 // Liquidität 2.0: nur starke LS (liquidity2.js), eigener Toggle neben dem alten Algo für den Vorher/Nachher-Vergleich.
 const showLiquidity2 = useLocalStorageRef("showLiquidity2", false);
 // Break & Retest (breakRetests, Struktur 2.0): erst Indikator zum Prüfen, fließt in nichts ein.
-const showBreakRetest = useLocalStorageRef("showBreakRetest", false);
+// H1/M5 getrennt (H1 auch im M5-Chart); beide übernehmen beim ersten Laden den alten Gesamt-Schalter.
+const showBreakRetestH1 = useLocalStorageRef("showBreakRetestH1", false, { legacyKey: "showBreakRetest" });
+const showBreakRetestM5 = useLocalStorageRef("showBreakRetestM5", null);
+if (showBreakRetestM5.value === null) showBreakRetestM5.value = showBreakRetestH1.value;
+const BREAK_RETEST_REFS = [showBreakRetestH1, showBreakRetestM5];
+const breakRetestActive = computed(() => BREAK_RETEST_REFS.some((r) => r.value));
+function toggleBreakRetest() {
+  const an = !breakRetestActive.value;
+  BREAK_RETEST_REFS.forEach((r) => { r.value = an; });
+}
 // Sub-Toggles nur für die Anzeige; „nicht gehalten“ aus blendet diese B&R ganz aus (Philip: „sieht man überhaupt nicht mehr die false B&R Signale“).
 const showBrNichtGehalten = useLocalStorageRef("showBrNichtGehalten", true);
 const showBrRetestLabel = useLocalStorageRef("showBrRetestLabel", true);
@@ -1542,7 +1551,7 @@ watch([currentSymbol, currentBar], () => {
   replayTime.value = selection.replayTime;
 }, { immediate: true, flush: 'sync' });
 const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, SYMBOLS);
-useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive, showBreakRetest}, SYMBOLS);
+useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive, breakRetestRefs: BREAK_RETEST_REFS}, SYMBOLS);
 const replayInputValue = useReplayInput(replayTime, toDatetimeLocal,
   () => [currentSymbol.value, currentBar.value, replayActive.value]);
 // "+1 Kerze"-Button: den Zeitpunkt der nächsten geladenen Kerze im aktuellen Timeframe holt
@@ -1600,7 +1609,7 @@ const indikatorenMenuOpen = ref(false);
 // Sessions seit Chat 2026-07-29 NICHT mehr dabei ("ich deaktiviere gerne Indikatoren um mehr zu
 // sehen, aber Sessions eig nie — die geben mir Orientierung zur Charthistorie") — eigener,
 // permanenter Toggle links neben News statt im Sammel-Dropdown, siehe Template.
-const INDIKATOREN_REFS = [showEma, showRsi, showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks, showBreakRetest];
+const INDIKATOREN_REFS = [showEma, showRsi, showRsiDivergence, showRsiDivergenceHistory, showLiquidity, showPivotSweeps, showObSweeps, showLiquidity2, showObsM5, showObs15m, showObs1h, showObs4h, showHistoricalObs, showObsM1,showDoubleOrderBlocks, showBreakRetestH1, showBreakRetestM5];
 const indikatorenActive = computed(() => INDIKATOREN_REFS.some((r) => r.value));
 // War bis 2026-08-30 eine reine JS-Variable (nicht in localStorage) — ein Reload zwischen
 // Ausblenden und Wieder-Einblenden (z.B. Tab zu/wieder auf am nächsten Handelstag) verlor den
@@ -2024,13 +2033,16 @@ watch(selectedTradingAccountId, () => {
           <div class="toggle-dropdown-divider"></div>
 
           <div class="toggle-group">
-            <ToggleButton variant="menu" :class="{ active: showBreakRetest }" title="Gebrochenes Swing-BOS-Level, Retest = erste Berührung nach dem Target-Extrem; kein Entry-Signal" @click="showBreakRetest = !showBreakRetest">
+            <ToggleButton variant="menu" :class="{ active: breakRetestActive }" title="Gebrochenes Swing-BOS-Level, Retest = erste Berührung nach dem Target-Extrem; kein Entry-Signal" @click="toggleBreakRetest">
               Break &amp; Retest
             </ToggleButton>
             <ToggleButton variant="caret" :class="{ open: breakRetestMenuOpen }" title="Untermenü" @click="breakRetestMenuOpen = !breakRetestMenuOpen">
               ▾
             </ToggleButton>
             <div v-if="breakRetestMenuOpen" class="toggle-dropdown">
+              <ToggleButton variant="menu" :class="{ active: showBreakRetestM5 }" @click="showBreakRetestM5 = !showBreakRetestM5">M5 · im M5- und H1-Chart</ToggleButton>
+              <ToggleButton variant="menu" :class="{ active: showBreakRetestH1 }" @click="showBreakRetestH1 = !showBreakRetestH1">H1 · bis zum H1-Chart</ToggleButton>
+              <div class="toggle-dropdown-divider"></div>
               <ToggleButton variant="menu" :class="{ active: showBrNichtGehalten }" title="Aus: B&amp;R mit Schluss zurück durchs Level ganz ausblenden" @click="showBrNichtGehalten = !showBrNichtGehalten">
                 B&amp;R nicht gehalten
               </ToggleButton>
@@ -2528,7 +2540,8 @@ watch(selectedTradingAccountId, () => {
     :show-pivot-sweeps="showPivotSweeps"
     :show-ob-sweeps="showObSweeps"
     :show-liquidity2="showLiquidity2"
-    :show-break-retest="showBreakRetest"
+    :show-break-retest-h1="showBreakRetestH1"
+    :show-break-retest-m5="showBreakRetestM5"
     :break-retest-anzeige="breakRetestAnzeige"
     :pinned-chart-objects="pinnedChartObjects"
     :hovered-chart-object-id="hoveredChartObjectId"
