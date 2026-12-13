@@ -10,15 +10,28 @@ import { replayKerzen } from './helpers/replay.js';
 const lade = f => JSON.parse(fs.readFileSync(new URL(`./fixtures/${f}`, import.meta.url)));
 const eur = lade('structure2/eurusd-2026-12-03.json'), gbp = lade('breakRetest/gbpusd-2026-12-11.json'), gbpNov = lade('breakRetest/gbpusd-1h-2026-11-13.json');
 const B = s => Date.parse(`${s}+01:00`) / 1000;
-const eurOkt = lade('breakRetest/eurusd-m5-2026-10-07.json'), S = s => Date.parse(`${s}+02:00`) / 1000; // Oktober = MESZ
+const eurNov17 = lade('breakRetest/eurusd-m5-2026-11-17.json'), eurOkt = lade('breakRetest/eurusd-m5-2026-10-07.json'), S = s => Date.parse(`${s}+02:00`) / 1000; // Oktober = MESZ
 const br = (d, bar, sec, T, levelZeit) => breakRetests(replayKerzen(d[bar], T, bar), { sec, instrument: d.instrument, asOf: T })
   .find(x => x.level.zeit === B(levelZeit));
 const kurz = x => x && { richtung: x.richtung, level: x.level.zeit, break: x.break.zeit, retest: x.retest.zeit, target: x.target.zeit, engulfing: x.engulfing?.zeit, status: x.status };
 // Status nach Philips Entscheidung „bei B&R reicht eine engulfing“: 'haelt' (Engulfing ab Retest, früher 'laeuft'), 'target' (früher 'gehalten').
 
 describe('Philips B&R-Beispiele', () => {
+  // Ende nach „hält“, Philip: „wir haben doch ne Toleranz für die Einstichtiefe. Sobald diese halt gebrochen wird“. Level 1,10100, Engulfing
+  // 20:35 = hält; 20:55 sticht mit Tief 1,10071 2,9 Pip durchs Level (Schwelle M5 2,2 Pip), bevor das Target (Hoch 1,10232) erreicht ist.
+  it('EUR M5 17.11.: Hoch 16:40, Retest 20:10, Engulfing 20:35 hält, 20:55 sticht 2,9 Pip durchs Level: nicht gehalten', () => {
+    const T = B('2026-11-18T01:00'), x = breakRetests(replayKerzen(eurNov17['5m'], T, '5m'), { sec: 300, instrument: 'EURUSD', asOf: T })
+      .find(b => b.level.zeit === B('2026-11-17T16:40'));
+    expect(kurz(x)).toMatchObject({ richtung: 'long', retest: B('2026-11-17T20:10'), engulfing: B('2026-11-17T20:35'), status: 'nicht_gehalten' });
+    expect(x.ende).toBe(B('2026-11-17T20:55'));
+    // Vor 20:55 steht es auf „hält“.
+    const vorher = breakRetests(replayKerzen(eurNov17['5m'], B('2026-11-17T20:55'), '5m'), { sec: 300, instrument: 'EURUSD', asOf: B('2026-11-17T20:55') })
+      .find(b => b.level.zeit === B('2026-11-17T16:40'));
+    expect(vorher.status).toBe('haelt');
+  });
+
   // Philip: „die 07:00 candle schafft es nicht einen Preis höher zu drücken als die 06:55 candle, also wüsste ich nciht wo das Problem ist.“
-  // und „bitte als positives Beispiel aufnehmen“. Ein Schluss über dem Level ohne höheres Hoch als die Retest-Kerze beendet nichts.
+  // und „bitte als positives Beispiel aufnehmen“. Urteil zu diesem Fall, keine Regel: der Schluss 07:00 beendet das B&R nicht.
   it('EUR M5 07.10.: Tief 04:20, Retest 06:55, 07:00 schließt darüber ohne höheres Hoch, Engulfing 07:10, Target erreicht', () => {
     const x = breakRetests(replayKerzen(eurOkt['5m'], S('2026-10-07T08:00'), '5m'), { sec: 300, instrument: 'EURUSD', asOf: S('2026-10-07T08:00') })
       .find(b => b.level.zeit === S('2026-10-07T04:20'));

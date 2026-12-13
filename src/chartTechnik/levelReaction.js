@@ -11,8 +11,8 @@ export const levelToleranz = instrument => strategyDistance(LEVEL_TOLERANZ_PIPS 
 const EPS = 1e-9;
 
 // Wann ein Level gebrochen ist (Abbruch der Reaktionssuche), je Art: Zone nach der OB-Kanten-Regel (Docht an der fernen Kante); Preis-Level
-// mit grenze (B&R: Extrem der Retest-Kerze) erst, wenn ein Docht die Grenze überbietet, Gleichstand nicht (Philip: „die 07:00 candle schafft
-// es nicht einen Preis höher zu drücken als die 06:55 candle, also wüsste ich nciht wo das Problem ist“); sonst (LS) ein Schluss jenseits.
+// mit grenze (B&R: Extrem der Retest-Kerze) erst, wenn ein Docht die Grenze überbietet, Gleichstand nicht, ein Schluss durchs Level allein
+// nicht (Fall EUR M5 07.10. in breakRetest.cases.js); sonst (LS) ein Schluss jenseits.
 export function levelGebrochen(level, candle, dir) {
   const d = dir === 'bear' ? 1 : -1;
   if (level.top != null) return candleInvalidatesOrderBlock(candle, { top: level.top, bottom: level.bottom, dir: -d });

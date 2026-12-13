@@ -58,9 +58,9 @@ export default {
         + 'der Kurs muss nach dem Break einmal weg gewesen sein (eine Kerze ohne Berührung), eine Kerze mit neuem Extrem setzt den Break fort. '
         + 'Target = Extrem in Break-Richtung seit dem Break. Gerechnet wird nur mit geschlossenen Kerzen: macht der Kurs vor einer Engulfing ein neues '
         + 'Extrem, wandern Target und Retest zur nächsten Berührung. Fix ist der B&R mit „hält“ oder „nicht gehalten“. Status: „wartet“ = Berührung ohne '
-        + 'Engulfing; „hält“ = ab der Retest-Kerze eine Engulfing in Reaktionsrichtung (eine reicht, hasReactionFromLevel); „nicht gehalten“ = vor der '
-        + 'Engulfing überbietet eine Kerze das Extrem der Retest-Kerze weiter durchs Level als RETEST_MAX_TIEFE_PIPS (bis dahin wird ihr Extrem die neue '
-        + 'Grenze; ein Schluss durchs Level allein beendet nach dem Retest nichts); „Target erreicht“ = nach „hält“ das Target erreicht. '
+        + 'Engulfing; „hält“ = ab der Retest-Kerze eine Engulfing in Reaktionsrichtung (eine reicht, hasReactionFromLevel); „nicht gehalten“ = vor oder '
+        + 'nach der Engulfing sticht ein Docht weiter durchs Level als RETEST_MAX_TIEFE_PIPS (dieselbe Schwelle wie „Retest zu tief“); ein Schluss durchs '
+        + 'Level allein beendet nach dem Retest nichts; „Target erreicht“ = nach „hält“ das Target erreicht, danach ändert sich nichts mehr. '
         + 'Ein Level ist für B&R erledigt (kein B&R, kein zweiter Break): Fehlausbruch = Schluss zurück durchs Level, bevor der Kurs nach dem Break weg war; '
         + 'Retest zu tief = Docht der Retest-Kerze weiter durchs Level als RETEST_MAX_TIEFE_PIPS (vorläufig 1H 4 Pip, M5 2,2 Pip, Gold über strategyDistance; 4H 8 und M15 3 Pip sind ungemessene Platzhalter); '
         + 'kein impulsiver Break = bis zum Target keine FVG in Break-Richtung (Mindestgröße wie die OB-Erkennung), Break-Kerze frühestens als mittlere Kerze, '
@@ -174,8 +174,8 @@ export default {
         + 'wieder über dem Level, bevor der Kurs weg war (Fehlausbruch): das Level ist erledigt, auch der echte Bruch um 16:00 ergibt kein B&R mehr.',
       alle: GBPUSD_M5_2026_12_01, levelZeit: '2026-12-01T14:45', fenster: ['2026-12-01T14:15', '2026-12-01T16:30'], grund: 'fehlausbruch' }),
     // Philip zum Fall: „keine ahnung woher diese regel kommt, aber das ist quatsch. die 07:00 candle schafft es nicht einen Preis höher zu drücken als
-    // die 06:55 candle, also wüsste ich nciht wo das Problem ist.“ und „bitte als positives Beispiel aufnehmen“. Bestätigter Positivfall (Spec in
-    // test/breakRetest.test.js). Nicht gehalten erst, wenn eine Kerze das Retest-Extrem überbietet. Oktober = MESZ.
+    // die 06:55 candle, also wüsste ich nciht wo das Problem ist.“ und „bitte als positives Beispiel aufnehmen“. Urteil zu diesem Fall, keine
+    // Regel: der Schluss 07:00 beendet das B&R nicht. Bestätigter Positivfall (Spec in test/breakRetest.test.js). Oktober = MESZ.
     (() => {
       const S = (t) => Date.parse(`2026-10-07T${t}+02:00`) / 1000, alle = EURUSD_M5_2026_10_07;
       const b = () => breakRetests(alle, { sec: 300, instrument: 'EURUSD' }).find((x) => x.level.zeit === S('04:20'));
@@ -183,7 +183,7 @@ export default {
       return {
         fn: 'breakRetests', name: 'EUR M5 07.10.: Tief 04:20 (1,12330), Retest 06:55, 07:00 schließt darüber ohne höheres Hoch, Engulfing 07:10, Target erreicht',
         description: 'Philip: „die 07:00 candle schafft es nicht einen Preis höher zu drücken als die 06:55 candle, also wüsste ich nciht wo das Problem ist.“ und „bitte als positives Beispiel aufnehmen“. '
-          + 'Der Schluss 07:00 liegt 0,5 Pip über dem Level, das Hoch (1,12335) bleibt unter dem der Retest-Kerze (1,12339): kein „nicht gehalten“. '
+          + 'Urteil zum Fall: der Schluss 07:00, 0,5 Pip über dem Level, beendet das B&R nicht; kein Docht sticht weiter als die Tiefen-Schwelle (2,2 Pip). '
           + 'Engulfing 07:10, Target (Tief 06:25, 1,12279) um 07:25 erreicht.',
         source: { asset: 'EURUSD', tf: 'M5' }, candles: alle.filter((k) => k.time >= S('04:15') && k.time <= S('07:25')),
         run: () => {

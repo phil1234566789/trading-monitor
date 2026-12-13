@@ -23,9 +23,9 @@ const OB_LABEL = { '4H': '4H', '1H': '1H', M15: '15M', M5: '5m' };
 // { richtung: 'short'|'long', level: {typ, zeit, preis}, break: {zeit, close}, retest: {zeit, preis, knownAt}, target: {zeit, preis},
 //   engulfing: {zeit} | null, status, ende: Zeit der Kerze, die den Status entschied (null solange offen) }.
 // Status: 'wartet' = Berührung ohne Engulfing, noch nicht fix; 'haelt' = Engulfing ab der Retest-Kerze (hasReactionFromLevel, „bei B&R reicht eine
-// engulfing“); 'nicht_gehalten' = vor der Engulfing überbietet eine spätere Kerze das Extrem der Retest-Kerze (levelGebrochen mit grenze)
-// weiter als RETEST_MAX_TIEFE_PIPS durchs Level (bis dahin wandert die Grenze auf ihr Extrem), ein Schluss durchs Level allein beendet nichts; 'target' = nach „hält“ das Target erreicht. Fix ist ein B&R mit „hält“ oder
-// „nicht gehalten“; bis dahin wandert er mit jedem neuen Extrem.
+// engulfing“); 'nicht_gehalten' = vor oder nach der Engulfing sticht ein Docht weiter als RETEST_MAX_TIEFE_PIPS durchs Level, ein Schluss durchs
+// Level allein beendet nichts; 'target' = nach „hält“ das Target erreicht, danach ändert sich nichts mehr. Bis zur Engulfing wandert der B&R mit
+// jedem neuen Extrem.
 // Ein Level ist für B&R erledigt (kein B&R, kein neuer Break-Kandidat; Philip: „nein man“ auf die Frage nach einem zweiten Break):
 // 'fehlausbruch' = Schluss zurück durchs Level, bevor der Kurs nach dem Break weg war; 'retest_zu_tief' = Docht der Retest-Kerze weiter als
 // RETEST_MAX_TIEFE_PIPS durchs Level; 'kein_fvg' = Break nicht impulsiv, siehe impulsiv() unten.
@@ -61,10 +61,12 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
     let ext = { zeit: cs[b].time, preis: extremVon(cs[b]) }, extIdx = b, r = -1, rx = null, haltLevel = null, engulfing = null, status = null, ende = null, naechster = null, weg = false, erledigt = null;
     for (let j = b + 1; j < cs.length && !ende; j++) {
       const c = cs[j], neuesExtrem = (extremVon(c) - ext.preis) * d > eps, fehlt = (L - docht(c)) * -d; // fehlt > 0: Docht bleibt diesseits
-      // Überbietet eine Kerze vor der Engulfing das Extrem der Retest-Kerze: bis zur Tiefen-Schwelle wandert nur die Grenze auf ihr Extrem, der
-      // Retest bleibt die erste Berührung (GBP 1H 13.11.: Retest 14:00, 15:00 0,6 Pip höher, Engulfing 16:00 = gehalten); darüber nicht gehalten.
+      // Nicht gehalten, vor wie nach der Engulfing: ein Docht sticht tiefer durchs Level als die Tiefen-Schwelle (Philip zum Ende nach „hält“:
+      // „wir haben doch ne Toleranz für die Einstichtiefe. Sobald diese halt gebrochen wird“). Nach dem Target ist die Schleife schon beendet.
+      if (r >= 0 && -fehlt > maxTiefe + eps) { status = 'nicht_gehalten'; ende = c.time; continue; }
+      // Überbietet eine Kerze vor der Engulfing das Extrem der Retest-Kerze innerhalb der Schwelle, wandert nur die Grenze der Engulfing-Suche
+      // auf ihr Extrem; der Retest bleibt die erste Berührung (GBP 1H 13.11.: Retest 14:00, 15:00 0,6 Pip höher, Engulfing 16:00 = gehalten).
       if (r >= 0 && !engulfing && levelGebrochen(haltLevel, c, dir)) {
-        if (-fehlt > maxTiefe + eps) { status = 'nicht_gehalten'; ende = c.time; continue; }
         haltLevel = { preis: L, grenze: docht(c) };
         rx = hasReactionFromLevel(haltLevel, cs.slice(r - 1), dir, { instrument });
       }
