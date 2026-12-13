@@ -2,6 +2,7 @@
 // Ergebnis ist eine Liste von Phasen-Einträgen mit knownAt: Ein rückwirkender Eintrag färbt ältere
 // Zeit um, ohne den früheren Stand zu löschen. So bleibt jede Abfrage as-of (Replay, DOB).
 import { BAR_SEC, findFractals } from './pivots.js';
+import { internerZickzack } from './internerZickzack.js';
 import { wilderAtrValues } from '../atr.js';
 
 export const NAME = { 1: 'up', [-1]: 'down' };
@@ -9,7 +10,7 @@ export const DIR = { up: 1, down: -1 };
 const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
 const typOf = d => (d > 0 ? 'high' : 'low');
 
-export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true, protectedSchenkel = false } = {}) {
+export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true, protectedSchenkel = false, internerSchenkel = false } = {}) {
   const sec = BAR_SEC[tf];
   if (!sec) throw new Error(`structure2: unbekannte Zeitebene ${tf}`);
   const atr = wilderAtrValues(candles);
@@ -20,6 +21,11 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null, korrs: [], prots: [] };
   const swept = new Set();
   let T = 0;
+  // Interne Schenkel (internerZickzack) für die Schenkel-Wende; je Richtung der jüngste bis T bekannte.
+  const intern = internerSchenkel ? internerZickzack({ tf, sec, candles, pivots }) : null;
+  const internLegs = intern ? intern.segments.filter(x => x.start) : [];
+  const legs = { 1: null, [-1]: null };
+  let li = 0;
 
   // Jedes Protected (ein BOS = ein Eintrag) bleibt gemerkt: Scheitert ein CHoCH, gilt das jüngste noch ungebrochene wieder.
   const schuetze = (p, ersetzt = false) => { s.prot = p; if (!p) return; if (ersetzt && s.prots.length) s.prots[s.prots.length - 1] = p; else s.prots.push(p); };
@@ -247,9 +253,30 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     if (!s.runExt || beyond(v, s.runExt.preis, s.trend)) s.runExt = { zeit: c.time, preis: v };
   }
 
+  // Schenkel-Wende (1H, marktstruktur.md › Interner Schenkel): Ein interner Schenkel in Trendrichtung ist innerhalb der
+  // Swing-Spanne geblieben, also nach dem letzten Swing-BOS gestartet. Der erste Schluss hinter seinem Startpunkt dreht den
+  // Swing-Trend, rückwirkend ab dem alten Extrem: Kurs-Extrem seit Trendbeginn (XAU 1H: Schenkel-Tief 06.11. 14:00, Schluss
+  // 10.11. 17:00, Abwärts ab dem Hoch 09.11. 21:00; am 04.11. Aufwärts ab dem Tief 30.10. 20:00, nicht ab dem Schenkel-Start).
+  function schenkelWende(c, leg) {
+    const d = s.trend;
+    let ext = null;
+    for (const k of candles) {
+      if (k.time < (s.trendVon ?? -Infinity) || k.time > c.time) continue;
+      const v = d > 0 ? k.high : k.low;
+      if (!ext || beyond(v, ext.preis, d)) ext = { zeit: k.time, preis: v };
+    }
+    s.trend = -d; schuetze(lastOf(typOf(d))); s.ext = { ...leg.start, typ: typOf(-d), broken: true }; s.bosZeit = c.time;
+    s.runExt = null; track(c);
+    s.trendVon = ext.zeit; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
+    event('bos', c.time, c.close, NAME[-d], { level: pv(leg.start), von: s.trendVon, schenkel: true });
+    retro([[ext.zeit, NAME[-d]]], NAME[-d]);
+  }
+
   function onClose(c) {
     const x = c.close;
     track(c);
+    for (; li < internLegs.length && internLegs[li].knownAt <= T; li++) legs[DIR[internLegs[li].richtung]] = { ...internLegs[li], gebrochen: null };
+    for (const b of [1, -1]) if (legs[b] && legs[b].gebrochen == null && beyond(x, legs[b].start.preis, -b)) legs[b].gebrochen = c.time;
     if (s.bruch && s.trend && s.phase !== 'unbestaetigt' && chochLevel(c)) emit(c.time, s.phase);
     // Schluss hinter dem Gegen-Pivot einer Korrektur: sie war nicht zu Ende und läuft rückwirkend ab ihrem
     // Extrem weiter; ältere überbotene Korrekturen schlucken die jüngeren. Ein Docht allein ist ein Sweep
@@ -343,6 +370,8 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       return;
     }
 
+    const leg = legs[d];
+    if (leg && leg.gebrochen === c.time && leg.start.zeit > s.bosZeit) return schenkelWende(c, leg);
     if (s.prot && beyond(x, s.prot.preis, -d)) return choch(c);
     if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, d)) return bos(c, d);
     // LQ-Sweep: Docht hinter dem letzten Pivot, Schluss davor. Ereignis, keine Phase.

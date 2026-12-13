@@ -19,6 +19,9 @@ export const OHNE_KONSOLIDIERUNG = ['4H', '1H', 'M5'];
 // 4H schützt den Ursprung des Bruchschenkels statt des letzten Gegen-Pivots, und ein Kind-Trend macht dort keine
 // Korrektur (XAU 4H 04.–07.05.: 1H aufwärts, 4H bleibt Abwärts bis Range-Low oder Bruch des LH 17.04.).
 export const HTF_EBENEN = ['4H'];
+// Schenkel-Wende (marktstruktur.md › Interner Schenkel): Bruch des Startpunkts eines internen Schenkels in Trendrichtung
+// dreht den Swing-Trend. Nur 1H entschieden; M5/M15 offen, 4H unverändert.
+export const SCHENKEL_EBENEN = ['1H'];
 // Strukturstart je Asset (Philip, 01.12.): Die oberste Ebene rechnet erst ab diesem Pivot, davor bleibt das
 // Pane leer. Von Hand gepflegt; ohne Eintrag startet sie mit den geladenen Kerzen.
 export const STRUKTUR_START = {
@@ -127,7 +130,7 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     // periode Kerzen vor dem Start bleiben drin, sonst kann das Start-Pivot kein Fraktal werden.
     if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
     levels[tf] = analyzeLevel(candles, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
-      protectedSchenkel: HTF_EBENEN.includes(tf) });
+      protectedSchenkel: HTF_EBENEN.includes(tf), internerSchenkel: SCHENKEL_EBENEN.includes(tf) });
     if (internEbenen.includes(tf)) levels[tf].intern = internerZickzack(levels[tf]);
     levels[tf].htf = HTF_EBENEN.includes(tf);
     if (start && tf === chain[0]) levels[tf].start = start;

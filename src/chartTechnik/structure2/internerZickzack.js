@@ -38,7 +38,8 @@ export function internerZickzack(level) {
         // Wechsel rückwirkend ab dem Kurs-Extrem des alten Schenkels seit seinem letzten BOS (Bruchkerze eingeschlossen).
         const origin = extrem(-b, seit ?? p.zeit, c.time);
         trend = b; nr = 1; start = origin;
-        segments.push({ von: origin.zeit, phase: NAME[b], richtung: NAME[b], status: 'rueckwirkend', knownAt: T, protected: protectedPv, choch: null, trendVon: origin.zeit });
+        // start: Startpunkt des internen Schenkels (Kurs-Extrem), liest level.js für die Schenkel-Wende des Swing-Trends.
+        segments.push({ von: origin.zeit, phase: NAME[b], richtung: NAME[b], status: 'rueckwirkend', knownAt: T, protected: protectedPv, choch: null, trendVon: origin.zeit, start: origin });
       } else {
         nr++;
         segments.push({ von: c.time, phase: NAME[b], richtung: NAME[b], status: 'bestaetigt', knownAt: T, protected: protectedPv, choch: null, trendVon: segments.at(-1).trendVon });
@@ -49,7 +50,7 @@ export function internerZickzack(level) {
     if (start && c.time > start.zeit && (trend > 0 ? c.low < start.preis : c.high > start.preis)) {
       const origin = extrem(trend, start.zeit, c.time);
       trend = -trend; nr = 0; start = origin; seit = c.time;
-      segments.push({ von: origin.zeit, phase: NAME[trend], richtung: NAME[trend], status: 'rueckwirkend', knownAt: T, protected: null, choch: null, trendVon: origin.zeit });
+      segments.push({ von: origin.zeit, phase: NAME[trend], richtung: NAME[trend], status: 'rueckwirkend', knownAt: T, protected: null, choch: null, trendVon: origin.zeit, start: origin });
     }
   }
   return { ...level, segments, bos };
