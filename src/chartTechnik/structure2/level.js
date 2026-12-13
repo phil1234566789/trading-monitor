@@ -253,6 +253,20 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     if (!s.runExt || beyond(v, s.runExt.preis, s.trend)) s.runExt = { zeit: c.time, preis: v };
   }
 
+  // Jeder BOS setzt ein Protected (marktstruktur.md, Protected High/Low): Wird ein Trendwechsel rückwirkend ab von bestätigt, waren
+  // die Schenkel-BOS des neuen Trends seither schon BOS; das letzte Gegen-Pivot vor jedem wird nachgetragen, vor dem neuen Protected.
+  // Nur LTF (HTF schützt den Ursprung des Bruchschenkels). XAU 1H: Tiefs 02.11. 09:00 und 03.11. 21:00; nach dem gescheiterten
+  // CHoCH 09.11. gilt 03.11. 21:00 statt des Ursprungs 30.10. 20:00.
+  function protectedNachtragen(von, dNeu) {
+    if (protectedSchenkel || !s.prot) return;
+    const z = schenkelBos.filter(b => b.richtung === NAME[dNeu] && b.zeit > von)
+      .map(b => seq.filter(p => p.typ === typOf(-dNeu) && p.zeit > von && p.zeit < b.zeit).at(-1))
+      .filter(p => p && p.zeit < s.prot.zeit);
+    const neu = [...new Map(z.map(p => [p.zeit, p])).values()];
+    for (const p of neu) event('protected', p.zeit, p.preis, NAME[dNeu], { nachtrag: true });
+    s.prots = [...neu, s.prot];
+  }
+
   // Schenkel-Wende (1H, marktstruktur.md › Interner Schenkel): Ein interner Schenkel in Trendrichtung ist innerhalb der
   // Swing-Spanne geblieben, also nach dem letzten Swing-BOS gestartet. Der erste Schluss hinter seinem Startpunkt dreht den
   // Swing-Trend, rückwirkend ab dem alten Extrem: Kurs-Extrem seit Trendbeginn (XAU 1H: Schenkel-Tief 06.11. 14:00, Schluss
@@ -268,6 +282,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     s.trend = -d; schuetze(lastOf(typOf(d))); s.ext = { ...leg.start, typ: typOf(-d), broken: true }; s.bosZeit = c.time;
     s.runExt = null; track(c);
     s.trendVon = ext.zeit; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
+    protectedNachtragen(s.trendVon, -d);
     event('bos', c.time, c.close, NAME[-d], { level: pv(leg.start), von: s.trendVon, schenkel: true });
     retro([[ext.zeit, NAME[-d]]], NAME[-d]);
   }
@@ -340,6 +355,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
         s.trend = -d; schuetze(protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d))); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
         s.trendVon = ch.ext.zeit;
         s.phase = NAME[-d]; s.choch = null; s.korrs = [];
+        protectedNachtragen(s.trendVon, -d);
         event('bos', c.time, x, NAME[-d], { level: pv(ch.leg), von: s.trendVon });
         retro([[ch.ext.zeit, NAME[-d]]], NAME[-d]);
       // HTF: Das Protected ist der Ursprung des Trends; liegt der Kurs darunter, ist der Trend ganz zurückgelaufen.
