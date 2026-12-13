@@ -60,7 +60,7 @@ export default {
         + 'Engulfing; „hält“ = ab der Retest-Kerze eine Engulfing in Reaktionsrichtung (eine reicht, hasReactionFromLevel); „nicht gehalten“ = Schluss '
         + 'zurück durchs Level; „Target erreicht“ = nach „hält“ das Target erreicht. '
         + 'Ein Level ist für B&R erledigt (kein B&R, kein zweiter Break): Fehlausbruch = Schluss zurück durchs Level, bevor der Kurs nach dem Break weg war; '
-        + 'Retest zu tief = Docht der Retest-Kerze weiter durchs Level als RETEST_MAX_TIEFE_PIPS (vorläufig 1H 4 Pip, M5 2,2 Pip, Gold über strategyDistance); '
+        + 'Retest zu tief = Docht der Retest-Kerze weiter durchs Level als RETEST_MAX_TIEFE_PIPS (vorläufig 1H 4 Pip, M5 2,2 Pip, Gold über strategyDistance; 4H 8 und M15 3 Pip sind ungemessene Platzhalter); '
         + 'kein impulsiver Break = bis zum Target keine FVG in Break-Richtung (Mindestgröße wie die OB-Erkennung), Break-Kerze frühestens als mittlere Kerze, '
         + 'deren ferne Kante jenseits des Levels liegt; das Level darf in der Lücke liegen.',
       link: 'marktstruktur.md#break--retest',

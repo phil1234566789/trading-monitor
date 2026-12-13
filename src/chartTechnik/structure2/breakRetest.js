@@ -14,7 +14,8 @@ import { fvgRelevant, orderBlockState } from '../orderBlockDetection.js';
 const KNAPP_PIPS = 1.5;
 const FOREX_PIP = 0.0001;
 // Retest zu tief = kein B&R (Philip: „zu tief heißt erledigt. ist einfach kein B&R“): Docht der Retest-Kerze höchstens so weit durchs Level,
-// in Forex-Pip je Ebene, Gold über strategyDistance. VORLÄUFIG, Philip entscheidet die Werte am Bild („in echt sind das vll maximal 3,4 pips“).
+// in Forex-Pip je Ebene, Gold über strategyDistance. VORLÄUFIG, Philip entscheidet die Werte am Bild („in echt sind das vll maximal 3,4 pips“);
+// 1H und M5 gemessen, 4H und M15 ungemessene Platzhalter.
 export const RETEST_MAX_TIEFE_PIPS = { '4H': 8, '1H': 4, M15: 3, M5: 2.2 };
 const OB_LABEL = { '4H': '4H', '1H': '1H', M15: '15M', M5: '5m' };
 
