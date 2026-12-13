@@ -5,6 +5,7 @@ import { EURUSD_M5_2026_11_30 } from './caseCandles/eurusdM5_2026_11_30.js';
 import { EURUSD_M5_2026_11_27 } from './caseCandles/eurusdM5_2026_11_27.js';
 import { GBPUSD_H1_2026_12_09, GBPUSD_M5_2026_12_09, GBPUSD_H1_2026_11_12 } from './caseCandles/breakRetestBos.js';
 import { GBPUSD_H1_2026_12_02, GBPUSD_M5_2026_12_07 } from './caseCandles/breakRetestTiefe.js';
+import { GBPUSD_M5_2026_12_04, GBPUSD_M5_2026_12_01 } from './caseCandles/breakRetestFehlausbruch.js';
 
 const B = (s) => Date.parse(`${s}+01:00`) / 1000;
 // Level-Linie vom Pivot bis zum Retest bzw. zur entscheidenden Kerze (breakRetestLinie), Richtung wie die Liquiditäts-Linien.
@@ -30,21 +31,27 @@ const tiefeText = (c, b) => {
   const tiefe = b.richtung === 'short' ? k.high - b.level.preis : b.level.preis - k.low;
   return `Retest ${(tiefe * 1e4).toFixed(1).replace('.', ',')} Pip durchs Level (${Math.round((tiefe / atr) * 100)} % ATR)`;
 };
-const tiefeOverlay = (c, sec, asset, levelZeit, mitRetest = true) => {
+const tiefeOverlay = (c, sec, asset, levelZeit, mitRetest = true, mitBreak = true) => {
   const b = breakRetests(c, { sec, instrument: asset }).find((x) => x.level.zeit === B(levelZeit));
   if (!b) return {};
-  return { levels: [linie(b)], markers: [{ time: b.level.zeit, text: 'Level' }, { time: b.break.zeit, text: 'Break' }, ...(mitRetest ? [{ time: b.retest.zeit, text: tiefeText(c, b) }] : [])] };
+  return { levels: [linie(b)], markers: [{ time: b.level.zeit, text: 'Level' }, ...(mitBreak ? [{ time: b.break.zeit, text: 'Break' }] : []), ...(mitRetest ? [{ time: b.retest.zeit, text: tiefeText(c, b) }] : [])] };
 };
-// Philips Negativfall „Retest zu tief“: die Kerze darf kein Retest sein. Offen (it.fails), bis Philip die Schwelle der Eindringtiefe entschieden hat.
-const zuTief = (name, description, candles, levelZeit, retestZeit) => ({
-  fn: 'breakRetests', name, description, source: { asset: 'GBPUSD', tf: 'M5' }, candles,
-  offen: 'Regel fehlt noch: die Lib liefert diese Kerze heute als Retest, die Schwelle der Eindringtiefe entscheidet Philip',
+// Philips Negativfälle auf GBP M5, offen (it.fails), bis er die Regel entschieden hat: „Retest zu tief“ (diese Kerze ist kein Retest)
+// und „kein Break“ (an dieser Kerze bricht das Level nicht).
+const OFFEN = {
+  retest: 'Regel fehlt noch: die Lib liefert diese Kerze heute als Retest, die Schwelle der Eindringtiefe entscheidet Philip',
+  break: 'Regel fehlt noch: die Lib liefert diese Kerze heute als Break, die Regel zum erfolglosen Break entscheidet Philip',
+};
+const negativ = (feld, name, description, candles, levelZeit, zeit) => ({
+  fn: 'breakRetests', name, description, source: { asset: 'GBPUSD', tf: 'M5' }, candles, offen: OFFEN[feld],
   chart: { barSpacing: Math.max(2, Math.floor(1100 / candles.length)) },
-  run: (c) => ({ retestHier: breakRetests(c, { sec: 300, instrument: 'GBPUSD' }).some((x) => x.level.zeit === B(levelZeit) && x.retest.zeit === B(retestZeit)) }),
-  expected: { retestHier: false },
-  // Soll ohne Retest-Marker, Ist mit der Tiefe: so liegen beide nicht deckungsgleich übereinander.
-  overlay: (r, c) => tiefeOverlay(c, 300, 'GBPUSD', levelZeit, r.retestHier),
+  run: (c) => ({ [`${feld}Hier`]: breakRetests(c, { sec: 300, instrument: 'GBPUSD' }).some((x) => x.level.zeit === B(levelZeit) && x[feld].zeit === B(zeit)) }),
+  expected: { [`${feld}Hier`]: false },
+  // Soll ohne den strittigen Marker, Ist mit ihm (beim Retest mit der Tiefe): so liegen beide nicht deckungsgleich übereinander.
+  overlay: (r, c) => tiefeOverlay(c, 300, 'GBPUSD', levelZeit, feld !== 'retest' || r[`${feld}Hier`], feld !== 'break' || r[`${feld}Hier`]),
 });
+const zuTief = (...a) => negativ('retest', ...a);
+const keinBreak = (...a) => negativ('break', ...a);
 
 export default {
   docs: {
@@ -161,5 +168,15 @@ export default {
     zuTief('GBP M5 07.12.: Level 10:20 (1,30046), Break 10:35, 12:15 sticht 2,8 Pip durchs Level, kein Retest',
       'Philip: „auch viel zu tief“. Das Hoch 12:15 (1,30074) liegt 2,8 Pip (65 % der M5-ATR) über dem gebrochenen Tief, der Schluss 2,3 Pip darüber.',
       GBPUSD_M5_2026_12_07, '2026-12-07T10:20', '2026-12-07T12:15'),
+    keinBreak('GBP M5 07.12.: Hoch 04.12. 14:35 (1,30137), 09:35 schließt 0,2 Pip darüber, 09:55 wieder darunter, kein Break',
+      'Philip: „gbp M5 bullischer Break 07.12. 09:35: das ist kein break · denn das Level 04.12. 14:35 wird nicht erfolgreich nach oben gebrochen“. '
+        + '09:35 schließt 0,2 Pip über dem Level, 09:40 läuft bis 6,7 Pip darüber; alle Kerzen danach berühren das Level noch, 09:55 schließt wieder '
+        + 'darunter, ab 10:15 klar. Die Lib behält 09:35 als Break, weil ein Schluss zurück vor dem Retest heute nichts beendet; Retest erst 08.12. 22:05.',
+      GBPUSD_M5_2026_12_04, '2026-12-04T14:35', '2026-12-07T09:35'),
+    keinBreak('GBP M5 01.12.: Tief 14:45 (1,30341), 15:00 schließt 1,5 Pip darunter, 15:10 wieder darüber, kein Break',
+      'Philip: „gbp M5 break 01.12. 15:00 · des BOS Levels 01.12. 14:45 · ist ein negativ beispiel. ich sehe mehrere gründe“. Der Break kommt drei '
+        + 'Kerzen nach dem Level-Pivot; 15:10 schließt wieder über dem Level, bis 15:55 bleibt der Kurs darüber, erst 16:00 bricht er mit 13,7 Pip. '
+        + 'Die Lib behält 15:00 als Break, Retest 02.12. 12:45.',
+      GBPUSD_M5_2026_12_01, '2026-12-01T14:45', '2026-12-01T15:00'),
   ],
 };
