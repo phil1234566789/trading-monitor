@@ -245,6 +245,7 @@ const props = defineProps({
   showObSweeps: { type: Boolean, default: false },
   showLiquidity2: { type: Boolean, default: false },
   showBreakRetest: { type: Boolean, default: false },
+  breakRetestAnzeige: { type: Object, default: () => ({}) },
   // Gepinnte Registry-Chartobjekte dieses Charts ([{ id, type, snapshot }]) und die Id des gehoverten Pins.
   pinnedChartObjects: { type: Array, default: () => [] },
   hoveredChartObjectId: { type: String, default: null },
@@ -1463,7 +1464,7 @@ function refreshLiquidityInternal() {
     currentBar: props.currentBar,
   });
   refreshPinnedChartObjects();
-  breakRetest.render(candleSeries, { candles: clipReplay(allCandles), barSeconds: barSecondsFor(props.currentBar), instrument: props.symbol, show: props.showBreakRetest });
+  breakRetest.render(candleSeries, { candles: clipReplay(allCandles), barSeconds: barSecondsFor(props.currentBar), instrument: props.symbol, show: props.showBreakRetest, anzeige: props.breakRetestAnzeige });
 }
 const breakRetest = usePriceChartBreakRetest();
 
@@ -2427,7 +2428,7 @@ watch(()=>props.dobTrade,renderDobTradeOverlay);
 watch(()=>[props.dobPositions,props.showTradeSetups],dobPositions.refresh,{deep:true});
 watch(() => props.dbObZones, refreshPoiZonesInternal);
 watch(() => props.showHistoricalObs, refreshPoiZonesInternal);
-watch(() => [props.showLiquidity, props.showPivotSweeps, props.showObSweeps, props.showLiquidity2, props.showBreakRetest], refreshLiquidityInternal);
+watch(() => [props.showLiquidity, props.showPivotSweeps, props.showObSweeps, props.showLiquidity2, props.showBreakRetest, props.breakRetestAnzeige], refreshLiquidityInternal);
 watch(() => props.dbLiquidityLevelsHtf, refreshLiquidityInternal);
 watch(() => props.dbDailyPivots, refreshDailyPivotsInternal);
 watch(() => props.showLiquidityDebug, () => {

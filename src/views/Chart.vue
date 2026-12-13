@@ -177,6 +177,12 @@ const showObSweeps = useLocalStorageRef("showObSweeps", false);
 const showLiquidity2 = useLocalStorageRef("showLiquidity2", false);
 // Break & Retest (breakRetests, Struktur 2.0): erst Indikator zum Prüfen, fließt in nichts ein.
 const showBreakRetest = useLocalStorageRef("showBreakRetest", false);
+// Sub-Toggles nur für die Anzeige; „nicht gehalten“ aus blendet diese B&R ganz aus (Philip: „sieht man überhaupt nicht mehr die false B&R Signale“).
+const showBrNichtGehalten = useLocalStorageRef("showBrNichtGehalten", true);
+const showBrRetestLabel = useLocalStorageRef("showBrRetestLabel", true);
+const showBrEngulfingLabel = useLocalStorageRef("showBrEngulfingLabel", true);
+const showBrBreakLabel = useLocalStorageRef("showBrBreakLabel", true);
+const breakRetestAnzeige = computed(() => ({ nichtGehalten: showBrNichtGehalten.value, retest: showBrRetestLabel.value, engulfing: showBrEngulfingLabel.value, break: showBrBreakLabel.value }));
 const showTradeSetups = useLocalStorageRef("showTradeSetups", true);
 // Ein/Ausblenden der eigenen geloggten Trades (Entry/Exit-Marker, verlinkte M5-OB-Box, Target-
 // Linien) — Untermenü-Feinschalter unter dem übergeordneten "Trades"-Toggle (showTradeSetups),
@@ -1574,6 +1580,7 @@ async function stepReplayForward() {
 const rsiMenuOpen = ref(false);
 const liquidityMenuOpen = ref(false);
 const liquidity2MenuOpen = ref(false);
+const breakRetestMenuOpen = ref(false);
 const obsMenuOpen = ref(false);
 const analyseMenuOpen = ref(false);
 const deprecatedMenuOpen = ref(false);
@@ -2016,9 +2023,28 @@ watch(selectedTradingAccountId, () => {
 
           <div class="toggle-dropdown-divider"></div>
 
-          <ToggleButton variant="menu" :class="{ active: showBreakRetest }" title="Gebrochenes Pivot-Level, Retest als Wendepunkt am Level; gilt bis Schluss zurück oder Target" @click="showBreakRetest = !showBreakRetest">
-            Break &amp; Retest
-          </ToggleButton>
+          <div class="toggle-group">
+            <ToggleButton variant="menu" :class="{ active: showBreakRetest }" title="Gebrochenes Swing-BOS-Level, Retest = erste Berührung nach dem Target-Extrem; kein Entry-Signal" @click="showBreakRetest = !showBreakRetest">
+              Break &amp; Retest
+            </ToggleButton>
+            <ToggleButton variant="caret" :class="{ open: breakRetestMenuOpen }" title="Untermenü" @click="breakRetestMenuOpen = !breakRetestMenuOpen">
+              ▾
+            </ToggleButton>
+            <div v-if="breakRetestMenuOpen" class="toggle-dropdown">
+              <ToggleButton variant="menu" :class="{ active: showBrNichtGehalten }" title="Aus: B&amp;R mit Schluss zurück durchs Level ganz ausblenden" @click="showBrNichtGehalten = !showBrNichtGehalten">
+                B&amp;R nicht gehalten
+              </ToggleButton>
+              <ToggleButton variant="menu" :class="{ active: showBrRetestLabel }" @click="showBrRetestLabel = !showBrRetestLabel">
+                Retest-Label
+              </ToggleButton>
+              <ToggleButton variant="menu" :class="{ active: showBrEngulfingLabel }" @click="showBrEngulfingLabel = !showBrEngulfingLabel">
+                Engulfing-Label
+              </ToggleButton>
+              <ToggleButton variant="menu" :class="{ active: showBrBreakLabel }" @click="showBrBreakLabel = !showBrBreakLabel">
+                Break-Label
+              </ToggleButton>
+            </div>
+          </div>
 
           <div class="toggle-dropdown-divider"></div>
 
@@ -2503,6 +2529,7 @@ watch(selectedTradingAccountId, () => {
     :show-ob-sweeps="showObSweeps"
     :show-liquidity2="showLiquidity2"
     :show-break-retest="showBreakRetest"
+    :break-retest-anzeige="breakRetestAnzeige"
     :pinned-chart-objects="pinnedChartObjects"
     :hovered-chart-object-id="hoveredChartObjectId"
     :show-liquidity-debug="showLiquidityDebug"

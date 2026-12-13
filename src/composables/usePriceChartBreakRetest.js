@@ -14,7 +14,8 @@ export function usePriceChartBreakRetest() {
     primitives = [];
     markers?.setMarkers([]);
   }
-  function render(target, { candles, barSeconds, instrument, show }) {
+  // anzeige: Sub-Toggles (fehlender Schlüssel = an); nichtGehalten aus blendet solche B&R ganz aus, die übrigen nur ihren Marker.
+  function render(target, { candles, barSeconds, instrument, show, anzeige = {} }) {
     if (series !== target) { clear(); markers?.detach(); markers = null; series = target; }
     clear();
     if (!show || !target || !candles?.length || !barSeconds) return;
@@ -26,15 +27,17 @@ export function usePriceChartBreakRetest() {
       target.attachPrimitive(l);
       primitives.push(l);
     };
+    const an = (k) => anzeige[k] !== false;
     for (const b of breakRetests(candles, { sec: barSeconds, instrument })) {
+      if (b.status === "nicht_gehalten" && !an("nichtGehalten")) continue;
       const short = b.richtung === "short", color = cssColor(short ? "h4AnalyseShort" : "h4AnalyseLong");
       // Start wie im Lib-Fallbild (breakRetestLinie: Pivot → Retest); die Linie läuft weiter bis zur Entscheidung, Retest-Marker am Linienpunkt.
       const l = breakRetestLinie(b);
       linie({ preis: l.preis, zeit: l.von, typ: b.level.typ }, b.ende ?? letzte, color, STATUS[b.status], false);
       if (b.ende == null) linie({ ...b.target, typ: b.level.typ, zeit: b.retest.zeit }, letzte, color, "B&R-Target", true);
-      list.push({ time: b.break.zeit, position: short ? "aboveBar" : "belowBar", shape: short ? "arrowDown" : "arrowUp", color, text: "Break" },
-        { time: b.retest.zeit, position: short ? "aboveBar" : "belowBar", shape: "circle", color, text: "Retest" });
-      if (b.engulfing) list.push({ time: b.engulfing.zeit, position: short ? "aboveBar" : "belowBar", shape: "square", color, text: "Engulfing" });
+      if (an("break")) list.push({ time: b.break.zeit, position: short ? "aboveBar" : "belowBar", shape: short ? "arrowDown" : "arrowUp", color, text: "Break" });
+      if (an("retest")) list.push({ time: b.retest.zeit, position: short ? "aboveBar" : "belowBar", shape: "circle", color, text: "Retest" });
+      if (b.engulfing && an("engulfing")) list.push({ time: b.engulfing.zeit, position: short ? "aboveBar" : "belowBar", shape: "square", color, text: "Engulfing" });
     }
     markers.setMarkers(list.sort((a, b) => a.time - b.time));
   }
