@@ -43,8 +43,13 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
     const m5i = intern(chain, 'M5', asOf), h1i = intern(chain, '1H', asOf), h4i = intern(chain, '4H', asOf);
     const h4 = lib.phaseAt(chain.levels['4H'], asOf, { asOf });
     // Kraftquelle: lebende 1H-OB-Retests in Trendrichtung (strukturAnalyse.retests: berührt, nicht gebrochen, Target nicht erreicht).
-    const boxen = h1.trend === r ? h1.retests.filter(z => z.dir === d) : [];
-    const quelle = m5i.start && boxen.find(z => m5i.start.preis <= z.top && m5i.start.preis >= z.bottom && m5i.start.zeit >= z.retestZeit);
+    // tod: die Kraftquelle stirbt, sobald das Pivot des M5-Schenkels in die Box überboten wird (retestPivotTod, je Bruch-Art mitgemessen).
+    const M5i = chain.levels.M5.intern;
+    const boxen = (h1.trend === r ? h1.retests.filter(z => z.dir === d) : [])
+      .map(z => ({ ...z, tod: Object.fromEntries(lib.RETEST_PIVOT_BRUCH.map(b => [b, lib.retestPivotTod(z, M5i, asOf, b)])) }));
+    const passt = z => m5i.start && m5i.start.preis <= z.top && m5i.start.preis >= z.bottom && m5i.start.zeit >= z.retestZeit;
+    const quelle = boxen.find(passt);
+    const quelleMit = Object.fromEntries(lib.RETEST_PIVOT_BRUCH.map(b => [b, boxen.find(z => passt(z) && z.tod[b].totAb == null) ?? null]));
     const jenseits = p => Number.isFinite(p) && (p - entryPrice) * d > 0;
     // Short-/Long-Target der H1 Analyse (h4Targets): nur Merkmal, als Alternative zu Bedingung 6 mitgemessen.
     const target = h1.targets.find(t => t.art === 'target' && t.seite === dir && jenseits(t.preis));
@@ -57,9 +62,13 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
       m5Swing: m5.trend === r, m5Intern: m5i.richtung === r, m5Bos: m5i.richtung === r && m5i.bos >= 1, m5AusH1Box: !!quelle,
       h1Retest: boxen.length > 0, h1Target: extrem != null || !!prot, h1Swing: h1.trend === r, h1Intern: h1i.richtung === r };
     return { ok, m5Trend: m5.trend, m5Intern: m5i.richtung, m5Bos: m5i.richtung === r ? m5i.bos : 0, m5BosListe: m5i.bosListe, m5Start: m5i.start,
-      h1Trend: h1.trend, h1Intern: h1i.richtung, boxen, quelle: quelle ?? null, h1Target: target?.preis ?? null, h1TargetWahrsch: target?.wahrscheinlichkeit ?? null,
+      h1Trend: h1.trend, h1Intern: h1i.richtung, boxen, quelle: quelle ?? null, quelleMit, h1Target: target?.preis ?? null, h1TargetWahrsch: target?.wahrscheinlichkeit ?? null,
       h1Extrem: extrem, h1Protected: prot?.preis ?? null, h4Phase: h4.phase ?? null, h4Richtung: h4.richtung ?? null, h4Intern: h4i.richtung };
   }
+
+  // Kraftquellen-Felder einer Rohzeile (Suche und Nachtrag schreiben dieselbe Form).
+  const box = z => z && { startTime: z.startTime, retestZeit: z.retestZeit, top: z.top, bottom: z.bottom, tod: z.tod };
+  const kraftFelder = p => ({ boxen: p.boxen.map(box), quelle: box(p.quelle), quelleMit: Object.fromEntries(Object.entries(p.quelleMit).map(([b, z]) => [b, box(z)])) });
 
   // Löst die Kerze eines M5-OB (startTime = Impulskerze C2) einen internen M5-BOS in Trade-Richtung aus? Philip: „die guten M5 OBs sind
   // die, die einen BOS auslösen“ (XAU 12.11. 05:25 → BOS-3 des Levels 05:10). null = nein.
@@ -134,5 +143,5 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
     return { r: +r.toFixed(2), status: ausgang(t, r).status };
   };
 
-  return { kette, pruefe, bosDerKerze, sessionEnden, sessionEntries, eindeutig, ausgang, zuTarget, dataEnd, m1Marked, m5Marked };
+  return { kette, pruefe, kraftFelder, bosDerKerze, sessionEnden, sessionEntries, eindeutig, ausgang, zuTarget, dataEnd, m1Marked, m5Marked };
 }

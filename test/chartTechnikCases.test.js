@@ -21,8 +21,10 @@ const STRUKTUR_BAUSTEIN = 'Baustein der Struktur 1.0, Fälle kommen mit buildMar
 const KEIN_FACHBEGRIFF = 'Hilfsfunktion ohne eigene Fachdefinition (Zeit-/Kerzen-Werkzeug, Formatierung oder Zustand)';
 const STRUKTUR2 = 'Struktur 2.0, von den H4-Abnahme-Ständen nicht durchlaufen (M5, Kontext, Pane); prüfen test/structure2Faelle, structure2Katalog, structure2Timeline, structure2Bos';
 const ENTRY_AUS_REAKTION = 'keine eigene Erkennung: Retest/Engulfing/Bruch kommen aus hasReactionFromLevel (Galerie levelReaction.cases.js); Spezifikation test/m5ObEngulfingEntry.test.js';
+const MESSSTAND_TS3 = 'Option im Messstand (Trade-Setup 3.0), Standard aus; Spezifikation test/structure2RetestPivotTod.test.js, Galerie folgt mit der Entscheidung zum Standard';
 const CASE_ALLOWLIST = Object.fromEntries(Object.entries({
   [ENTRY_AUS_REAKTION]: ['m5ObEngulfingEntry'],
+  [MESSSTAND_TS3]: ['retestPivotTod'],
   [STRUKTUR2]: ['m5Zonen', 'structureContext', 'zielErreicht', 'messFelder', 'buildPaneRows', 'chartPivots', 'phaseIntervals', 'strukturBos', 'internRanges', 'swingRanges', 'internBos'],
   [NOCH_KEIN_FALL]: ['pivotBeforeRangeOrigin', 'wilderAtrValues', 'closesPastLevel', 'computeEma', 'detectOrderBlockLiquidityLevels', 'filterRelevantLevels', 'selectRelevantHtfLevels', 'm1FvgBounds', 'confirmedM1Fvg', 'isUntouchedAsOf', 'computeRangesPivots', 'buildMarketStructureState', 'deriveTrendReaction', 'c1EdgeCandidate', 'applyPendingEdge', 'detectOrderBlocksWithEdge', 'isBoxInvalidated', 'orderBlockRecognitionTimes', 'orderBlockFollowsSweep', 'computeRsi', 'rsiZone', 'detectRsiDivergenceHistory', 'classifyDivergenceOutcome', 'summarizeDivergenceOutcomes', 'sessionOccurrences', 'markIgnoredCandles', 'markSessionExtremes', 'htfObCandles', 'contextForPivot', 'bonusLabelForPivot'],
   [BAUSTEIN]: ['levelToleranz', 'levelGebrochen', 'fvgRelevant', 'rangeOriginTime', 'businessSecondsBetween', 'confirmedLiquidityLevels', 'advanceLiquidityTouches', 'orderBlockState', 'advanceOrderBlocks', 'orderBlockSnapshot'],

@@ -10,6 +10,7 @@ import { BAR_SEC, firstAfter, schlussZurueck } from './pivots.js';
 import { h4Targets, zoneVorne } from './h4Targets.js';
 import { zoneZu, wegBis } from './zoneEdge.js';
 import { poiStand } from './h4Poi.js';
+import { retestPivotTod } from './retestPivotTod.js';
 import { instrumentConfig } from '../../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../rangeOrigin.js';
 
@@ -240,7 +241,9 @@ export function h4Analyse(chain, opts) {
   return { ...a, ob4H: obRetest, ob1H: obKind };
 }
 
-export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip }) {
+// retestPivotBruch ('docht' | 'schluss', Standard aus): OB-Retests, deren M5-Pivot überboten wurde, sind tot (retestPivotTod.js). Als Option,
+// bis die Wirkung auf H1 Analyse und dobSetup gemessen und entschieden ist.
+export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip, retestPivotBruch = null }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: strukturAnalyse braucht asOf (Sekunden)');
   const L = imFenster(chain.levels[tf], tf, asOf);
   const trend = phaseAt(L, asOf, { asOf }).richtung;
@@ -271,7 +274,8 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
     kontext: t => targetKontext(L, c4, t), kerzenSerie: chain.levels[tf].candles, retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
     ...(tf === 'M5' && { toleranzPips: 0, zaehlen: true, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
-  const retests = st?.retests ?? [], ob4H = retests[0] ?? null;
+  if (retestPivotBruch && !chain.levels.M5?.intern) throw new Error('structure2: retestPivotBruch braucht den intern-zickzack auf M5');
+  const retests = (st?.retests ?? []).filter(r => !retestPivotBruch || retestPivotTod(r, chain.levels.M5.intern, asOf, retestPivotBruch).totAb == null), ob4H = retests[0] ?? null;
   let sweep = null, obKind = null;
   if (ob4H) {
     // Sweep = Docht der Retest-Kerze hinter ungetroffene Gegen-Pivots (Liquidity-Sinn „gesweept“).

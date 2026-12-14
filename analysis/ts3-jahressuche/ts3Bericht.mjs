@@ -10,6 +10,13 @@ const SYMBOL = process.argv.includes('--symbol') ? process.argv[process.argv.ind
 const teile = fs.readdirSync(path.join(root, '.debug', 'ts3')).filter(f => f.startsWith(`${SYMBOL}-`)).sort()
   .map(f => JSON.parse(fs.readFileSync(path.join(root, '.debug', 'ts3', f), 'utf8')));
 const roh = teile.flatMap(t => t.rows).sort((a, b) => a.entryTime - b.entryTime);
+// Kraftquelle stirbt, sobald das Pivot des M5-Schenkels in die 1H-Box überboten wird (retestPivotTod, Bruch per Docht): Bedingung 4/5
+// zählen nur lebende 1H-OB-Retests. okOhneTod/quelleOhneTod behalten den Stand ohne die Regel für den Vergleich.
+const TOD = 'docht', lebt = (z, m) => z.tod?.[m].totAb == null;
+for (const r of roh) {
+  r.okOhneTod = r.ok; r.quelleOhneTod = r.quelle; r.quelle = r.quelleMit?.[TOD] ?? null;
+  r.ok = { ...r.ok, m5AusH1Box: !!r.quelle, h1Retest: r.boxen.some(z => lebt(z, TOD)) };
+}
 // OB2-Auswahl, wenn ein OB1 mehrere offene OB2-Kandidaten hat (ob1[].andere aus der DOB-Erkennung). Ein Entry zählt, wenn ihn mindestens
 // ein tragendes Paar behält. (a) Philips Pins: nur der hintere OB2 (Short der obere, Long der untere). (b) Philips Tipp: der OB2, dessen
 // Kerze einen internen M5-BOS auslöst; lösen mehrere aus, der hintere davon, löst keiner aus, gilt (a).
@@ -31,6 +38,8 @@ const BED = [['m5Swing', '1 · M5 Swing-Schenkel in Trade-Richtung'], ['m5Intern
   ['h1Swing', '7 · H1 Swing-Schenkel in Trade-Richtung'], ['h1Intern', '8 · H1 interner Schenkel in Trade-Richtung']];
 const alle = (r, ohne) => BED.every(([k]) => k === ohne || r.ok[k]);
 const treffer = rows.filter(r => alle(r));
+// Treffer je Stand der Kraftquellen-Regel: 'ohne' | 'docht' | 'schluss' (Bedingung 5 folgt aus 4).
+const trefferMit = (r, m) => BED.every(([k]) => k === 'm5AusH1Box' || k === 'h1Retest' || r.ok[k]) && (m === 'ohne' ? r.okOhneTod.m5AusH1Box : !!r.quelleMit?.[m]);
 
 function kennzahlen(list, status = r => r.r2.status, gewinnR = () => 2) {
   const w = list.filter(r => status(r) === 'success'), l = list.filter(r => status(r) === 'loss');
@@ -97,6 +106,15 @@ md.push('', '## Trichter', '', '| Stufe | fällt heraus | bleibt | besteht die B
     const kt = konkurrenz.filter(r => alle(r));
     return [`Entries mit Konkurrenz (mehrere offene OB2 zum selben OB1): ${konkurrenz.length} von ${roh.length}. (a) und (b) entscheiden bei ${gleich(konkurrenz)} davon gleich, bei ${konkurrenz.length - gleich(konkurrenz)} verschieden. Unter den Entries, die alle acht Bedingungen erfüllen: ${kt.length} mit Konkurrenz, ${gleich(kt)} gleich entschieden.`, ''];
   })(),
+  '## Kraftquelle stirbt, sobald das Pivot des M5-Schenkels in die 1H-Box überboten wird', '', KOPF,
+  ...[['alle', 'ohne OB2-Auswahl'], ['a', '(a) hinterer OB2']].flatMap(([v, name]) => [['ohne', 'ohne die Regel'], ['docht', 'Pivot per Docht überboten'], ['schluss', 'Pivot per Schlusskurs überboten']]
+    .map(([m, regel]) => zeile(`${name} · ${regel}`, kennzahlen(variante(v).filter(r => trefferMit(r, m)))))), '',
+  ...(() => {
+    const paare = [...new Map(roh.flatMap(r => r.boxen.map(z => [`${r.entryTime}:${z.startTime}`, z]))).values()];
+    const mitQuelle = rows.filter(r => r.quelleOhneTod), q = r => r.boxen.find(z => z.startTime === r.quelleOhneTod.startTime && z.retestZeit === r.quelleOhneTod.retestZeit);
+    return [`Lebende 1H-OB-Retests in Trade-Richtung zum Entry (Entry × Box, alle DOB-Entries): ${paare.length}. Davon nach der Regel tot: ${paare.filter(z => !lebt(z, 'docht')).length} per Docht, ${paare.filter(z => !lebt(z, 'schluss')).length} per Schlusskurs; noch ohne Pivot in der Box: ${paare.filter(z => !z.tod?.docht.pivot).length}.`,
+      `Mehrere Schenkel in die Box: von ${mitQuelle.length} DOB-Entries mit Kraftquelle (Auswahl a, ohne die Regel) hat die Box bei ${mitQuelle.filter(r => q(r)?.tod.docht.weitere > 0).length} weitere Schenkelenden nach dem ersten Pivot. Solange die Kraftquelle lebt, ist das erste Pivot das höchste (Short) bzw. tiefste (Long) in der Box, die Frage „welches Pivot gilt“ stellt sich nicht.`, ''];
+  })(),
   '## Merkmal: Kerze des OB2 löst einen internen M5-BOS in Trade-Richtung aus', '', KOPF,
   zeile('Treffer · OB2 löst BOS aus', kennzahlen(treffer.filter(r => r.ob2Bos))), zeile('Treffer · löst keinen aus', kennzahlen(treffer.filter(r => !r.ob2Bos))),
   zeile('alle DOB-Entries · OB2 löst BOS aus', kennzahlen(rows.filter(r => r.ob2Bos))), zeile('alle DOB-Entries · löst keinen aus', kennzahlen(rows.filter(r => !r.ob2Bos))), '',
@@ -105,6 +123,7 @@ md.push('', '## Trichter', '', '| Stufe | fällt heraus | bleibt | besteht die B
   '- Mehrere OB2 zu einem OB1: es zählt nur der hintere (Short der obere, Long der untere), solange er beim Retest des vorderen noch offen ist (in der DOB-Erkennung als Option secondOrderBlock rear, Spec test/doubleOrderBlockRearSecond.test.js).',
   '- DOB: der M5-OB mit der Engulfing ist zum Entry OB2 eines Paars der DOB-Erkennung (OB1 hat reagiert und hält bis zum Entry). Die M1-FVG-Reaktion an OB2, die das dobSetup verlangt, ersetzt die Engulfing; sie kommt oft erst nach dem Entry.',
   '- Swing-Schenkel = Trend der M5/H1 Analyse, interner Schenkel = intern-Zickzack. Bedingung 4: Startpreis des internen M5-Schenkels liegt in einer lebenden 1H-OB-Retest-Box, Start nicht vor dem Retest. Damit sind 5 und 7 schon erfüllt (Trichter dort 0).',
+  '- Kraftquelle stirbt (Lib: retestPivotTod, Option retestPivotBruch der Struktur-Analyse, Spec test/structure2RetestPivotTod.test.js): der interne M5-Schenkel, der in die 1H-Box läuft, endet in einem Pivot; überbietet ein Docht dieses Pivot, ist der 1H-OB-Retest als Kraftquelle tot und bleibt es. Pivot = Ende des ersten internen M5-Schenkels ab der Retest-Kerze, das in der Box liegt.',
   '- Bedingung 6: Trend-Extrem oder ungebrochenes Protected der Gegenseite jenseits des Entrys (die Target-Arten des Mustertrades).',
   '- Stand je Entry: Struktur 2.0 neu aus den Kerzen bis zum Entry gebaut (Pane-Fenster wie der Chart im Replay); H1 kennt nur geschlossene H1-Kerzen.',
   '- Gegenprobe (ts3Gegenprobe.mjs): alle Kerzen am Entry abgeschnitten, alle Treffer kommen identisch heraus.',
@@ -126,8 +145,14 @@ if (fs.existsSync(alt)) {
   const tb = variante('b').filter(r => alle(r)), kb = new Set(tb.map(key));
   md.push(`## Unterschied (a) gegen (b) bei den Treffern`, '', `### Nur in (a) (${treffer.filter(r => !kb.has(key(r))).length})`, '', KURZ, ...treffer.filter(r => !kb.has(key(r))).map(kurz), '',
     `### Nur in (b) (${tb.filter(r => !jetzt.has(key(r))).length})`, '', KURZ, ...tb.filter(r => !jetzt.has(key(r))).map(kurz), '');
-  md.push('## Änderung gegenüber dem ersten Lauf (ohne die Regel „hinterer OB2“)', '', KOPF, zeile('erster Lauf', kennzahlen(vorher)), zeile('jetzt', kennzahlen(treffer)), '',
+  md.push('## Änderung gegenüber dem ersten Lauf (ohne die Regeln „hinterer OB2“ und „Kraftquelle stirbt“)', '', KOPF, zeile('erster Lauf', kennzahlen(vorher)), zeile('jetzt', kennzahlen(treffer)), '',
     `### Weggefallen (${weg.length})`, '', KURZ, ...weg.map(kurz), '', `### Neu (${neu.length})`, '', KURZ, ...neu.map(kurz), '');
+  // Was allein die Kraftquellen-Regel herausnimmt (ohne OB2-Auswahl = die Treffer des ersten Laufs), mit dem Pivot und seinem Tod.
+  const wegTod = variante('alle').filter(r => trefferMit(r, 'ohne') && !trefferMit(r, TOD)), inA = new Set(rows.map(key));
+  const todVon = r => r.boxen.find(z => z.startTime === r.quelleOhneTod.startTime && z.retestZeit === r.quelleOhneTod.retestZeit).tod;
+  md.push(`## Durch die Regel „Kraftquelle stirbt“ weggefallen (${wegTod.length}, gegenüber ohne OB2-Auswahl)`, '',
+    '| Datum | Richtung | Entry-Zeit (Berlin) | Ergebnis (TP 2R) | in Auswahl (a) | 1H-OB Start | Pivot | überboten (Docht) | per Schlusskurs | Chart |', '|---|---|---|---|---|---|---|---|---|---|',
+    ...wegTod.map(r => { const t = todVon(r); return `| ${datum(r.entryTime)} | ${r.direction === 'long' ? 'Long' : 'Short'} | ${uhr(r.entryTime)} | ${ERG[r.r2.status]} | ${inA.has(key(r)) ? 'ja' : 'nein'} | ${zeit(r.quelleOhneTod.startTime)} | ${zeit(t.docht.pivot.zeit)} @ ${preis(t.docht.pivot.preis)} | ${zeit(t.docht.totAb - 300)} | ${t.schluss.totAb ? zeit(t.schluss.totAb - 300) : 'lebt noch'} | [Chart](${link(r)}) |`; }), '');
 }
 fs.writeFileSync(path.join(dir, `treffer-${SYMBOL.toLowerCase()}-2026.md`), md.join('\n'));
 fs.writeFileSync(path.join(dir, `treffer-${SYMBOL.toLowerCase()}-2026.csv`), [kopf.join(';'), ...tab.map(t => kopf.map(k => t[k]).join(';'))].join('\n') + '\n');
