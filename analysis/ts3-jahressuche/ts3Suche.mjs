@@ -16,8 +16,11 @@ let letzter = null;
 for (const at of enden) {
   const s = k.sessionEntries(at);
   zaehler.m5Obs += s.obs; zaehler.mitEngulfing += s.mitEngulfing; zaehler.dobEntries += s.entries.length;
-  for (const e of k.eindeutig(s.entries)) {
-    const p = k.pruefe(k.kette(e.entryTime), e.entryTime, e.direction, e.entryPrice);
+  // Ohne Dedup und ohne OB2-Auswahl: der Bericht rechnet daraus jede Auswahl-Variante (alle / hinterer OB2 / OB2 mit BOS).
+  for (const e of s.entries) {
+    const chain = k.kette(e.entryTime), p = k.pruefe(chain, e.entryTime, e.direction, e.entryPrice);
+    e.ob2Bos = k.bosDerKerze(chain, e.ob2.startTime, e.direction, e.entryTime);
+    for (const o of e.ob1) for (const c of o.andere) c.bos = !!k.bosDerKerze(chain, c.startTime, e.direction, e.entryTime);
     const { m5BosListe, boxen, quelle, m5Start, ...rest } = p;
     rows.push({ ...e, ...rest, m5Start, boxen: boxen.map(z => ({ startTime: z.startTime, retestZeit: z.retestZeit, top: z.top, bottom: z.bottom })),
       quelle: quelle && { startTime: quelle.startTime, retestZeit: quelle.retestZeit, top: quelle.top, bottom: quelle.bottom },
@@ -30,5 +33,5 @@ for (const at of enden) {
 const out = path.join(root, '.debug', 'ts3');
 await fs.mkdir(out, { recursive: true });
 await fs.writeFile(path.join(out, `${SYMBOL}-${VON}-${BIS}.json`), JSON.stringify({ symbol: SYMBOL, von: VON, bis: BIS, dataEnd: k.dataEnd, zaehler, rows }));
-console.error(`fertig: ${JSON.stringify(zaehler)} · eindeutig ${rows.length}`);
+console.error(`fertig: ${JSON.stringify(zaehler)}`);
 await ctx.server.close();

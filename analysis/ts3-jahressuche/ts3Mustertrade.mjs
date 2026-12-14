@@ -9,7 +9,7 @@ const ENTRY = Date.parse('2026-11-12T14:09:00+01:00') / 1000;
 const at = k.sessionEnden(0).find(e => e > ENTRY);
 const t0 = performance.now(), s = k.sessionEntries(at);
 console.log(`Session bis ${zeit(at)}: ${s.obs} M5-OBs, ${s.mitEngulfing} mit Engulfing, ${s.entries.length} davon OB2 eines DOB (${Math.round(performance.now() - t0)} ms)`);
-for (const e of s.entries) console.log(` ${e.direction} Entry ${zeit(e.entryTime)} ${e.entryPrice} SL ${e.stopPrice} · OB2 ${zeit(e.ob2.startTime)} ${e.ob2.bottom}–${e.ob2.top} · OB1 ${e.ob1.map(o => `${zeit(o.startTime)} ${o.bottom}–${o.top}`).join(' | ')}`);
+for (const e of s.entries) console.log(` ${e.direction} BOS ${JSON.stringify(k.bosDerKerze(k.kette(e.entryTime), e.ob2.startTime, e.direction, e.entryTime))} andere ${JSON.stringify(e.ob1.map(o => o.andere.map(c => `${zeit(c.startTime)}${c.rear ? ' hinten' : ' vorn'}`)))}`,` ${e.direction} Entry ${zeit(e.entryTime)} ${e.entryPrice} SL ${e.stopPrice} · OB2 ${zeit(e.ob2.startTime)} ${e.ob2.bottom}–${e.ob2.top} · OB1 ${e.ob1.map(o => `${zeit(o.startTime)} ${o.bottom}–${o.top}`).join(' | ')}`);
 const m = s.entries.find(e => e.entryTime === ENTRY && e.direction === 'short');
 if (!m) { console.log('MUSTERTRADE FEHLT: kein DOB-Entry 14:09 short'); await ctx.server.close(); process.exit(1); }
 const t1 = performance.now(), chain = k.kette(ENTRY), t2 = performance.now(), p = k.pruefe(chain, ENTRY, 'short', m.entryPrice);

@@ -3,12 +3,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dobEntryKey, dobBackOb2 } from '../../src/dobEntryKey.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(dir, '../..');
 const SYMBOL = process.argv.includes('--symbol') ? process.argv[process.argv.indexOf('--symbol') + 1] : 'XAUUSD';
 const teile = fs.readdirSync(path.join(root, '.debug', 'ts3')).filter(f => f.startsWith(`${SYMBOL}-`)).sort()
   .map(f => JSON.parse(fs.readFileSync(path.join(root, '.debug', 'ts3', f), 'utf8')));
-const rows = teile.flatMap(t => t.rows).sort((a, b) => a.entryTime - b.entryTime);
+const roh = teile.flatMap(t => t.rows).sort((a, b) => a.entryTime - b.entryTime);
+// OB2-Auswahl, wenn ein OB1 mehrere offene OB2-Kandidaten hat (ob1[].andere aus der DOB-Erkennung). Ein Entry zählt, wenn ihn mindestens
+// ein tragendes Paar behält. (a) Philips Pins: nur der hintere OB2 (Short der obere, Long der untere). (b) Philips Tipp: der OB2, dessen
+// Kerze einen internen M5-BOS auslöst; lösen mehrere aus, der hintere davon, löst keiner aus, gilt (a).
+const AUSWAHL = {
+  alle: () => true,
+  a: o => !o.andere.some(c => c.rear),
+  b: (o, r) => (r.ob2Bos ? !o.andere.some(c => c.rear && c.bos) : !o.andere.some(c => c.bos) && !o.andere.some(c => c.rear)) };
+// Ein Entry = ein Trade (src/dobEntryKey.js): tragen mehrere OB2 dieselbe Engulfing, bleibt der hintere.
+const eindeutig = list => { const m = new Map(); for (const t of list) { const k = dobEntryKey(t), o = m.get(k); m.set(k, o ? dobBackOb2(o, t) : t); } return [...m.values()]; };
+const gewaehlt = v => roh.filter(r => r.ob1.some(o => AUSWAHL[v](o, r)));
+const variante = v => eindeutig(gewaehlt(v));
+const rows = variante('a');
 const zaehler = teile.reduce((a, t) => Object.fromEntries(Object.keys(t.zaehler).map(k => [k, (a[k] ?? 0) + t.zaehler[k]])), {});
 
 // Reihenfolge und Wortlaut wie im Brain-Task (M5-Analyse 1–4, H1-Analyse 5–8).
@@ -41,7 +54,7 @@ const rel = (richtung, r) => (richtung ? ((richtung === 'up') === (r.direction =
 const h4 = r => `${r.h4Phase ?? '–'} (${rel(r.h4Richtung, r)}) · intern ${r.h4Intern ?? '–'} (${rel(r.h4Intern, r)})`;
 const asset = SYMBOL === 'XAUUSD' ? 'XAU' : SYMBOL;
 const spalten = r => ({ Datum: datum(r.entryTime), Asset: asset, Richtung: r.direction === 'long' ? 'Long' : 'Short', 'Entry-Zeit (Berlin)': uhr(r.entryTime),
-  Entry: preis(r.entryPrice), SL: preis(r.stopPrice), 'Ergebnis (TP 2R)': ERG[r.r2.status], 'H1 Trend-Extrem vor SL': ziel(r.zuExtrem),
+  Entry: preis(r.entryPrice), SL: preis(r.stopPrice), 'Ergebnis (TP 2R)': ERG[r.r2.status], 'OB2 löst M5-BOS aus': r.ob2Bos ? `ja (BOS-${r.ob2Bos.nr})` : 'nein', 'H1 Trend-Extrem vor SL': ziel(r.zuExtrem),
   'H1 Protected vor SL': ziel(r.zuProtected), 'interne M5-BOS vor Entry': r.m5Bos, 'H4-Stand (nur Merkmal)': h4(r), Chart: link(r) });
 
 // Trichter: der Reihe nach und je Bedingung allein (wie viele DOB-Entries sie für sich bestehen).
@@ -66,12 +79,26 @@ md.push('', '## Trichter', '', '| Stufe | fällt heraus | bleibt | besteht die B
   `| M5-OBs in ${zaehler.sessions} Sessions | | ${zaehler.m5Obs} | |`,
   `| mit M1-Engulfing-Entry (Finder d) | ${zaehler.m5Obs - zaehler.mitEngulfing} | ${zaehler.mitEngulfing} | |`,
   `| OB ist zum Entry OB2 eines DOB | ${zaehler.mitEngulfing - zaehler.dobEntries} | ${zaehler.dobEntries} | |`,
-  `| ein Entry = ein Trade (gleiche Engulfing, mehrere OB2) | ${zaehler.dobEntries - rows.length} | ${rows.length} | |`,
+  `| mehrere OB2 zu einem OB1: nur der hintere | ${roh.length - gewaehlt('a').length} | ${gewaehlt('a').length} | |`,
+  `| ein Entry = ein Trade (gleiche Engulfing, mehrere OB2) | ${gewaehlt('a').length - rows.length} | ${rows.length} | |`,
   ...trichter.map(t => `| ${t.name} | ${t.raus} | ${t.bleibt} | ${t.allein} von ${rows.length} |`), '',
   '## Was passiert, wenn eine Bedingung wegfällt', '', KOPF, ...BED.map(([k, name]) => zeile(`ohne ${name}`, kennzahlen(rows.filter(r => alle(r, k))))),
   zeile('Bedingung 6 stattdessen: Target der H1 Analyse', kennzahlen(rows.filter(r => alle(r, 'h1Target') && r.h1Target != null))),
   zeile('zum Vergleich: alle DOB-Entries mit Engulfing', kennzahlen(rows)), '',
+  '## OB-Auswahl bei mehreren DOBs (gleiches OB1, mehrere offene OB2)', '', KOPF,
+  ...[['alle', 'keine Auswahl (erster Lauf)'], ['a', '(a) hinterer OB2: Short der obere, Long der untere'], ['b', '(b) OB2, dessen Kerze den M5-BOS auslöst']]
+    .flatMap(([v, name]) => [zeile(`Treffer · ${name}`, kennzahlen(variante(v).filter(r => alle(r)))), zeile(`alle DOB-Entries · ${name}`, kennzahlen(variante(v)))]), '',
+  ...(() => {
+    const konkurrenz = roh.filter(r => r.ob1.some(o => o.andere.length)), gleich = l => l.filter(r => r.ob1.some(o => AUSWAHL.a(o, r)) === r.ob1.some(o => AUSWAHL.b(o, r))).length;
+    const kt = konkurrenz.filter(r => alle(r));
+    return [`Entries mit Konkurrenz (mehrere offene OB2 zum selben OB1): ${konkurrenz.length} von ${roh.length}. (a) und (b) entscheiden bei ${gleich(konkurrenz)} davon gleich, bei ${konkurrenz.length - gleich(konkurrenz)} verschieden. Unter den Entries, die alle acht Bedingungen erfüllen: ${kt.length} mit Konkurrenz, ${gleich(kt)} gleich entschieden.`, ''];
+  })(),
+  '## Merkmal: Kerze des OB2 löst einen internen M5-BOS in Trade-Richtung aus', '', KOPF,
+  zeile('Treffer · OB2 löst BOS aus', kennzahlen(treffer.filter(r => r.ob2Bos))), zeile('Treffer · löst keinen aus', kennzahlen(treffer.filter(r => !r.ob2Bos))),
+  zeile('alle DOB-Entries · OB2 löst BOS aus', kennzahlen(rows.filter(r => r.ob2Bos))), zeile('alle DOB-Entries · löst keinen aus', kennzahlen(rows.filter(r => !r.ob2Bos))), '',
+  'Gemessen auf der Auswahl (a). BOS = interner M5-BOS (intern-Zickzack), dessen Bruchkerze die Impulskerze des OB2 ist; XAU 12.11.: OB 05:25 → BOS-3 des Levels 05:10.', '',
   '## Lesarten (so gerechnet)', '',
+  '- Mehrere OB2 zu einem OB1: es zählt nur der hintere (Short der obere, Long der untere), solange er beim Retest des vorderen noch offen ist (in der DOB-Erkennung als Option secondOrderBlock rear, Spec test/doubleOrderBlockRearSecond.test.js).',
   '- DOB: der M5-OB mit der Engulfing ist zum Entry OB2 eines Paars der DOB-Erkennung (OB1 hat reagiert und hält bis zum Entry). Die M1-FVG-Reaktion an OB2, die das dobSetup verlangt, ersetzt die Engulfing; sie kommt oft erst nach dem Entry.',
   '- Swing-Schenkel = Trend der M5/H1 Analyse, interner Schenkel = intern-Zickzack. Bedingung 4: Startpreis des internen M5-Schenkels liegt in einer lebenden 1H-OB-Retest-Box, Start nicht vor dem Retest. Damit sind 5 und 7 schon erfüllt (Trichter dort 0).',
   '- Bedingung 6: Trend-Extrem oder ungebrochenes Protected der Gegenseite jenseits des Entrys (die Target-Arten des Mustertrades).',
@@ -82,6 +109,22 @@ md.push('', '## Trichter', '', '| Stufe | fällt heraus | bleibt | besteht die B
 const tab = treffer.map(spalten), kopf = Object.keys(tab[0] ?? spalten(rows[0]));
 md.push(`| ${kopf.join(' | ')} |`, `|${kopf.map(() => '---').join('|')}|`, ...tab.map(t => `| ${kopf.map(k => (k === 'Chart' ? `[Chart](${t[k]})` : t[k])).join(' | ')} |`), '');
 
+// Vergleich mit dem ersten Lauf (vor der Regel „hinterer OB2“), falls dessen Rohdaten noch in .debug/ts3-lauf1 liegen.
+const alt = path.join(root, '.debug', 'ts3-lauf1');
+if (fs.existsSync(alt)) {
+  const vorher = fs.readdirSync(alt).filter(f => f.startsWith(`${SYMBOL}-`)).flatMap(f => JSON.parse(fs.readFileSync(path.join(alt, f), 'utf8')).rows)
+    .filter(r => BED.every(([k]) => r.ok[k])).sort((a, b) => a.entryTime - b.entryTime);
+  const key = r => `${r.direction}:${r.entryTime}:${r.entryPrice}:${r.stopPrice}`, jetzt = new Set(treffer.map(key)), frueher = new Set(vorher.map(key));
+  const kurz = r => `| ${datum(r.entryTime)} | ${r.direction === 'long' ? 'Long' : 'Short'} | ${uhr(r.entryTime)} | ${preis(r.entryPrice)} | ${preis(r.stopPrice)} | ${ERG[r.r2.status]} | [Chart](${link(r)}) |`;
+  const KURZ = '| Datum | Richtung | Entry-Zeit (Berlin) | Entry | SL | Ergebnis (TP 2R) | Chart |\n|---|---|---|---|---|---|---|';
+  const weg = vorher.filter(r => !jetzt.has(key(r))), neu = treffer.filter(r => !frueher.has(key(r)));
+  // Treffer nur in Variante (b), damit sichtbar ist, was der BOS-Tipp anders wählt als (a).
+  const tb = variante('b').filter(r => alle(r)), kb = new Set(tb.map(key));
+  md.push(`## Unterschied (a) gegen (b) bei den Treffern`, '', `### Nur in (a) (${treffer.filter(r => !kb.has(key(r))).length})`, '', KURZ, ...treffer.filter(r => !kb.has(key(r))).map(kurz), '',
+    `### Nur in (b) (${tb.filter(r => !jetzt.has(key(r))).length})`, '', KURZ, ...tb.filter(r => !jetzt.has(key(r))).map(kurz), '');
+  md.push('## Änderung gegenüber dem ersten Lauf (ohne die Regel „hinterer OB2“)', '', KOPF, zeile('erster Lauf', kennzahlen(vorher)), zeile('jetzt', kennzahlen(treffer)), '',
+    `### Weggefallen (${weg.length})`, '', KURZ, ...weg.map(kurz), '', `### Neu (${neu.length})`, '', KURZ, ...neu.map(kurz), '');
+}
 fs.writeFileSync(path.join(dir, `treffer-${SYMBOL.toLowerCase()}-2026.md`), md.join('\n'));
 fs.writeFileSync(path.join(dir, `treffer-${SYMBOL.toLowerCase()}-2026.csv`), [kopf.join(';'), ...tab.map(t => kopf.map(k => t[k]).join(';'))].join('\n') + '\n');
 console.log(md.join('\n'));

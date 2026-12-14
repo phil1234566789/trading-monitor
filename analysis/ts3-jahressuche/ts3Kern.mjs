@@ -61,6 +61,13 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
       h1Extrem: extrem, h1Protected: prot?.preis ?? null, h4Phase: h4.phase ?? null, h4Richtung: h4.richtung ?? null, h4Intern: h4i.richtung };
   }
 
+  // Löst die Kerze eines M5-OB (startTime = Impulskerze C2) einen internen M5-BOS in Trade-Richtung aus? Philip: „die guten M5 OBs sind
+  // die, die einen BOS auslösen“ (XAU 12.11. 05:25 → BOS-3 des Levels 05:10). null = nein.
+  function bosDerKerze(chain, zeit, dir, asOf) {
+    const b = chain.levels.M5.intern.bos.find(b => b.zeit === zeit && b.richtung === (dir === 'long' ? 'up' : 'down') && b.knownAt <= asOf);
+    return b ? { nr: b.nr, levelZeit: b.level.zeit, level: b.level.preis } : null;
+  }
+
   // Sessions = Stücke zwischen zwei Marktschlüssen (wie dobLiveWindowStart); ein OB verfällt am ersten Schluss nach seiner Erkennung.
   function sessionEnden(startSec) {
     const out = [], m1 = candles['1m'];
@@ -100,7 +107,7 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
       gesehen.add(einmal);
       mitEngulfing++;
       const stand = dobLiveWindowInput(dobGridInputAt(grid, E, 2 * 86400));
-      const res = dob.detectDoubleOrderBlocks({ ...stand, options: { retests: true } });
+      const res = dob.detectDoubleOrderBlocks({ ...stand, options: { retests: true, competitors: true } });
       const paare = [...res.pairs, ...(res.retests ?? [])].filter(p => p.direction === direction && p.secondOrderBlock.startTime === z.startTime && p.recognizedAt <= E);
       if (!paare.length) continue;
       const ob2 = paare[0].secondOrderBlock;
@@ -108,7 +115,8 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
       if (e.status !== 'ready' || e.entryTime !== E) continue;
       entries.push({ direction, entryTime: E, entryPrice: e.entryPrice, stopPrice: e.stopLoss, retestTime: e.retestTime,
         ob2: { startTime: ob2.startTime, top: ob2.top, bottom: ob2.bottom, recognizedAt: ob2.recognizedAt },
-        ob1: paare.map(p => ({ startTime: p.firstOrderBlock.startTime, top: p.firstOrderBlock.top, bottom: p.firstOrderBlock.bottom })) });
+        // Je tragendem OB1 die anderen offenen OB2-Kandidaten (secondCompetitors der DOB-Erkennung) für die Auswahl-Varianten im Bericht.
+        ob1: paare.map(p => ({ startTime: p.firstOrderBlock.startTime, top: p.firstOrderBlock.top, bottom: p.firstOrderBlock.bottom, andere: p.secondCompetitors })) });
     }
     return { obs: new Set([...zonen.values()].map(z => `${z.dir}:${z.startTime}`)).size, mitEngulfing, entries };
   }
@@ -126,5 +134,5 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
     return { r: +r.toFixed(2), status: ausgang(t, r).status };
   };
 
-  return { kette, pruefe, sessionEnden, sessionEntries, eindeutig, ausgang, zuTarget, dataEnd, m1Marked, m5Marked };
+  return { kette, pruefe, bosDerKerze, sessionEnden, sessionEntries, eindeutig, ausgang, zuTarget, dataEnd, m1Marked, m5Marked };
 }
