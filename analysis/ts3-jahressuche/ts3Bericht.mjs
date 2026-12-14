@@ -154,6 +154,18 @@ if (fs.existsSync(alt)) {
     '| Datum | Richtung | Entry-Zeit (Berlin) | Ergebnis (TP 2R) | in Auswahl (a) | 1H-OB Start | Pivot | überboten (Docht) | per Schlusskurs | Chart |', '|---|---|---|---|---|---|---|---|---|---|',
     ...wegTod.map(r => { const t = todVon(r); return `| ${datum(r.entryTime)} | ${r.direction === 'long' ? 'Long' : 'Short'} | ${uhr(r.entryTime)} | ${ERG[r.r2.status]} | ${inA.has(key(r)) ? 'ja' : 'nein'} | ${zeit(r.quelleOhneTod.startTime)} | ${zeit(t.docht.pivot.zeit)} @ ${preis(t.docht.pivot.preis)} | ${zeit(t.docht.totAb - 300)} | ${t.schluss.totAb ? zeit(t.schluss.totAb - 300) : 'lebt noch'} | [Chart](${link(r)}) |`; }), '');
 }
+// DOB-Indikator im Chart (ts3DobSichtbar.mjs): er zeichnet ein Paar erst mit fertiger M1-FVG-Reaktion an OB2, die Suche nimmt den Entry
+// schon an der Engulfing davor. chart.spaeter = Minuten nach dem Entry, bis der Chart das Paar zeigt (geprüft bis 120).
+if (roh.some(r => r.chart)) {
+  const erst = variante('alle').filter(r => trefferMit(r, 'ohne')), sicht = r => (r.chart.amEntry ? 'ja' : 'nein'), wann = r => (r.chart.amEntry ? 'zum Entry' : r.chart.spaeter ? `binnen ${r.chart.spaeter} min` : 'nicht binnen 2 h');
+  const gruppen = (name, l) => [zeile(`${name} · zum Entry sichtbar`, kennzahlen(l.filter(r => r.chart.amEntry))), zeile(`${name} · zum Entry nicht sichtbar`, kennzahlen(l.filter(r => !r.chart.amEntry))),
+    zeile(`${name} · davon später sichtbar (binnen 2 h)`, kennzahlen(l.filter(r => !r.chart.amEntry && r.chart.spaeter))), zeile(`${name} · davon nie sichtbar (binnen 2 h)`, kennzahlen(l.filter(r => !r.chart.amEntry && !r.chart.spaeter)))];
+  const jetzt17 = new Set(treffer.map(r => `${r.direction}:${r.entryTime}:${r.entryPrice}:${r.stopPrice}`));
+  md.push('## Zeigt der DOB-Indikator im Chart das Paar zum Entry?', '', KOPF, ...gruppen(`aktuelle Treffer (${treffer.length})`, treffer), ...gruppen(`erster Lauf (${erst.length})`, erst), '',
+    `Bei allen ${erst.length} ist das Paar zum Entry ein Retest-Kandidat (OB2 berührt, M1-FVG steht aus): ${erst.filter(r => r.chart.alsRetest && r.chart.sucheAls === 'retest').length} von ${erst.length}. Der Chart zeichnet nur bestätigte Paare (useDoubleOrderBlockChart.js: result.pairs; sichtbar ab pair.recognizedAt, doubleOrderBlockDisplay).`, '',
+    '| Datum | Richtung | Entry-Zeit (Berlin) | Ergebnis (TP 2R) | aktueller Treffer | Paar im Chart zum Entry | Paar im Chart später | Chart |', '|---|---|---|---|---|---|---|---|',
+    ...erst.map(r => `| ${datum(r.entryTime)} | ${r.direction === 'long' ? 'Long' : 'Short'} | ${uhr(r.entryTime)} | ${ERG[r.r2.status]} | ${jetzt17.has(`${r.direction}:${r.entryTime}:${r.entryPrice}:${r.stopPrice}`) ? 'ja' : 'nein'} | ${sicht(r)} | ${wann(r)} | [Chart](${link(r)}) |`), '');
+}
 fs.writeFileSync(path.join(dir, `treffer-${SYMBOL.toLowerCase()}-2026.md`), md.join('\n'));
 fs.writeFileSync(path.join(dir, `treffer-${SYMBOL.toLowerCase()}-2026.csv`), [kopf.join(';'), ...tab.map(t => kopf.map(k => t[k]).join(';'))].join('\n') + '\n');
 console.log(md.join('\n'));
