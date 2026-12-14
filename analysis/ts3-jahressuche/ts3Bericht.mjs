@@ -44,6 +44,7 @@ const KOPF = '| Gruppe | Trades | Win | Loss | offen/unklar | Winrate | Max-DD |
 
 const berlin = (s, o) => new Date(s * 1000).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', ...o });
 const datum = s => berlin(s, { dateStyle: 'medium' }), uhr = s => berlin(s, { hour: '2-digit', minute: '2-digit' });
+const zeit = s => (s == null ? '–' : berlin(s, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
 const preis = p => (p == null ? '–' : p.toFixed(2));
 // Replay eine M5-Kerze nach der Entry-Kerze, damit die Entry-Kerze geschlossen im Bild steht (wie der Link des Mustertrades im Brain-Task).
 const link = r => `https://phil1234566789.github.io/trading-monitor/#/?instrument=${SYMBOL}&bar=5m&replay=${(Math.floor(r.entryTime / 300) + 2) * 300}`;
@@ -55,7 +56,10 @@ const h4 = r => `${r.h4Phase ?? '–'} (${rel(r.h4Richtung, r)}) · intern ${r.h
 const asset = SYMBOL === 'XAUUSD' ? 'XAU' : SYMBOL;
 const spalten = r => ({ Datum: datum(r.entryTime), Asset: asset, Richtung: r.direction === 'long' ? 'Long' : 'Short', 'Entry-Zeit (Berlin)': uhr(r.entryTime),
   Entry: preis(r.entryPrice), SL: preis(r.stopPrice), 'Ergebnis (TP 2R)': ERG[r.r2.status], 'OB2 löst M5-BOS aus': r.ob2Bos ? `ja (BOS-${r.ob2Bos.nr})` : 'nein', 'H1 Trend-Extrem vor SL': ziel(r.zuExtrem),
-  'H1 Protected vor SL': ziel(r.zuProtected), 'interne M5-BOS vor Entry': r.m5Bos, 'H4-Stand (nur Merkmal)': h4(r), Chart: link(r) });
+  'H1 Protected vor SL': ziel(r.zuProtected), 'interne M5-BOS vor Entry': r.m5Bos, 'H4-Stand (nur Merkmal)': h4(r),
+  // Kraftquelle (Bedingung 4/5): der 1H-OB-Retest, in dessen Box der interne M5-Schenkel beginnt.
+  '1H-OB Start': zeit(r.quelle?.startTime), '1H-OB Retest': zeit(r.quelle?.retestZeit), '1H-Box': r.quelle ? `${preis(r.quelle.bottom)}–${preis(r.quelle.top)}` : '–',
+  'M5-Schenkel Start': r.m5Start ? `${zeit(r.m5Start.zeit)} @ ${preis(r.m5Start.preis)}` : '–', Chart: link(r) });
 
 // Trichter: der Reihe nach und je Bedingung allein (wie viele DOB-Entries sie für sich bestehen).
 let rest = rows;
