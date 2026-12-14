@@ -255,10 +255,19 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   // (evaluateLiquiditySweepReaction, Sweep-Extrem/Umkehr-OB) passt auf 4H nicht: ohne Umkehr-OB bleibt sie offen (GBP 24.07.: Low 08.07.
   // angelaufen, 05.11.: High 16.09. gehalten, beide ohne Umkehr-OB), und Regel A verwirft 04.11. am bullischen OB 04.11. 23:00.
   const obs4H = zonenDer(chain, tf).filter(z => z.knownAt <= asOf);
+  // Die Umkehr schützt nur, solange ihr OB lebt und beim Schluss schon bekannt war: ein gleich wieder gebrochener Gegen-OB hält das Level
+  // nicht (XAU M5 14.09.: LS 06:25, OB 07:20 bricht an der Kerze 07:30, die über dem Level schließt). Gelesen wird je Schluss nur bis zu
+  // dessen Kerze, ein toter LS lebt also nicht wieder auf.
+  const lebt = (z, bis) => {
+    for (let i = firstAfter(c4, z.knownAt - 1); i < c4.length && c4[i].time <= bis; i++) if (candleInvalidatesOrderBlock(c4[i], zoneZu(z, c4[i].time))) return false;
+    return true;
+  };
   const gehalten = l => {
-    const d = l.typ === 'high' ? 1 : -1;
-    const umkehr = Math.min(...obs4H.filter(z => z.dir === -d && z.startTime > l.sweepZeit).map(z => z.startTime));
-    return schlussZurueck(c4, l.sweepZeit + L.sec, l.preis, -d, umkehr - 1) == null;
+    const d = l.typ === 'high' ? 1 : -1, umkehr = obs4H.filter(z => z.dir === -d && z.startTime > l.sweepZeit);
+    for (let k = l.sweepZeit; (k = schlussZurueck(c4, k + L.sec, l.preis, -d)) != null;) {
+      if (!umkehr.some(z => z.startTime <= k && z.knownAt <= k + L.sec && lebt(z, k))) return false;
+    }
+    return true;
   };
   const ls = alleLs(L, c4, asOf).filter(gehalten);
   if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
