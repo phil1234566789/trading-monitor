@@ -37,8 +37,8 @@ const RUNS = Object.fromEntries([
     sort: 3, pick: r => r.setups, poiOptions: { requireRetest: true }, counterDob: true }],
 ].map(([v, run]) => [runId(v), { ...run, version: `dob-setup-${v}`, poiType: 'htf_ob' }]));
 // v4: Trade-Setup 3.0 (src/tradeSetup3.js). Die Entries kommen aus der Jahressuche (analysis/ts3-jahressuche/ts3Suche.mjs, Rohdateien
-// .debug/ts3) statt aus dem DOB-Raster; Zeilenform, Wächter und Schreibweg sind dieselben. Nur XAU, bis Philip GBP/EUR freigibt.
-if (SYMBOL === 'XAUUSD') RUNS['dob-setup-v4'] = { label: 'v4 · Trade-Setup 3.0 (Struktur 2.0)', sort: 4, version: 'dob-setup-v4', poiType: 'htf_ob', ts3: true, structure2Features: true,
+// .debug/ts3) statt aus dem DOB-Raster; Zeilenform, Wächter und Schreibweg sind dieselben. XAU und GBP; EUR, sobald Philip es freigibt.
+if (['XAUUSD', 'GBPUSD'].includes(SYMBOL)) RUNS[runId('v4')] = { label: 'v4 · Trade-Setup 3.0 (Struktur 2.0)', sort: 4, version: 'dob-setup-v4', poiType: 'htf_ob', ts3: true, structure2Features: true,
   description: 'DOB mit M1-Engulfing am zweiten M5-OB als Entry (Route d), SL ferne Kante des M5-OB, TP 2R; M5 und 1H Swing und intern in Trade-Richtung, mind. ein interner M5-BOS, '
     + 'interner M5-Schenkel beginnt in einem lebenden 1H-OB-Retest (stirbt, sobald sein M5-Pivot per Docht überboten wird), 1H hat ein Target; bei mehreren OB2 der hintere. Je Entry Struktur 2.0 wie LQ-Sweep v4' };
 // LQ-Sweep v0: POI = LS-Reaktion-Setup mit gleicher Kante an OB1/OB2 (Philip). Der Lauf nimmt auch Überlappung und knapp daneben

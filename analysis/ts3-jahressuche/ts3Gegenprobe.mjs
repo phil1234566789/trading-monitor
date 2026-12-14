@@ -1,11 +1,11 @@
 // Lookahead-Gegenprobe: je Treffer alle Kerzen hart am Entry abschneiden (nichts danach existiert) und Entry + Bedingungen neu rechnen.
-// Kommt derselbe Treffer heraus, hat keine Bedingung in die Zukunft gesehen. Aufruf: node analysis/ts3-jahressuche/ts3Gegenprobe.mjs
+// Kommt derselbe Treffer heraus, hat keine Bedingung in die Zukunft gesehen. Aufruf: node analysis/ts3-jahressuche/ts3Gegenprobe.mjs [GBPUSD]
 import fs from 'node:fs';
 import path from 'node:path';
 import { ladeTs3, root } from './ts3Laden.mjs';
 import { ts3Kern } from './ts3Kern.mjs';
 
-const SYMBOL = 'XAUUSD', SEC = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400 };
+const SYMBOL = process.argv[2] ?? 'XAUUSD', SEC = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400 };
 const ctx = await ladeTs3(SYMBOL);
 const rows = fs.readdirSync(path.join(root, '.debug', 'ts3')).filter(f => f.startsWith(`${SYMBOL}-`))
   .flatMap(f => JSON.parse(fs.readFileSync(path.join(root, '.debug', 'ts3', f), 'utf8')).rows).filter(r => Object.values(r.okOhneTod).every(Boolean));
