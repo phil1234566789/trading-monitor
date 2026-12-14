@@ -244,6 +244,13 @@ export class OrderBlockPrimitive {
     return Math.sqrt(dx * dx + dy * dy);
   }
 
+  // Pixelfläche: bei verschachtelten Boxen gewinnt im Rollen-Klick die kleinste (chartObjectRoleTarget).
+  size() {
+    const { _p1: p1, _p2: p2 } = this._paneViews[0];
+    if (p1.x === null || p1.y === null || p2.x === null || p2.y === null) return Infinity;
+    return Math.abs(p2.x - p1.x) * Math.abs(p2.y - p1.y);
+  }
+
   get zone() {
     return this._zone;
   }

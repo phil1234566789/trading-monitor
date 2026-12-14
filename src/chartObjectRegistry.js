@@ -28,9 +28,9 @@ export function chartObjectPinKey(type, instrument, timeframe, obj) {
 // übrigen Pin-Kandidaten (kind + distance), damit Menü und Dedupe in priceChartHitTest.js sie mitsortieren.
 export function chartObjectPinCandidates(x, y, sources, { symbol, currentBar }, radius) {
   const result = [];
-  const add = (type, def, obj, distance) => result.push({
+  const add = (type, def, obj, distance, size = 0) => result.push({
     kind: "chart_object", type, instrument: symbol, timeframe: currentBar,
-    key: chartObjectPinKey(type, symbol, currentBar, obj), snapshot: { ...def.snapshot(obj), algoVersion: def.algoVersion }, distance,
+    key: chartObjectPinKey(type, symbol, currentBar, obj), snapshot: { ...def.snapshot(obj), algoVersion: def.algoVersion }, distance, size,
   });
   for (const { type, primitives, objectOf, candidates } of sources) {
     const def = types.get(type);
@@ -38,7 +38,7 @@ export function chartObjectPinCandidates(x, y, sources, { symbol, currentBar }, 
     if (candidates) { for (const c of candidates(x, y, radius)) add(type, def, c.obj, c.distance); continue; }
     for (const p of primitives) {
       const distance = p.distanceTo(x, y);
-      if (distance <= radius) add(type, def, objectOf(p), distance);
+      if (distance <= radius) add(type, def, objectOf(p), distance, p.size?.() ?? 0);
     }
   }
   return result;
@@ -105,15 +105,26 @@ export function chartObjectItem(chartObject) {
     sourceTime: def?.time?.(chartObject.snapshot) ?? null,
     touchedTime: line?.to ?? null,
     rangeLow: null, rangeHigh: null, timeframe: chartObject.timeframe,
+    // direction: nur Typen mit eindeutiger Richtung (def.direction) dürfen eine neue Dealing Range im TSC starten.
+    direction: def?.direction?.(chartObject.snapshot) ?? null,
   };
 }
 
-// Rollen-Klick: nächster Registry-Treffer im engen Klickradius. Läuft nur beim Klick, wie die Pin-Kandidatensuche.
+// Rollen-Klick: nächster Registry-Treffer im engen Klickradius; bei gleichem Abstand (Klick in mehreren Boxen = 0) gewinnt das kleinste Objekt.
+// Läuft nur beim Klick, wie die Pin-Kandidatensuche.
 export function chartObjectRoleTarget(x, y, sources, ctx, radius) {
-  const hit = chartObjectPinCandidates(x, y, sources, ctx, radius).sort((a, b) => a.distance - b.distance)[0];
+  const hit = chartObjectPinCandidates(x, y, sources, ctx, radius).sort((a, b) => a.distance - b.distance || a.size - b.size)[0];
   if (!hit) return null;
   const { type, key, instrument, timeframe, snapshot } = hit;
   return chartObjectItem({ type, key, instrument, timeframe, snapshot });
+}
+
+// Reihenfolge im Rollen-Klick: Registry-Linien/-Objekte, dann die FK-Arten (findFk, z.B. OB-Zonen), zuletzt Flächen-Quellen (flaeche: true).
+// Eine Box trifft auf ganzer Fläche mit Abstand 0 und würde sonst jeden OB in sich verdecken.
+export function chartObjectRoleHit(x, y, sources, ctx, radius, findFk) {
+  return chartObjectRoleTarget(x, y, sources.filter((s) => !s.flaeche), ctx, radius)
+    ?? findFk()
+    ?? chartObjectRoleTarget(x, y, sources.filter((s) => s.flaeche), ctx, radius);
 }
 
 export const chartObjectItemId = (item) => (item?.chartObject ? chartObjectId(item.chartObject.type, item.chartObject.key) : null);

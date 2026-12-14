@@ -8,7 +8,8 @@ vi.mock("../src/supabaseClient.js", () => ({ supabase: { from: (table) => ({
   // trades.js lädt beim Import Trading-Konten; leer reicht.
   select: () => ({ order: async () => ({ data: [], error: null }), then: (r) => r({ data: [], error: null }) }),
 }) } }));
-import { registerChartObjectType, chartObjectRoleTarget, hasChartObjectPinCandidate, chartObjectItem } from "../src/chartObjectRegistry.js";
+import { registerChartObjectType, chartObjectRoleTarget, chartObjectRoleHit, hasChartObjectPinCandidate, chartObjectItem } from "../src/chartObjectRegistry.js";
+import { h4PinQuellen } from "../src/h4AnalysePins.js";
 import { findNearbyPinCandidates } from "../src/priceChartHitTest.js";
 import { addRangeConfirmation, addConfirmationToTrade, addTargetToTrade, setDealingRangeInvalidation } from "../src/tradeIntake.js";
 import { chartObjectFromRow } from "../supabase/functions/_shared/chartObjectColumns.js";
@@ -74,5 +75,23 @@ describe("TSC-Rollen nehmen jedes Registry-Objekt", () => {
       firstOrderBlock: { startTime: 100, top: 1.32, bottom: 1.31 }, secondOrderBlock: { startTime: 200, top: 1.33, bottom: 1.325 } };
     const item = chartObjectItem({ type: "double_order_block", key: "GBPUSD|5m|497", instrument: "GBPUSD", timeframe: "5m", snapshot: { pair } });
     expect(item).toMatchObject({ kind: "chart_object", price: 1.325, sourceTime: 100 });
+  });
+
+  it("Analyse-OB-Boxen sind Bestätigung, verdecken aber keinen OB und keine Linie in sich", () => {
+    const box = (key, top, bottom, size) => ({ h4Pin: { key, label: "1H-OB Retest", dir: -1, top, bottom, startTime: 1794470400, retestTime: 1794481200,
+      gold: false, styleKey: "h4AnalyseOb", asOf: 1794489000 }, distanceTo: () => 0, size: () => size });
+    const pins = { h1_analyse_ob: [box("gross", 3964.91, 3954.74, 9000)], m5_analyse_ob: [box("klein", 3960, 3958, 400)], h1_analyse_ls: [] };
+    const quellen = h4PinQuellen(pins), gold = { symbol: "XAUUSD", currentBar: "5m" };
+    const m5Ob = { kind: "ob", price: 3958.2, obZoneId: 42 };
+    // Klick in die Boxen auf einen M5-OB: der OB gewinnt.
+    expect(chartObjectRoleHit(0, 0, quellen, gold, 6, () => m5Ob)).toBe(m5Ob);
+    // Kein OB getroffen: die kleinste Box, als Rollen-Item mit Preis an der Kante, an der der Kurs ankommt.
+    expect(chartObjectRoleHit(0, 0, quellen, gold, 6, () => null)).toMatchObject({ kind: "chart_object", price: 3958, direction: "short",
+      chartObject: { type: "m5_analyse_ob", instrument: "XAUUSD", timeframe: "5m" } });
+    pins.m5_analyse_ob.length = 0;
+    expect(chartObjectRoleHit(0, 0, quellen, gold, 6, () => null)).toMatchObject({ price: 3954.74, chartObject: { type: "h1_analyse_ob", key: "XAUUSD|5m|gross" } });
+    // Eine Registry-Linie in der Box geht vor beides.
+    pins.h1_analyse_ls.push({ h4Pin: { key: "ls", label: "1H Minor Inducement", dir: 1, price: 3962, from: 1794470400, to: null, styleKey: "x" }, distanceTo: () => 3 });
+    expect(chartObjectRoleHit(0, 0, quellen, gold, 6, () => m5Ob)).toMatchObject({ chartObject: { type: "h1_analyse_ls" } });
   });
 });

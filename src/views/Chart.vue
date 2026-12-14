@@ -949,8 +949,8 @@ async function onSelectTarget(target) {
     // beide Kinds tragen inzwischen `direction` (Sweep: siehe PriceChart.vue: findClickedTarget,
     // Sweep eines Tiefs = Long-Erwartung, eines Hochs = Short; OB: siehe findClickedOBZone). Fib/
     // Divergenz haben keine so eindeutige Richtungs-Semantik, bleiben beim Bootstrap außen vor.
-    if (target.kind !== "ob" && target.kind !== "pivot") {
-      alert("Die erste Bestätigung einer neuen Dealing Range muss ein Sweep (Pivot) oder ein OB sein — die legt die Richtung fest.");
+    if (target.kind !== "ob" && target.kind !== "pivot" && !(target.kind === "chart_object" && target.direction)) {
+      alert("Die erste Bestätigung einer neuen Dealing Range muss ein Sweep (Pivot), ein OB oder ein Chart-Objekt mit Richtung sein — die legt die Richtung fest.");
       return;
     }
     const range = await createDealingRange({ instrument: currentSymbol.value, direction: target.direction });

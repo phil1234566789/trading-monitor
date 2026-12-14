@@ -32,6 +32,7 @@ const pinTypen = (tf) => {
     time: (s) => s.startTime,
     line: (s) => ({ price: kante(s), dir: s.dir === 1 ? -1 : 1, from: s.startTime, to: s.retestTime, styleKey: s.styleKey }),
     label: (s, instrument) => `${s.label} ${preis(s.bottom, instrument)}–${preis(s.top, instrument)}${s.gold ? " (gold)" : ""}`,
+    direction: (s) => (s.dir === 1 ? "long" : "short"),
   },
   [`${p}_analyse_ls`]: linie(`${name}: ${tf}-LS`, algoVersion),
   [`${p}_analyse_range`]: linie(`${name}: Trend-Range`, algoVersion),
@@ -48,6 +49,6 @@ for (const typen of Object.values(PIN_TYPEN)) for (const [type, def] of Object.e
 
 export const createH4PinListen = (tf = "4H") => Object.fromEntries(Object.keys(PIN_TYPEN[tf]).map((type) => [type, []]));
 
-// Boxen nicht als TSC-Rollen-Ziel: Rollen-Klicks prüfen Registry-Objekte vor den OB-Zonen, eine große H4-Box würde jeden OB darin verdecken.
+// flaeche: Boxen treffen auf ganzer Fläche; der Rollen-Klick prüft sie erst nach Linien und OB-Zonen, sonst verdeckt eine große Box jeden OB darin.
 export const h4PinQuellen = (listen) => Object.entries(listen)
-  .map(([type, primitives]) => ({ type, primitives, objectOf: (p) => p.h4Pin, rolle: !type.endsWith("_analyse_ob") }));
+  .map(([type, primitives]) => ({ type, primitives, objectOf: (p) => p.h4Pin, flaeche: type.endsWith("_analyse_ob") }));

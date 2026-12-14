@@ -25,7 +25,7 @@ import { createPriceChart } from "../priceChartSetup.js";
 import { historicalEvidenceHint } from "../tradeEvidence";
 import { renderPersistedZones, OrderBlockPrimitive, obZoneNaturalKey } from "../orderBlocks.js";
 import { applySelectionHalo } from "../chartSelectionHalo.js";
-import { applyChartObjectHighlights, chartObjectRoleTarget, hasChartObjectPinCandidate, roleItemHead } from "../chartObjectRegistry.js";
+import { applyChartObjectHighlights, chartObjectRoleHit, hasChartObjectPinCandidate, roleItemHead } from "../chartObjectRegistry.js";
 import { usePriceChartPinnedChartObjects } from "../composables/usePriceChartPinnedChartObjects.js";
 import {
   firstCandleTouch,
@@ -1742,13 +1742,13 @@ function findClickedDivergence(param) {
 
 // Registry-Objekte (chartObjectRegistry.js) in jeder TSC-Rolle, vor den FK-Arten geprüft: DOB-Boxen liegen auf M5-OB-Zonen und
 // würden sonst immer als einzelner OB treffen. Enger Radius wie bei LQ-Linien. DOB läuft nur hier über die Registry, im
-// Pin-Menü bleibt kind='double_order_block'.
-const chartObjectRoleSources=[...chartObjectPinSources.filter(s=>s.rolle!==false),{type:'double_order_block',
+// Pin-Menü bleibt kind='double_order_block'. Flächen-Quellen (Analyse-Boxen) erst nach den FK-Arten, siehe chartObjectRoleHit.
+const chartObjectRoleSources=[...chartObjectPinSources,{type:'double_order_block',
   candidates:(x,y,radius)=>doubleOrderBlocks.pinCandidates(x,y,radius).map(c=>({obj:c.dobContext,distance:c.distance})),
   has:(x,y,radius)=>doubleOrderBlocks.hasPinCandidate(x,y,radius)}];
-function findClickedChartObject(point) {
-  if (!point) return null;
-  return chartObjectRoleTarget(point.x, point.y, chartObjectRoleSources, chartObjectHighlightCtx(), LIQUIDITY_LINE_CLICK_TOLERANCE_PX);
+function findClickedRoleTarget(param) {
+  if (!param.point) return null;
+  return chartObjectRoleHit(param.point.x, param.point.y, chartObjectRoleSources, chartObjectHighlightCtx(), LIQUIDITY_LINE_CLICK_TOLERANCE_PX, () => findClickedTarget(param));
 }
 
 // Vereinigt beide Ziel-Modus-Klick-Flächen (Chat 2026-07-28) — Linie zuerst (präziser, kleinere
@@ -2209,7 +2209,7 @@ onMounted(() => {
         emit("select-setup-confirmations", setup);
         return;
       }
-      const target = findClickedChartObject(param.point) ?? findClickedTarget(param);
+      const target = findClickedRoleTarget(param);
       if (target) emit("select-target", target);
     }
     // Ein Trade-Modus OHNE scharfe Aktion gibt es nicht mehr (Chart.vue: armChartClick setzt

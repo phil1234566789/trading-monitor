@@ -97,10 +97,10 @@ describe("H4 Analyse pinnen", () => {
     expect(alle(z)).toEqual([]);
   });
 
-  it("TSC-Rollen: Linien wählbar mit Preis und Zeit, Boxen nicht (sie verdeckten jeden OB darin)", () => {
+  it("TSC-Rollen: Linien wählbar mit Preis und Zeit, Boxen als Fläche erst nach den OB-Zonen (chartObjectRoleHit)", () => {
     const z = zeichne("2026-02-02T07:00"), target = finde(z, "Short-Target");
-    const rollen = z.quellen.filter((q) => q.rolle !== false);
-    expect(rollen.map((q) => q.type)).not.toContain("h4_analyse_ob");
+    const rollen = z.quellen.filter((q) => !q.flaeche);
+    expect(z.quellen.filter((q) => q.flaeche).map((q) => q.type)).toEqual(["h4_analyse_ob"]);
     const quelle = rollen.filter((q) => q.type === target.type).map((q) => ({ ...q, primitives: [{ h4Pin: target.obj, distanceTo: () => 2 }] }));
     expect(chartObjectRoleTarget(0, 0, quelle, ctx, 6)).toMatchObject({ kind: "chart_object", price: expect.closeTo(1.36425, 6), sourceTime: z.asOf, touchedTime: null });
     const ls = finde(z, "4H Medium Inducement");
@@ -112,6 +112,6 @@ describe("H4 Analyse pinnen", () => {
     expect(src).toMatch(/chartObjectPinSources = \[\.\.\.liquidityPinSources, \.\.\.priceChartStructure2\.pinSources\]/);
     const fn = src.slice(src.indexOf("function refreshStructure2Internal()"), src.indexOf("function refreshRsiDivergenceInternal()"));
     expect(fn).toContain("refreshPinnedChartObjects();");
-    expect(src).toMatch(/chartObjectRoleSources=\[\.\.\.chartObjectPinSources\.filter\(s=>s\.rolle!==false\)/);
+    expect(src).toMatch(/chartObjectRoleSources=\[\.\.\.chartObjectPinSources,/);
   });
 });
