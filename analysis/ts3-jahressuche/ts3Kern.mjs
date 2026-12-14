@@ -89,7 +89,7 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
   }
 
   // Alle Entries einer Session: jeder M5-OB (Erkennung wie in detectDoubleOrderBlocks) mit Engulfing-Entry E; dann die DOB-Erkennung mit
-  // Stand E. Der OB zählt, wenn er dort OB2 eines Paars oder Retest-Kandidaten ist (OB1 reagiert, Gates und OB1-Hold bis E bestanden);
+  // Stand E. Der OB zählt, wenn er dort OB2 eines Paars mit Route d ist (engulfingRoute in src/doubleOrderBlocks.js, Entry genau E);
   // Geometrie und Entry kommen aus dem Stand E, nicht aus dem Sessionende.
   function sessionEntries(at) {
     const live = dobLiveWindowInput(dobGridInputAt(grid, at, 2 * 86400));
@@ -116,13 +116,11 @@ export function ts3Kern({ symbol, candles, sessions, lib, berlin, dob, outcome, 
       gesehen.add(einmal);
       mitEngulfing++;
       const stand = dobLiveWindowInput(dobGridInputAt(grid, E, 2 * 86400));
-      const res = dob.detectDoubleOrderBlocks({ ...stand, options: { retests: true, competitors: true } });
-      const paare = [...res.pairs, ...(res.retests ?? [])].filter(p => p.direction === direction && p.secondOrderBlock.startTime === z.startTime && p.recognizedAt <= E);
+      const res = dob.detectDoubleOrderBlocks({ ...stand, options: { engulfingRoute: true, competitors: true } });
+      const paare = res.pairs.filter(p => p.direction === direction && p.secondOrderBlock.startTime === z.startTime && p.entries.d?.entryTime === E);
       if (!paare.length) continue;
-      const ob2 = paare[0].secondOrderBlock;
-      const e = lib.m5ObEngulfingEntry({ orderBlock: ob2, direction, m1Candles: stand.m1Candles, instrument: symbol });
-      if (e.status !== 'ready' || e.entryTime !== E) continue;
-      entries.push({ direction, entryTime: E, entryPrice: e.entryPrice, stopPrice: e.stopLoss, retestTime: e.retestTime,
+      const ob2 = paare[0].secondOrderBlock, e = paare[0].entries.d;
+      entries.push({ direction, entryTime: E, entryPrice: e.entryPrice, stopPrice: e.stopPrice, retestTime: e.retestTime,
         ob2: { startTime: ob2.startTime, top: ob2.top, bottom: ob2.bottom, recognizedAt: ob2.recognizedAt },
         // Je tragendem OB1 die anderen offenen OB2-Kandidaten (secondCompetitors der DOB-Erkennung) für die Auswahl-Varianten im Bericht.
         ob1: paare.map(p => ({ startTime: p.firstOrderBlock.startTime, top: p.firstOrderBlock.top, bottom: p.firstOrderBlock.bottom, andere: p.secondCompetitors })) });

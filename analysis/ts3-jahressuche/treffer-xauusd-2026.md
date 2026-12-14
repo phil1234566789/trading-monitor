@@ -30,17 +30,17 @@ Winrate = Win / (Win + Loss). Max-DD und ΣR in Entry-Reihenfolge, Win +2R, Loss
 |---|---|---|---|
 | M5-OBs in 294 Sessions | | 13784 | |
 | mit M1-Engulfing-Entry (Finder d) | 4864 | 8920 | |
-| OB ist zum Entry OB2 eines DOB | 6318 | 2602 | |
-| mehrere OB2 zu einem OB1: nur der hintere | 740 | 1862 | |
-| ein Entry = ein Trade (gleiche Engulfing, mehrere OB2) | 5 | 1857 | |
-| 1 · M5 Swing-Schenkel in Trade-Richtung | 785 | 1072 | 1072 von 1857 |
-| 2 · M5 interner Schenkel in Trade-Richtung | 460 | 612 | 1004 von 1857 |
-| 3 · mind. ein interner M5-BOS in Trade-Richtung, nicht aufgehoben | 13 | 599 | 983 von 1857 |
-| 4 · interner M5-Schenkel beginnt in der H1-Box | 572 | 27 | 46 von 1857 |
-| 5 · H1: lebender 1H-OB-Retest in Trade-Richtung | 0 | 27 | 173 von 1857 |
-| 6 · H1 hat ein Target (Trend-Extrem oder Protected) | 1 | 26 | 1773 von 1857 |
-| 7 · H1 Swing-Schenkel in Trade-Richtung | 0 | 26 | 991 von 1857 |
-| 8 · H1 interner Schenkel in Trade-Richtung | 9 | 17 | 1066 von 1857 |
+| OB ist zum Entry OB2 eines DOB | 6278 | 2642 | |
+| mehrere OB2 zu einem OB1: nur der hintere | 746 | 1896 | |
+| ein Entry = ein Trade (gleiche Engulfing, mehrere OB2) | 5 | 1891 | |
+| 1 · M5 Swing-Schenkel in Trade-Richtung | 803 | 1088 | 1088 von 1891 |
+| 2 · M5 interner Schenkel in Trade-Richtung | 465 | 623 | 1024 von 1891 |
+| 3 · mind. ein interner M5-BOS in Trade-Richtung, nicht aufgehoben | 14 | 609 | 1002 von 1891 |
+| 4 · interner M5-Schenkel beginnt in der H1-Box | 582 | 27 | 48 von 1891 |
+| 5 · H1: lebender 1H-OB-Retest in Trade-Richtung | 0 | 27 | 176 von 1891 |
+| 6 · H1 hat ein Target (Trend-Extrem oder Protected) | 1 | 26 | 1807 von 1891 |
+| 7 · H1 Swing-Schenkel in Trade-Richtung | 0 | 26 | 1005 von 1891 |
+| 8 · H1 interner Schenkel in Trade-Richtung | 9 | 17 | 1082 von 1891 |
 
 ## Was passiert, wenn eine Bedingung wegfällt
 
@@ -55,34 +55,34 @@ Winrate = Win / (Win + Loss). Max-DD und ΣR in Entry-Reihenfolge, Win +2R, Loss
 | ohne 7 · H1 Swing-Schenkel in Trade-Richtung | 17 | 5 | 12 | 0 | 29.4 % | 6.0 R | -2.0 R |
 | ohne 8 · H1 interner Schenkel in Trade-Richtung | 26 | 8 | 18 | 0 | 30.8 % | 8.0 R | -2.0 R |
 | Bedingung 6 stattdessen: Target der H1 Analyse | 17 | 5 | 12 | 0 | 29.4 % | 6.0 R | -2.0 R |
-| zum Vergleich: alle DOB-Entries mit Engulfing | 1857 | 615 | 1232 | 10 | 33.3 % | 41.0 R | -2.0 R |
+| zum Vergleich: alle DOB-Entries mit Engulfing | 1891 | 626 | 1255 | 10 | 33.3 % | 42.0 R | -3.0 R |
 
 ## OB-Auswahl bei mehreren DOBs (gleiches OB1, mehrere offene OB2)
 
 | Gruppe | Trades | Win | Loss | offen/unklar | Winrate | Max-DD | ΣR |
 |---|---|---|---|---|---|---|---|
 | Treffer · keine Auswahl (erster Lauf) | 31 | 10 | 21 | 0 | 32.3 % | 8.0 R | -1.0 R |
-| alle DOB-Entries · keine Auswahl (erster Lauf) | 2396 | 800 | 1583 | 13 | 33.6 % | 48.0 R | +17.0 R |
+| alle DOB-Entries · keine Auswahl (erster Lauf) | 2432 | 811 | 1608 | 13 | 33.5 % | 48.0 R | +14.0 R |
 | Treffer · (a) hinterer OB2: Short der obere, Long der untere | 17 | 5 | 12 | 0 | 29.4 % | 6.0 R | -2.0 R |
-| alle DOB-Entries · (a) hinterer OB2: Short der obere, Long der untere | 1857 | 615 | 1232 | 10 | 33.3 % | 41.0 R | -2.0 R |
+| alle DOB-Entries · (a) hinterer OB2: Short der obere, Long der untere | 1891 | 626 | 1255 | 10 | 33.3 % | 42.0 R | -3.0 R |
 | Treffer · (b) OB2, dessen Kerze den M5-BOS auslöst | 21 | 7 | 14 | 0 | 33.3 % | 8.0 R | +0.0 R |
-| alle DOB-Entries · (b) OB2, dessen Kerze den M5-BOS auslöst | 2019 | 676 | 1333 | 10 | 33.6 % | 43.0 R | +19.0 R |
+| alle DOB-Entries · (b) OB2, dessen Kerze den M5-BOS auslöst | 2052 | 687 | 1355 | 10 | 33.6 % | 43.0 R | +19.0 R |
 
-Entries mit Konkurrenz (mehrere offene OB2 zum selben OB1): 993 von 2602. (a) und (b) entscheiden bei 653 davon gleich, bei 340 verschieden. Unter den Entries, die alle acht Bedingungen erfüllen: 18 mit Konkurrenz, 10 gleich entschieden.
+Entries mit Konkurrenz (mehrere offene OB2 zum selben OB1): 1005 von 2642. (a) und (b) entscheiden bei 661 davon gleich, bei 344 verschieden. Unter den Entries, die alle acht Bedingungen erfüllen: 18 mit Konkurrenz, 10 gleich entschieden.
 
 ## Kraftquelle stirbt, sobald das Pivot des M5-Schenkels in die 1H-Box überboten wird
 
 | Gruppe | Trades | Win | Loss | offen/unklar | Winrate | Max-DD | ΣR |
 |---|---|---|---|---|---|---|---|
-| ohne OB2-Auswahl · ohne die Regel | 43 | 15 | 28 | 0 | 34.9 % | 10.0 R | +2.0 R |
+| ohne OB2-Auswahl · ohne die Regel | 44 | 16 | 28 | 0 | 36.4 % | 10.0 R | +4.0 R |
 | ohne OB2-Auswahl · Pivot per Docht überboten | 31 | 10 | 21 | 0 | 32.3 % | 8.0 R | -1.0 R |
 | ohne OB2-Auswahl · Pivot per Schlusskurs überboten | 31 | 10 | 21 | 0 | 32.3 % | 8.0 R | -1.0 R |
-| (a) hinterer OB2 · ohne die Regel | 26 | 8 | 18 | 0 | 30.8 % | 10.0 R | -2.0 R |
+| (a) hinterer OB2 · ohne die Regel | 27 | 9 | 18 | 0 | 33.3 % | 10.0 R | +0.0 R |
 | (a) hinterer OB2 · Pivot per Docht überboten | 17 | 5 | 12 | 0 | 29.4 % | 6.0 R | -2.0 R |
 | (a) hinterer OB2 · Pivot per Schlusskurs überboten | 17 | 5 | 12 | 0 | 29.4 % | 6.0 R | -2.0 R |
 
-Lebende 1H-OB-Retests in Trade-Richtung zum Entry (Entry × Box, alle DOB-Entries): 381. Davon nach der Regel tot: 125 per Docht, 98 per Schlusskurs; noch ohne Pivot in der Box: 39.
-Mehrere Schenkel in die Box: von 80 DOB-Entries mit Kraftquelle (Auswahl a, ohne die Regel) hat die Box bei 17 weitere Schenkelenden nach dem ersten Pivot. Solange die Kraftquelle lebt, ist das erste Pivot das höchste (Short) bzw. tiefste (Long) in der Box, die Frage „welches Pivot gilt“ stellt sich nicht.
+Lebende 1H-OB-Retests in Trade-Richtung zum Entry (Entry × Box, alle DOB-Entries): 389. Davon nach der Regel tot: 129 per Docht, 102 per Schlusskurs; noch ohne Pivot in der Box: 40.
+Mehrere Schenkel in die Box: von 83 DOB-Entries mit Kraftquelle (Auswahl a, ohne die Regel) hat die Box bei 17 weitere Schenkelenden nach dem ersten Pivot. Solange die Kraftquelle lebt, ist das erste Pivot das höchste (Short) bzw. tiefste (Long) in der Box, die Frage „welches Pivot gilt“ stellt sich nicht.
 
 ## Merkmal: Kerze des OB2 löst einen internen M5-BOS in Trade-Richtung aus
 
@@ -90,8 +90,8 @@ Mehrere Schenkel in die Box: von 80 DOB-Entries mit Kraftquelle (Auswahl a, ohne
 |---|---|---|---|---|---|---|---|
 | Treffer · OB2 löst BOS aus | 6 | 3 | 3 | 0 | 50.0 % | 2.0 R | +3.0 R |
 | Treffer · löst keinen aus | 11 | 2 | 9 | 0 | 18.2 % | 6.0 R | -5.0 R |
-| alle DOB-Entries · OB2 löst BOS aus | 478 | 161 | 315 | 2 | 33.8 % | 27.0 R | +7.0 R |
-| alle DOB-Entries · löst keinen aus | 1379 | 454 | 917 | 8 | 33.1 % | 55.0 R | -9.0 R |
+| alle DOB-Entries · OB2 löst BOS aus | 491 | 164 | 325 | 2 | 33.5 % | 33.0 R | +3.0 R |
+| alle DOB-Entries · löst keinen aus | 1400 | 462 | 930 | 8 | 33.2 % | 54.0 R | -6.0 R |
 
 Gemessen auf der Auswahl (a). BOS = interner M5-BOS (intern-Zickzack), dessen Bruchkerze die Impulskerze des OB2 ist; XAU 12.11.: OB 05:25 → BOS-3 des Levels 05:10.
 
@@ -189,7 +189,7 @@ Gemessen auf der Auswahl (a). BOS = interner M5-BOS (intern-Zickzack), dessen Br
 | Datum | Richtung | Entry-Zeit (Berlin) | Entry | SL | Ergebnis (TP 2R) | Chart |
 |---|---|---|---|---|---|---|
 
-## Durch die Regel „Kraftquelle stirbt“ weggefallen (12, gegenüber ohne OB2-Auswahl)
+## Durch die Regel „Kraftquelle stirbt“ weggefallen (13, gegenüber ohne OB2-Auswahl)
 
 | Datum | Richtung | Entry-Zeit (Berlin) | Ergebnis (TP 2R) | in Auswahl (a) | 1H-OB Start | Pivot | überboten (Docht) | per Schlusskurs | Chart |
 |---|---|---|---|---|---|---|---|---|---|
@@ -200,6 +200,7 @@ Gemessen auf der Auswahl (a). BOS = interner M5-BOS (intern-Zickzack), dessen Br
 | 16.04.2026 | Long | 15:50 | Loss −1R | ja | 16.04., 01:00 | 16.04., 03:40 @ 4810.89 | 16.04., 10:05 | 16.04., 10:05 | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1776348000) |
 | 10.08.2026 | Long | 18:08 | Win +2R | nein | 07.08., 14:00 | 07.08., 16:10 @ 4327.29 | 10.08., 03:00 | 10.08., 03:00 | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786378500) |
 | 10.08.2026 | Long | 18:36 | Win +2R | ja | 07.08., 14:00 | 07.08., 16:10 @ 4327.29 | 10.08., 03:00 | 10.08., 03:00 | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786380300) |
+| 10.08.2026 | Long | 19:09 | Win +2R | ja | 07.08., 14:00 | 07.08., 16:10 @ 4327.29 | 10.08., 03:00 | 10.08., 03:00 | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786382100) |
 | 10.08.2026 | Long | 19:48 | Win +2R | ja | 07.08., 14:00 | 07.08., 16:10 @ 4327.29 | 10.08., 03:00 | 10.08., 03:00 | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786384500) |
 | 14.09.2026 | Long | 07:45 | Loss −1R | ja | 11.09., 14:00 | 14.09., 00:20 @ 4328.10 | 14.09., 03:15 | 14.09., 03:15 | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1789365300) |
 | 03.11.2026 | Short | 06:00 | Loss −1R | nein | 30.10., 13:00 | 02.11., 15:55 @ 3966.19 | 02.11., 17:30 | 02.11., 17:30 | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1793682600) |
@@ -214,55 +215,58 @@ Gemessen auf der Auswahl (a). BOS = interner M5-BOS (intern-Zickzack), dessen Br
 | aktuelle Treffer (17) · zum Entry nicht sichtbar | 17 | 5 | 12 | 0 | 29.4 % | 6.0 R | -2.0 R |
 | aktuelle Treffer (17) · davon später sichtbar (binnen 2 h) | 13 | 5 | 8 | 0 | 38.5 % | 4.0 R | +2.0 R |
 | aktuelle Treffer (17) · davon nie sichtbar (binnen 2 h) | 4 | 0 | 4 | 0 | 0.0 % | 4.0 R | -4.0 R |
-| erster Lauf (43) · zum Entry sichtbar | 0 | 0 | 0 | 0 | – | 0.0 R | +0.0 R |
-| erster Lauf (43) · zum Entry nicht sichtbar | 43 | 15 | 28 | 0 | 34.9 % | 10.0 R | +2.0 R |
-| erster Lauf (43) · davon später sichtbar (binnen 2 h) | 34 | 15 | 19 | 0 | 44.1 % | 7.0 R | +11.0 R |
-| erster Lauf (43) · davon nie sichtbar (binnen 2 h) | 9 | 0 | 9 | 0 | 0.0 % | 9.0 R | -9.0 R |
+| erster Lauf (44) · zum Entry sichtbar | 0 | 0 | 0 | 0 | – | 0.0 R | +0.0 R |
+| erster Lauf (44) · zum Entry nicht sichtbar | 44 | 16 | 28 | 0 | 36.4 % | 10.0 R | +4.0 R |
+| erster Lauf (44) · davon später sichtbar (binnen 2 h) | 34 | 15 | 19 | 0 | 44.1 % | 7.0 R | +11.0 R |
+| erster Lauf (44) · davon nie sichtbar (binnen 2 h) | 10 | 1 | 9 | 0 | 10.0 % | 7.0 R | -7.0 R |
 
-Bei allen 43 ist das Paar zum Entry ein Retest-Kandidat (OB2 berührt, M1-FVG steht aus): 43 von 43. Der Chart zeichnet nur bestätigte Paare (useDoubleOrderBlockChart.js: result.pairs; sichtbar ab pair.recognizedAt, doubleOrderBlockDisplay).
+Mit Route d (Engulfing am OB2, im Indikator eingeschaltet) zeigt der Chart das Paar am Entry bei 17 von 17 aktuellen Treffern und 44 von 44 des ersten Laufs. Die Tabelle oben und die Spalten „nur a/b“ zeigen den Indikator ohne Route d.
 
-| Datum | Richtung | Entry-Zeit (Berlin) | Ergebnis (TP 2R) | aktueller Treffer | Paar im Chart zum Entry | Paar im Chart später | Chart |
-|---|---|---|---|---|---|---|---|
-| 05.02.2026 | Short | 09:09 | Loss −1R | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1770279300) |
-| 05.02.2026 | Short | 21:33 | Win +2R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1770324000) |
-| 06.02.2026 | Short | 02:38 | Loss −1R | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1770342300) |
-| 09.02.2026 | Long | 21:32 | Loss −1R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1770669600) |
-| 03.03.2026 | Short | 18:48 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1772560500) |
-| 03.03.2026 | Short | 19:14 | Loss −1R | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1772562000) |
-| 03.03.2026 | Short | 22:37 | Loss −1R | nein | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1772574300) |
-| 09.03.2026 | Short | 02:01 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1773018600) |
-| 16.03.2026 | Short | 09:57 | Loss −1R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1773651900) |
-| 16.03.2026 | Short | 10:31 | Loss −1R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1773654000) |
-| 24.03.2026 | Short | 09:40 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1774342200) |
-| 24.03.2026 | Short | 09:51 | Loss −1R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1774342800) |
-| 31.03.2026 | Long | 13:34 | Win +2R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1774957200) |
-| 31.03.2026 | Long | 14:00 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1774959000) |
-| 16.04.2026 | Long | 15:50 | Loss −1R | nein | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1776348000) |
-| 29.04.2026 | Short | 12:52 | Win +2R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1777460400) |
-| 29.04.2026 | Short | 13:05 | Win +2R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1777461300) |
-| 29.04.2026 | Short | 20:20 | Loss −1R | nein | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1777487400) |
-| 29.04.2026 | Short | 21:03 | Loss −1R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1777489800) |
-| 06.05.2026 | Long | 21:46 | Loss −1R | nein | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1778097300) |
-| 07.05.2026 | Long | 07:29 | Win +2R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1778132100) |
-| 07.05.2026 | Long | 09:31 | Loss −1R | ja | nein | binnen 30 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1778139600) |
-| 15.06.2026 | Long | 10:13 | Win +2R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1781511600) |
-| 10.08.2026 | Long | 18:08 | Win +2R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786378500) |
-| 10.08.2026 | Long | 18:36 | Win +2R | nein | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786380300) |
-| 10.08.2026 | Long | 19:48 | Win +2R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786384500) |
-| 01.09.2026 | Short | 19:33 | Win +2R | nein | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1788284400) |
-| 01.09.2026 | Short | 20:55 | Win +2R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1788289500) |
-| 14.09.2026 | Long | 07:45 | Loss −1R | nein | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1789365300) |
-| 28.09.2026 | Short | 22:43 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1790628600) |
-| 03.11.2026 | Short | 06:00 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1793682600) |
-| 10.11.2026 | Long | 06:37 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794289500) |
-| 10.11.2026 | Short | 22:45 | Loss −1R | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794347700) |
-| 12.11.2026 | Short | 03:53 | Win +2R | nein | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794452400) |
-| 12.11.2026 | Short | 04:49 | Loss −1R | nein | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794455700) |
-| 12.11.2026 | Short | 05:53 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794459600) |
-| 12.11.2026 | Short | 06:08 | Win +2R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794460500) |
-| 12.11.2026 | Short | 06:41 | Loss −1R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794462600) |
-| 12.11.2026 | Short | 14:09 | Win +2R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794489300) |
-| 13.11.2026 | Short | 17:11 | Loss −1R | nein | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794586800) |
-| 20.11.2026 | Short | 17:40 | Win +2R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1795193400) |
-| 10.12.2026 | Long | 13:36 | Loss −1R | nein | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1796906700) |
-| 10.12.2026 | Long | 13:42 | Loss −1R | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1796907000) |
+Ohne Route d ist das Paar zum Entry ein Retest-Kandidat (OB2 berührt, M1-FVG steht aus) bei 43 von 44; beim Rest war die M1-FVG schon da, aber beide a/b-Routen verworfen (Paar ohne möglichen a/b-Entry).
+
+| Datum | Richtung | Entry-Zeit (Berlin) | Ergebnis (TP 2R) | aktueller Treffer | mit Route d zum Entry | nur a/b zum Entry | nur a/b später | Chart |
+|---|---|---|---|---|---|---|---|---|
+| 05.02.2026 | Short | 09:09 | Loss −1R | ja | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1770279300) |
+| 05.02.2026 | Short | 21:33 | Win +2R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1770324000) |
+| 06.02.2026 | Short | 02:38 | Loss −1R | ja | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1770342300) |
+| 09.02.2026 | Long | 21:32 | Loss −1R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1770669600) |
+| 03.03.2026 | Short | 18:48 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1772560500) |
+| 03.03.2026 | Short | 19:14 | Loss −1R | ja | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1772562000) |
+| 03.03.2026 | Short | 22:37 | Loss −1R | nein | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1772574300) |
+| 09.03.2026 | Short | 02:01 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1773018600) |
+| 16.03.2026 | Short | 09:57 | Loss −1R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1773651900) |
+| 16.03.2026 | Short | 10:31 | Loss −1R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1773654000) |
+| 24.03.2026 | Short | 09:40 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1774342200) |
+| 24.03.2026 | Short | 09:51 | Loss −1R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1774342800) |
+| 31.03.2026 | Long | 13:34 | Win +2R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1774957200) |
+| 31.03.2026 | Long | 14:00 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1774959000) |
+| 16.04.2026 | Long | 15:50 | Loss −1R | nein | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1776348000) |
+| 29.04.2026 | Short | 12:52 | Win +2R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1777460400) |
+| 29.04.2026 | Short | 13:05 | Win +2R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1777461300) |
+| 29.04.2026 | Short | 20:20 | Loss −1R | nein | ja | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1777487400) |
+| 29.04.2026 | Short | 21:03 | Loss −1R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1777489800) |
+| 06.05.2026 | Long | 21:46 | Loss −1R | nein | ja | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1778097300) |
+| 07.05.2026 | Long | 07:29 | Win +2R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1778132100) |
+| 07.05.2026 | Long | 09:31 | Loss −1R | ja | ja | nein | binnen 30 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1778139600) |
+| 15.06.2026 | Long | 10:13 | Win +2R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1781511600) |
+| 10.08.2026 | Long | 18:08 | Win +2R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786378500) |
+| 10.08.2026 | Long | 18:36 | Win +2R | nein | ja | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786380300) |
+| 10.08.2026 | Long | 19:09 | Win +2R | nein | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786382100) |
+| 10.08.2026 | Long | 19:48 | Win +2R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1786384500) |
+| 01.09.2026 | Short | 19:33 | Win +2R | nein | ja | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1788284400) |
+| 01.09.2026 | Short | 20:55 | Win +2R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1788289500) |
+| 14.09.2026 | Long | 07:45 | Loss −1R | nein | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1789365300) |
+| 28.09.2026 | Short | 22:43 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1790628600) |
+| 03.11.2026 | Short | 06:00 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1793682600) |
+| 10.11.2026 | Long | 06:37 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794289500) |
+| 10.11.2026 | Short | 22:45 | Loss −1R | ja | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794347700) |
+| 12.11.2026 | Short | 03:53 | Win +2R | nein | ja | nein | binnen 15 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794452400) |
+| 12.11.2026 | Short | 04:49 | Loss −1R | nein | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794455700) |
+| 12.11.2026 | Short | 05:53 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794459600) |
+| 12.11.2026 | Short | 06:08 | Win +2R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794460500) |
+| 12.11.2026 | Short | 06:41 | Loss −1R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794462600) |
+| 12.11.2026 | Short | 14:09 | Win +2R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794489300) |
+| 13.11.2026 | Short | 17:11 | Loss −1R | nein | ja | nein | nicht binnen 2 h | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1794586800) |
+| 20.11.2026 | Short | 17:40 | Win +2R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1795193400) |
+| 10.12.2026 | Long | 13:36 | Loss −1R | nein | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1796906700) |
+| 10.12.2026 | Long | 13:42 | Loss −1R | ja | ja | nein | binnen 5 min | [Chart](https://phil1234566789.github.io/trading-monitor/#/?instrument=XAUUSD&bar=5m&replay=1796907000) |

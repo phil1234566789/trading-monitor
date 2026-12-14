@@ -1,6 +1,6 @@
 import {detectOrderBlocks,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
 import {obMinimum,instrumentConfig} from './instrumentConfig.js';
-import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
+import {orderBlockRecognitionTimes,m5ObEngulfingEntry} from './chartTechnik/index.ts';
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {createOrderBlockReactionContext,reactionOrSkip,exactRetestAnchor,NEAR_TOUCH_FRACTION,TOUCH_TOLERANCE_FRACTION,ENTRY_B_MAX_ORDER_BLOCK_DEPTH} from './orderBlockReaction.js';
 import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
@@ -48,6 +48,9 @@ export function firstRetestHoldHistory(context,first,secondRetestAt,m1,evaluated
 // secondOrderBlock 'rear' (Trade-Setup 3.0): Hat ein OB1 mehrere offene OB2-Kandidaten, zählt nur der hintere (Short der obere, Long der
 // untere); der Kurs erreicht den vorderen zuerst und läuft dann oft noch in den hinteren. 'all' = bisheriges Verhalten des DOB-Setups.
 // options.competitors: Paare und Retest-Kandidaten tragen secondCompetitors (die anderen offenen OB2-Kandidaten), für Messungen.
+// options.engulfingRoute (Trade-Setup 3.0, Standard aus; dobSetup, Watcher und Statistik kennen nur a/b): Route d. Die M1-Engulfing am
+// OB2 (m5ObEngulfingEntry) ist Entry und zugleich die Bestätigung von OB2. Das Paar entsteht an ihrem Schluss mit denselben Paar-Gates,
+// aber ohne M1-FVG an OB2, mit OB1-Hold bis zur Engulfing und ohne Entry-Fenster 22–02 Uhr. SL = ferne Kante von OB2.
 export const DOUBLE_ORDER_BLOCK_DEFAULT_OPTIONS=Object.freeze({nearTouch:'none',bridgeClosures:false,secondOrderBlock:'all'});
 const SECOND_ORDER_BLOCK_MODES=['all','rear'];
 const NEAR_TOUCH_ROLES={none:{first:false,second:false},second:{first:false,second:true},both:{first:true,second:true}};
@@ -169,6 +172,29 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
    firstReaction:a.reaction.fvg,firstRetestHold:gate.firstRetestHold,priceGap:gate.priceGap,recognizedAt:b.reaction.contact.knownAt,
    ...(options.competitors?{secondCompetitors:gate.competitors}:{})})):[];
  });
+ if(options.engulfingRoute)for(const b of candidates){
+  const sign=b.orderBlock.dir,direction=sign===1?'long':'short';
+  if(!b.reaction.contact)continue;
+  const found=m5ObEngulfingEntry({orderBlock:b.orderBlock,direction,m1Candles:m1,instrument});
+  if(found.status!=='ready')continue;
+  const passed=[];
+  for(const q of qualified){const gate=pairGates(q.asFirst,b,sign,found.entryTime);if(gate.status==='passed')passed.push({a:q.asFirst,gate});}
+  if(!passed.length)continue;
+  const entry={variant:'d',status:'ready',entryTime:found.entryTime,entryPrice:found.entryPrice,stopPrice:found.stopLoss,
+   stopAnchor:'m5FarEdge',confirmationCandleTime:found.engulfingTime,retestTime:found.retestTime};
+  const outcome=evaluateDoubleOrderBlockOutcome({direction,...entry,candles:m1,evaluatedAt,instrument});
+  const d={...entry,targetPrice:outcome.targetPrice,outcome};
+  for(const {a,gate} of latestPartners(passed)){
+   const id=`dob:${instrument}:${sign}:${a.orderBlock.startTime}:${b.orderBlock.startTime}`,pair=result.pairs.find(p=>p.id===id);
+   // Dasselbe Paar mit späterer M1-FVG trägt a/b und d; sichtbar ist es ab der früheren Bestätigung.
+   if(pair){pair.entries={...pair.entries,d};pair.recognizedAt=Math.min(pair.recognizedAt,found.entryTime);continue;}
+   result.pairs.push({id,instrument,direction,firstOrderBlock:a.orderBlock,secondOrderBlock:b.orderBlock,
+    firstRetest:{candleTime:a.reaction.contact.candleTime,recognizedAt:a.reaction.contact.knownAt,contact:a.reaction.contact.status},
+    secondRetest:{candleTime:found.retestTime,recognizedAt:found.retestTime+60,contact:'touch'},
+    firstReaction:a.reaction.fvg,secondReaction:null,firstRetestHold:gate.firstRetestHold,priceGap:gate.priceGap,
+    recognizedAt:found.entryTime,entries:{d},...(options.competitors?{secondCompetitors:gate.competitors}:{})});
+  }
+ }
  return result;
 }
 

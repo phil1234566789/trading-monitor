@@ -15,10 +15,11 @@ export async function loadDoubleOrderBlockCandles(symbol,evaluatedAt) {
 
 // Die Erkennung läuft abseits des UI-Threads, auch bei langem M1-Vorlauf. Callbacks statt Promise:
 // der Chart setzt seinen Status im selben Tick wie die Worker-Antwort.
-export function runDoubleOrderBlockWorker({m5,m1,symbol,evaluatedAt},{onResult,onError}) {
+// options (optional): DOB-Optionen des Aufrufers, z. B. engulfingRoute nur für den Chart-Indikator.
+export function runDoubleOrderBlockWorker({m5,m1,symbol,evaluatedAt,options},{onResult,onError}) {
   const worker=new Worker(new URL('./doubleOrderBlockChartWorker.js',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{worker.terminate();data.error?onError(data.error):onResult(data.result);};
   worker.onerror=()=>{worker.terminate();onError(null);};
-  worker.postMessage(doubleOrderBlockInput({m5,m1,symbol,evaluatedAt}));
+  worker.postMessage(doubleOrderBlockInput({m5,m1,symbol,evaluatedAt,options}));
   return worker;
 }

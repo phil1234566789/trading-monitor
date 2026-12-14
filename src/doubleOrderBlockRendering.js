@@ -28,7 +28,8 @@ export function renderDoubleOrderBlocks(series,pairs,candles,evaluatedAt,{select
     const color=(selected?red(selected):associated.every(red))?'dobLoss':'dobConfirmed';
     const primitive=new OrderBlockPrimitive({...ob,touched:true,endTime},
       {fillColor:cssColorScaled(color,.12),borderColor:cssColor(color),textColor:cssColor(color),borderWidth:1,
-        label:`DOB${role} ${pair.direction==='long'?'L':'S'}`,
+        // Engulfing-Route am Label: „d“ = Paar nur über die Engulfing (keine M1-FVG an OB2, kein a/b), „+d“ = a/b-Paar mit Engulfing davor.
+        label:`DOB${role} ${pair.direction==='long'?'L':'S'}${pair.entries?.d?(Object.keys(pair.entries).length>1?' +d':' d'):''}`,
         inPinContext:associated.some(p=>pinnedPairIds.has(p.id)),pinColor:cssColor('dobPin'),
         isSelectedPin:associated.some(p=>p.id===selectedPairId),hoverColor:cssColor('dobHover')},candles);
     series.attachPrimitive(primitive);items.push({pair,pairs:associated,primitive});
@@ -39,7 +40,7 @@ export function renderDoubleOrderBlocks(series,pairs,candles,evaluatedAt,{select
 export function doubleOrderBlockDetails(pair,evaluatedAt,visibleRange) {
   if(!pair)return '';
   const display=doubleOrderBlockDisplay(pair,evaluatedAt);
-  const variants=Object.entries(display.variants).map(([key,value])=>`${key}: ${labels[value]??value}`).join(' · ');
+  const variants=Object.entries(display.variants).map(([key,value])=>`${key==='d'?'d Engulfing':key}: ${labels[value]??value}`).join(' · ');
   const precision=pricePrecisionForInstrument(pair.instrument);
   const obText=(ob,label)=>`${label} ${formatDatedTime(ob.startTime)} ${fmtPrice(ob.bottom,precision)}–${fmtPrice(ob.top,precision)}`;
   const first=pair.firstOrderBlock.startTime;

@@ -1,6 +1,6 @@
-// Zeigt der DOB-Indikator im Chart das Paar eines Treffers zum Entry? Der Chart zeichnet nur result.pairs (OB2-Reaktion mit M1-FVG fertig,
-// useDoubleOrderBlockChart.js) aus den letzten TRADE_SETUP_M5_CANDLE_COUNT M5-Kerzen; die Suche nimmt auch Retest-Kandidaten (FVG steht
-// aus). Trägt je Zeile mit allen acht Bedingungen das Feld chart in die Rohdateien ein; den Abschnitt schreibt ts3Bericht.mjs.
+// Zeigt der DOB-Indikator im Chart das Paar eines Treffers zum Entry? Der Chart zeichnet result.pairs aus den letzten
+// TRADE_SETUP_M5_CANDLE_COUNT M5-Kerzen: ohne Route d erst mit fertiger M1-FVG an OB2 (amEntry), mit Route d (engulfingRoute, so ruft
+// useDoubleOrderBlockChart.js auf) schon am Schluss der Engulfing (mitD). Trägt je Zeile mit allen acht Bedingungen das Feld chart in die Rohdateien ein; den Abschnitt schreibt ts3Bericht.mjs.
 // Aufruf: node analysis/ts3-jahressuche/ts3DobSichtbar.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,9 @@ for (const f of fs.readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`))) {
     const E = r.entryTime, ist = p => p.direction === r.direction && p.secondOrderBlock.startTime === r.ob2.startTime;
     const c = chart(E, { retests: true });
     const suche = ctx.dob.detectDoubleOrderBlocks({ ...ctx.dobLiveWindowInput(dobGridInputAt({ symbol: SYMBOL, m5Marked: k.m5Marked, m1Marked: k.m1Marked }, E, 2 * 86400)), options: { retests: true } });
-    r.chart = { amEntry: c.pairs.some(ist), alsRetest: (c.retests ?? []).some(ist), sucheAls: suche.pairs.some(ist) ? 'paar' : (suche.retests ?? []).some(ist) ? 'retest' : 'fehlt',
+    const neu = !r.chart, d = chart(E, { engulfingRoute: true }).pairs.filter(ist);
+    if (neu) console.log('NEU', JSON.stringify({ sucheOhneD: suche.pairs.filter(ist).map(p => ({ ab: p.recognizedAt, a: p.entries.a?.status, b: p.entries.b?.status })), retests: (suche.retests ?? []).filter(ist).length, ohneEntry: suche.stats.pairsWithoutEntry, d: d.map(p => ({ ab: p.recognizedAt, fvg: p.secondReaction?.recognizedAt ?? null, hold: p.firstRetestHold })) }));
+    r.chart = { mitD: d.some(p => p.entries.d?.entryTime === E), amEntry: c.pairs.some(ist), alsRetest: (c.retests ?? []).some(ist), sucheAls: suche.pairs.some(ist) ? 'paar' : (suche.retests ?? []).some(ist) ? 'retest' : 'fehlt',
       spaeter: SPAETER.find(m => chart(E + m * 60).pairs.some(ist)) ?? null };
     console.log(new Date(E * 1000).toISOString(), r.direction, JSON.stringify(r.chart));
   }

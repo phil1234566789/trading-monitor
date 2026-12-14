@@ -35,7 +35,8 @@ export function useDoubleOrderBlockChart(context) {
       status.value='DOB: Auswertung …';
       const bounds=(rows,duration)=>({from:rows[0]?.time??null,through:rows.length?rows.at(-1).time+duration:null,count:rows.length});
       coverage={source:'native-fxcm-bid',m5:bounds(m5,300),m1:bounds(m1,60)};
-      worker=runDoubleOrderBlockWorker({m5,m1,symbol:c.symbol,evaluatedAt:c.evaluatedAt},{
+      // Route d (Engulfing am OB2, Trade-Setup 3.0) nur im Indikator; Journal-Vorschlag und dobSetup bleiben bei a/b.
+      worker=runDoubleOrderBlockWorker({m5,m1,symbol:c.symbol,evaluatedAt:c.evaluatedAt,options:{engulfingRoute:true}},{
         onResult:result=>{
           if(disposed||request!==sequence)return;
           worker=null;
