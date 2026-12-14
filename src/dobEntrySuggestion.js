@@ -1,12 +1,12 @@
 import {berlinDateStrFor,berlinDayRangeUtcMs,formatBerlinTime,formatDatedTime} from './berlinTime.js';
 import {fmtPrice,pricePrecisionForInstrument} from './format.js';
 
-const isM5Ob=item=>item.kind==='ob'&&item.timeframe==='5M'&&Number.isFinite(item.sourceTime);
+export const isM5ObEvidence=item=>item.kind==='ob'&&item.timeframe==='5M'&&Number.isFinite(item.sourceTime);
 
 // Ohne Entry-Zeit im Formular verankert die jüngste M5-OB-Evidence den Tag; beide Retests liegen laut Indikator am selben Berliner Tag.
 export function dobAnchorTime(trade) {
   if(Number.isFinite(trade?.entryTime))return trade.entryTime;
-  const times=(trade?.confirmations??[]).filter(isM5Ob).map(item=>item.sourceTime);
+  const times=(trade?.confirmations??[]).filter(isM5ObEvidence).map(item=>item.sourceTime);
   return times.length?Math.max(...times):null;
 }
 
@@ -27,7 +27,7 @@ function statsReason(stats) {
 export function dobEntrySuggestions(result,{direction,anchorTime,evidence=[],instrument}) {
   const day=berlinDateStrFor(anchorTime),dirLabel=direction==='short'?'Short':'Long';
   if(result.status!=='ready')return {choices:[],preselectedKey:null,reason:'DOB-Indikator: M5-/M1-Daten unvollständig.'};
-  const timesAt=level=>new Set(evidence.filter(item=>isM5Ob(item)&&item.level===level).map(item=>item.sourceTime));
+  const timesAt=level=>new Set(evidence.filter(item=>isM5ObEvidence(item)&&item.level===level).map(item=>item.sourceTime));
   const positionTimes=timesAt('position'),rangeTimes=timesAt('range');
   const pairs=result.pairs.filter(pair=>pair.direction===direction&&berlinDateStrFor(pair.recognizedAt)===day);
   const price=value=>fmtPrice(value,pricePrecisionForInstrument(instrument));

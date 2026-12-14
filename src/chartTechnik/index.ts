@@ -10,6 +10,7 @@ export * from "./ema.js";
 export * from "./levelReaction.js";
 export * from "./liquidityDetection.js";
 export * from "./m1FairValueGap.js";
+export * from "./m5ObEngulfingEntry.js";
 export * from "./marketStructureAnalysis.ts";
 export * from "./obSessionEdge.js";
 export * from "./orderBlockDetection.js";

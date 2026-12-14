@@ -611,7 +611,7 @@ const armedTscSection = computed(() => (armedAction.value?.payload?.isTsc ? (TSC
 const armedTradeAction = computed(() => (armedAction.value && !armedAction.value.payload?.isTsc ? armedAction.value.key : null));
 const entryFvgSelection=computed(()=>armedAction.value?.key.startsWith('entryFvg')?armedAction.value.payload:null);
 function onRequestEntryFvg({variant,cardKey}){
-  if(variant==='dob'){entryFvgPreview.value=null;void dobEntryFinder.request({cardKey});return;}
+  if(variant==='dob'||variant==='engulfing'){entryFvgPreview.value=null;void dobEntryFinder.request({cardKey,variant});return;}
   dobEntryFinder.clear();
   const trade=tradeEditModalRef.value?.resolveExecutionTarget(cardKey);
   if(!trade||trade.dealingRangeId!==editingTrade.value?.dealingRangeId||trade.instrument!==currentSymbol.value)return;

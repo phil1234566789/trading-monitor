@@ -11,15 +11,17 @@ defineEmits(['request','choose-dob']);
       <button type="button" :disabled="disabled" :aria-pressed="armedAction === 'entryFvgImmediate'" @click="$emit('request','immediate')">a · FVG-Schluss</button>
       <button type="button" :disabled="disabled" :aria-pressed="armedAction === 'entryFvgRetestReaction'" @click="$emit('request','retestReaction')">b) FVG Retest + Bestätigungskerze</button>
       <button type="button" :disabled="disabled" @click="$emit('request','dob')">c) DOB-Indikator</button>
+      <button type="button" :disabled="disabled" @click="$emit('request','engulfing')">d) Engulfing ab M5 OB Retest</button>
     </div>
     <p><span :style="{color:cssColor('fvgCandle')}">Gold: FVG-Impuls</span> · <span :style="{color:cssColor('tradeConnector')}">Positionsfarbe (pink): Bestätigung · pinker Rahmen bei gleichzeitig goldenem Impuls</span></p>
     <p v-if="message" role="status">{{ message }}</p>
-    <div v-if="dobChoices.length" role="group" aria-label="DOB-Entry wählen">
+    <div v-if="dobChoices.length" role="group" aria-label="Entry-Vorschlag wählen">
       <button v-for="choice in dobChoices" :key="choice.key" type="button" :aria-pressed="choice.key===dobChosenKey" @click="$emit('choose-dob',choice.key)">{{ choice.label }}</button>
     </div>
     <p>Bei b muss der Docht mindestens die FVG-Mitte erreichen. Bei vollständiger Füllung muss dieselbe Kerze den zugehörigen M1-OB berühren. Der zugehörige OB darf bis zur Bestätigung nicht durch einen Docht gebrochen werden. Erst eine zusätzliche Richtungskerze danach bestätigt den Entry.</p>
     <p>c nimmt Entry und SL aus dem DOB-Indikator, Route a oder b. Gelistet werden Paare in Richtung der Dealing Range am Berliner Tag der Entry-Zeit (ohne Entry-Zeit: der jüngsten M5-OB-Evidence); ★ markiert Paare mit M5-OB-Evidence; Evidence dieser Position (Re-Entry) zählt vor Range-Evidence.</p>
-    <p>a und b schlagen nur Entry-Preis und -Zeit vor, c zusätzlich den Stop-Loss. Gespeichert wird erst mit „{{draft?'Position speichern':'Speichern'}}“.</p>
+    <p>d sucht je M5-OB-Evidence (Position vor Range) ab dem ersten M1-Retest die erste M1-Engulfing in Trade-Richtung: Entry = ihr Schluss, SL = ferne Kante des M5-OB. Bricht der OB vorher, gibt es keinen Entry.</p>
+    <p>a und b schlagen nur Entry-Preis und -Zeit vor, c und d zusätzlich den Stop-Loss. Gespeichert wird erst mit „{{draft?'Position speichern':'Speichern'}}“.</p>
   </section>
 </template>
 <style scoped>
