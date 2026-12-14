@@ -65,6 +65,13 @@ export function dobStopText(s,guardrails,poiType){
  return stop?`SL ${price(stop.stopPrice,s.instrument)} (hinter M15-Swing ${formatBerlinTime(stop.swingTime)}, Anti-Confluence; DOB-SL ${price(s.stopPrice,s.instrument)})`
   :`SL ${price(s.stopPrice,s.instrument)}`;
 }
+// Position eines echten Entry-Alarms nach Konfig (TP, SL-Algo, SL auf Entry nach Teilprofit), für „eine Position gleichzeitig“
+// (src/dobOnePosition.js: dobAlarmPositionEnd). Wie in der Statistik hat der SL-Algo-Stopp kein SL-auf-Entry.
+export function dobAlarmPosition(s,guardrails,poiType){
+ const tpR=dobConfigTpR(guardrails,s.entryTime,s.counterDob?.status??null),plan=dobPartialPlan(guardrails,tpR),swing=dobSwingStopOf(s,guardrails,poiType);
+ return {direction:s.direction,entryTime:s.entryTime,entryPrice:s.entryPrice,stopPrice:s.stopPrice,swingStopPrice:swing?.stopPrice??null,tpR,
+  breakevenAtR:!swing&&plan?.be?plan.atR:null};
+}
 const side=direction=>direction==='long'?'Long':'Short';
 export const dobChartUrl=(id,instrument,at)=>`${DOB_SITE_URL}#/?dob=${encodeURIComponent(id)}&instrument=${instrument}&bar=5m&replay=${at}`;
 // Link auf eine gespeicherte Lauf-Zeile (Analysen, Listen): Replay am Schluss der M5-Kerze, in der der Entry liegt; ohne replay landet der Chart
@@ -105,6 +112,7 @@ export function dobAlarmEvents(result,evaluatedAt,{blockedEntryAlarm=DOB_BLOCKED
    const warn=({blockedEntryHour:blockedEntryAlarm,blockedMonth:blockedEntryAlarm,blockedZoneAge:blockedEntryAlarm,counterDob:counterDobAlarm,counterCandles:counterCandlesAlarm,counterPa:counterCandlesAlarm,counterImpulse:counterCandlesAlarm,counterFvg:counterCandlesAlarm})[guardrail]==='warn';
    const kept=entryCarrier.get(id);
    if(!prev||(!prev.guardrail===!guardrail&&kept.stopPrice!==s.stopPrice&&dobBackOb2(kept,s)===s)){entryCarrier.set(id,s);events.set(id,{id,poiType,phase:'entry',setupId:s.id,instrument,direction:s.direction,signalAt:s.entryTime,guardrail,suppressed:!!guardrail&&!warn,
+    ...(guardrail||!guardrails?{}:{position:dobAlarmPosition(s,guardrails,poiType)}),
     text:[warn?`⛔ DOB ${instrument} ${side(s.direction)} · ${dobWarnText(guardrail,guardrails,s.entryTime)} ${formatBerlinTime(s.entryTime)}, kein Trade${guardrails?dobBlockStatsText(blockStats,dobBlockKey(guardrails,guardrail,s.entryTime)):''}`
      :`🟢 DOB ${instrument} ${side(s.direction)} · Entry ${s.route} ${formatBerlinTime(s.entryTime)}`,
      // Die POI-Zeile zeigt auch hier die Art (Philip); OB-Zonen stehen im Retest-Alarm. TP nach Konfig nur beim echten Entry, nie bei ⛔.

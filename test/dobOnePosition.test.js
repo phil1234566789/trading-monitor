@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {dobRowsGuardrailReasons,dobOpenPositionBlocked,dobRowPositionEnd,dobPositionEnds,DOB_OPEN_POSITION_REASON} from '../src/dobOnePosition.js';
+import {createDobAlarmPositionGate,dobAlarmPositionEnd,dobRowsGuardrailReasons,dobOpenPositionBlocked,dobRowPositionEnd,dobPositionEnds,DOB_OPEN_POSITION_REASON} from '../src/dobOnePosition.js';
 import {DOB_RAW_CONFIG} from '../src/dobChartPositions.js';
 import {dobGuardrailsFromRow} from '../src/dobGuardrails.js';
 
@@ -52,5 +52,46 @@ describe('eine Position gleichzeitig',()=>{
   expect(dobRowPositionEnd(cfg({partial_at_r:3,partial_pct:50,partial_be:true}),r)).toBe(6180);
   // Zeile ohne pos_end (alter Lauf): Untergrenze 2R-Ausgang.
   expect(dobRowPositionEnd(cfg(),{...r,features:{}})).toBe(6060);
+ });
+});
+
+// dob-watcher: kein neuer Entry-Alarm, solange die Position des letzten gesendeten Entry-Alarms läuft (gleiche POI-Familie).
+describe('eine Position gleichzeitig im dob-watcher',()=>{
+ // Montag 16.11.2026 10:00 UTC, Long Entry 100, SL 99 → 1R = 1.
+ const t0=Date.UTC(2026,10,16,10,0)/1000,bar=(i,low,high)=>({time:t0+i*60,open:low,close:high,low,high});
+ const a={id:'a',direction:'long',entryTime:t0,entryPrice:100,stopPrice:99,swingStopPrice:null,tpR:2,breakevenAtR:null};
+ const next=(minutes,extra={})=>({...a,id:'b',entryTime:t0+minutes*60,...extra});
+ const quiet=[bar(0,99.5,100.6),bar(1,99.6,100.8),bar(2,99.7,100.9),bar(3,99.8,101)];
+ const gate=(candles,last=a)=>createDobAlarmPositionGate(last,{candles,dataEnd:t0+240,instrument:'XAUUSD'});
+ it('Position läuft (weder TP noch SL): neuer Entry gesperrt, auch in Gegenrichtung',()=>{
+  expect(dobAlarmPositionEnd(a,{candles:quiet,dataEnd:t0+240,instrument:'XAUUSD'})).toBeNull();
+  expect(gate(quiet).blocks(next(3))).toBe(true);
+  expect(gate(quiet).blocks(next(3,{direction:'short',stopPrice:101}))).toBe(true);
+ });
+ it('TP der Konfig oder SL erreicht: ab dann zählt der nächste Entry',()=>{
+  const win=[bar(0,99.5,100.6),bar(1,100,102.1),bar(2,101,101.5),bar(3,101,101.5)],loss=[bar(0,99.5,100.6),bar(1,98.9,100),bar(2,99,99.5),bar(3,99,99.5)];
+  for(const candles of [win,loss]){
+   expect(dobAlarmPositionEnd(a,{candles,dataEnd:t0+240,instrument:'XAUUSD'})).toBe(t0+120);
+   expect(gate(candles).blocks(next(1))).toBe(true);
+   expect(gate(candles).blocks(next(2))).toBe(false);
+  }
+  // Gehalten wird bis zum Konfig-TP: bei TP 5R läuft dieselbe Position nach 2R weiter.
+  expect(gate(win,{...a,tpR:5}).blocks(next(3))).toBe(true);
+ });
+ it('SL auf Entry nach Teilprofit beendet die Position am Entry',()=>{
+  const candles=[bar(0,99.5,100.6),bar(1,100.5,103.1),bar(2,99.9,101),bar(3,100,100.5)],be={...a,tpR:5,breakevenAtR:3};
+  expect(gate(candles,be).blocks(next(3))).toBe(false);
+  expect(gate(candles,{...a,tpR:5}).blocks(next(3))).toBe(true);
+ });
+ it('derselbe Alarm sperrt sich nicht selbst, keine vorige Position sperrt nichts, eine uralte auch nicht',()=>{
+  expect(gate(quiet).blocks(a)).toBe(false);
+  expect(gate(quiet,null).blocks(next(3))).toBe(false);
+  expect(gate(quiet,{...a,entryTime:t0-3*86400}).blocks(next(3))).toBe(false);
+ });
+ it('erst ein protokollierter Alarm öffnet die Position',()=>{
+  const g=gate(quiet,null),b=next(1),c={...next(3),id:'c'};
+  expect(g.blocks(b)).toBe(false);expect(g.blocks(c)).toBe(false);
+  g.opened(b);
+  expect(g.blocks(c)).toBe(true);
  });
 });

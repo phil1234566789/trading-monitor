@@ -73,6 +73,11 @@ describe('DOB-Sperren (dob_guardrails) im Alarm',()=>{
  });
  it('ohne Regel: Standard-TP 2R wie ohne Konfig, Alarme gleich',()=>{
   const at=done.entryTime+60,plain=dobAlarmEvents(run(fixture,at),at);
+  // Mit Konfig trägt der echte Entry-Alarm seine Position (für „eine Position gleichzeitig“), ⛔-Alarme und Alarme ohne Konfig nicht.
+  const config={...DOB_GUARDRAILS_DEFAULT,defaultTpR:5,partialAtR:3,partialPct:50,partialBe:true};
+  expect(plain.find(e=>e.phase==='entry').position).toBeUndefined();
+  expect(dobAlarmEvents(run(fixture,at),at,{guardrails:config}).find(e=>e.phase==='entry').position).toEqual({direction:'short',entryTime:done.entryTime,
+   entryPrice:done.entryPrice,stopPrice:done.stopPrice,swingStopPrice:null,tpR:5,breakevenAtR:3});
   expect(dobAlarmEvents(withGuardrails(at,{}),at)).toEqual(plain);
   expect(withGuardrails(at,{}).setups.find(s=>s.entryTime===done.entryTime).targetPrice).toBeCloseTo(3893.05,2);
  });

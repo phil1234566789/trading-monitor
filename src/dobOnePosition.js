@@ -37,6 +37,24 @@ export function dobPositionEnds({swingStopPrice=null,...t},options){
   ...Object.fromEntries(DOB_BREAKEVEN_AT_R_LEVELS.map(atR=>[dobPositionEndVariant(atR),dobStepTimes(t,{...options,breakevenAtR:atR})])),
   ...(swingStopPrice==null?{}:{swing:dobStepTimes({...t,stopPrice:swingStopPrice},{...options,rScale:Math.abs(t.entryPrice-t.stopPrice)/Math.abs(t.entryPrice-swingStopPrice)})})};
 }
+// Ende der Position eines Entry-Alarms (dobAlarmEvents: position) auf M1, gleiche Regel wie dobRowPositionEnd: Konfig-TP, sonst der Stopp.
+// ponytail: liegt der Entry vor dem M1-Fenster des Watchers (~2 Tage), gilt die Position als beendet; ein gespeicherter Positionsstand
+// erst, wenn so lange gehaltene Positionen vorkommen.
+export function dobAlarmPositionEnd(p,{candles,dataEnd,instrument}){
+ if(!candles.length||p.entryTime<candles[0].time)return p.entryTime;
+ const swing=p.swingStopPrice!=null;
+ const v=dobStepTimes(swing?{...p,stopPrice:p.swingStopPrice}:p,{candles,dataEnd,instrument,
+  ...(swing?{rScale:Math.abs(p.entryPrice-p.stopPrice)/Math.abs(p.entryPrice-p.swingStopPrice)}:{breakevenAtR:p.breakevenAtR??null})});
+ return v.times[DOB_MAX_R_STEPS.findIndex(s=>s>=p.tpR)]??v.stop??null;
+}
+// dob-watcher: last = Position des letzten gesendeten Entry-Alarms derselben POI-Familie ({id, ...position}) oder null.
+// blocks(position) fragt nur; opened(position) erst, wenn der Alarm wirklich ins Protokoll ging (ein gesperrter öffnet keine Position).
+export function createDobAlarmPositionGate(last,options){
+ const entry=p=>({id:p.id,entryTime:p.entryTime,endTime:dobAlarmPositionEnd(p,options),key:''});
+ let open=last?entry(last):null;
+ return {blocks(position){const e=entry(position);return open!=null&&open.id!==e.id&&dobOpenPositionBlocked([open,e]).has(e);},
+  opened(position){open=entry(position);}};
+}
 // Sperrgrund je Lauf-Zeile inklusive „Position läuft noch“: Map Zeile → Grund oder null. Listen (Statistik, Chart) nehmen diese
 // Funktion statt dobRowGuardrailReason, das eine Zeile ohne ihre Vorgänger nicht beurteilen kann.
 export function dobRowsGuardrailReasons(config,rows,options={}){

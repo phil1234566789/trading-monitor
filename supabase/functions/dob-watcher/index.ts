@@ -17,6 +17,7 @@ import {createDobCounterImpulseGate} from '../../../src/dobCounterImpulse.js';
 import {closedHourAtrResolver} from '../../../src/chartTechnik/index.ts';
 import {dobH1AtrSeries} from '../../../src/dobHtfObPoi.js';
 import {dobAutoPin} from '../../../src/dobAutoPin.js';
+import {createDobAlarmPositionGate,DOB_OPEN_POSITION_REASON} from '../../../src/dobOnePosition.js';
 import {dobLsReactionFromRow,slimLiquiditySweepSelection} from '../../../src/dobLqSweepPoi.js';
 import {computeLsReactionVerdicts,LS_REACTION_VERSION,LS_REACTION_CONTEXT} from '../_shared/lsReactionVerdicts.ts';
 import {createLiquiditySweepSelector,LIQUIDITY_SWEEP_SELECTION_VERSION,lsReactionCandidateVerdict,lsReactionCandidateM5Start} from '../../../src/liquiditySweepSelection.js';
@@ -58,11 +59,26 @@ const closedCandles=(client:any,instrument:string,bar:string,evaluatedAt:number,
 // Gesperrt (Schalter aus, außerhalb des Fensters oder Sperre aus dob_guardrails): suppressed mit Grund, nie nachsenden (der
 // Dedup-Schlüssel ist damit verbraucht). guardrail hält die Sperre auch bei gesendeten Warn-Alarmen fest.
 async function record(client:any,event:any,blockedReason:string|null=null){
-  const inserted=checked(await client.from('dob_alarm_events').upsert({id:event.id,instrument:event.instrument,poi_type:event.poiType??'htf_ob',phase:event.phase,setup_id:event.setupId??null,
+  const row={id:event.id,instrument:event.instrument,poi_type:event.poiType??'htf_ob',phase:event.phase,setup_id:event.setupId??null,
     direction:event.direction??null,signal_at:new Date(event.signalAt*1000).toISOString(),text:event.text,guardrail:event.guardrail??null,
-    ...(blockedReason?{status:'suppressed',error:blockedReason}:{})},{onConflict:'id',ignoreDuplicates:true}).select('id')) as any[];
+    ...(blockedReason?{status:'suppressed',error:blockedReason}:{})};
+  const write=(extra:Record<string,unknown>)=>client.from('dob_alarm_events').upsert({...row,...extra},{onConflict:'id',ignoreDuplicates:true}).select('id');
+  // Fehlt die Spalte position noch (Migration nicht eingespielt), den Alarm ohne sie schreiben statt ihn zu verlieren.
+  let result=await write(event.position?{position:event.position}:{});
+  if(result.error&&event.position&&/position/.test(result.error.message)){console.error('dob_alarm_events.position fehlt',result.error.message);result=await write({});}
+  const inserted=checked(result) as any[];
   if(!inserted.length)return null;
   return blockedReason?{id:event.id,status:'suppressed',reason:blockedReason}:{id:event.id,status:'pending'};
+}
+
+// Position des letzten gesendeten Entry-Alarms je Instrument und POI-Familie (abgelehnte und gesperrte zählen nicht).
+// Lesefehler (Spalte noch nicht migriert): ohne Sperre weiter, nie den Alarm verlieren.
+async function lastAlarmPosition(client:any,instrument:string,poiType:string){
+  const read=await client.from('dob_alarm_events').select('id,position').eq('instrument',instrument).eq('poi_type',poiType).eq('phase','entry')
+    .not('position','is',null).in('status',['pending','sending','uncertain','sent']).order('signal_at',{ascending:false}).limit(1);
+  if(read.error){console.error('dob_alarm_events.position lesen fehlgeschlagen',instrument,read.error.message);return null;}
+  const row=read.data?.[0];
+  return row?{...row.position,id:row.id}:null;
 }
 
 // Statistik der Sperren (⛔-Text) und WR je TP-Fall (Entry-Alarm) aus dem Referenzlauf: nur neu, wenn die Konfig seit der letzten Rechnung gespeichert wurde oder die
@@ -217,22 +233,29 @@ async function tickInstrument(client:any,instrument:string,evaluatedAt:number,dr
   const lsSaved=!dry&&cacheStore?await cacheStore.save().catch(error=>{console.error('dob_ls_selections speichern fehlgeschlagen',instrument,error);return 0;}):0;
   const couplingInfo=coupling&&{mode:'v3',cached:coupling.cached,due:couplingDue,pending:couplingPending,asked:[...v3Selector!.asked]};
   const stale=dobStaleAlarm({instrument:instrument,lastM1Time:m1.at(-1)?.time,evaluatedAt});
-  const events=[...runs.flatMap(r=>r.events.map((event:any)=>({event,run:r}))),...(stale?[{event:stale,run:null}]:[])];
+  const events=[...runs.flatMap(r=>r.events.map((event:any)=>({event,run:r}))),...(stale?[{event:stale,run:null}]:[])].sort((a,b)=>a.event.signalAt-b.event.signalAt);
   const count=(key:'setups'|'rejected')=>runs.reduce((n,r)=>n+r.result[key].length,0);
   const policy=await alarmPolicy(client,instrument),blocked=policy.decide(evaluatedAt);
+  // Eine Position gleichzeitig (src/dobOnePosition.js): je POI-Familie mit Entry-Alarm in diesem Tick die letzte gesendete Position.
+  const gates=new Map<string,ReturnType<typeof createDobAlarmPositionGate>>();
+  for(const r of runs)if(r.events.some((e:any)=>e.position))gates.set(r.poiType,createDobAlarmPositionGate(await lastAlarmPosition(client,instrument,r.poiType),{candles:m1Marked,dataEnd:asOf,instrument}));
+  const positionOf=(event:any)=>({...event.position,id:event.id});
+  // Sperrgrund eines Ereignisses: Konfig-Sperre, POI-Art-Schalter (aus = nur Protokoll), Alarmfenster, zuletzt die laufende Position.
+  const reasonFor=(event:any,run:any):string|null=>event.suppressed?event.guardrail:(run&&run.guardrails?.alarmEnabled===false?'poiTypeAlarmOff':null)??blocked
+    ??(run&&event.position&&gates.get(run.poiType)!.blocks(positionOf(event))?DOB_OPEN_POSITION_REASON:null);
   if(dry)return {dry:true,evaluatedAt,asOf,alarmEnabled:policy.enabled,alarmWindows:policy.windows,blocked,
     alarmWindowProbes:Object.fromEntries(probes.map(p=>[`${berlinDateStrFor(p)} ${formatBerlinTime(p)}`,policy.decide(p)??'senden'])),runtimeMs:Math.round(performance.now()-started),calcMs,lsReaction:lsReaction&&{rows:lsReaction.rows,evaluated:lsReaction.evaluated,pending:lsReaction.pending,passed:lsReaction.setups.length},lsSelection:lsSelection&&{cached:lsSelection.cached,built:lsSelection.built},coupling:couplingInfo,bars:{m1:m1.length,m5:m5.length,h1:h1.length,h4:h4.length,
     liveM1:input.m1Candles.length,liveM5:input.m5Candles.length},lastM1:m1.at(-1)?.time??null,
     poiTypes:Object.fromEntries(poiTypes.map(({poiType,guardrails})=>{const r=runs.find(x=>x.poiType===poiType);
       return [poiType,{guardrails,entryRuleNow:dobEntryRule(guardrails,evaluatedAt),setups:r?.result.setups.length??null,rejected:r?.result.rejected.length??null,
         rejectedReasons:r?.result.rejected.reduce((n:any,x:any)=>({...n,[x.reason]:(n[x.reason]??0)+1}),{})??null}];})),
-    events:events.map(({event:e})=>({id:e.id,poiType:e.poiType??null,phase:e.phase,guardrail:e.guardrail??null,suppressed:!!e.suppressed}))};
+    events:events.map(({event:e,run})=>{const reason=reasonFor(e,run);if(!reason&&run&&e.position)gates.get(run.poiType)!.opened(positionOf(e));
+      return {id:e.id,poiType:e.poiType??null,phase:e.phase,guardrail:e.guardrail??null,suppressed:!!e.suppressed,blockedReason:reason,position:e.position??null};})};
   const delivered=[];
   for(const {event,run} of events){
-    // Alarm-Schalter je POI-Art (Konfig alarmEnabled): aus = nur Protokoll, wie eine Sperre.
-    const off=run&&run.guardrails?.alarmEnabled===false?'poiTypeAlarmOff':null;
-    const d:any=await record(client,event,event.suppressed?event.guardrail:off??blocked);
+    const d:any=await record(client,event,reasonFor(event,run));
     if(!d)continue;
+    if(d.status==='pending'&&run&&event.position)gates.get(run.poiType)!.opened(positionOf(event));
     delivered.push(d);
     // Erster Alarm eines Paars: DOB + POI anpinnen. Ein Pin-Fehler darf den Alarm nicht stören.
     const setup=run&&event.setupId&&[...run.result.setups,...run.result.rejected].find((s:any)=>s.id===event.setupId),pair=setup&&run.result.pairs.get(setup.pairId);
