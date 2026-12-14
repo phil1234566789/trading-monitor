@@ -5,7 +5,7 @@ import {useLocalStorageRef} from '../composables/useLocalStorageRef.js';
 import {useRoute,useRouter} from 'vue-router';
 import {supabase} from '../supabaseClient.js';
 import {fetchAllRows} from '../dbReadPaging.js';
-import {dobRouteStats,dobGroups,dobTradeMonth,dobTradeSessions,dobChartLink,dobPoiLabel,dobTradePinKey,dobReturnTracker,dobMaxRBucket,dobMaxRLabel,dobMaxRShares,DOB_MAX_R_FILTERS,DOB_OUTCOME_LABELS,DOB_STAT_TARGETS,dobBreakEven,dobPct,dobWinTone,dobSignedR,dobTimeSlotGroups,dobZoneAgeBucket,DOB_ZONE_AGE_BUCKETS,dobTotalStats,DOB_RETEST_KINDS,DOB_WEEKDAYS,DOB_HALVES,dobTradeWeekday,dobTradeHalf,dobHasWideVariant,dobAsWide,dobMedian,dobTradesPerWeek} from '../dobTradeStatistics.js';
+import {dobRouteStats,dobGroups,dobTradeMonth,dobTradeSessions,dobChartLink,dobPoiLabel,dobTradePinKey,dobReturnTracker,dobMaxRBucket,dobMaxRLabel,dobMaxRShares,DOB_MAX_R_FILTERS,DOB_OUTCOME_LABELS,DOB_STAT_TARGETS,dobBreakEven,dobPct,dobWinTone,dobSignedR,dobTimeSlotGroups,dobZoneAgeBucket,DOB_ZONE_AGE_BUCKETS,dobTotalStats,DOB_RETEST_KINDS,DOB_WEEKDAYS,DOB_HALVES,dobTradeWeekday,dobTradeHalf,dobHasWideVariant,dobAsWide,dobMedian,dobTradesPerWeek,dobShownRoutes} from '../dobTradeStatistics.js';
 import DobStatsTable from '../components/DobStatsTable.vue';
 import DobStatCell from '../components/DobStatCell.vue';
 import DobAccountTile from '../components/DobAccountTile.vue';
@@ -22,7 +22,7 @@ import {fmtR,pnlClass} from '../format.js';
 import {cssColor} from '../chartColors.js';
 
 // Die Seite rechnet nichts nach, sie liest nur die vorberechneten Trades (scripts/dobTradeSetupsFill.mjs) und zählt sie.
-const INSTRUMENTS=['XAUUSD','GBPUSD','EURUSD'],ROUTES=['a','b'],PAGE=200;
+const INSTRUMENTS=['XAUUSD','GBPUSD','EURUSD'],PAGE=200;
 const route=useRoute(),router=useRouter();
 const instrument=ref(INSTRUMENTS.includes(route.query.instrument)?route.query.instrument:'XAUUSD');
 const year=ref(String(route.query.year??new Date().getFullYear()));
@@ -105,6 +105,7 @@ watch([instrument,year,run,poiType],([i,y,r,f])=>{shown.value=PAGE;router.replac
 
 const years=computed(()=>[...new Set([year.value,...rows.value.map(r=>dobTradeMonth(r).slice(0,4))])].sort().reverse());
 const yearRows=computed(()=>rows.value.filter(r=>dobTradeMonth(r).startsWith(year.value)));
+const ROUTES=computed(()=>dobShownRoutes(yearRows.value));
 // Sperr-Konfig (dob_guardrails, gleiche Funktion wie der Watcher): gesperrte Trades fallen aus Liste, Kacheln und Tabellen.
 // Ansicht: der Entwurf aus dem Panel wirkt sofort (Vorschau), gespeichert und damit im Watcher ist nur `guardrails`.
 // „Sperren anwenden“ schaltet nur die Ansicht und bleibt im Browser gemerkt.
@@ -231,7 +232,7 @@ const monthLabel=key=>MONTHS[Number(key.slice(5))-1];
       </div>
     </header>
     <section v-if="!loading&&!error&&yearRows.length" class="accounts" aria-label="Simulationskonto in R">
-      <DobAccountTile title="Standard" :subtitle="`TP 2R · keine Sperren · Route a + b · ${year}`" :columns="accountStandard" />
+      <DobAccountTile title="Standard" :subtitle="`TP 2R · keine Sperren · Route ${ROUTES.join(' + ')} · ${year}`" :columns="accountStandard" />
       <DobAccountTile title="Mit Konfig" :subtitle="accountConfigLabel" :columns="accountWithConfig" />
     </section>
     <DobSetupConfigPanel v-if="!loading&&!error&&yearRows.length" :instrument="instrument" :poi-type="poiType" :config="guardrails" :rows="yearRows" :targets="targets"
@@ -280,7 +281,7 @@ const monthLabel=key=>MONTHS[Number(key.slice(5))-1];
       <p class="note">Ziel k: Win, wenn k vor dem SL erreicht wurde (+k R), Loss, wenn der SL vorher kam (−1 R), offen, wenn bis Datenende keins von beiden; Break-even = 1/(1+k). Winrate = Win / (Win + Loss). Zellen: Winrate · Σ R, Details im Tooltip. Ziel 2R entspricht dem bisherigen Ausgang. Jahr und Monat nach Erkennung des Paars, Session und Stunde nach Entry-Zeit (Europe/Berlin).<template v-if="computedAt"> Stand der Berechnung: {{ formatDatedTime(Date.parse(computedAt)/1000) }}.</template></p>
 
       <template v-for="table in tables" :key="table.key">
-        <DobStatsTable :title="table.title" :first-col="table.firstCol" :sections="table.sections" :targets="table.compare?SL_COMPARE_TARGETS:tableTargets" :routes="table.compare?['all']:undefined"
+        <DobStatsTable :title="table.title" :first-col="table.firstCol" :sections="table.sections" :targets="table.compare?SL_COMPARE_TARGETS:tableTargets" :routes="table.compare?['all']:ROUTES"
           :open="tablesOpen[table.key]??true" @toggle="open=>{if((tablesOpen[table.key]??true)!==open)tablesOpen={...tablesOpen,[table.key]:open};}">
           <template v-if="table.key==='time'&&hasWide" #controls><label title="nur Trades mit SL am Retest-Extrem; weit = SL an der fernen OB2-Kante, Entry gleich, Ziele aus dem weiten Risiko"><input v-model="slCompare" type="checkbox"> SL-Vergleich eng gegen weit</label></template>
           <template v-if="table.key==='zoneAge'" #controls><label>Zeitrahmen der Zone <select v-model="zoneTimeframe"><option value="">H1 + H4</option><option value="ob_h1">H1</option><option value="ob_h4">H4</option></select></label></template>

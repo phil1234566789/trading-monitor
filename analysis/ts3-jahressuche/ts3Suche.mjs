@@ -21,7 +21,7 @@ for (const at of enden) {
     const chain = k.kette(e.entryTime), p = k.pruefe(chain, e.entryTime, e.direction, e.entryPrice);
     e.ob2Bos = k.bosDerKerze(chain, e.ob2.startTime, e.direction, e.entryTime);
     for (const o of e.ob1) for (const c of o.andere) c.bos = !!k.bosDerKerze(chain, c.startTime, e.direction, e.entryTime);
-    const { m5BosListe, boxen, quelle, quelleMit, m5Start, ...rest } = p;
+    const { m5BosListe, boxen, quelle, quelleOhneTod, quelleMit, m5Start, ...rest } = p;
     rows.push({ ...e, ...rest, m5Start, ...k.kraftFelder(p),
       m5BosZeiten: m5BosListe.map(b => b.zeit),
       // Ausgänge nur für Treffer und Fast-Treffer nötig, aber billig: für alle, damit der Bericht jede Lockerung nachrechnen kann.

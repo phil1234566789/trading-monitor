@@ -15,7 +15,7 @@ const bis = (rows, t, sec, n) => { let hi = rows.length; while (hi > 0 && rows[h
 const chart = (T, options) => ctx.dob.detectDoubleOrderBlocks({ instrument: SYMBOL, evaluatedAt: T, m5Candles: bis(k.m5Marked, T, 300, M5_ANZAHL), m1Candles: bis(k.m1Marked, T, 60, M5_ANZAHL * 5 + 5), ...(options && { options }) });
 for (const f of fs.readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`))) {
   const teil = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
-  for (const r of teil.rows.filter(r => Object.values(r.ok).every(Boolean))) {
+  for (const r of teil.rows.filter(r => Object.values(r.okOhneTod).every(Boolean))) {
     const E = r.entryTime, ist = p => p.direction === r.direction && p.secondOrderBlock.startTime === r.ob2.startTime;
     const c = chart(E, { retests: true });
     const suche = ctx.dob.detectDoubleOrderBlocks({ ...ctx.dobLiveWindowInput(dobGridInputAt({ symbol: SYMBOL, m5Marked: k.m5Marked, m1Marked: k.m1Marked }, E, 2 * 86400)), options: { retests: true } });

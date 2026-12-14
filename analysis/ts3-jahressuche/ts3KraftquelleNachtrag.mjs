@@ -14,7 +14,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`))) {
   for (const r of offen) {
     const p = k.pruefe(k.kette(r.entryTime), r.entryTime, r.direction, r.entryPrice);
     if (JSON.stringify(p.ok) !== JSON.stringify(r.ok)) throw new Error(`Bedingungen weichen ab: ${r.entryTime}`);
-    Object.assign(r, k.kraftFelder(p));
+    Object.assign(r, k.kraftFelder(p), { ok: p.ok, okOhneTod: p.okOhneTod, treffer: p.treffer });
     if (++n % 50 === 0) console.error(`${f}: ${n}/${offen.length}`);
   }
   fs.writeFileSync(path.join(dir, f), JSON.stringify(teil));

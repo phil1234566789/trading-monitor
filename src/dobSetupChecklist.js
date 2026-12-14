@@ -69,10 +69,12 @@ function antiSection(row,config){
 function entrySection(row,pair){
  const price=v=>dobPrice(v,row.instrument),side=row.direction==='short'?'bärische':'bullische';
  const entry=pair?.entries?.[row.route],conf=entry?.confirmationCandleTime??row.entry_time-60;
- const why=row.route==='a'
+ const why=row.route==='d'
+  ?`Nach dem OB2-Retest${pair?` (${formatBerlinTime(pair.secondRetest.candleTime)})`:''} schließt eine ${side} M1-Engulfing. Route d steigt mit ihrem Schluss ein, ohne auf eine M1-FVG zu warten.`
+  :row.route==='a'
   ?`Nach dem OB2-Retest${pair?` (${formatBerlinTime(pair.secondRetest.candleTime)})`:''} bildet die M1-Reaktion eine ${side} M1-FVG, keine offene Gegen-FVG davor. Route a steigt sofort bei ihrer Bestätigung ein.`
   :`Route a kam nicht zustande${pair?.entries?.a?.reason?` (${ROUTE_REASON[pair.entries.a.reason]??pair.entries.a.reason})`:''}. Route b wartet, bis die Reaktions-FVG zu mindestens 50 % retestet ist, und steigt mit der nächsten ${side} M1-Kerze ein.`;
- const stop=entry?.stopAnchor==='m5-edge'?' (ferne OB2-Kante, weil eine OB-FVG offen war)':entry?.stopAnchor==='retestExtreme'?' (Extrem beim Retest)':'';
+ const stop=entry?.stopAnchor==='m5-edge'?' (ferne OB2-Kante, weil eine OB-FVG offen war)':entry?.stopAnchor==='retestExtreme'?' (Extrem beim Retest)':entry?.stopAnchor==='m5FarEdge'?' (ferne OB2-Kante)':'';
  return {status:'passed',lines:[why,`Bestätigungskerze: M1 ${formatBerlinTime(conf)} Uhr, Entry ${formatDatedTime(row.entry_time)} Uhr zum Schlusskurs ${price(row.entry_price)}.`,
   `SL ${price(row.stop_price)}${stop}.`],frames:[]};
 }
@@ -84,4 +86,4 @@ export function dobSetupChecklistSections({row,pair=null,config=null,blockStats=
   .map(([key,title,s],i)=>({key,title,letter:String.fromCharCode(65+i),...s}));
 }
 // Paar-ID aus der Lauf-Zeile: setup_id = Paar-ID plus Route.
-export const dobPairIdOf=row=>row.setup_id.replace(/:[ab]$/,'');
+export const dobPairIdOf=row=>row.setup_id.replace(/:[abd]$/,'');

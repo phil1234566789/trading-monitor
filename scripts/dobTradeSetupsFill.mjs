@@ -14,6 +14,8 @@ import { dobCandleCache } from './dobCandleCache.mjs';
 import { collectDobSetups, dobGridTrades, dobEntryKey, uniqueDobTrades } from './dobSetupGrid.mjs';
 import { instrumentConfig } from '../src/instrumentConfig.js';
 import { DOB_LQ_R3_MAX_H1_ATR } from '../src/dobLqSweepCoupling.js';
+import { tradeSetup3Candles } from './tradeSetup3Candles.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const flag = name => process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined;
 const SYMBOL = flag('--instrument') ?? 'XAUUSD', START_DAY = flag('--from') ?? '2026-01-01', DRY = process.argv.includes('--dry');
@@ -34,6 +36,11 @@ const RUNS = Object.fromEntries([
   ['v3', { label: 'v3 · Gegen-DOB', description: 'wie v2 mit Gegen-DOB-Status seit dem Retest des POI; Sperre bzw. TP über die Setup-Konfiguration',
     sort: 3, pick: r => r.setups, poiOptions: { requireRetest: true }, counterDob: true }],
 ].map(([v, run]) => [runId(v), { ...run, version: `dob-setup-${v}`, poiType: 'htf_ob' }]));
+// v4: Trade-Setup 3.0 (src/tradeSetup3.js). Die Entries kommen aus der Jahressuche (analysis/ts3-jahressuche/ts3Suche.mjs, Rohdateien
+// .debug/ts3) statt aus dem DOB-Raster; Zeilenform, Wächter und Schreibweg sind dieselben. Nur XAU, bis Philip GBP/EUR freigibt.
+if (SYMBOL === 'XAUUSD') RUNS['dob-setup-v4'] = { label: 'v4 · Trade-Setup 3.0 (Struktur 2.0)', sort: 4, version: 'dob-setup-v4', poiType: 'htf_ob', ts3: true, structure2Features: true,
+  description: 'DOB mit M1-Engulfing am zweiten M5-OB als Entry (Route d), SL ferne Kante des M5-OB, TP 2R; M5 und 1H Swing und intern in Trade-Richtung, mind. ein interner M5-BOS, '
+    + 'interner M5-Schenkel beginnt in einem lebenden 1H-OB-Retest (stirbt, sobald sein M5-Pivot per Docht überboten wird), 1H hat ein Target; bei mehreren OB2 der hintere. Je Entry Struktur 2.0 wie LQ-Sweep v4' };
 // LQ-Sweep v0: POI = LS-Reaktion-Setup mit gleicher Kante an OB1/OB2 (Philip). Der Lauf nimmt auch Überlappung und knapp daneben
 // auf (features.poi_match), welche Stufe zählt, entscheidet die Konfig (poiMatchMode, Default gleiche Kante). Lauf-ID wie oben:
 // XAU dob-lq-sweep-v0, sonst mit Instrument (dob-lq-sweep-gbpusd-v0).
@@ -147,11 +154,26 @@ try {
   // ATR aus demselben POI-Kontext wie der Watcher (dobH1AtrSeries).
   const swingStopGate = RUNS[RUN_ID].version !== 'dob-setup-v0' ? createDobSwingStopGate({ m5Candles: m5Marked, instrument: SYMBOL, atr: poiContext.atr }) : undefined;
   const runSetups = live => ({ setups: RUNS[RUN_ID].pick(checkDobTradeSetup({ ...live, poiType: RUNS[RUN_ID].poiType, poiContext, poiOptions: RUNS[RUN_ID].poiOptions, counterDobGate, swingStopGate, slAlgo: { ...SL_ALGO_V1, poiTypes: SL_ALGO_POI_TYPES }, h1AtrBefore: liquiditySweepSelector?.h1AtrBefore, tradeSetups, ...(COUPLED ? { tradeSetupRows } : {}), liquiditySweepSelector })) });
-  const trades = dobGridTrades(collectDobSetups(grid, { startSec, dataEnd, checkDobTradeSetup: runSetups, dobLiveWindowInput,
+  // Trade-Setup 3.0: Entries der Jahressuche in der Form der Raster-Trades. Die Rohdateien müssen bis zum selben Datenende reichen.
+  const ts3 = RUNS[RUN_ID].ts3 && await (async () => {
+    const { tradeSetup3Suche, tradeSetup3Trades, ts3HintererOb2 } = await load('/src/tradeSetup3.js');
+    const k = tradeSetup3Suche({ symbol: SYMBOL, ...await tradeSetup3Candles({ root, symbol: SYMBOL, fetchInitialCandles, supabase, berlinDayRangeUtcMs }) });
+    const dir = path.join(root, '.debug', 'ts3'), teile = readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).map(f => JSON.parse(readFileSync(path.join(dir, f), 'utf8')));
+    if (!teile.length || teile.some(t => t.dataEnd !== k.dataEnd)) throw new Error(`Jahressuche fehlt oder hat ein anderes Datenende als die Kerzen (${k.dataEnd}): erst analysis/ts3-jahressuche/ts3Suche.mjs laufen lassen`);
+    const sign = t => (t.direction === 'long' ? 1 : -1);
+    return { k, trades: tradeSetup3Trades(teile.flatMap(t => t.rows)).filter(t => t.entryTime >= startSec).map(t => {
+      const ob1 = t.ob1.find(o => ts3HintererOb2({ ob1: [o] }));
+      return { id: `dob:${SYMBOL}:${sign(t)}:${ob1.startTime}:${t.ob2.startTime}:d`, direction: t.direction, route: 'd', recognizedAt: t.entryTime, entryTime: t.entryTime,
+        entryPrice: t.entryPrice, stopPrice: t.stopPrice, stopAnchor: 'm5FarEdge', outcome: k.ausgang(t), kraftquelle: t.quelle, traeger: t.ob1.length,
+        chart: { firstOrderBlockStart: ob1.startTime, secondOrderBlockStart: t.ob2.startTime, secondOrderBlock: t.ob2 } };
+    }) };
+  })();
+  const trades = ts3 ? ts3.trades : dobGridTrades(collectDobSetups(grid, { startSec, dataEnd, checkDobTradeSetup: runSetups, dobLiveWindowInput,
     keep: DAYS && (at => DAYS.includes(berlinDateStrFor(at - 1))) }).setups,
     grid, dataEnd, evaluateDoubleOrderBlockOutcome);
   const carrying = new Map();
   for (const t of trades) carrying.set(dobEntryKey(t), (carrying.get(dobEntryKey(t)) ?? 0) + 1);
+  if (ts3) for (const t of trades) carrying.set(dobEntryKey(t), t.traeger);
   const unique = uniqueDobTrades(trades);
   // Gegen-DOB-Status je Trade über alle tragenden Paare, bester gewinnt (none > dead > live): wie die Dedup „bleibt, sobald ein Paar passiert“.
   const RANK = { none: 0, dead: 1, live: 2 }, counterStatus = new Map();
@@ -168,10 +190,11 @@ try {
     counterLs: dobCounterLs({ select: liquiditySweepSelector, direction: t.direction,
       ob1: { startTime: t.chart.firstOrderBlockStart, recognizedAt: t.chart.firstOrderBlockKnown, ...t.chart.firstOrderBlock } }) });
   // Struktur 2.0 je Entry: Kerzen roh wie vom Chart geladen, Fenster und Markierung macht dobStructure2Chain.
-  const str2Candles = RUNS[RUN_ID].structure2Features && { '4h': await htf.candles('4h', 4 * 3600, 100), '1h': await htf.candles('1h', 3600, 200),
+  const str2Candles = RUNS[RUN_ID].structure2Features && !ts3 && { '4h': await htf.candles('4h', 4 * 3600, 100), '1h': await htf.candles('1h', 3600, 200),
     '15m': await htf.candles('15m', 900, 700), '5m': await lsReactionCache.candles('5m', 300, 300) };
+  // Trade-Setup 3.0 nimmt die Kette der Suche (gleiches Pane-Fenster, zusätzlich der interne Zickzack).
   const str2Features = t => dobStructure2Features({ asOf: t.entryTime, direction: t.direction,
-    chain: dobStructure2Chain({ instrument: SYMBOL, candles: str2Candles, sessions, offset, asOf: t.entryTime }) });
+    chain: ts3 ? ts3.k.kette(t.entryTime) : dobStructure2Chain({ instrument: SYMBOL, candles: str2Candles, sessions, offset, asOf: t.entryTime }) });
   const rows = unique.map(t => ({ id: `${RUN_ID}:${t.id}`, run_id: RUN_ID, instrument: SYMBOL,
     direction: t.direction, route: t.route, setup_id: t.id, carrying_setups: carrying.get(dobEntryKey(t)), recognized_at: t.recognizedAt,
     entry_time: t.entryTime, entry_price: t.entryPrice, stop_price: t.stopPrice, target_price: t.outcome.targetPrice,
@@ -196,11 +219,14 @@ try {
       ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}),
       // Gegen-FVG M1: dasselbe Merkmal wie im Watcher, aus checkDobTradeSetup (Setup der letzten Sichtung).
       ...(RUNS[RUN_ID].counterFeatures ? { [DOB_OPPOSING_M1_FVG_KEY]: t.features?.[DOB_OPPOSING_M1_FVG_KEY] ?? null } : {}),
-      ...(str2Candles ? str2Features(t) : {}) },
+      ...(RUNS[RUN_ID].structure2Features ? str2Features(t) : {}) },
     first_ob_start: t.chart.firstOrderBlockStart, second_ob_start: t.chart.secondOrderBlockStart,
     // poi_kind 'ts11': Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt (Altzeilen/Links/Toggles), Baustein heißt LS-Reaktion.
     ...(LQ ? (poi => ({ poi_kind: 'ts11', poi_distance_usd: poi.gapUsd, poi_zone_top: poi.zone.top, poi_zone_bottom: poi.zone.bottom,
       poi_zone_start: poi.zoneStartTime, poi_gap_seconds: t.chart.firstOrderBlockStart - poi.zoneStartTime }))(bestPoi.get(dobEntryKey(t)))
+    // Trade-Setup 3.0: POI = die Kraftquelle (1H-OB-Retest, in dessen Box der interne M5-Schenkel beginnt); Abstand/ATR/Touch-Art misst der Algo nicht.
+    : ts3 ? { poi_kind: 'ob_1h', poi_zone_top: t.kraftquelle.top, poi_zone_bottom: t.kraftquelle.bottom, poi_zone_start: t.kraftquelle.startTime,
+      poi_zone_age_seconds: t.kraftquelle.retestZeit - t.kraftquelle.startTime }
     : RUNS[RUN_ID].version === 'dob-setup-v0' ? {} : { poi_kind: `ob_${t.poi.timeframe.toLowerCase()}`, poi_distance_usd: t.poi.distanceUsd,
       poi_atr: t.poi.atr, poi_distance_atr: t.poi.distanceAtr,
       poi_gap_seconds: t.chart.firstOrderBlockStart - t.poi.zoneRecognizedAt,
@@ -209,7 +235,7 @@ try {
       poi_zone_age_seconds: dobPoiZoneAgeSeconds(t.poi, t.chart.firstOrderBlockStart) }) }));
 
   const total = aggregateDobByMonth(unique.map(t => ({ recognizedAt: t.recognizedAt, entries: { [t.route]: { status: 'ready', outcome: t.outcome } } })),
-    p => berlinDateStrFor(p.recognizedAt).slice(0, 7)).total;
+    p => berlinDateStrFor(p.recognizedAt).slice(0, 7), ts3 ? ['d'] : undefined).total;
   console.log(`${RUNS[RUN_ID].version} · ${START_DAY} → ${berlinDateStrFor(dataEnd)} · ${trades.length} Trades mit Entry · ${rows.length} einmalig`);
   console.table(Object.entries(total.routes).map(([route, c]) => ({ route, success: c.success, loss: c.loss, ambiguous: c.ambiguous,
     open: c.open, unknown: c.unknown, winrate: c.winrate == null ? '–' : `${(c.winrate * 100).toFixed(1)}%`, sumR: c.sumR })));

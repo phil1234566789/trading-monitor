@@ -21,7 +21,9 @@ const STRUKTUR_BAUSTEIN = 'Baustein der Struktur 1.0, Fälle kommen mit buildMar
 const KEIN_FACHBEGRIFF = 'Hilfsfunktion ohne eigene Fachdefinition (Zeit-/Kerzen-Werkzeug, Formatierung oder Zustand)';
 const STRUKTUR2 = 'Struktur 2.0, von den H4-Abnahme-Ständen nicht durchlaufen (M5, Kontext, Pane); prüfen test/structure2Faelle, structure2Katalog, structure2Timeline, structure2Bos';
 const MESSSTAND_TS3 = 'Option im Messstand (Trade-Setup 3.0), Standard aus; Spezifikation test/structure2RetestPivotTod.test.js, Galerie folgt mit der Entscheidung zum Standard';
+const TS3_KETTE = 'Trade-Setup 3.0 braucht je Fall eine volle Struktur-2.0-Kette (4H/1H/M5 über Monate), zu groß für die Galerie; Spezifikation test/tradeSetup3.test.js';
 const CASE_ALLOWLIST = Object.fromEntries(Object.entries({
+  [TS3_KETTE]: ['tradeSetup3', 'tradeSetup3ObBos'],
   [MESSSTAND_TS3]: ['retestPivotTod'],
   [STRUKTUR2]: ['m5Zonen', 'structureContext', 'zielErreicht', 'messFelder', 'buildPaneRows', 'chartPivots', 'phaseIntervals', 'strukturBos', 'internRanges', 'swingRanges', 'internBos'],
   [NOCH_KEIN_FALL]: ['pivotBeforeRangeOrigin', 'wilderAtrValues', 'closesPastLevel', 'computeEma', 'detectOrderBlockLiquidityLevels', 'filterRelevantLevels', 'selectRelevantHtfLevels', 'm1FvgBounds', 'confirmedM1Fvg', 'isUntouchedAsOf', 'computeRangesPivots', 'buildMarketStructureState', 'deriveTrendReaction', 'c1EdgeCandidate', 'applyPendingEdge', 'detectOrderBlocksWithEdge', 'isBoxInvalidated', 'orderBlockRecognitionTimes', 'orderBlockFollowsSweep', 'computeRsi', 'rsiZone', 'detectRsiDivergenceHistory', 'classifyDivergenceOutcome', 'summarizeDivergenceOutcomes', 'sessionOccurrences', 'markIgnoredCandles', 'markSessionExtremes', 'htfObCandles', 'contextForPivot', 'bonusLabelForPivot'],

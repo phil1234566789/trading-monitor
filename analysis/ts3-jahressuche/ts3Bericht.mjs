@@ -3,29 +3,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dobEntryKey, dobBackOb2 } from '../../src/dobEntryKey.js';
+import { ts3HintererOb2, ts3EinEntryEinTrade, tradeSetup3Trades } from '../../src/tradeSetup3Auswahl.js';
 
 const dir = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(dir, '../..');
 const SYMBOL = process.argv.includes('--symbol') ? process.argv[process.argv.indexOf('--symbol') + 1] : 'XAUUSD';
 const teile = fs.readdirSync(path.join(root, '.debug', 'ts3')).filter(f => f.startsWith(`${SYMBOL}-`)).sort()
   .map(f => JSON.parse(fs.readFileSync(path.join(root, '.debug', 'ts3', f), 'utf8')));
 const roh = teile.flatMap(t => t.rows).sort((a, b) => a.entryTime - b.entryTime);
-// Kraftquelle stirbt, sobald das Pivot des M5-Schenkels in die 1H-Box überboten wird (retestPivotTod, Bruch per Docht): Bedingung 4/5
-// zählen nur lebende 1H-OB-Retests. okOhneTod/quelleOhneTod behalten den Stand ohne die Regel für den Vergleich.
-const TOD = 'docht', lebt = (z, m) => z.tod?.[m].totAb == null;
-for (const r of roh) {
-  r.okOhneTod = r.ok; r.quelleOhneTod = r.quelle; r.quelle = r.quelleMit?.[TOD] ?? null;
-  r.ok = { ...r.ok, m5AusH1Box: !!r.quelle, h1Retest: r.boxen.some(z => lebt(z, TOD)) };
-}
+// r.ok enthält die Kraftquellen-Regel (tradeSetup3, Bruch per Docht); okOhneTod/quelleOhneTod sind der Stand ohne sie für den Vergleich.
 // OB2-Auswahl, wenn ein OB1 mehrere offene OB2-Kandidaten hat (ob1[].andere aus der DOB-Erkennung). Ein Entry zählt, wenn ihn mindestens
 // ein tragendes Paar behält. (a) Philips Pins: nur der hintere OB2 (Short der obere, Long der untere). (b) Philips Tipp: der OB2, dessen
 // Kerze einen internen M5-BOS auslöst; lösen mehrere aus, der hintere davon, löst keiner aus, gilt (a).
 const AUSWAHL = {
   alle: () => true,
-  a: o => !o.andere.some(c => c.rear),
+  a: (o, r) => ts3HintererOb2({ ob1: [o] }),
   b: (o, r) => (r.ob2Bos ? !o.andere.some(c => c.rear && c.bos) : !o.andere.some(c => c.bos) && !o.andere.some(c => c.rear)) };
-// Ein Entry = ein Trade (src/dobEntryKey.js): tragen mehrere OB2 dieselbe Engulfing, bleibt der hintere.
-const eindeutig = list => { const m = new Map(); for (const t of list) { const k = dobEntryKey(t), o = m.get(k); m.set(k, o ? dobBackOb2(o, t) : t); } return [...m.values()]; };
+const eindeutig = ts3EinEntryEinTrade;
+const TOD = 'docht', lebt = (z, m) => z.tod?.[m].totAb == null;
 const gewaehlt = v => roh.filter(r => r.ob1.some(o => AUSWAHL[v](o, r)));
 const variante = v => eindeutig(gewaehlt(v));
 const rows = variante('a');
@@ -37,7 +31,8 @@ const BED = [['m5Swing', '1 · M5 Swing-Schenkel in Trade-Richtung'], ['m5Intern
   ['h1Retest', '5 · H1: lebender 1H-OB-Retest in Trade-Richtung'], ['h1Target', '6 · H1 hat ein Target (Trend-Extrem oder Protected)'],
   ['h1Swing', '7 · H1 Swing-Schenkel in Trade-Richtung'], ['h1Intern', '8 · H1 interner Schenkel in Trade-Richtung']];
 const alle = (r, ohne) => BED.every(([k]) => k === ohne || r.ok[k]);
-const treffer = rows.filter(r => alle(r));
+// Die Trades des Laufs dob-setup-v4: dieselbe Auswahl wie scripts/dobTradeSetup3Fill.mjs.
+const treffer = tradeSetup3Trades(roh);
 // Treffer je Stand der Kraftquellen-Regel: 'ohne' | 'docht' | 'schluss' (Bedingung 5 folgt aus 4).
 const trefferMit = (r, m) => BED.every(([k]) => k === 'm5AusH1Box' || k === 'h1Retest' || r.ok[k]) && (m === 'ohne' ? r.okOhneTod.m5AusH1Box : !!r.quelleMit?.[m]);
 

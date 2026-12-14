@@ -1,8 +1,9 @@
 // Reine Zählung ohne src-Importe, damit der Vitest-Check ohne Netz und Vite läuft.
 const OUTCOMES = ['success', 'loss', 'ambiguous', 'open', 'unknown'];
 
-export function aggregateDobRoutes(pairs) {
-  const routes = Object.fromEntries(['a', 'b'].map(r => [r, { ...Object.fromEntries(OUTCOMES.map(s => [s, 0])), notReady: 0 }]));
+// routeNames: gezählte Routen; die Messskripte kennen a/b, die Statistikseite zusätzlich d (Engulfing, Trade-Setup 3.0).
+export function aggregateDobRoutes(pairs, routeNames = ['a', 'b']) {
+  const routes = Object.fromEntries(routeNames.map(r => [r, { ...Object.fromEntries(OUTCOMES.map(s => [s, 0])), notReady: 0 }]));
   for (const pair of pairs) for (const [route, count] of Object.entries(routes)) {
     const entry = pair.entries?.[route];
     if (entry?.status !== 'ready') count.notReady++;
@@ -18,8 +19,8 @@ export function aggregateDobRoutes(pairs) {
   return { pairs: pairs.length, routes };
 }
 
-export function aggregateDobByMonth(pairs, monthOf) {
+export function aggregateDobByMonth(pairs, monthOf, routeNames) {
   const months = Map.groupBy(pairs, monthOf);
-  return { total: aggregateDobRoutes(pairs),
-    months: Object.fromEntries([...months.keys()].sort().map(m => [m, aggregateDobRoutes(months.get(m))])) };
+  return { total: aggregateDobRoutes(pairs, routeNames),
+    months: Object.fromEntries([...months.keys()].sort().map(m => [m, aggregateDobRoutes(months.get(m), routeNames)])) };
 }

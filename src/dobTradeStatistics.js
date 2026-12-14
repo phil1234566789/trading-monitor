@@ -9,13 +9,16 @@ import {dobTargetOutcome} from './dobTargetOutcome.js';
 import {dobRunPoiType} from './dobRowStop.js';
 // k: festes Ziel für alle Trades oder Funktion je Trade (Konfig: TP aus der Regel seines Entry-Fensters); ΣR je Trade mit seinem k.
 // Liefert die Funktion ein Ergebnis {target, outcome, r} (dobRowConfigScore, Teilprofit), zählt dessen r.
+// Routen der Seite: a/b (DOB-Indikator) und d (M1-Engulfing, Lauf dob-setup-v4). Ein Lauf hat entweder a/b oder d.
+export const DOB_ROUTES=['a','b','d'];
+export const dobShownRoutes=rows=>rows.some(r=>r.route==='d')?['d']:['a','b'];
 export function dobRouteStats(rows,k=2){
  const kOf=typeof k==='function'?k:()=>k;
  const scored=rows.map(r=>{const t=kOf(r);
   if(typeof t==='object')return {route:r.route,...t};
   const outcome=dobTargetOutcome(r,t);return {route:r.route,target:t,outcome,r:outcome==='success'?t:outcome==='loss'?-1:null};})
   .map((s,i)=>({...s,time:rows[i].entry_time}));
- const routes=aggregateDobRoutes(scored.map(s=>({entries:{[s.route]:{status:'ready',outcome:{status:s.outcome}}}}))).routes;
+ const routes=aggregateDobRoutes(scored.map(s=>({entries:{[s.route]:{status:'ready',outcome:{status:s.outcome}}}})),DOB_ROUTES).routes;
  for(const [route,c] of Object.entries(routes)){
   const list=scored.filter(s=>s.route===route);
   c.sumR=Math.round(list.reduce((sum,s)=>sum+(s.r??0),0)*1000)/1000;
