@@ -12,7 +12,7 @@ export const TRADE_SETUP_3_PIVOT_BRUCH = 'docht';
 
 // Interner Schenkel einer Ebene mit Stand asOf: Richtung, Start (Kurs-Extrem) und die BOS in Schenkel-Richtung seit dem Wechsel.
 // Ein Gegen-BOS oder Docht-Bruch des Ursprungs wechselt den Schenkel (internerZickzack.js), damit ist ein früherer BOS aufgehoben.
-function internerSchenkel(chain, tf, asOf) {
+export function internerSchenkel(chain, tf, asOf) {
   const F = chain.levels[tf].intern, segs = F.segments.filter(s => s.knownAt <= asOf);
   const wechsel = segs.findLast(s => s.status === 'rueckwirkend');
   if (!wechsel) return { richtung: null, bos: 0, start: null, bosListe: [] };

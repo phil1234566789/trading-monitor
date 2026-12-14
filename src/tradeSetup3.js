@@ -55,9 +55,11 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   // Alle Entries einer Session: jeder M5-OB (Erkennung wie in detectDoubleOrderBlocks) mit Engulfing-Entry E; dann die DOB-Erkennung mit
   // Stand E. Der OB zählt, wenn er dort OB2 eines Paars mit Route d ist (engulfingRoute in src/doubleOrderBlocks.js, Entry genau E);
   // Geometrie und Entry kommen aus dem Stand E, nicht aus dem Sessionende.
-  function sessionEntries(at) {
+  // M5-OBs einer Session mit ihrer M1-Engulfing (Finder d), je Variante (Start, Richtung, Kanten) höchstens einmal je Entry-Zeit.
+  // Geteilt von beiden Setups (1H OB + DOB hier, LQ-Sweep + DOB in src/tradeSetup3LqSweep.js).
+  function sessionEngulfings(at) {
     const live = dobLiveWindowInput(dobGridInputAt(grid, at, 2 * 86400));
-    if (!live.m1Candles.length) return { obs: 0, mitEngulfing: 0, entries: [] };
+    if (!live.m1Candles.length) return { obs: 0, liste: [] };
     // OBs aus jedem M5-Schluss der Session, nicht nur vom Sessionende: so entscheidet kein späterer Stand, welche OBs (und mit welcher
     // Geometrie) es zum Entry gab. Je Variante (Start, Richtung, Kanten) eine Engulfing-Suche; gültig wird nur, was der Stand E bestätigt.
     const m5 = live.m5Candles, zonen = new Map();
@@ -68,9 +70,7 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
         if (recognizedAt >= live.liveFrom && recognizedAt <= teil.at(-1).time + 300 && !zonen.has(key)) zonen.set(key, { ...z, recognizedAt });
       }
     }
-    const entries = [];
-    let mitEngulfing = 0;
-    const gesehen = new Set();
+    const liste = [], gesehen = new Set();
     for (const z of zonen.values()) {
       const direction = z.dir === 1 ? 'long' : 'short';
       const grob = m5ObEngulfingEntry({ orderBlock: { top: z.top, bottom: z.bottom, recognizedAt: z.recognizedAt }, direction, m1Candles: live.m1Candles, instrument: symbol });
@@ -78,8 +78,16 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
       const E = grob.entryTime, einmal = `${z.dir}:${z.startTime}:${E}`;
       if (gesehen.has(einmal)) continue;
       gesehen.add(einmal);
-      mitEngulfing++;
-      const stand = dobLiveWindowInput(dobGridInputAt(grid, E, 2 * 86400));
+      liste.push({ z, direction, grob, E });
+    }
+    return { obs: new Set([...zonen.values()].map(z => `${z.dir}:${z.startTime}`)).size, liste, zonen: [...zonen.values()] };
+  }
+  const standZu = E => dobLiveWindowInput(dobGridInputAt(grid, E, 2 * 86400));
+
+  function sessionEntries(at) {
+    const { obs, liste } = sessionEngulfings(at), entries = [];
+    for (const { z, direction, E } of liste) {
+      const stand = standZu(E);
       const res = detectDoubleOrderBlocks({ ...stand, options: { engulfingRoute: true, competitors: true } });
       const paare = res.pairs.filter(p => p.direction === direction && p.secondOrderBlock.startTime === z.startTime && p.entries.d?.entryTime === E);
       if (!paare.length) continue;
@@ -89,7 +97,7 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
         // Je tragendem OB1 die anderen offenen OB2-Kandidaten (secondCompetitors der DOB-Erkennung) für die Auswahl-Varianten im Bericht.
         ob1: paare.map(p => ({ startTime: p.firstOrderBlock.startTime, top: p.firstOrderBlock.top, bottom: p.firstOrderBlock.bottom, andere: p.secondCompetitors })) });
     }
-    return { obs: new Set([...zonen.values()].map(z => `${z.dir}:${z.startTime}`)).size, mitEngulfing, entries };
+    return { obs, mitEngulfing: liste.length, entries };
   }
 
   // Ausgang über dieselbe Logik wie das dobSetup (M1, SL vor TP in derselben Kerze = ambiguous). rMultiple 2 = TP 2R.
@@ -102,5 +110,5 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
     return { r: +r.toFixed(2), status: ausgang(t, r).status };
   };
 
-  return { kette, pruefe, kraftFelder, bosDerKerze, sessionEnden, sessionEntries, eindeutig: ts3EinEntryEinTrade, ausgang, zuTarget, dataEnd, m1Marked, m5Marked };
+  return { kette, pruefe, kraftFelder, bosDerKerze, sessionEnden, sessionEntries, sessionEngulfings, standZu, eindeutig: ts3EinEntryEinTrade, ausgang, zuTarget, dataEnd, m1Marked, m5Marked };
 }

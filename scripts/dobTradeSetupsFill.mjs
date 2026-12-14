@@ -86,6 +86,12 @@ RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v4' : `dob-lq-sweep-${SYMBOL.toLowerCas
     + 'M5-Regel „kein Gegen-Target bei 4H=1H=M5 und lebendem M5-LS“ noch nicht im Algo, nur als Kandidat (str2_ctx.m5_topdown.sperre). '
     + (SYMBOL === 'XAUUSD' ? 'Gegenüber v3d fehlen 2 XAU-Longs vom 08.05.2026 (OB1 09:30): Gleichstand am OB1-Retest-Extrem 4.706,53 um 10:05 ist seit 05.12. ein Bruch, kein DOB' : ''),
   sort: 17, version: 'dob-lq-sweep-v4', structure2Features: true };
+// v5: Trade-Setup 3.0, Setup „LQ-Sweep + DOB“ (src/tradeSetup3LqSweep.js). Entries aus analysis/ts3-jahressuche/ts3LqSuche.mjs (Rohdateien
+// .debug/ts3-lq); Kraftquelle ist ein M5-LS im Trend, deshalb POI-Familie LQ-Sweep. Die LS-Reaktion-Maschinerie der Läufe v0–v4 läuft hier nicht.
+if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v5'] = { label: 'v5 · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 18, version: 'dob-lq-sweep-v5', poiType: 'lq_sweep', ts3: 'lq', structure2Features: true,
+  description: 'DOB, dessen OB1-Retest zugleich ein M5-LS im Trend ist (Sweeps der M5 Analyse); das Sweep-Extrem hält. Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. '
+    + 'Ist er beim Entstehen des DOB schon da, Entry an OB2, sonst am ersten neuen M5-OB nach dem BOS; Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. '
+    + 'M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
@@ -110,7 +116,7 @@ try {
       '/src/doubleOrderBlockOutcome.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
       '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js', '/src/dobStructure2Features.js'].map(load));
   const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }, { dobPositionEnds }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js', '/src/dobOnePosition.js'].map(load));
-  const LQ = RUNS[RUN_ID].poiType === 'lq_sweep', COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
+  const LQ = RUNS[RUN_ID].poiType === 'lq_sweep' && !RUNS[RUN_ID].ts3, COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
   // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext. v3 urteilt je
   // Kandidat selbst (liquiditySweepSelection.js lsReactionVerdict) und braucht die Zeilen nur für die TS1.1-ID.
   const tradeSetupRows = LQ ? await (async () => { const { data, error } = await fetchAllRows((from, to) => supabase.from('trade_setups')
@@ -160,9 +166,16 @@ try {
   const ts3 = RUNS[RUN_ID].ts3 && await (async () => {
     const { tradeSetup3Suche, tradeSetup3Trades, ts3HintererOb2 } = await load('/src/tradeSetup3.js');
     const k = tradeSetup3Suche({ symbol: SYMBOL, ...await tradeSetup3Candles({ root, symbol: SYMBOL, fetchInitialCandles, supabase, berlinDayRangeUtcMs }) });
-    const dir = path.join(root, '.debug', 'ts3'), teile = readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).map(f => JSON.parse(readFileSync(path.join(dir, f), 'utf8')));
-    if (!teile.length || teile.some(t => t.dataEnd !== k.dataEnd)) throw new Error(`Jahressuche fehlt oder hat ein anderes Datenende als die Kerzen (${k.dataEnd}): erst analysis/ts3-jahressuche/ts3Suche.mjs laufen lassen`);
+    const lq = RUNS[RUN_ID].ts3 === 'lq', dir = path.join(root, '.debug', lq ? 'ts3-lq' : 'ts3'), teile = readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).map(f => JSON.parse(readFileSync(path.join(dir, f), 'utf8')));
+    if (!teile.length || teile.some(t => t.dataEnd !== k.dataEnd)) throw new Error(`Jahressuche fehlt oder hat ein anderes Datenende als die Kerzen (${k.dataEnd}): erst analysis/ts3-jahressuche/${lq ? 'ts3LqSuche' : 'ts3Suche'}.mjs laufen lassen`);
     const sign = t => (t.direction === 'long' ? 1 : -1);
+    // LQ-Sweep + DOB: POI = der gesweepte M5-LS bis zum Sweep-Extrem; chart.secondOrderBlock ist der Entry-OB (SL an seiner fernen Kante).
+    if (lq) return { k, trades: (await load('/src/tradeSetup3LqSweep.js')).tradeSetup3LqSweepTrades(teile.flatMap(t => t.rows)).filter(t => t.entryTime >= startSec).map(t => ({
+      id: `dob:${SYMBOL}:${sign(t)}:${t.ob1.startTime}:${t.ob2.startTime}:d`, direction: t.direction, route: 'd', recognizedAt: t.entryTime, entryTime: t.entryTime,
+      entryPrice: t.entryPrice, stopPrice: t.stopPrice, stopAnchor: 'm5FarEdge', outcome: k.ausgang(t), traeger: 1,
+      kraftquelle: { top: Math.max(t.ls.preis, t.extrem.preis), bottom: Math.min(t.ls.preis, t.extrem.preis), startTime: t.ls.zeit, retestZeit: t.ls.sweepZeit },
+      poiFeatures: dobPoiFeatures({ kind: 'ts11', match: 'causal', lsSource: 'causal', lsCount: 1, lsPrice: t.ls.preis, lsPivotTime: t.ls.zeit, lsTouchedTime: t.ls.sweepZeit, coupling: { r1: { extreme: t.extrem.preis } } }),
+      chart: { firstOrderBlockStart: t.ob1.startTime, secondOrderBlockStart: t.ob2.startTime, secondOrderBlock: t.entryOb } })) };
     return { k, trades: tradeSetup3Trades(teile.flatMap(t => t.rows)).filter(t => t.entryTime >= startSec).map(t => {
       const ob1 = t.ob1.find(o => ts3HintererOb2({ ob1: [o] }));
       return { id: `dob:${SYMBOL}:${sign(t)}:${ob1.startTime}:${t.ob2.startTime}:d`, direction: t.direction, route: 'd', recognizedAt: t.entryTime, entryTime: t.entryTime,
@@ -220,7 +233,7 @@ try {
       ...Object.assign({}, ...DOB_BREAKEVEN_AT_R_LEVELS.map(atR => dobBreakevenFeatures(atR, dobMaxR(t, { candles: m1Marked, dataEnd, instrument: SYMBOL, breakevenAtR: atR })))),
       [DOB_POSITION_END_KEY]: dobPositionEnds({ direction: t.direction, entryTime: t.entryTime, entryPrice: t.entryPrice, stopPrice: t.stopPrice,
         swingStopPrice: t.swingStop?.stop?.stopPrice ?? null }, { candles: m1Marked, dataEnd, instrument: SYMBOL }),
-      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}),
+      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(t.poiFeatures ?? {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}),
       // Gegen-FVG M1: dasselbe Merkmal wie im Watcher, aus checkDobTradeSetup (Setup der letzten Sichtung).
       ...(RUNS[RUN_ID].counterFeatures ? { [DOB_OPPOSING_M1_FVG_KEY]: t.features?.[DOB_OPPOSING_M1_FVG_KEY] ?? null } : {}),
       ...(RUNS[RUN_ID].structure2Features ? str2Features(t) : {}) },
@@ -229,7 +242,7 @@ try {
     ...(LQ ? (poi => ({ poi_kind: 'ts11', poi_distance_usd: poi.gapUsd, poi_zone_top: poi.zone.top, poi_zone_bottom: poi.zone.bottom,
       poi_zone_start: poi.zoneStartTime, poi_gap_seconds: t.chart.firstOrderBlockStart - poi.zoneStartTime }))(bestPoi.get(dobEntryKey(t)))
     // Trade-Setup 3.0: POI = die Kraftquelle (1H-OB-Retest, in dessen Box der interne M5-Schenkel beginnt); Abstand/ATR/Touch-Art misst der Algo nicht.
-    : ts3 ? { poi_kind: 'ob_1h', poi_zone_top: t.kraftquelle.top, poi_zone_bottom: t.kraftquelle.bottom, poi_zone_start: t.kraftquelle.startTime,
+    : ts3 ? { poi_kind: t.poiFeatures ? 'ts11' : 'ob_1h', poi_zone_top: t.kraftquelle.top, poi_zone_bottom: t.kraftquelle.bottom, poi_zone_start: t.kraftquelle.startTime,
       poi_zone_age_seconds: t.kraftquelle.retestZeit - t.kraftquelle.startTime }
     : RUNS[RUN_ID].version === 'dob-setup-v0' ? {} : { poi_kind: `ob_${t.poi.timeframe.toLowerCase()}`, poi_distance_usd: t.poi.distanceUsd,
       poi_atr: t.poi.atr, poi_distance_atr: t.poi.distanceAtr,
@@ -249,7 +262,10 @@ try {
     open: rows.filter(r => r.max_r < 2 && !r.sl_hit).length, outcomeWin: rows.filter(r => r.outcome === 'success').length, outcomeLoss: rows.filter(r => r.outcome === 'loss').length }));
   if (flag('--dump')) (await import('node:fs')).writeFileSync(flag('--dump'), JSON.stringify(rows));
   // Mustertrades: fällt einer aus dem Lauf, wird nichts geschrieben (Philip: „darf nicht rausfliegen“). --allow-missing-model nur bewusst.
-  const missingModels = missingDobModelTrades((await fetchDobTradePins(SYMBOL)).filter(p => !DAYS || DAYS.includes(berlinDateStrFor(p.dobTradeContext?.entry_time))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
+  // „LQ-Sweep + DOB“ ist ein eigenes Setup in der LQ-Sweep-Familie: die Mustertrades des LS-Reaktion-Setups (Läufe v1–v3d) gehören nicht hinein,
+  // geprüft werden nur Pins dieses Laufs.
+  const missingModels = missingDobModelTrades((await fetchDobTradePins(SYMBOL)).filter(p => (!DAYS || DAYS.includes(berlinDateStrFor(p.dobTradeContext?.entry_time)))
+    && (RUNS[RUN_ID].ts3 !== 'lq' || p.dobTradeContext?.run_id === RUN_ID)), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
   for (const pin of missingModels) console.error(`Mustertrade fehlt: ${pin.dobTradeContext.direction} ${berlinDateStrFor(pin.dobTradeContext.entry_time)} (Pin ${pin.id}${pin.dealingRangeId ? `, DR #${pin.dealingRangeId}` : ''})`);
   if (missingModels.length && !process.argv.includes('--allow-missing-model')) { console.error('Abbruch: Mustertrade(s) fehlen im Lauf.'); process.exitCode = 1; }
   // DOB-Setup = TS1.1 + DOB (Philip): eine LQ-Sweep-Zeile der kausalen Kopplung ohne LS-Reaktion „passed“ wird nie geschrieben. Die Regel
