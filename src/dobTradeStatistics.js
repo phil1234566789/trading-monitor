@@ -78,6 +78,10 @@ export function dobGroups(rows,keysOf){
 export const DOB_CHART_AFTER_EXIT_SECONDS=4*3600;
 export const dobChartLink=(row,nowSec=Math.floor(Date.now()/1000))=>({path:'/',query:{dob:row.id,instrument:row.instrument,bar:'5m',
  replay:String(Math.min((row.exit_time??row.entry_time+300)+DOB_CHART_AFTER_EXIT_SECONDS,Math.floor(nowSec/60)*60))}});
+// Sprung auf die Statistikseite zum Trade (Zeile oder eingefrorener Pin-Kontext); ?trade= markiert die Zeile dort.
+export const dobStatisticsLink=t=>({path:'/dob-statistik',query:{instrument:t.instrument,run:t.run_id,year:berlinDateStrFor(t.entry_time).slice(0,4),trade:dobTradePinKey(t)}});
+// Sprung ins Journal zur Dealing Range (useJournalRoute öffnet ihre erste Ausführung im Chart).
+export const dobJournalRangeLink=(instrument,dealingRangeId)=>({path:'/',query:{instrument,journalRange:String(dealingRangeId)}});
 // Laufunabhängige Trade-Identität für Pins (wie uniqueDobTrades, plus Instrument): ein Pin aus v1 erscheint in jedem Lauf mit demselben Trade.
 // Gilt für Tabellenzeilen und den eingefrorenen Pin-Kontext gleichermaßen (gleiche Feldnamen).
 export const dobTradePinKey=t=>`${t.instrument}:${t.direction}:${t.entry_time}:${t.entry_price}:${t.stop_price}`;

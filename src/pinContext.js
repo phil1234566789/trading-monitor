@@ -193,6 +193,13 @@ export async function fetchDobTradePins(instrument) {
   return data.map(toEntry);
 }
 
+// Statistik-Trade einer Dealing Range: der DOB-Trade-Pin, der auf sie zeigt (pin_context.dealing_range_id), sonst null.
+export async function fetchDobTradeOfRange(dealingRangeId) {
+  const {data,error}=await supabase.from('pin_context').select('dob_trade_context').eq('kind','dob_trade').eq('dealing_range_id',dealingRangeId).limit(1);
+  if(error) throw error;
+  return data[0]?.dob_trade_context??null;
+}
+
 // Ein Pin je Trade über alle Läufe (dob_trade_key = dobTradePinKey); erneutes Pinnen ändert nur Notiz/Typ, der Kontext
 // (inkl. Lauf, in dem gepinnt wurde) bleibt eingefroren.
 export async function addDobTradePin(row,note,pinType) {

@@ -5,7 +5,9 @@ import TradeExecutionCard from './TradeExecutionCard.vue';
 import {useDealingRangeExecutions} from '../composables/useDealingRangeExecutions.js';
 import {journalExecutionCardKey,journalCardArmedAction,useJournalEntryFinder} from '../composables/useJournalEntryFinder.js';
 import {useJournalExecutionDraft} from '../composables/useJournalExecutionDraft.js';
-import { ref, computed } from "vue";
+import { ref, computed, watch } from "vue";
+import { fetchDobTradeOfRange } from "../pinContext.js";
+import { dobStatisticsLink } from "../dobTradeStatistics.js";
 import { updateDealingRange, removeTargetFromTrade, removeConfirmationFromTrade } from "../tradeIntake.js";
 import { fmtDateTime, fmtPrice, pricePrecisionForInstrument } from "../format.js";
 import { formatTargetLabel } from "../tradeTargets";
@@ -160,6 +162,13 @@ async function unlinkLesson(badge) {
 // + TradesTable.vue's Stern für den Schnell-Toggle) — hier zusätzlich im Modal, gleiches
 // direktes Schreiben+"saved" wie linkLesson/unlinkLesson oben.
 const savingFavorite = ref(false);
+// Verknüpfter Statistik-Trade (DOB-Lauf) dieser Dealing Range, für den Sprung auf die Statistikseite.
+const dobTrade = ref(null);
+watch(() => props.trade.dealingRangeId, async (id) => {
+  dobTrade.value = null;
+  try { dobTrade.value = await fetchDobTradeOfRange(id); } catch (e) { console.error("Statistik-Trade laden fehlgeschlagen:", e); }
+}, { immediate: true });
+
 const isFavorite = computed(() => props.trade.setupType === "10/10-Trade");
 async function toggleFavorite() {
   savingFavorite.value = true;
@@ -240,6 +249,7 @@ function confirmationLabel(confirmation) {
       <h3 class="tem-group-title">
         <Icon name="ruler" /> Dealing Range #{{ trade.dealingRangeId }}
         <button type="button" class="tem-favorite-btn" @click="emit('open-in-tsc')">Im TSC öffnen</button>
+        <RouterLink v-if="dobTrade" class="tem-favorite-btn" :to="dobStatisticsLink(dobTrade)" :title="`Statistik-Trade im Lauf ${dobTrade.run_id}`"><Icon name="link" /> Statistik-Trade</RouterLink>
         <button
           class="tem-favorite-btn"
           :class="{ active: isFavorite }"
