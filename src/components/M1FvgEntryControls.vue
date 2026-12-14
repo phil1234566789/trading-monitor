@@ -20,7 +20,7 @@ defineEmits(['request','choose-dob']);
     </div>
     <p>Bei b muss der Docht mindestens die FVG-Mitte erreichen. Bei vollständiger Füllung muss dieselbe Kerze den zugehörigen M1-OB berühren. Der zugehörige OB darf bis zur Bestätigung nicht durch einen Docht gebrochen werden. Erst eine zusätzliche Richtungskerze danach bestätigt den Entry.</p>
     <p>c nimmt Entry und SL aus dem DOB-Indikator, Route a oder b. Gelistet werden Paare in Richtung der Dealing Range am Berliner Tag der Entry-Zeit (ohne Entry-Zeit: der jüngsten M5-OB-Evidence); ★ markiert Paare mit M5-OB-Evidence; Evidence dieser Position (Re-Entry) zählt vor Range-Evidence.</p>
-    <p>d sucht je M5-OB-Evidence (Position vor Range) ab dem ersten M1-Retest die erste M1-Engulfing in Trade-Richtung: Entry = ihr Schluss, SL = ferne Kante des M5-OB. Bricht der OB vorher, gibt es keinen Entry.</p>
+    <p>d sucht je M5-OB-Evidence (Position vor Range) ab dem ersten M1-Retest die erste M1-Engulfing in Trade-Richtung: Entry = ihr Schluss, SL = ferne Kante des M5-OB. Bricht der OB vorher, gibt es keinen Entry. Gewählt wird per Vorschlagsknopf, nicht per Chart-Klick; die gewählte Engulfing erscheint im M1-Chart in der Positionsfarbe.</p>
     <p>a und b schlagen nur Entry-Preis und -Zeit vor, c und d zusätzlich den Stop-Loss. Gespeichert wird erst mit „{{draft?'Position speichern':'Speichern'}}“.</p>
   </section>
 </template>

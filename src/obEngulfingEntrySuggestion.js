@@ -18,7 +18,7 @@ export function obEngulfingEntrySuggestions({m5,m1,evidence=[],direction,instrum
     if(recognizedAt==null){reasons.push(`${name}: nicht in den geladenen M5-Kerzen`);return [];}
     const out=m5ObEngulfingEntry({orderBlock:{top:Number(item.rangeHigh),bottom:Number(item.rangeLow),recognizedAt},direction,m1Candles:m1,instrument});
     if(out.status!=='ready'){reasons.push(`${name}: ${out.reason}`);return [];}
-    return [{key:`ob:${item.sourceTime}`,level:item.level,entryPrice:out.entryPrice,entryTime:out.entryTime,stopLoss:out.stopLoss,
+    return [{key:`ob:${item.sourceTime}`,level:item.level,engulfingTime:out.engulfingTime,entryPrice:out.entryPrice,entryTime:out.entryTime,stopLoss:out.stopLoss,
       label:`${name} · Retest ${formatBerlinTime(out.retestTime)} · Engulfing ${formatBerlinTime(out.engulfingTime)} · Entry ${price(out.entryPrice)} @ ${formatDatedTime(out.entryTime)} · SL ${price(out.stopLoss)}`}];
   }).sort((a,b)=>(a.level==='position'?0:1)-(b.level==='position'?0:1)||a.entryTime-b.entryTime);
   const failed=reasons.length?` ${reasons.join(' · ')}.`:'';

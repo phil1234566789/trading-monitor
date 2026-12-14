@@ -54,5 +54,7 @@ export function useJournalDobEntryFinder({modal,editing,symbol,message,disarm}) 
     if(choice&&apply(choice))message.value=`Übernommen: ${choice.label}`;
   }
   watch([symbol,()=>editing.value?.dealingRangeId],clear,{flush:'sync'});
-  return {choices,cardKey,chosenKey:computed(()=>chosen.value?.key??null),preview,request,choose,clear};
+  // d) markiert seine M1-Engulfing wie a/b ihre Bestätigungskerze in der Positionsfarbe.
+  const confirmationTimes=computed(()=>chosen.value?.engulfingTime!=null?[chosen.value.engulfingTime]:[]);
+  return {choices,cardKey,chosenKey:computed(()=>chosen.value?.key??null),preview,confirmationTimes,request,choose,clear};
 }

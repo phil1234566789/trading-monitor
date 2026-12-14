@@ -63,7 +63,7 @@ import { usePriceChartRsi } from "../composables/usePriceChartRsi.js";
 import { usePriceChartStructure2 } from "../composables/usePriceChartStructure2.js";
 import { usePriceChartCockpit } from "../composables/usePriceChartCockpit.js";
 import { chartColors, cssColor, cssColorScaled } from "../chartColors.js";
-import { tintFvgCandles } from "../fvgCandleTint.js";
+import { tintFvgCandles, tintManualFvgConfirmations } from "../fvgCandleTint.js";
 import {createM1FvgChartSelection} from '../m1FvgChartSelection.js';
 import {createJournalTpChartSelection} from '../journalTpSelection.js';
 import { chartLineWidths, lineWidth } from "../chartLineWidths.js";
@@ -355,6 +355,7 @@ const props = defineProps({
   // ein Klick beim Pan/Zoom-Verhalten von lightweight-charts, wie bisher.
   tradeModeActive: { type: Boolean, default: false },
   entryFvgPreview: { type: Object, default: null },
+  entryConfirmationTimes: { type: Array, default: () => [] },
   entryFvgSelection: { type: Object, default: null },
   journalTpSelection: {type:Object,default:null},
   // Ziel-Modus (Chat 2026-07-27: "einem Trade ein Target hinzufügen ... die Linien klickbar
@@ -1967,13 +1968,15 @@ function applyCandleData() {
   const color = cssColor("fvgCandle");
   const candles = tintFvgCandles(clipReplay(allCandles), tradeSetupsMetadata.value, props.currentBar, color);
   lastCandleTime.value=candles[candles.length-1]?.time??null;
-  candleSeries.setData(journalTpPicker.paint(entryFvgPicker.paint(candles,color,cssColor('tradeConnector')),cssColor('tradeConnector')));
+  const confirmationColor=cssColor('tradeConnector');
+  const confirmed=tintManualFvgConfirmations(entryFvgPicker.paint(candles,color,confirmationColor),props.entryConfirmationTimes,props.currentBar,confirmationColor);
+  candleSeries.setData(journalTpPicker.paint(confirmed,confirmationColor));
 }
 
 const entryFvgPicker=createM1FvgChartSelection(()=>({candles:markIgnored(clipReplay(allCandles),props.symbol),
   bar:props.currentBar,replayUntil:props.replayUntil,nowSec:Math.floor(Date.now()/1000),
   selection:(props.tradeModeActive?props.entryFvgSelection:null) ?? props.entryFvgPreview?.target}));
-watch(()=>[props.entryFvgSelection,props.entryFvgPreview],()=>{if(chart&&candleSeries)applyCandleData();});
+watch(()=>[props.entryFvgSelection,props.entryFvgPreview,props.entryConfirmationTimes],()=>{if(chart&&candleSeries)applyCandleData();});
 const journalTpPicker=createJournalTpChartSelection(()=>({candles:markIgnored(clipReplay(allCandles),props.symbol),
   bar:props.currentBar,replayUntil:props.replayUntil,nowSec:Math.floor(Date.now()/1000),
   selection:props.tradeModeActive?props.journalTpSelection:null}));

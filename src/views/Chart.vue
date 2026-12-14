@@ -1691,7 +1691,7 @@ const tpFinder=useJournalTpFinder({modal:tradeEditModalRef,bar:currentBar,symbol
   replay:replayUntil,armed:armedAction,arm:armChartClick,disarm:disarmChartClick});
 const {selection:tpSelection,message:tpMessage,choices:tpChoices}=tpFinder;
 const dobEntryFinder=useJournalDobEntryFinder({modal:tradeEditModalRef,editing:editingTrade,symbol:currentSymbol,message:entryFvgMessage,disarm:disarmChartClick});
-const {choices:dobEntryChoices,chosenKey:dobEntryChosenKey,preview:dobEntryPreview}=dobEntryFinder;
+const {choices:dobEntryChoices,chosenKey:dobEntryChosenKey,preview:dobEntryPreview,confirmationTimes:entryConfirmationTimes}=dobEntryFinder;
 useJournalRoute(()=>route.query,{trades,currentSymbol,selectedTradingAccountId,showTrades,replayActive,replayTime,open:onEditRequest,select:onSelectTrade});
 // "Isolieren"-Modus (Task trade-journal-dr-im-chart-isolieren-zeilen-button, 2026-08-28): Philip
 // tat sich schwer, Journal-Zeilen den richtigen Chart-Objekten zuzuordnen, wenn mehrere Trades im
@@ -2592,6 +2592,7 @@ watch(selectedTradingAccountId, () => {
     :entry-fvg-selection="entryFvgSelection"
     :journal-tp-selection="tpSelection"
     :entry-fvg-preview="entryFvgPreview"
+    :entry-confirmation-times="entryConfirmationTimes"
     :confirmation-mode-active="confirmationAddTrade != null || rangeConfirmationAddTrade != null || tscBootstrapArmed"
     :confluence-mode-active="confluenceAddTrade != null || rangeConfluenceAddTrade != null"
     :anti-confluence-mode-active="antiConfluenceAddTrade != null || rangeAntiConfluenceAddTrade != null"
