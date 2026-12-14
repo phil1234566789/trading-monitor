@@ -97,7 +97,9 @@ const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '')
 let envDir = root;
 while (!existsSync(path.join(envDir, '.env')) && path.dirname(envDir) !== envDir) envDir = path.dirname(envDir);
 
-const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
+// watch: null, weil der Datei-Watcher sonst das ganze Repo samt .claude/worktrees abläuft: im Hauptordner brach damit jedes
+// Modul-Laden nach 60 s ab (transport invoke timed out), bevor gerechnet wurde.
+const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error' });
 try {
   const load = p => server.ssrLoadModule(p);
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput },
