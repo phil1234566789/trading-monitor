@@ -1,6 +1,6 @@
 import {aggregateDobRoutes} from '../scripts/dobWinrateAggregate.mjs';
 import {sessionOccurrences} from './chartTechnik/index.ts';
-import {berlinDateStrFor,berlinOffsetMinutes,berlinWeekday} from './berlinTime.js';
+import {berlinDateStrFor,berlinOffsetMinutes,berlinWeekday,berlinDayRangeUtcMs} from './berlinTime.js';
 
 // Gleiche Zählung wie die Messung (dobWinrateAggregate): je Route Win/Loss/offen, Winrate nur aus Win+Loss, R = 2·Win − Loss.
 // R-Ziel k aus max_r/sl_hit: src/dobTargetOutcome.js (eigene Datei, damit der dob-watcher es ohne die Statistik-Abhängigkeiten bündelt).
@@ -44,15 +44,21 @@ export const dobTradeMonth=row=>berlinDateStrFor(row.recognized_at).slice(0,7);
 // Halbjahr und Wochentag nach Berliner Entry-Datum (Sperren-Gegenprobe, Tabelle je Wochentag).
 export const DOB_HALVES=['Jan–Jun','Jul–Dez'];
 export const dobTradeHalf=row=>Number(berlinDateStrFor(row.entry_time).slice(5,7))<=6?DOB_HALVES[0]:DOB_HALVES[1];
-// Ø Trades je Kalenderwoche (Montag–Sonntag, Berliner Entry-Datum): Wochen von der ersten bis zur letzten Woche mit Trades, leere
-// Wochen dazwischen zählen mit. Eine Nachkommastelle in der Anzeige.
-const berlinWeek=row=>{const [y,m,d]=berlinDateStrFor(row.entry_time).split('-').map(Number);return Math.floor((Date.UTC(y,m-1,d)/86400000+3)/7);};
-export function dobTradesPerWeek(rows){
- if(!rows.length)return {n:0,weeks:0,perWeek:null};
- const weeks=rows.map(berlinWeek),span=Math.max(...weeks)-Math.min(...weeks)+1;
- return {n:rows.length,weeks:span,perWeek:rows.length/span};
+// Ø Trades je Woche über den Zeitraum der Spalte, nicht über die Spanne der Trades: wenige Trades in einem Halbjahr sollen als
+// wenige je Woche erscheinen. Zeitraum = Halbjahr (DOB_HALVES) bzw. ohne half das Jahr, Berliner Kalender, Ende höchstens am
+// Datenende des Laufs (dob_trade_setup_runs.data_end) und nie in der Zukunft. Einen Datenanfang speichert der Lauf nicht.
+export function dobStatPeriod(year,half=null,{dataEnd=null,now=Date.now()/1000}={}){
+ const at=(y,m)=>berlinDayRangeUtcMs(`${y}-${String(m).padStart(2,'0')}-01`).startUtcMs/1000;
+ const from=at(year,half===DOB_HALVES[1]?7:1),to=half===DOB_HALVES[0]?at(year,7):at(Number(year)+1,1);
+ return {from,to:Math.max(from,Math.min(to,dataEnd??Infinity,now))};
 }
-export const dobPerWeekText=w=>w.perWeek==null?'–':w.perWeek.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+export function dobTradesPerWeek(rows,period){
+ const weeks=(period.to-period.from)/604800;
+ return {n:rows.length,weeks,perWeek:weeks>0?rows.length/weeks:null};
+}
+const oneDecimal=v=>v.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+export const dobPerWeekText=w=>w.perWeek==null?'–':oneDecimal(w.perWeek);
+export const dobPerWeekTitle=w=>`${w.n} Trades in ${oneDecimal(w.weeks)} Wochen (Zeitraum der Spalte, höchstens bis zum Datenende des Laufs)`;
 export const DOB_WEEKDAYS=[[1,'Montag'],[2,'Dienstag'],[3,'Mittwoch'],[4,'Donnerstag'],[5,'Freitag'],[6,'Samstag'],[0,'Sonntag']];
 export const dobTradeWeekday=row=>berlinWeekday(row.entry_time);
 const offset=sec=>berlinOffsetMinutes(sec*1000);
