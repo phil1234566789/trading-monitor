@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ts3HintererOb2, ts3EinEntryEinTrade, tradeSetup3Trades } from '../../src/tradeSetup3Auswahl.js';
+import { kennzahlen } from './ts3Kennzahlen.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(dir, '../..');
 const SYMBOL = process.argv.includes('--symbol') ? process.argv[process.argv.indexOf('--symbol') + 1] : 'XAUUSD';
@@ -36,13 +37,6 @@ const treffer = tradeSetup3Trades(roh);
 // Treffer je Stand der Kraftquellen-Regel: 'ohne' | 'docht' | 'schluss' (Bedingung 5 folgt aus 4).
 const trefferMit = (r, m) => BED.every(([k]) => k === 'm5AusH1Box' || k === 'h1Retest' || r.ok[k]) && (m === 'ohne' ? r.okOhneTod.m5AusH1Box : !!r.quelleMit?.[m]);
 
-function kennzahlen(list, status = r => r.r2.status, gewinnR = () => 2) {
-  const w = list.filter(r => status(r) === 'success'), l = list.filter(r => status(r) === 'loss');
-  let sum = 0, peak = 0, dd = 0;
-  for (const r of list) { sum += status(r) === 'success' ? gewinnR(r) : status(r) === 'loss' ? -1 : 0; peak = Math.max(peak, sum); dd = Math.max(dd, peak - sum); }
-  return { n: list.length, win: w.length, loss: l.length, sonst: list.length - w.length - l.length,
-    wr: w.length + l.length ? `${(w.length / (w.length + l.length) * 100).toFixed(1)} %` : '–', maxDd: `${dd.toFixed(1)} R`, sumR: `${sum >= 0 ? '+' : ''}${sum.toFixed(1)} R` };
-}
 const zeile = (name, k) => `| ${name} | ${k.n} | ${k.win} | ${k.loss} | ${k.sonst} | ${k.wr} | ${k.maxDd} | ${k.sumR} |`;
 const KOPF = '| Gruppe | Trades | Win | Loss | offen/unklar | Winrate | Max-DD | ΣR |\n|---|---|---|---|---|---|---|---|';
 
