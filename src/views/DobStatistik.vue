@@ -5,7 +5,7 @@ import {useLocalStorageRef} from '../composables/useLocalStorageRef.js';
 import {useRoute,useRouter} from 'vue-router';
 import {supabase} from '../supabaseClient.js';
 import {fetchAllRows} from '../dbReadPaging.js';
-import {dobRouteStats,dobGroups,dobTradeMonth,dobTradeSessions,dobChartLink,dobPoiLabel,dobTradePinKey,dobReturnTracker,dobMaxRBucket,dobMaxRLabel,dobMaxRShares,DOB_MAX_R_FILTERS,DOB_OUTCOME_LABELS,DOB_STAT_TARGETS,dobBreakEven,dobPct,dobWinTone,dobSignedR,dobTimeSlotGroups,dobZoneAgeBucket,DOB_ZONE_AGE_BUCKETS,dobTotalStats,DOB_RETEST_KINDS,DOB_WEEKDAYS,DOB_HALVES,dobTradeWeekday,dobTradeHalf,dobHasWideVariant,dobAsWide,dobMedian,dobTradesPerWeek,dobShownRoutes} from '../dobTradeStatistics.js';
+import {dobRouteStats,dobGroups,dobTradeMonth,dobTradeSessions,dobChartLink,dobPoiLabel,dobTradePinKey,dobReturnTracker,dobMaxRBucket,dobMaxRLabel,dobMaxRShares,DOB_MAX_R_FILTERS,DOB_OUTCOME_LABELS,DOB_STAT_TARGETS,dobBreakEven,dobPct,dobWinTone,dobSignedR,dobTimeSlotGroups,dobZoneAgeBucket,DOB_ZONE_AGE_BUCKETS,dobTotalStats,DOB_RETEST_KINDS,DOB_WEEKDAYS,DOB_HALVES,dobTradeWeekday,dobTradeHalf,dobHasWideVariant,dobAsWide,dobMedian,dobTradesPerWeek,dobStatPeriod,dobShownRoutes} from '../dobTradeStatistics.js';
 import DobStatsTable from '../components/DobStatsTable.vue';
 import DobStatCell from '../components/DobStatCell.vue';
 import DobAccountTile from '../components/DobAccountTile.vue';
@@ -126,7 +126,9 @@ const configTp=r=>dobRowConfigScore(guardrailDraft.value,r);
 // Simulationskonto in R ganz oben: „Standard“ = alle Trades des Jahres mit TP 2R, ohne Setup-Konfiguration, Route a+b zusammen;
 // „Mit Konfig“ = Entwurf, wenn „Sperren anwenden“ an ist, sonst die gespeicherte Konfig. Gleiche Rechnung wie überall (dobRouteStats).
 const accountConfig=computed(()=>applyGuardrails.value?guardrailDraft.value:guardrails.value);
-const accountColumn=(label,list,k)=>({label,stats:dobTotalStats(list,k),perWeek:dobTradesPerWeek(list)});
+// label = Halbjahr oder „Gesamt“ (dann das Jahr).
+const periodOf=half=>dobStatPeriod(Number(year.value),half,{dataEnd:selectedRun.value?.data_end});
+const accountColumn=(label,list,k)=>({label,stats:dobTotalStats(list,k),perWeek:dobTradesPerWeek(list,periodOf(label))});
 const accountColumns=(list,k)=>[...DOB_HALVES.map(h=>accountColumn(h,list.filter(r=>dobTradeHalf(r)===h),k)),
  {...accountColumn('Gesamt',list,k),total:true}];
 const accountStandard=computed(()=>accountColumns(yearRows.value,2));
@@ -239,7 +241,7 @@ const monthLabel=key=>MONTHS[Number(key.slice(5))-1];
       <DobAccountTile title="Standard" :subtitle="`TP 2R · keine Sperren · Route ${ROUTES.join(' + ')} · ${year}`" :columns="accountStandard" />
       <DobAccountTile title="Mit Konfig" :subtitle="accountConfigLabel" :columns="accountWithConfig" />
     </section>
-    <DobSetupConfigPanel v-if="!loading&&!error&&yearRows.length" :instrument="instrument" :poi-type="poiType" :config="guardrails" :rows="yearRows" :targets="targets"
+    <DobSetupConfigPanel v-if="!loading&&!error&&yearRows.length" :period-of="periodOf" :instrument="instrument" :poi-type="poiType" :config="guardrails" :rows="yearRows" :targets="targets"
       :open="setupConfigOpen" @toggle="v=>{setupConfigOpen=v;}" @saved="c=>{guardrails=c;}" v-model:apply="applyGuardrails" @update:draft="d=>{guardrailDraft=d;}" />
     <p v-if="!loading&&!error&&yearRows.length>inYear.length" class="note" role="status">{{ yearRows.length-inYear.length }} von {{ yearRows.length }} Trades durch die Sperren{{ draftUnsaved?' (Entwurf, nicht gespeichert)':'' }} ausgeblendet; alle Kennzahlen, Tabellen und die Tradeliste zeigen nur erlaubte Trades.</p>
     <p v-if="error" role="alert" class="error">{{ error }} <button @click="refresh">Erneut versuchen</button></p>

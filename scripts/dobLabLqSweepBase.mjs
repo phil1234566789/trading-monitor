@@ -28,7 +28,7 @@ try {
   const stats = list => Object.fromEntries(TARGETS.map(k => { const s = st.dobTotalStats(list, k);
     return [`${k}R`, { win: s.success, loss: s.loss, winrate: pct(s.winrate), sumR: s.sumR }]; }));
   const block = list => ({ trades: list.length, ...stats(list), ...Object.fromEntries(st.DOB_HALVES.map(h => [h, stats(list.filter(r => st.dobTradeHalf(r) === h))])),
-    perWeek: +(st.dobTradesPerWeek(list).perWeek ?? 0).toFixed(1) });
+    perWeek: +(st.dobTradesPerWeek(list, st.dobStatPeriod(2026)).perWeek ?? 0).toFixed(1) });
   const levels = { 'gleiche Kante (Regel)': ['edge'], 'Kante oder Überlappung': ['edge', 'overlap'], 'alle (inkl. knapp daneben)': ['edge', 'overlap', 'adjacent'] };
   const out = { measurement: 'dob-lab-lq-sweep-base-v1', git: execSync('git rev-parse --short HEAD').toString().trim(), instrument: INSTRUMENT, run: RUN,
     breakEven: Object.fromEntries(TARGETS.map(k => [`${k}R`, pct(st.dobBreakEven(k))])),
