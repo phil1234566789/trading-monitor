@@ -12,8 +12,9 @@ export const DOB_RAW_CONFIG=Object.freeze({...DOB_GUARDRAILS_DEFAULT,counterDobM
 // Entry-Preis, erste Kerze nach dem TP1-Treffer, die den Entry berührt (TP1 selbst zeichnet die Position nicht).
 // Gespeichert ist nur der Exit für Ziel 2R (bzw. den SL); für andere Ziele sucht die Anzeige die erste Kerze, die TP bzw. SL berührt.
 // Auf M5 ist das bis auf die Kerze genau, der Ausgang selbst kommt aber immer aus der Messung (M1).
-export function dobChartPosition(row,config,candles,showBlocked=false){
- const blocked=dobRowGuardrailReason(config,row)!=null;
+// reason: Sperrgrund der Zeile aus dobRowsGuardrailReasons (kennt „Position läuft noch“); ohne ihn nur die Konfig-Sperren der Zeile.
+export function dobChartPosition(row,config,candles,showBlocked=false,reason=dobRowGuardrailReason(config,row)){
+ const blocked=reason!=null;
  if((blocked&&!showBlocked)||!candles.length)return null;
  const first=candles[0].time,last=candles.at(-1).time;
  if(row.entry_time>last)return null;

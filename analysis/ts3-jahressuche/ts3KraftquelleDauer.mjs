@@ -27,7 +27,13 @@ function messe(r, box) {
     inBox: r.entryPrice <= box.top && r.entryPrice >= box.bottom, touch };
 }
 const lebt = z => z.tod?.docht.totAb == null;
-const mit = (list, boxVon) => list.map(r => ({ r, m: boxVon(r) && messe(r, boxVon(r)) })).filter(x => x.m);
+// Zweite Zeile je Eimer: ohne Entries, bei denen die vorige Position derselben Ebene noch läuft (Regel src/dobOnePosition.js, Ende = 2R/SL),
+// damit sich Dauer-Effekt und Doppel-Entries nicht vermischen. Gesperrt wird über alle Entries der Ebene, auch die ohne Box-Berührung.
+const { dobOpenPositionBlocked } = await ctx.server.ssrLoadModule('/src/dobOnePosition.js');
+const mit = (list, boxVon) => { const e = list.map(r => ({ r, entryTime: r.entryTime, endTime: r.r2.recognizedAt ?? (r.r2.status === 'unknown' ? r.entryTime : null), key: SYMBOL }));
+  const zu = new Set([...dobOpenPositionBlocked(e)].map(x => x.r));
+  return list.map(r => ({ r, zu: zu.has(r), m: boxVon(r) && messe(r, boxVon(r)) })).filter(x => x.m); };
+const FREI = '↳ ohne Entries bei laufender Position', frei = l => l.filter(x => !x.zu);
 // Ebene c: jeder DOB-Entry mit lebendem 1H-OB-Retest in Trade-Richtung; bei mehreren Boxen die mit dem jüngsten 1H-Retest.
 const juengste = r => r.boxen.filter(lebt).reduce((a, z) => (!a || z.retestZeit > a.retestZeit ? z : a), null);
 const fest = k => r => ['m5Swing', 'm5Intern', 'm5Bos', 'h1Target', 'h1Swing', 'h1Intern'].every(b => r[k][b]);
@@ -43,9 +49,9 @@ const k = l => kennzahlen(l.map(x => x.r)), kurz = l => { const z = k(l); return
 const zeile = (name, l) => { const z = k(l); return `| ${name} | ${z.n} | ${z.win} / ${z.loss} | ${z.wr} | ${z.maxDd} | ${z.sumR} | ${kurz(l.filter(x => halb(x) === 1))} | ${kurz(l.filter(x => halb(x) === 2))} |`; };
 const KOPF = n => `| ${n} | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |\n|---|---|---|---|---|---|---|---|`;
 const STD = [[0.5, '< 30 min', '30 min'], [1, '30–60 min', '60 min'], [2, '1–2 h', '2 h'], [4, '2–4 h', '4 h'], [8, '4–8 h', '8 h'], [Infinity, '> 8 h']];
-const eimer = (l, wert, grenzen, kum) => grenzen.map(([bis, name, kurzName], i) => zeile(kum ? (bis === Infinity ? 'alle' : `bis ${kurzName}`) : name,
-  l.filter(x => wert(x) != null && wert(x) < bis && (kum || i === 0 || wert(x) >= grenzen[i - 1][0]))));
-const tabellen = (l, titel, wert, grenzen = STD) => [`**${titel}**`, '', KOPF('Eimer'), ...eimer(l, wert, grenzen), '', KOPF('kumuliert'), ...eimer(l, wert, grenzen, true), ''];
+const eimer = (l, wert, grenzen, kum, zwei) => grenzen.flatMap(([bis, name, kurzName], i) => { const sub = l.filter(x => wert(x) != null && wert(x) < bis && (kum || i === 0 || wert(x) >= grenzen[i - 1][0]));
+  return [zeile(kum ? (bis === Infinity ? 'alle' : `bis ${kurzName}`) : name, sub), ...(zwei ? [zeile(FREI, frei(sub))] : [])]; });
+const tabellen = (l, titel, wert, grenzen = STD, zwei = false) => [`**${titel}**`, '', KOPF('Eimer'), ...eimer(l, wert, grenzen, false, zwei), '', KOPF('kumuliert'), ...eimer(l, wert, grenzen, true, zwei), ''];
 
 const md = [`# Kraftquelle: Dauer vom 1H-OB-Retest bis zum Entry · ${SYMBOL} 2026`, '',
   'Nur Messung, keine Regel. Ergebnis je Trade: TP 2R gegen SL (bis eins von beiden erreicht ist). Winrate = Win / (Win + Loss).',
@@ -67,14 +73,13 @@ if (fall) {
 md.push('## 2 · Dauer bis zum Entry, drei Ebenen', '',
   'Lesart „erster Retest“ = erste M5-Berührung der Box ab der 1H-Retest-Kerze. Lesart „letzter Retest“ = letzte M5-Berührung vor dem Start des internen M5-Schenkels (Ebene a, b) bzw. vor dem Entry (Ebene c, dort gibt es keine Schenkel-Bedingung).', '');
 for (const [id, name, l] of EBENEN) {
-  md.push(`### Ebene ${id} · ${name} · ${l.length} Trades`, '', KOPF('Gruppe'), zeile('alle', l), zeile('Entry-Kurs in der Box', l.filter(x => x.m.inBox)), zeile('Entry-Kurs außerhalb der Box', l.filter(x => !x.m.inBox)), '',
-    ...tabellen(l, 'Seit dem ersten Retest', x => x.m.erst),
-    ...tabellen(l, id === 'c' ? 'Seit der letzten Berührung vor dem Entry' : 'Seit der letzten Berührung vor dem Schenkel-Start', x => (id === 'c' ? x.m.letztEntry : x.m.letztSchenkel)));
+  md.push(`### Ebene ${id} · ${name} · ${l.length} Trades`, '', KOPF('Gruppe'), zeile('alle', l), zeile(FREI, frei(l)), zeile('Entry-Kurs in der Box', l.filter(x => x.m.inBox)), zeile('Entry-Kurs außerhalb der Box', l.filter(x => !x.m.inBox)), '',
+    ...tabellen(l, 'Seit dem ersten Retest', x => x.m.erst, STD, true),
+    ...tabellen(l, id === 'c' ? 'Seit der letzten Berührung vor dem Entry' : 'Seit der letzten Berührung vor dem Schenkel-Start', x => (id === 'c' ? x.m.letztEntry : x.m.letztSchenkel), STD, true));
 }
 // Gegenüberstellung an den zwei Stellen, an denen die Eimer auseinanderlaufen; je Ebene, damit sichtbar ist, ob es überall trägt.
-md.push('## 2b · Gegenüberstellung je Ebene', '', KOPF('Gruppe'), ...EBENEN.flatMap(([id, , l]) => [
-  zeile(`${id} · bis 8 h seit erstem Retest`, l.filter(x => x.m.erst < 8)), zeile(`${id} · über 8 h seit erstem Retest`, l.filter(x => x.m.erst >= 8)),
-  zeile(`${id} · Box unter 1 H1-ATR`, l.filter(x => x.m.boxAtr < 1)), zeile(`${id} · Box ab 1 H1-ATR`, l.filter(x => x.m.boxAtr >= 1))]), '');
+md.push('## 2b · Gegenüberstellung je Ebene', '', KOPF('Gruppe'), ...EBENEN.flatMap(([id, , l]) => [[`${id} · bis 8 h seit erstem Retest`, x => x.m.erst < 8], [`${id} · über 8 h seit erstem Retest`, x => x.m.erst >= 8],
+  [`${id} · Box unter 1 H1-ATR`, x => x.m.boxAtr < 1], [`${id} · Box ab 1 H1-ATR`, x => x.m.boxAtr >= 1]].flatMap(([name, f]) => [zeile(name, l.filter(f)), zeile(FREI, frei(l.filter(f)))])), '');
 // 3 · Mitgenommene Merkmale auf der größten Basis
 const C = EBENEN[2][2];
 md.push('## 3 · Weitere Merkmale (Ebene c)', '',

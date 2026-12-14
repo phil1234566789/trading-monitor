@@ -1,0 +1,205 @@
+{
+ "generatedAt": "2026-12-14T18:12:41.140Z",
+ "groups": {
+  "GBPUSD:lq_sweep": {
+   "gesendet": 26,
+   "status": {
+    "loss": 14,
+    "success": 11,
+    "unknown": 1
+   },
+   "waerenGesperrt": 8,
+   "wrVorher": "44.0 % (11/25)",
+   "wrNachher": "41.2 % (7/17)",
+   "wrGesperrte": "50.0 % (4/8)",
+   "gesperrt": [
+    {
+     "richtung": "long",
+     "entry": "2026-11-19 14:51",
+     "ergebnis": "success",
+     "tpR": "2",
+     "sperrendePosition": "long 2026-11-19 14:37, Ende 2026-11-19 15:48",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AGBPUSD%3Along%3A1795096260%3A1.3152599999999999%3A1.31474&instrument=GBPUSD&bar=5m&replay=1795096320"
+    },
+    {
+     "richtung": "long",
+     "entry": "2026-11-23 10:29",
+     "ergebnis": "loss",
+     "tpR": "2",
+     "sperrendePosition": "long 2026-11-23 10:29, Ende 2026-11-23 10:32",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AGBPUSD%3Along%3A1795426140%3A1.3126799999999998%3A1.3120399999999999&instrument=GBPUSD&bar=5m&replay=1795426200"
+    },
+    {
+     "richtung": "long",
+     "entry": "2026-11-24 13:59",
+     "ergebnis": "success",
+     "tpR": "2",
+     "sperrendePosition": "long 2026-11-24 13:19, Ende 2026-11-24 15:39",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AGBPUSD%3Along%3A1795525140%3A1.30951%3A1.30847&instrument=GBPUSD&bar=5m&replay=1795525200"
+    },
+    {
+     "richtung": "long",
+     "entry": "2026-11-24 14:45",
+     "ergebnis": "success",
+     "tpR": "2",
+     "sperrendePosition": "long 2026-11-24 13:19, Ende 2026-11-24 15:39",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AGBPUSD%3Along%3A1795527900%3A1.30941%3A1.3088499999999998&instrument=GBPUSD&bar=5m&replay=1795527960"
+    },
+    {
+     "richtung": "long",
+     "entry": "2026-11-25 13:31",
+     "ergebnis": "loss",
+     "tpR": "2",
+     "sperrendePosition": "short 2026-11-25 13:16, Ende 2026-11-25 15:39",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AGBPUSD%3Along%3A1795609860%3A1.30776%3A1.30617&instrument=GBPUSD&bar=5m&replay=1795609920"
+    },
+    {
+     "richtung": "long",
+     "entry": "2026-11-25 15:24",
+     "ergebnis": "loss",
+     "tpR": "5",
+     "sperrendePosition": "short 2026-11-25 13:16, Ende 2026-11-25 15:39",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AGBPUSD%3Along%3A1795616640%3A1.30696%3A1.3058999999999998&instrument=GBPUSD&bar=5m&replay=1795616700"
+    },
+    {
+     "richtung": "short",
+     "entry": "2026-11-30 13:16",
+     "ergebnis": "success",
+     "tpR": "2",
+     "sperrendePosition": "short 2026-11-30 11:45, Ende 2026-11-30 14:11",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AGBPUSD%3Ashort%3A1796040960%3A1.30585&instrument=GBPUSD&bar=5m&replay=1796041020"
+    },
+    {
+     "richtung": "short",
+     "entry": "2026-11-30 15:15",
+     "ergebnis": "loss",
+     "tpR": "5",
+     "sperrendePosition": "short 2026-11-30 14:22, Ende 2026-11-30 16:01",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AGBPUSD%3Ashort%3A1796048100%3A1.30335&instrument=GBPUSD&bar=5m&replay=1796048160"
+    }
+   ]
+  },
+  "GBPUSD:htf_ob": {
+   "gesendet": 2,
+   "status": {
+    "success": 2
+   },
+   "waerenGesperrt": 0,
+   "wrVorher": "100.0 % (2/2)",
+   "wrNachher": "100.0 % (2/2)",
+   "wrGesperrte": "– % (0/0)",
+   "gesperrt": []
+  },
+  "XAUUSD:lq_sweep": {
+   "gesendet": 11,
+   "status": {
+    "success": 5,
+    "loss": 5,
+    "unknown": 1
+   },
+   "waerenGesperrt": 2,
+   "wrVorher": "50.0 % (5/10)",
+   "wrNachher": "55.6 % (5/9)",
+   "wrGesperrte": "0.0 % (0/1)",
+   "gesperrt": [
+    {
+     "richtung": "long",
+     "entry": "2026-11-24 12:35",
+     "ergebnis": "loss",
+     "tpR": "3",
+     "sperrendePosition": "long 2026-11-24 12:19, Ende 2026-11-24 12:43",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AXAUUSD%3Along%3A1795520100%3A3629.83%3A3623.16&instrument=XAUUSD&bar=5m&replay=1795520160"
+    },
+    {
+     "richtung": "long",
+     "entry": "2026-11-26 13:43",
+     "ergebnis": "unknown",
+     "tpR": "3",
+     "sperrendePosition": "short 2026-11-26 13:39, Ende 2026-11-26 14:03",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AXAUUSD%3Along%3A1795696980%3A3572.07%3A3562.67&instrument=XAUUSD&bar=5m&replay=1795697040"
+    }
+   ]
+  },
+  "XAUUSD:htf_ob": {
+   "gesendet": 13,
+   "status": {
+    "loss": 10,
+    "unknown": 1,
+    "success": 2
+   },
+   "waerenGesperrt": 3,
+   "wrVorher": "16.7 % (2/12)",
+   "wrNachher": "22.2 % (2/9)",
+   "wrGesperrte": "0.0 % (0/3)",
+   "gesperrt": [
+    {
+     "richtung": "long",
+     "entry": "2026-12-01 17:56",
+     "ergebnis": "loss",
+     "tpR": "4",
+     "sperrendePosition": "long 2026-12-01 16:26, Ende 2026-12-02 01:38",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Aentry%3AXAUUSD%3Along%3A1796144160%3A3609.55&instrument=XAUUSD&bar=5m&replay=1796144220"
+    },
+    {
+     "richtung": "short",
+     "entry": "2026-12-02 17:34",
+     "ergebnis": "loss",
+     "tpR": "4",
+     "sperrendePosition": "short 2026-12-02 17:24, Ende 2026-12-02 21:12",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Aentry%3AXAUUSD%3Ashort%3A1796229240%3A3644.28&instrument=XAUUSD&bar=5m&replay=1796229300"
+    },
+    {
+     "richtung": "short",
+     "entry": "2026-12-04 15:16",
+     "ergebnis": "loss",
+     "tpR": "4",
+     "sperrendePosition": "short 2026-12-04 15:00, Ende 2026-12-04 17:08",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Aentry%3AXAUUSD%3Ashort%3A1796393760%3A3724.83&instrument=XAUUSD&bar=5m&replay=1796393820"
+    }
+   ]
+  },
+  "EURUSD:lq_sweep": {
+   "gesendet": 15,
+   "status": {
+    "unknown": 4,
+    "loss": 10,
+    "success": 1
+   },
+   "waerenGesperrt": 1,
+   "wrVorher": "9.1 % (1/11)",
+   "wrNachher": "10.0 % (1/10)",
+   "wrGesperrte": "0.0 % (0/1)",
+   "gesperrt": [
+    {
+     "richtung": "short",
+     "entry": "2026-11-25 13:06",
+     "ergebnis": "loss",
+     "tpR": "2",
+     "sperrendePosition": "short 2026-11-25 12:25, Ende 2026-11-25 13:14",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Alq_sweep%3Aentry%3AEURUSD%3Ashort%3A1795608360%3A1.09397%3A1.09423&instrument=EURUSD&bar=5m&replay=1795608420"
+    }
+   ]
+  },
+  "EURUSD:htf_ob": {
+   "gesendet": 6,
+   "status": {
+    "loss": 5,
+    "unknown": 1
+   },
+   "waerenGesperrt": 1,
+   "wrVorher": "0.0 % (0/5)",
+   "wrNachher": "0.0 % (0/4)",
+   "wrGesperrte": "0.0 % (0/1)",
+   "gesperrt": [
+    {
+     "richtung": "long",
+     "entry": "2026-11-25 14:01",
+     "ergebnis": "loss",
+     "tpR": "5",
+     "sperrendePosition": "long 2026-11-25 13:31, Ende 2026-11-25 14:07",
+     "chart": "https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3Aentry%3AEURUSD%3Along%3A1795611660%3A1.09425%3A1.09396&instrument=EURUSD&bar=5m&replay=1795611720"
+    }
+   ]
+  }
+ }
+}

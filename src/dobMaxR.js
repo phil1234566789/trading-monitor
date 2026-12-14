@@ -22,6 +22,18 @@ export function dobMaxR(trade,{candles,dataEnd,instrument='XAUUSD',breakevenAtR=
  }
  return {maxR,slHit,ambiguousR};
 }
+// Zeit je erreichter Stufe (times, wie DOB_MAX_R_STEPS) und des Stopps danach (stop: SL bzw. Entry nach BE; null = läuft am Datenende
+// noch oder alle Stufen erreicht). Eigene Funktion, weil dobMaxR nur die Höhe liefert. Kerzenlücke: Ende an der Lücke, weiter ist
+// nichts messbar. Gelesen von dobRowPositionEnd (src/dobOnePosition.js).
+export function dobStepTimes(trade,{candles,dataEnd,instrument='XAUUSD',breakevenAtR=null,rScale=1}){
+ const times=[];
+ for(const rMultiple of DOB_MAX_R_STEPS){
+  const o=evaluateDoubleOrderBlockOutcome({...trade,candles,evaluatedAt:dataEnd,instrument,rMultiple:rMultiple*rScale,breakevenAtR});
+  if(o.status!=='success')return {times,stop:o.recognizedAt??(o.status==='unknown'?o.checkedThrough:null)};
+  times.push(o.recognizedAt);
+ }
+ return {times,stop:null};
+}
 
 // Weite SL-Variante (Messung DOB-SL-VARIANTEN, Statistikseite „SL-Vergleich“): Wo der Indikator den SL ans Retest-Extrem legt,
 // zum Vergleich der SL an der fernen M5-Kante von OB2 (Long Unterkante, Short Oberkante). Entry bleibt, Ziele aus dem weiten Risiko.

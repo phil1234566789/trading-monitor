@@ -2,7 +2,8 @@
 import {computed,ref,watch} from 'vue';
 import Icon from './ui/Icon.vue';
 import {supabase} from '../supabaseClient.js';
-import {dobGuardrailsToRow,dobGuardrailsFromRow,dobRowGuardrailReason,dobRuleActive,dobPartialText,dobEntryWindowOverlaps,dobSortEntryWindows,DOB_COUNTER_DOB_MODES,DOB_COUNTER_DOB_MODE_LABELS,DOB_COUNTER_CANDLES_MODES,DOB_COUNTER_CANDLES_MODE_LABELS,DOB_POI_MATCH_MODE_LABELS,dobRowConfigTpR,dobCounterImpulseText,DOB_COUNTER_FVG_WHEN,DOB_COUNTER_FVG_WHEN_LABELS,DOB_COUNTER_PA_PATTERNS} from '../dobGuardrails.js';
+import {dobRowsGuardrailReasons,dobAllowedRows} from '../dobOnePosition.js';
+import {dobGuardrailsToRow,dobGuardrailsFromRow,dobRuleActive,dobPartialText,dobEntryWindowOverlaps,dobSortEntryWindows,DOB_COUNTER_DOB_MODES,DOB_COUNTER_DOB_MODE_LABELS,DOB_COUNTER_CANDLES_MODES,DOB_COUNTER_CANDLES_MODE_LABELS,DOB_POI_MATCH_MODE_LABELS,dobRowConfigTpR,dobCounterImpulseText,DOB_COUNTER_FVG_WHEN,DOB_COUNTER_FVG_WHEN_LABELS,DOB_COUNTER_PA_PATTERNS} from '../dobGuardrails.js';
 import {dobPriceUnitLabel} from '../dobOpposingM1Fvg.js';
 import {SL_ALGO_DEFAULT,SL_ALGO_V1,SL_ALGO_POI_TYPES,slAlgoText} from '../slAlgo.js';
 import {dobIntradayWinrate} from '../dobIntraday.js';
@@ -59,19 +60,20 @@ async function save(){
  emit('saved',clone(draft.value));
 }
 
-const REASONS={blockedMonth:'gesperrt: Monat',blockedZoneAge:'gesperrt: Zonenalter',blockedEntryHour:'gesperrt: Uhrzeit',counterDob:'gesperrt: Gegen-DOB',counterCandles:'gesperrt: Gegenkerzen',counterPa:'gesperrt: Gegen-PA',counterImpulse:'gesperrt: Gegenimpuls',counterFvg:'gesperrt: Gegen-FVG M1',poiMatch:'gesperrt: POI-Verbindung'};
+const REASONS={blockedMonth:'gesperrt: Monat',blockedZoneAge:'gesperrt: Zonenalter',blockedEntryHour:'gesperrt: Uhrzeit',counterDob:'gesperrt: Gegen-DOB',counterCandles:'gesperrt: Gegenkerzen',counterPa:'gesperrt: Gegen-PA',counterImpulse:'gesperrt: Gegenimpuls',counterFvg:'gesperrt: Gegen-FVG M1',poiMatch:'gesperrt: POI-Verbindung',openPosition:'gesperrt: Position läuft noch'};
 const configTp=row=>dobRowConfigScore(draft.value,row);
 // Erlaubt und je Sperrgrund getrennt, jeweils Jan–Jun / Jul–Dez, alle Routen, feste Ziele und TP nach Konfig.
 const robustness=computed(()=>{
  const groups=new Map([['allowed',[]],...Object.keys(REASONS).map(r=>[r,[]])]);
- for(const row of props.rows)groups.get(dobRowGuardrailReason(draft.value,row)??'allowed').push(row);
+ const reasons=dobRowsGuardrailReasons(draft.value,props.rows);
+ for(const row of props.rows)groups.get(reasons.get(row)??'allowed').push(row);
  return [...groups].filter(([key,list])=>key==='allowed'||list.length).map(([key,list])=>({key,label:REASONS[key]??'erlaubt',
   halves:DOB_HALVES.map(h=>{const part=list.filter(r=>dobTradeHalf(r)===h);
    return {n:part.length,perWeek:dobTradesPerWeek(part),config:dobTotalStats(part,configTp),targets:props.targets.map(t=>({...t,s:dobTotalStats(part,t.k)}))};})}));
 });
 // Was eine Regel allein bringt: ΣR nach Konfig (erlaubte Trades, TP je Fenster) mit gegen ohne diese Regel; bei abgeschalteten Regeln
 // „mit eingeschaltet“ gegen den aktuellen Stand. Alle Routen, alle Trades des Jahres.
-const configSumR=cfg=>dobTotalStats(props.rows.filter(r=>!dobRowGuardrailReason(cfg,r)),r=>dobRowConfigScore(cfg,r)).sumR;
+const configSumR=cfg=>dobTotalStats(dobAllowedRows(cfg,props.rows),r=>dobRowConfigScore(cfg,r)).sumR;
 // Gegen-DOB-Status gibt es nur im v3-Lauf; in älteren Läufen bleibt der Schalter ohne Wirkung und wird ausgeblendet.
 const hasCounterDob=computed(()=>props.rows.some(r=>r.counter_dob_status!=null));
 const modeImpacts=computed(()=>Object.fromEntries(DOB_COUNTER_DOB_MODES.map(m=>[m,configSumR({...draft.value,counterDobMode:m})])));
@@ -87,11 +89,11 @@ const setSlAlgoPoiType=(poiType,on)=>{const set=new Set(draft.value.slAlgo.poiTy
  draft.value.slAlgo={...draft.value.slAlgo,poiTypes:SL_ALGO_POI_TYPES.filter(p=>set.has(p))};};
 const hasSwingStop=computed(()=>props.rows.some(dobHasSwingStopVariant));
 // Wirkung für die POI-Familie dieses Panels (seine Zeilen sind nur diese Familie), unabhängig von den Häkchen.
-const slAlgoImpacts=computed(()=>SL_ALGOS.map(algo=>{const slAlgo=algo.method==='dob'?algo:{...algo,poiTypes:[props.poiType]},cfg={...draft.value,slAlgo},rows=props.rows.filter(r=>!dobRowGuardrailReason(cfg,r));
+const slAlgoImpacts=computed(()=>SL_ALGOS.map(algo=>{const slAlgo=algo.method==='dob'?algo:{...algo,poiTypes:[props.poiType]},cfg={...draft.value,slAlgo},rows=dobAllowedRows(cfg,props.rows);
  return {...dobTotalStats(rows,r=>dobRowConfigScore(cfg,r)),intraday:dobIntradayWinrate(rows,cfg,r=>dobRowConfigTpR(cfg,r)).winrate};}));
 // Gegenimpuls (v3d-Merkmal): Wirkung als WR · Max-DD · ΣR (Bewertung nach Winrate), aus gegen an mit der eingestellten Schwelle.
 const hasCounterImpulse=computed(()=>props.rows.some(r=>dobFeaturesOf(r).counter_impulse!==undefined));
-const configStats=cfg=>dobTotalStats(props.rows.filter(r=>!dobRowGuardrailReason(cfg,r)),r=>dobRowConfigScore(cfg,r));
+const configStats=cfg=>dobTotalStats(dobAllowedRows(cfg,props.rows),r=>dobRowConfigScore(cfg,r));
 const impulseImpacts=computed(()=>[false,true].map(enabled=>configStats({...draft.value,counterImpulse:{...draft.value.counterImpulse,enabled}})));
 // Gegen-FVG M1 (Merkmal ab Backfill v3d): Wirkung wie beim Gegenimpuls.
 const hasCounterFvg=computed(()=>props.rows.some(r=>dobFeaturesOf(r)[DOB_OPPOSING_M1_FVG_KEY]!==undefined));

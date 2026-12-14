@@ -102,12 +102,12 @@ try {
   const load = p => server.ssrLoadModule(p);
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput },
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles, htfObCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
-    { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS, DOB_OPPOSING_M1_FVG_KEY },
+    { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS, DOB_OPPOSING_M1_FVG_KEY, DOB_POSITION_END_KEY },
     { dobLsReactionFromRow, dobLqMatchRank }, { fetchAllRows }, { lsReactionRowVerdicts, LS_REACTION_VERSION }, { createDobSwingStopGate }, { SL_ALGO_V1, SL_ALGO_POI_TYPES }, { dobIntradayOutcome },
     { createLiquiditySweepSelector }, { createDobCounterImpulseGate }, { dobCounterLs }, { dobStructure2Chain, dobStructure2Features }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
       '/src/doubleOrderBlockOutcome.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
       '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js', '/src/dobStructure2Features.js'].map(load));
-  const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js'].map(load));
+  const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }, { dobPositionEnds }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js', '/src/dobOnePosition.js'].map(load));
   const LQ = RUNS[RUN_ID].poiType === 'lq_sweep', COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
   // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext. v3 urteilt je
   // Kandidat selbst (liquiditySweepSelection.js lsReactionVerdict) und braucht die Zeilen nur für die TS1.1-ID.
@@ -216,6 +216,8 @@ try {
     // Teilprofit mit SL auf Entry: Rest-Verlauf je gespeicherter Stufe (DOB_BREAKEVEN_AT_R_LEVELS), gerechnet in src/dobPartialProfit.js.
     features: { ...dobTradeFeatures({ m5Candles: m5Marked, entryTime: t.entryTime, direction: t.direction }),
       ...Object.assign({}, ...DOB_BREAKEVEN_AT_R_LEVELS.map(atR => dobBreakevenFeatures(atR, dobMaxR(t, { candles: m1Marked, dataEnd, instrument: SYMBOL, breakevenAtR: atR })))),
+      [DOB_POSITION_END_KEY]: dobPositionEnds({ direction: t.direction, entryTime: t.entryTime, entryPrice: t.entryPrice, stopPrice: t.stopPrice,
+        swingStopPrice: t.swingStop?.stop?.stopPrice ?? null }, { candles: m1Marked, dataEnd, instrument: SYMBOL }),
       ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}),
       // Gegen-FVG M1: dasselbe Merkmal wie im Watcher, aus checkDobTradeSetup (Setup der letzten Sichtung).
       ...(RUNS[RUN_ID].counterFeatures ? { [DOB_OPPOSING_M1_FVG_KEY]: t.features?.[DOB_OPPOSING_M1_FVG_KEY] ?? null } : {}),

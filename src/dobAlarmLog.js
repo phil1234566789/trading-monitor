@@ -5,7 +5,8 @@ import {dobPoiTypeLabel} from './dobPoiType.js';
 const PHASES={ob2Retest:'Retest',entry:'Entry'};
 // Sperrgründe auch für die Trade-Liste der Statistikseite (Filter „gesperrt“).
 export const DOB_GUARDRAIL_REASON_LABELS={blockedEntryHour:'Sperrzeit',blockedMonth:'Monat gesperrt',blockedZoneAge:'POI-Zone zu jung',counterDob:'Gegen-DOB',
- counterCandles:'Gegenkerzen',counterPa:'Gegen-PA',counterImpulse:'Gegenimpuls',counterFvg:'Gegen-FVG M1',poiMatch:'POI-Verbindung'};
+ counterCandles:'Gegenkerzen',counterPa:'Gegen-PA',counterImpulse:'Gegenimpuls',counterFvg:'Gegen-FVG M1',poiMatch:'POI-Verbindung',
+ openPosition:'Position läuft noch'};
 const REASONS={outsideAlarmWindow:'außerhalb Alarmfenster',alarmDisabled:'Alarm aus',poiTypeAlarmOff:'Alarm der POI-Art aus',
  ...DOB_GUARDRAIL_REASON_LABELS};
 const SYSTEM={stale:'keine neuen M1-Kerzen',error:'Watcher-Fehler'};

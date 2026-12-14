@@ -11,7 +11,8 @@ import DobStatCell from '../components/DobStatCell.vue';
 import DobAccountTile from '../components/DobAccountTile.vue';
 import DobSetupConfigPanel from '../components/DobSetupConfigPanel.vue';
 import {DOB_GUARDRAIL_REASON_LABELS} from '../dobAlarmLog.js';
-import {DOB_GUARDRAILS_DEFAULT,dobGuardrailsFromRow,dobRowGuardrailReason,dobGuardrailsSummary,dobGuardrailsQuery} from '../dobGuardrails.js';
+import {DOB_GUARDRAILS_DEFAULT,dobGuardrailsFromRow,dobGuardrailsSummary,dobGuardrailsQuery} from '../dobGuardrails.js';
+import {dobRowsGuardrailReasons} from '../dobOnePosition.js';
 import {DOB_POI_TYPES,DOB_DEFAULT_POI_TYPE} from '../dobPoiType.js';
 import {dobRowConfigScore} from '../dobPartialProfit.js';
 import {useDobTradePins} from '../composables/useDobTradePins.js';
@@ -114,7 +115,9 @@ const guardrails=ref(DOB_GUARDRAILS_DEFAULT),guardrailDraft=ref(DOB_GUARDRAILS_D
 const setupConfigOpen=useLocalStorageRef('dobStatsGuardrailsOpen',false),applyGuardrails=useLocalStorageRef('dobStatsApplyGuardrails',true);
 watch(guardrails,g=>{guardrailDraft.value=g;});
 const draftUnsaved=computed(()=>JSON.stringify(guardrailDraft.value)!==JSON.stringify(guardrails.value));
-const blockedOf=r=>dobRowGuardrailReason(guardrailDraft.value,r);
+// Sperrgrund je Zeile über den ganzen Lauf (nicht nur das Jahr): „Position läuft noch“ hängt an den Vorgängern.
+const draftReasons=computed(()=>dobRowsGuardrailReasons(guardrailDraft.value,rows.value));
+const blockedOf=r=>draftReasons.value.get(r);
 const inYear=computed(()=>applyGuardrails.value?yearRows.value.filter(r=>!blockedOf(r)):yearRows.value);
 // „Nach Konfig“: jeder Trade mit dem TP seines Entry-Fensters (sonst Default-TP). Vergleich gegen alle Trades ohne Sperren mit dem
 // Default-TP, also gegen „gar keine Konfig“ bei derselben Grund-TP.
@@ -129,7 +132,8 @@ const accountColumns=(list,k)=>[...DOB_HALVES.map(h=>accountColumn(h,list.filter
 const accountStandard=computed(()=>accountColumns(yearRows.value,2));
 const accountWithConfig=computed(()=>{
  const cfg=accountConfig.value;
- const list=yearRows.value.filter(r=>!dobRowGuardrailReason(cfg,r));
+ const reasons=cfg===guardrailDraft.value?draftReasons.value:dobRowsGuardrailReasons(cfg,rows.value);
+ const list=yearRows.value.filter(r=>!reasons.get(r));
  return accountColumns(list,r=>dobRowConfigScore(cfg,r)).map((c,i)=>{const base=accountStandard.value[i].stats;
   return {...c,delta:{sumR:c.stats.sumR-base.sumR,winratePp:c.stats.winrate==null||base.winrate==null?null:(c.stats.winrate-base.winrate)*100}};});
 });
@@ -291,7 +295,7 @@ const monthLabel=key=>MONTHS[Number(key.slice(5))-1];
       <section>
         <h2>Trades ({{ listed.length }})</h2>
         <p class="controls"><label><input v-model="listMode" type="radio" value="allowed"> {{ applyGuardrails?'erlaubt':'alle' }}</label>
-          <label><input v-model="listMode" type="radio" value="blocked"> von der Konfig gesperrt ({{ blockedRows.length }})</label>
+          <label><input v-model="listMode" type="radio" value="blocked"> gesperrt ({{ blockedRows.length }})</label>
           <label v-if="listMode==='blocked'">Grund <select v-model="blockedReason"><option value="">alle</option><option v-for="r in blockedReasons" :key="r" :value="r">{{ DOB_GUARDRAIL_REASON_LABELS[r]??r }} ({{ blockedRows.filter(x=>blockedOf(x)===r).length }})</option></select></label>
           {{ listStats.success }} W / {{ listStats.loss }} L · WR {{ pct(listStats.winrate) }} · Max-DD {{ listStats.maxDd }} R · <span :class="pnlClass(listStats.sumR)">{{ dobSignedR(listStats.sumR) }} R</span> (TP nach Konfig)</p>
         <p class="note">Rechtsklick oder ⚑-Knopf pinnt einen Trade mit Kommentar. <label><input v-model="onlyPinned" type="checkbox"> nur gepinnte ({{ pins.length }})</label>

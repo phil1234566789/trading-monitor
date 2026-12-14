@@ -19,6 +19,7 @@ Lesart „erster Retest“ = erste M5-Berührung der Box ab der 1H-Retest-Kerze.
 | Gruppe | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | alle | 17 | 5 / 12 | 29.4 % | 6.0 R | -2.0 R | 12 · 3/9 · 25.0 % | 5 · 2/3 · 40.0 % |
+| ↳ ohne Entries bei laufender Position | 15 | 5 / 10 | 33.3 % | 5.0 R | +0.0 R | 11 · 3/8 · 27.3 % | 4 · 2/2 · 50.0 % |
 | Entry-Kurs in der Box | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 0 · 0/0 · – | 1 · 0/1 · 0.0 % |
 | Entry-Kurs außerhalb der Box | 16 | 5 / 11 | 31.3 % | 6.0 R | -1.0 R | 12 · 3/9 · 25.0 % | 4 · 2/2 · 50.0 % |
 
@@ -27,46 +28,71 @@ Lesart „erster Retest“ = erste M5-Berührung der Box ab der 1H-Retest-Kerze.
 | Eimer | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | < 30 min | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
 | 30–60 min | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
 | 1–2 h | 4 | 1 / 3 | 25.0 % | 2.0 R | -1.0 R | 3 · 1/2 · 33.3 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 4 | 1 / 3 | 25.0 % | 2.0 R | -1.0 R | 3 · 1/2 · 33.3 % | 1 · 0/1 · 0.0 % |
 | 2–4 h | 6 | 2 / 4 | 33.3 % | 4.0 R | +0.0 R | 5 · 1/4 · 20.0 % | 1 · 1/0 · 100.0 % |
+| ↳ ohne Entries bei laufender Position | 5 | 2 / 3 | 40.0 % | 3.0 R | +1.0 R | 4 · 1/3 · 25.0 % | 1 · 1/0 · 100.0 % |
 | 4–8 h | 2 | 1 / 1 | 50.0 % | 1.0 R | +1.0 R | 0 · 0/0 · – | 2 · 1/1 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 1 | 1 / 0 | 100.0 % | 0.0 R | +2.0 R | 0 · 0/0 · – | 1 · 1/0 · 100.0 % |
 | > 8 h | 4 | 1 / 3 | 25.0 % | 2.0 R | -1.0 R | 3 · 1/2 · 33.3 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 4 | 1 / 3 | 25.0 % | 2.0 R | -1.0 R | 3 · 1/2 · 33.3 % | 1 · 0/1 · 0.0 % |
 
 | kumuliert | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | bis 30 min | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
 | bis 60 min | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
 | bis 2 h | 5 | 1 / 4 | 20.0 % | 3.0 R | -2.0 R | 4 · 1/3 · 25.0 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 5 | 1 / 4 | 20.0 % | 3.0 R | -2.0 R | 4 · 1/3 · 25.0 % | 1 · 0/1 · 0.0 % |
 | bis 4 h | 11 | 3 / 8 | 27.3 % | 5.0 R | -2.0 R | 9 · 2/7 · 22.2 % | 2 · 1/1 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 10 | 3 / 7 | 30.0 % | 4.0 R | -1.0 R | 8 · 2/6 · 25.0 % | 2 · 1/1 · 50.0 % |
 | bis 8 h | 13 | 4 / 9 | 30.8 % | 5.0 R | -1.0 R | 9 · 2/7 · 22.2 % | 4 · 2/2 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 11 | 4 / 7 | 36.4 % | 4.0 R | +1.0 R | 8 · 2/6 · 25.0 % | 3 · 2/1 · 66.7 % |
 | alle | 17 | 5 / 12 | 29.4 % | 6.0 R | -2.0 R | 12 · 3/9 · 25.0 % | 5 · 2/3 · 40.0 % |
+| ↳ ohne Entries bei laufender Position | 15 | 5 / 10 | 33.3 % | 5.0 R | +0.0 R | 11 · 3/8 · 27.3 % | 4 · 2/2 · 50.0 % |
 
 **Seit der letzten Berührung vor dem Schenkel-Start**
 
 | Eimer | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | < 30 min | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
 | 30–60 min | 3 | 1 / 2 | 33.3 % | 1.0 R | +0.0 R | 2 · 1/1 · 50.0 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 3 | 1 / 2 | 33.3 % | 1.0 R | +0.0 R | 2 · 1/1 · 50.0 % | 1 · 0/1 · 0.0 % |
 | 1–2 h | 4 | 1 / 3 | 25.0 % | 2.0 R | -1.0 R | 3 · 1/2 · 33.3 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 4 | 1 / 3 | 25.0 % | 2.0 R | -1.0 R | 3 · 1/2 · 33.3 % | 1 · 0/1 · 0.0 % |
 | 2–4 h | 8 | 3 / 5 | 37.5 % | 5.0 R | +1.0 R | 6 · 1/5 · 16.7 % | 2 · 2/0 · 100.0 % |
+| ↳ ohne Entries bei laufender Position | 7 | 3 / 4 | 42.9 % | 4.0 R | +2.0 R | 5 · 1/4 · 20.0 % | 2 · 2/0 · 100.0 % |
 | 4–8 h | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 0 · 0/0 · – | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
 | > 8 h | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
 
 | kumuliert | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | bis 30 min | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
 | bis 60 min | 3 | 1 / 2 | 33.3 % | 1.0 R | +0.0 R | 2 · 1/1 · 50.0 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 3 | 1 / 2 | 33.3 % | 1.0 R | +0.0 R | 2 · 1/1 · 50.0 % | 1 · 0/1 · 0.0 % |
 | bis 2 h | 7 | 2 / 5 | 28.6 % | 3.0 R | -1.0 R | 5 · 2/3 · 40.0 % | 2 · 0/2 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 7 | 2 / 5 | 28.6 % | 3.0 R | -1.0 R | 5 · 2/3 · 40.0 % | 2 · 0/2 · 0.0 % |
 | bis 4 h | 15 | 5 / 10 | 33.3 % | 5.0 R | +0.0 R | 11 · 3/8 · 27.3 % | 4 · 2/2 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 14 | 5 / 9 | 35.7 % | 4.0 R | +1.0 R | 10 · 3/7 · 30.0 % | 4 · 2/2 · 50.0 % |
 | bis 8 h | 16 | 5 / 11 | 31.3 % | 5.0 R | -1.0 R | 11 · 3/8 · 27.3 % | 5 · 2/3 · 40.0 % |
+| ↳ ohne Entries bei laufender Position | 14 | 5 / 9 | 35.7 % | 4.0 R | +1.0 R | 10 · 3/7 · 30.0 % | 4 · 2/2 · 50.0 % |
 | alle | 17 | 5 / 12 | 29.4 % | 6.0 R | -2.0 R | 12 · 3/9 · 25.0 % | 5 · 2/3 · 40.0 % |
+| ↳ ohne Entries bei laufender Position | 15 | 5 / 10 | 33.3 % | 5.0 R | +0.0 R | 11 · 3/8 · 27.3 % | 4 · 2/2 · 50.0 % |
 
 ### Ebene b · erster Lauf (ohne OB-Auswahl, ohne „Kraftquelle stirbt“) · 44 Trades
 
 | Gruppe | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | alle | 44 | 16 / 28 | 36.4 % | 10.0 R | +4.0 R | 23 · 6/17 · 26.1 % | 21 · 10/11 · 47.6 % |
+| ↳ ohne Entries bei laufender Position | 30 | 11 / 19 | 36.7 % | 7.0 R | +3.0 R | 17 · 5/12 · 29.4 % | 13 · 6/7 · 46.2 % |
 | Entry-Kurs in der Box | 3 | 0 / 3 | 0.0 % | 3.0 R | -3.0 R | 0 · 0/0 · – | 3 · 0/3 · 0.0 % |
 | Entry-Kurs außerhalb der Box | 41 | 16 / 25 | 39.0 % | 10.0 R | +7.0 R | 23 · 6/17 · 26.1 % | 18 · 10/8 · 55.6 % |
 
@@ -75,46 +101,71 @@ Lesart „erster Retest“ = erste M5-Berührung der Box ab der 1H-Retest-Kerze.
 | Eimer | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | < 30 min | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
 | 30–60 min | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
 | 1–2 h | 9 | 3 / 6 | 33.3 % | 4.0 R | +0.0 R | 6 · 2/4 · 33.3 % | 3 · 1/2 · 33.3 % |
+| ↳ ohne Entries bei laufender Position | 6 | 2 / 4 | 33.3 % | 2.0 R | +0.0 R | 3 · 1/2 · 33.3 % | 3 · 1/2 · 33.3 % |
 | 2–4 h | 11 | 4 / 7 | 36.4 % | 5.0 R | +1.0 R | 7 · 2/5 · 28.6 % | 4 · 2/2 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 7 | 4 / 3 | 57.1 % | 3.0 R | +5.0 R | 5 · 2/3 · 40.0 % | 2 · 2/0 · 100.0 % |
 | 4–8 h | 9 | 3 / 6 | 33.3 % | 2.0 R | +0.0 R | 4 · 1/3 · 25.0 % | 5 · 2/3 · 40.0 % |
+| ↳ ohne Entries bei laufender Position | 6 | 2 / 4 | 33.3 % | 2.0 R | +0.0 R | 3 · 1/2 · 33.3 % | 3 · 1/2 · 33.3 % |
 | > 8 h | 14 | 6 / 8 | 42.9 % | 3.0 R | +4.0 R | 5 · 1/4 · 20.0 % | 9 · 5/4 · 55.6 % |
+| ↳ ohne Entries bei laufender Position | 10 | 3 / 7 | 30.0 % | 3.0 R | -1.0 R | 5 · 1/4 · 20.0 % | 5 · 2/3 · 40.0 % |
 
 | kumuliert | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | bis 30 min | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 0 | 0 / 0 | – | 0.0 R | +0.0 R | 0 · 0/0 · – | 0 · 0/0 · – |
 | bis 60 min | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
 | bis 2 h | 10 | 3 / 7 | 30.0 % | 5.0 R | -1.0 R | 7 · 2/5 · 28.6 % | 3 · 1/2 · 33.3 % |
+| ↳ ohne Entries bei laufender Position | 7 | 2 / 5 | 28.6 % | 3.0 R | -1.0 R | 4 · 1/3 · 25.0 % | 3 · 1/2 · 33.3 % |
 | bis 4 h | 21 | 7 / 14 | 33.3 % | 7.0 R | +0.0 R | 14 · 4/10 · 28.6 % | 7 · 3/4 · 42.9 % |
+| ↳ ohne Entries bei laufender Position | 14 | 6 / 8 | 42.9 % | 4.0 R | +4.0 R | 9 · 3/6 · 33.3 % | 5 · 3/2 · 60.0 % |
 | bis 8 h | 30 | 10 / 20 | 33.3 % | 8.0 R | +0.0 R | 18 · 5/13 · 27.8 % | 12 · 5/7 · 41.7 % |
+| ↳ ohne Entries bei laufender Position | 20 | 8 / 12 | 40.0 % | 5.0 R | +4.0 R | 12 · 4/8 · 33.3 % | 8 · 4/4 · 50.0 % |
 | alle | 44 | 16 / 28 | 36.4 % | 10.0 R | +4.0 R | 23 · 6/17 · 26.1 % | 21 · 10/11 · 47.6 % |
+| ↳ ohne Entries bei laufender Position | 30 | 11 / 19 | 36.7 % | 7.0 R | +3.0 R | 17 · 5/12 · 29.4 % | 13 · 6/7 · 46.2 % |
 
 **Seit der letzten Berührung vor dem Schenkel-Start**
 
 | Eimer | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | < 30 min | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 0 · 0/0 · – | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 0 · 0/0 · – | 1 · 0/1 · 0.0 % |
 | 30–60 min | 5 | 2 / 3 | 40.0 % | 2.0 R | +1.0 R | 4 · 2/2 · 50.0 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 4 | 2 / 2 | 50.0 % | 2.0 R | +2.0 R | 4 · 2/2 · 50.0 % | 0 · 0/0 · – |
 | 1–2 h | 14 | 4 / 10 | 28.6 % | 5.0 R | -2.0 R | 8 · 3/5 · 37.5 % | 6 · 1/5 · 16.7 % |
+| ↳ ohne Entries bei laufender Position | 10 | 3 / 7 | 30.0 % | 4.0 R | -1.0 R | 4 · 2/2 · 50.0 % | 6 · 1/5 · 16.7 % |
 | 2–4 h | 19 | 8 / 11 | 42.1 % | 9.0 R | +5.0 R | 10 · 1/9 · 10.0 % | 9 · 7/2 · 77.8 % |
+| ↳ ohne Entries bei laufender Position | 11 | 4 / 7 | 36.4 % | 7.0 R | +1.0 R | 8 · 1/7 · 12.5 % | 3 · 3/0 · 100.0 % |
 | 4–8 h | 4 | 2 / 2 | 50.0 % | 2.0 R | +2.0 R | 0 · 0/0 · – | 4 · 2/2 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 3 | 2 / 1 | 66.7 % | 1.0 R | +3.0 R | 0 · 0/0 · – | 3 · 2/1 · 66.7 % |
 | > 8 h | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
+| ↳ ohne Entries bei laufender Position | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 1 · 0/1 · 0.0 % | 0 · 0/0 · – |
 
 | kumuliert | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | bis 30 min | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 0 · 0/0 · – | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 1 | 0 / 1 | 0.0 % | 1.0 R | -1.0 R | 0 · 0/0 · – | 1 · 0/1 · 0.0 % |
 | bis 60 min | 6 | 2 / 4 | 33.3 % | 2.0 R | +0.0 R | 4 · 2/2 · 50.0 % | 2 · 0/2 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 5 | 2 / 3 | 40.0 % | 2.0 R | +1.0 R | 4 · 2/2 · 50.0 % | 1 · 0/1 · 0.0 % |
 | bis 2 h | 20 | 6 / 14 | 30.0 % | 6.0 R | -2.0 R | 12 · 5/7 · 41.7 % | 8 · 1/7 · 12.5 % |
+| ↳ ohne Entries bei laufender Position | 15 | 5 / 10 | 33.3 % | 4.0 R | +0.0 R | 8 · 4/4 · 50.0 % | 7 · 1/6 · 14.3 % |
 | bis 4 h | 39 | 14 / 25 | 35.9 % | 9.0 R | +3.0 R | 22 · 6/16 · 27.3 % | 17 · 8/9 · 47.1 % |
+| ↳ ohne Entries bei laufender Position | 26 | 9 / 17 | 34.6 % | 6.0 R | +1.0 R | 16 · 5/11 · 31.3 % | 10 · 4/6 · 40.0 % |
 | bis 8 h | 43 | 16 / 27 | 37.2 % | 9.0 R | +5.0 R | 22 · 6/16 · 27.3 % | 21 · 10/11 · 47.6 % |
+| ↳ ohne Entries bei laufender Position | 29 | 11 / 18 | 37.9 % | 6.0 R | +4.0 R | 16 · 5/11 · 31.3 % | 13 · 6/7 · 46.2 % |
 | alle | 44 | 16 / 28 | 36.4 % | 10.0 R | +4.0 R | 23 · 6/17 · 26.1 % | 21 · 10/11 · 47.6 % |
+| ↳ ohne Entries bei laufender Position | 30 | 11 / 19 | 36.7 % | 7.0 R | +3.0 R | 17 · 5/12 · 29.4 % | 13 · 6/7 · 46.2 % |
 
 ### Ebene c · alle Engulfing-Entries am DOB mit lebendem 1H-OB-Retest · 227 Trades
 
 | Gruppe | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | alle | 227 | 83 / 144 | 36.6 % | 14.0 R | +22.0 R | 136 · 54/82 · 39.7 % | 91 · 29/62 · 31.9 % |
+| ↳ ohne Entries bei laufender Position | 164 | 62 / 102 | 37.8 % | 11.0 R | +22.0 R | 98 · 39/59 · 39.8 % | 66 · 23/43 · 34.8 % |
 | Entry-Kurs in der Box | 16 | 4 / 12 | 25.0 % | 9.0 R | -4.0 R | 5 · 3/2 · 60.0 % | 11 · 1/10 · 9.1 % |
 | Entry-Kurs außerhalb der Box | 211 | 79 / 132 | 37.4 % | 14.0 R | +26.0 R | 131 · 51/80 · 38.9 % | 80 · 28/52 · 35.0 % |
 
@@ -123,57 +174,93 @@ Lesart „erster Retest“ = erste M5-Berührung der Box ab der 1H-Retest-Kerze.
 | Eimer | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | < 30 min | 3 | 2 / 1 | 66.7 % | 1.0 R | +3.0 R | 2 · 1/1 · 50.0 % | 1 · 1/0 · 100.0 % |
+| ↳ ohne Entries bei laufender Position | 3 | 2 / 1 | 66.7 % | 1.0 R | +3.0 R | 2 · 1/1 · 50.0 % | 1 · 1/0 · 100.0 % |
 | 30–60 min | 11 | 6 / 5 | 54.5 % | 3.0 R | +7.0 R | 5 · 3/2 · 60.0 % | 6 · 3/3 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 9 | 4 / 5 | 44.4 % | 3.0 R | +3.0 R | 4 · 2/2 · 50.0 % | 5 · 2/3 · 40.0 % |
 | 1–2 h | 46 | 13 / 33 | 28.3 % | 9.0 R | -7.0 R | 25 · 8/17 · 32.0 % | 21 · 5/16 · 23.8 % |
+| ↳ ohne Entries bei laufender Position | 36 | 12 / 24 | 33.3 % | 5.0 R | +0.0 R | 20 · 7/13 · 35.0 % | 16 · 5/11 · 31.3 % |
 | 2–4 h | 49 | 19 / 30 | 38.8 % | 9.0 R | +8.0 R | 24 · 11/13 · 45.8 % | 25 · 8/17 · 32.0 % |
+| ↳ ohne Entries bei laufender Position | 34 | 14 / 20 | 41.2 % | 5.0 R | +8.0 R | 16 · 7/9 · 43.8 % | 18 · 7/11 · 38.9 % |
 | 4–8 h | 51 | 22 / 29 | 43.1 % | 5.0 R | +15.0 R | 26 · 11/15 · 42.3 % | 25 · 11/14 · 44.0 % |
+| ↳ ohne Entries bei laufender Position | 35 | 13 / 22 | 37.1 % | 5.0 R | +4.0 R | 18 · 6/12 · 33.3 % | 17 · 7/10 · 41.2 % |
 | > 8 h | 67 | 21 / 46 | 31.3 % | 16.0 R | -4.0 R | 54 · 20/34 · 37.0 % | 13 · 1/12 · 7.7 % |
+| ↳ ohne Entries bei laufender Position | 47 | 17 / 30 | 36.2 % | 7.0 R | +4.0 R | 38 · 16/22 · 42.1 % | 9 · 1/8 · 11.1 % |
 
 | kumuliert | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | bis 30 min | 3 | 2 / 1 | 66.7 % | 1.0 R | +3.0 R | 2 · 1/1 · 50.0 % | 1 · 1/0 · 100.0 % |
+| ↳ ohne Entries bei laufender Position | 3 | 2 / 1 | 66.7 % | 1.0 R | +3.0 R | 2 · 1/1 · 50.0 % | 1 · 1/0 · 100.0 % |
 | bis 60 min | 14 | 8 / 6 | 57.1 % | 4.0 R | +10.0 R | 7 · 4/3 · 57.1 % | 7 · 4/3 · 57.1 % |
+| ↳ ohne Entries bei laufender Position | 12 | 6 / 6 | 50.0 % | 4.0 R | +6.0 R | 6 · 3/3 · 50.0 % | 6 · 3/3 · 50.0 % |
 | bis 2 h | 60 | 21 / 39 | 35.0 % | 6.0 R | +3.0 R | 32 · 12/20 · 37.5 % | 28 · 9/19 · 32.1 % |
+| ↳ ohne Entries bei laufender Position | 48 | 18 / 30 | 37.5 % | 5.0 R | +6.0 R | 26 · 10/16 · 38.5 % | 22 · 8/14 · 36.4 % |
 | bis 4 h | 109 | 40 / 69 | 36.7 % | 10.0 R | +11.0 R | 56 · 23/33 · 41.1 % | 53 · 17/36 · 32.1 % |
+| ↳ ohne Entries bei laufender Position | 82 | 32 / 50 | 39.0 % | 7.0 R | +14.0 R | 42 · 17/25 · 40.5 % | 40 · 15/25 · 37.5 % |
 | bis 8 h | 160 | 62 / 98 | 38.8 % | 12.0 R | +26.0 R | 82 · 34/48 · 41.5 % | 78 · 28/50 · 35.9 % |
+| ↳ ohne Entries bei laufender Position | 117 | 45 / 72 | 38.5 % | 10.0 R | +18.0 R | 60 · 23/37 · 38.3 % | 57 · 22/35 · 38.6 % |
 | alle | 227 | 83 / 144 | 36.6 % | 14.0 R | +22.0 R | 136 · 54/82 · 39.7 % | 91 · 29/62 · 31.9 % |
+| ↳ ohne Entries bei laufender Position | 164 | 62 / 102 | 37.8 % | 11.0 R | +22.0 R | 98 · 39/59 · 39.8 % | 66 · 23/43 · 34.8 % |
 
 **Seit der letzten Berührung vor dem Entry**
 
 | Eimer | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | < 30 min | 46 | 19 / 27 | 41.3 % | 8.0 R | +11.0 R | 19 · 10/9 · 52.6 % | 27 · 9/18 · 33.3 % |
+| ↳ ohne Entries bei laufender Position | 38 | 17 / 21 | 44.7 % | 7.0 R | +13.0 R | 15 · 8/7 · 53.3 % | 23 · 9/14 · 39.1 % |
 | 30–60 min | 24 | 10 / 14 | 41.7 % | 3.0 R | +6.0 R | 16 · 8/8 · 50.0 % | 8 · 2/6 · 25.0 % |
+| ↳ ohne Entries bei laufender Position | 20 | 9 / 11 | 45.0 % | 4.0 R | +7.0 R | 14 · 8/6 · 57.1 % | 6 · 1/5 · 16.7 % |
 | 1–2 h | 40 | 14 / 26 | 35.0 % | 10.0 R | +2.0 R | 20 · 8/12 · 40.0 % | 20 · 6/14 · 30.0 % |
+| ↳ ohne Entries bei laufender Position | 28 | 8 / 20 | 28.6 % | 7.0 R | -4.0 R | 14 · 4/10 · 28.6 % | 14 · 4/10 · 28.6 % |
 | 2–4 h | 34 | 12 / 22 | 35.3 % | 5.0 R | +2.0 R | 20 · 7/13 · 35.0 % | 14 · 5/9 · 35.7 % |
+| ↳ ohne Entries bei laufender Position | 22 | 8 / 14 | 36.4 % | 4.0 R | +2.0 R | 15 · 5/10 · 33.3 % | 7 · 3/4 · 42.9 % |
 | 4–8 h | 40 | 15 / 25 | 37.5 % | 8.0 R | +5.0 R | 22 · 9/13 · 40.9 % | 18 · 6/12 · 33.3 % |
+| ↳ ohne Entries bei laufender Position | 29 | 11 / 18 | 37.9 % | 6.0 R | +4.0 R | 16 · 6/10 · 37.5 % | 13 · 5/8 · 38.5 % |
 | > 8 h | 43 | 13 / 30 | 30.2 % | 10.0 R | -4.0 R | 39 · 12/27 · 30.8 % | 4 · 1/3 · 25.0 % |
+| ↳ ohne Entries bei laufender Position | 27 | 9 / 18 | 33.3 % | 8.0 R | +0.0 R | 24 · 8/16 · 33.3 % | 3 · 1/2 · 33.3 % |
 
 | kumuliert | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | bis 30 min | 46 | 19 / 27 | 41.3 % | 8.0 R | +11.0 R | 19 · 10/9 · 52.6 % | 27 · 9/18 · 33.3 % |
+| ↳ ohne Entries bei laufender Position | 38 | 17 / 21 | 44.7 % | 7.0 R | +13.0 R | 15 · 8/7 · 53.3 % | 23 · 9/14 · 39.1 % |
 | bis 60 min | 70 | 29 / 41 | 41.4 % | 8.0 R | +17.0 R | 35 · 18/17 · 51.4 % | 35 · 11/24 · 31.4 % |
+| ↳ ohne Entries bei laufender Position | 58 | 26 / 32 | 44.8 % | 7.0 R | +20.0 R | 29 · 16/13 · 55.2 % | 29 · 10/19 · 34.5 % |
 | bis 2 h | 110 | 43 / 67 | 39.1 % | 7.0 R | +19.0 R | 55 · 26/29 · 47.3 % | 55 · 17/38 · 30.9 % |
+| ↳ ohne Entries bei laufender Position | 86 | 34 / 52 | 39.5 % | 6.0 R | +16.0 R | 43 · 20/23 · 46.5 % | 43 · 14/29 · 32.6 % |
 | bis 4 h | 144 | 55 / 89 | 38.2 % | 9.0 R | +21.0 R | 75 · 33/42 · 44.0 % | 69 · 22/47 · 31.9 % |
+| ↳ ohne Entries bei laufender Position | 108 | 42 / 66 | 38.9 % | 7.0 R | +18.0 R | 58 · 25/33 · 43.1 % | 50 · 17/33 · 34.0 % |
 | bis 8 h | 184 | 70 / 114 | 38.0 % | 12.0 R | +26.0 R | 97 · 42/55 · 43.3 % | 87 · 28/59 · 32.2 % |
+| ↳ ohne Entries bei laufender Position | 137 | 53 / 84 | 38.7 % | 10.0 R | +22.0 R | 74 · 31/43 · 41.9 % | 63 · 22/41 · 34.9 % |
 | alle | 227 | 83 / 144 | 36.6 % | 14.0 R | +22.0 R | 136 · 54/82 · 39.7 % | 91 · 29/62 · 31.9 % |
+| ↳ ohne Entries bei laufender Position | 164 | 62 / 102 | 37.8 % | 11.0 R | +22.0 R | 98 · 39/59 · 39.8 % | 66 · 23/43 · 34.8 % |
 
 ## 2b · Gegenüberstellung je Ebene
 
 | Gruppe | Trades | W / L | Winrate | Max-DD | ΣR | 1. Halbjahr (n · W/L · WR) | 2. Halbjahr (n · W/L · WR) |
 |---|---|---|---|---|---|---|---|
 | a · bis 8 h seit erstem Retest | 13 | 4 / 9 | 30.8 % | 5.0 R | -1.0 R | 9 · 2/7 · 22.2 % | 4 · 2/2 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 11 | 4 / 7 | 36.4 % | 4.0 R | +1.0 R | 8 · 2/6 · 25.0 % | 3 · 2/1 · 66.7 % |
 | a · über 8 h seit erstem Retest | 4 | 1 / 3 | 25.0 % | 2.0 R | -1.0 R | 3 · 1/2 · 33.3 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 4 | 1 / 3 | 25.0 % | 2.0 R | -1.0 R | 3 · 1/2 · 33.3 % | 1 · 0/1 · 0.0 % |
 | a · Box unter 1 H1-ATR | 14 | 4 / 10 | 28.6 % | 6.0 R | -2.0 R | 10 · 2/8 · 20.0 % | 4 · 2/2 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 12 | 4 / 8 | 33.3 % | 5.0 R | +0.0 R | 9 · 2/7 · 22.2 % | 3 · 2/1 · 66.7 % |
 | a · Box ab 1 H1-ATR | 3 | 1 / 2 | 33.3 % | 2.0 R | +0.0 R | 2 · 1/1 · 50.0 % | 1 · 0/1 · 0.0 % |
+| ↳ ohne Entries bei laufender Position | 3 | 1 / 2 | 33.3 % | 2.0 R | +0.0 R | 2 · 1/1 · 50.0 % | 1 · 0/1 · 0.0 % |
 | b · bis 8 h seit erstem Retest | 30 | 10 / 20 | 33.3 % | 8.0 R | +0.0 R | 18 · 5/13 · 27.8 % | 12 · 5/7 · 41.7 % |
+| ↳ ohne Entries bei laufender Position | 20 | 8 / 12 | 40.0 % | 5.0 R | +4.0 R | 12 · 4/8 · 33.3 % | 8 · 4/4 · 50.0 % |
 | b · über 8 h seit erstem Retest | 14 | 6 / 8 | 42.9 % | 3.0 R | +4.0 R | 5 · 1/4 · 20.0 % | 9 · 5/4 · 55.6 % |
+| ↳ ohne Entries bei laufender Position | 10 | 3 / 7 | 30.0 % | 3.0 R | -1.0 R | 5 · 1/4 · 20.0 % | 5 · 2/3 · 40.0 % |
 | b · Box unter 1 H1-ATR | 28 | 10 / 18 | 35.7 % | 9.0 R | +2.0 R | 16 · 4/12 · 25.0 % | 12 · 6/6 · 50.0 % |
+| ↳ ohne Entries bei laufender Position | 19 | 8 / 11 | 42.1 % | 6.0 R | +5.0 R | 11 · 3/8 · 27.3 % | 8 · 5/3 · 62.5 % |
 | b · Box ab 1 H1-ATR | 16 | 6 / 10 | 37.5 % | 5.0 R | +2.0 R | 7 · 2/5 · 28.6 % | 9 · 4/5 · 44.4 % |
+| ↳ ohne Entries bei laufender Position | 11 | 3 / 8 | 27.3 % | 4.0 R | -2.0 R | 6 · 2/4 · 33.3 % | 5 · 1/4 · 20.0 % |
 | c · bis 8 h seit erstem Retest | 160 | 62 / 98 | 38.8 % | 12.0 R | +26.0 R | 82 · 34/48 · 41.5 % | 78 · 28/50 · 35.9 % |
+| ↳ ohne Entries bei laufender Position | 117 | 45 / 72 | 38.5 % | 10.0 R | +18.0 R | 60 · 23/37 · 38.3 % | 57 · 22/35 · 38.6 % |
 | c · über 8 h seit erstem Retest | 67 | 21 / 46 | 31.3 % | 16.0 R | -4.0 R | 54 · 20/34 · 37.0 % | 13 · 1/12 · 7.7 % |
+| ↳ ohne Entries bei laufender Position | 47 | 17 / 30 | 36.2 % | 7.0 R | +4.0 R | 38 · 16/22 · 42.1 % | 9 · 1/8 · 11.1 % |
 | c · Box unter 1 H1-ATR | 148 | 60 / 88 | 40.5 % | 14.0 R | +32.0 R | 86 · 36/50 · 41.9 % | 62 · 24/38 · 38.7 % |
+| ↳ ohne Entries bei laufender Position | 109 | 43 / 66 | 39.4 % | 13.0 R | +20.0 R | 64 · 24/40 · 37.5 % | 45 · 19/26 · 42.2 % |
 | c · Box ab 1 H1-ATR | 79 | 23 / 56 | 29.1 % | 21.0 R | -10.0 R | 50 · 18/32 · 36.0 % | 29 · 5/24 · 17.2 % |
+| ↳ ohne Entries bei laufender Position | 55 | 19 / 36 | 34.5 % | 10.0 R | +2.0 R | 34 · 15/19 · 44.1 % | 21 · 4/17 · 19.0 % |
 
 ## 3 · Weitere Merkmale (Ebene c)
 

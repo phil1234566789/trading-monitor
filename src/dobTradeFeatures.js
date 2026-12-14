@@ -44,6 +44,9 @@ export function dobBreakevenRest(features,atR){
  const maxR=features?.[beKey(atR,'max_r')];
  return Number.isFinite(maxR)?{maxR,stopped:features[beKey(atR,'stopped')]===true,ambiguousR:features[beKey(atR,'ambiguous_r')]??null}:null;
 }
+// Positionsende je SL-Variante (src/dobOnePosition.js): {dob, be_<atR>, swing} mit je {times, stop} aus dobStepTimes.
+export const DOB_POSITION_END_KEY='pos_end';
+export const dobPositionEndVariant=atR=>atR==null?'dob':`be_${String(atR).replace('.','_')}`;
 
 // POI-Art LQ-Sweep (src/dobLqSweepPoi.js): welches LS-Reaktion-Setup trägt und wie es am DOB hängt. Die Stufe (edge/overlap/adjacent)
 // entscheidet die Konfig (poiMatchMode); HTF-OB-Trades schreiben keine dieser Schlüssel.
