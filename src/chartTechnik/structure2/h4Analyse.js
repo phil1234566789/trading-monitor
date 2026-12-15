@@ -14,7 +14,7 @@ import { retestPivotTod } from './retestPivotTod.js';
 import { instrumentConfig } from '../../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../rangeOrigin.js';
 import { evaluateLiquiditySweepReaction, LS_REACTION_EXTREME_PERIOD } from '../liquiditySweepReaction.js';
-import { detectLiquidityLevels, detectOrderBlockLiquidityLevels } from '../liquidityDetection.js';
+import { detectLiquidityLevels, detectOrderBlockLiquidityLevels, lsInducementTier } from '../liquidityDetection.js';
 import { lqLevelGueltig } from './lqLevelGueltig.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
@@ -57,6 +57,9 @@ function lsReaktionM5(chain, L, c4, asOf) {
 
 function imFenster(L, tf, asOf) {
   if (!FENSTER_SEC[tf]) return L;
+  // Top-down-Wurzel der Kette (chain.js) ersetzt das feste Fenster; der intern-Zickzack der Ebene trägt dieselbe Wurzel.
+  if (L.wurzel != null) return memo(fenster, L, L.wurzel, () => ({ ...L, candles: L.candles.filter(c => c.time >= L.wurzel), pivots: L.pivots.filter(p => p.zeit >= L.wurzel),
+    segments: L.segments.filter(r => r.von >= L.wurzel), events: L.events.filter(e => e.zeit >= L.wurzel) }));
   // Ab dem Segment, das am Fensteranfang lief, samt dessen Trendstart: ein länger laufender Trend bleibt ganz drin.
   const r = L.segments.findLast(x => x.von <= asOf - FENSTER_SEC[tf]);
   if (!r) return L;
@@ -269,6 +272,17 @@ export function internRanges(chain, { tf = '4H', asOf }) {
 }
 
 // Wie strukturAnalyse auf 4H, mit den Feldnamen der Abnahme (ob4H = obRetest, ob1H = obKind).
+// Suchrichtung der M5 Analyse (Top-down, Merkmal zum Beobachten, kein Filter): im 1H-Trend nur die Trendrichtung; ein lebendes Major
+// Inducement (4H oder 1H) gegen den 1H-Trend erlaubt auch die Gegenrichtung. null ohne 1H-Trend.
+export function m5Suchrichtung(chain, { asOf }) {
+  const h1 = strukturAnalyse(chain, { tf: '1H', asOf });
+  if (!h1.trend) return null;
+  const gegen = h1.trend === 'up' ? 'high' : 'low', mit = h1.trend === 'up' ? 'long' : 'short';
+  const major = (tf, a) => a.ls.filter(l => l.typ === gegen && lsInducementTier(l.zeit, l.sweepZeit) === 'major').map(l => ({ tf, typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit })).at(-1);
+  const inducement = major('4H', strukturAnalyse(chain, { tf: '4H', asOf })) ?? major('1H', h1) ?? null;
+  return { trend1H: h1.trend, richtungen: inducement ? ['long', 'short'] : [mit], inducement };
+}
+
 export function h4Analyse(chain, opts) {
   const { obRetest, obKind, ...a } = strukturAnalyse(chain, { ...opts, tf: '4H' });
   return { ...a, ob4H: obRetest, ob1H: obKind };

@@ -32,7 +32,7 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
       const rows = mark(all.slice(Math.max(0, hi - n), hi));
       return [bar, bar === '5m' ? rows : htfObCandles(rows, sessions, offset)];
     }));
-    return analyzeChain({ instrument: symbol, ...bars }, { internEbenen: ['4H', '1H', 'M5'] });
+    return analyzeChain({ instrument: symbol, ...bars }, { internEbenen: ['4H', '1H', 'M5'], stand: asOf });
   }
 
   // Kraftquellen-Felder einer Rohzeile (Suche und Nachtrag schreiben dieselbe Form).

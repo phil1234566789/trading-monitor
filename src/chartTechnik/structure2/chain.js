@@ -29,6 +29,24 @@ export const STRUKTUR_START = {
   GBPUSD: Date.parse('2026-01-05T23:00+01:00') / 1000,
   EURUSD: Date.parse('2026-01-05T11:00+01:00') / 1000,
 };
+// Top-down-Wurzel (nur mit stand), gelesen wird die Ebene ab level.wurzel (h4Analyse.js, imFenster):
+// 1H ab dem Start des aktuellen 4H-Trends (jüngster 4H-Trend-Abschnitt). 1H rechnet weiter über alle Kerzen (wenige ms), nur die
+// Analyse liest ab der Wurzel.
+// M5 ab dem ersten M5-Pivot des neuesten 1H-Swing-Schenkels = dem Extrem in dessen Startkerze (ab der 1H-Kerze selbst kippt M5). M5
+// rechnet nur den Vorlauf davor mit, damit die Struktur an der Wurzel steht (2 Tage = wie 45 Tage, analysis/top-down-wurzel).
+// Beginnt ab der Wurzel kein eigener Trend der Ebene, bleibt der dort laufende Trend ganz drin (leseAb); sonst wäre die Analyse leer.
+export const WURZEL_VORLAUF_SEC = { M5: 2 * 86400 };
+const letztes = (L, stand, pred) => L?.segments.findLast(r => r.knownAt <= stand && pred(r));
+const eigenerTrend = (L, w, stand) => L.segments.some(r => r.knownAt <= stand && r.trendVon >= w);
+const leseAb = (L, w, stand) => (eigenerTrend(L, w, stand) ? w : Math.min(w, letztes(L, stand, r => r.von <= w)?.trendVon ?? w));
+function wurzel(tf, levels, bars, stand) {
+  if (tf === '1H') return letztes(levels['4H'], stand, r => r.phase === 'up' || r.phase === 'down')?.von ?? null;
+  if (tf !== 'M5') return null;
+  const r = letztes(levels['1H'], stand, x => x.trendVon != null && (x.richtung === 'up' || x.richtung === 'down'));
+  if (!r) return null;
+  const k = (bars[BAR_KEY.M5] ?? []).filter(c => c.time >= r.trendVon && c.time < r.trendVon + BAR_SEC['1H']);
+  return k.reduce((a, c) => (!a || (r.richtung === 'up' ? c.low < a.low : c.high > a.high) ? c : a), null)?.time ?? null;
+}
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
@@ -121,7 +139,9 @@ function normZone(x) {
 // Phase, Hysterese und BOS der Ebene bleiben unberührt.
 const INTERN_EBENEN = ['1H', 'M5'];
 
-export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument, internEbenen = INTERN_EBENEN } = {}) {
+// stand: Zeitpunkt, für den die Kette gebaut wird (Kerzen bis dahin); schaltet die Top-down-Wurzel ein. Ohne stand rechnet jede Ebene
+// über alle ihre Kerzen (Abfragen zu vielen Zeitpunkten auf einer Kette).
+export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument, internEbenen = INTERN_EBENEN, stand = null } = {}) {
   const levels = {};
   const start = STRUKTUR_START[instrument];
   for (const tf of chain) {
@@ -129,11 +149,18 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     let candles = bars[BAR_KEY[tf]] ?? [];
     // periode Kerzen vor dem Start bleiben drin, sonst kann das Start-Pivot kein Fraktal werden.
     if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
-    levels[tf] = analyzeLevel(candles, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
+    const wM5 = stand != null && tf === 'M5' ? wurzel(tf, levels, bars, stand) : null;
+    if (wM5 != null) candles = candles.filter(c => c.time >= wM5 - WURZEL_VORLAUF_SEC.M5);
+    const ebene = rows => analyzeLevel(rows, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
       protectedSchenkel: HTF_EBENEN.includes(tf), internerSchenkel: SCHENKEL_EBENEN.includes(tf) });
+    levels[tf] = ebene(candles);
+    // Der laufende M5-Trend begann vor dem Vorlauf: dann über alle Kerzen wie ohne Wurzel (selten).
+    if (wM5 != null && !eigenerTrend(levels[tf], wM5, stand)) levels[tf] = ebene(bars[BAR_KEY[tf]]);
     if (internEbenen.includes(tf)) levels[tf].intern = internerZickzack(levels[tf]);
     levels[tf].htf = HTF_EBENEN.includes(tf);
     if (start && tf === chain[0]) levels[tf].start = start;
+    const w = wM5 ?? (stand != null && tf === '1H' ? wurzel(tf, levels, bars, stand) : null);
+    if (w != null) { levels[tf].wurzel = leseAb(levels[tf], w, stand); if (levels[tf].intern) levels[tf].intern.wurzel = levels[tf].wurzel; }
   }
   // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
   // fiele XAU still auf die Forex-Pip-Schwelle zurück.

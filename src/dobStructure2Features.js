@@ -19,7 +19,7 @@ export function dobStructure2Chain({ instrument, candles, sessions, offset, asOf
     const rows = markIgnoredCandles(fenster(candles[bar] ?? [], BAR_SEC[BAR_TF[bar]], asOf, n), sessions, offset);
     return [bar, bar === '5m' ? rows : htfObCandles(rows, sessions, offset)];
   }));
-  return analyzeChain({ instrument, ...bars });
+  return analyzeChain({ instrument, ...bars }, { stand: asOf });
 }
 
 const lsJson = (l, closed, sec, asOf) => ({ typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit, frueherSchenkel: !!l.frueherSchenkel,

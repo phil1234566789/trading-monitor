@@ -1,10 +1,10 @@
 // Struktur 2.0 — gemeinsames Modul für Chart, dob-watcher und MCP (Spec RafqEhYCi1PBDNUrKyQvBC).
 // Der alte Algo (marketStructureAnalysis.ts) bleibt parallel stehen, bis die Messung entschieden hat.
 export { analyzeLevel } from './level.js';
-export { analyzeChain, phaseAt, m5Zonen, DEFAULT_CHAIN, DEFAULT_PERIODEN } from './chain.js';
+export { analyzeChain, phaseAt, m5Zonen, DEFAULT_CHAIN, DEFAULT_PERIODEN, WURZEL_VORLAUF_SEC } from './chain.js';
 export { structureContext, zielErreicht, messFelder } from './context.js';
 export { lqLevelGueltig } from './lqLevelGueltig.js';
-export { h4Analyse, strukturAnalyse, strukturBos, internRanges, swingRanges, internBos, KIND_TF, FENSTER_SEC, lsGueltig, trendLiefWeiter } from './h4Analyse.js';
+export { h4Analyse, m5Suchrichtung, strukturAnalyse, strukturBos, internRanges, swingRanges, internBos, KIND_TF, FENSTER_SEC, lsGueltig, trendLiefWeiter } from './h4Analyse.js';
 export { BAR_SEC } from './pivots.js';
 export { buildPaneRows, chartPivots, phaseIntervals, zigzag, PANE_LOAD, PANE_ROWS } from './timeline.js';
 export { h4Targets } from './h4Targets.js';
