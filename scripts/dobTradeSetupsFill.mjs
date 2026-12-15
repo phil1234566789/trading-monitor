@@ -99,6 +99,13 @@ if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v6'] = { ...RUNS['dob-lq-sweep-v5'],
     + 'Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. Ist er beim Entstehen des DOB schon da, Entry an OB2. Sonst nur am M5-OB, der den BOS auslöst (von direkt aufeinanderfolgenden OBs der hintere); '
     + 'wird er nicht retestet, kein Trade. Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. '
     + 'M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
+// v7: wie v6 auf der Top-down-Wurzel, mit M15-OB-Kanten als LQ-Level, Sweep-Level nie in OB1, Suchrichtung als Bedingung und dem BOS-OB
+// nur als Entscheider bei mehreren OBs. Rohdateien .debug/ts3-lq-v7; die von v5 und v6 bleiben stehen.
+if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v7'] = { ...RUNS['dob-lq-sweep-v5'], label: 'v7 · Jan–Jun · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 20, version: 'dob-lq-sweep-v7', ts3Dir: 'ts3-lq-v7',
+  description: 'DOB, dessen OB1-Retest zugleich ein lebender M5-LS im Trend ist (LQ-Sweeps der M5 Analyse auf der Top-down-Wurzel, auch M5- und M15-OB-Kanten) mit LS-Reaktion IN; das Sweep-Level liegt nie in OB1, das Sweep-Extrem ist bis zum Entry nicht überboten. '
+    + 'Suchrichtung: nur in Richtung des 1H-Trends, mit Major Inducement gegen den 1H-Trend auch die Gegenrichtung. Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. '
+    + 'Gibt es einen M5-OB, der den BOS auslöst (und entstand er nicht vor OB2), gilt nur er; wird er nicht retestet, kein Trade. Sonst Entry an OB2 (BOS schon beim DOB da) bzw. am ersten neuen M5-OB nach dem BOS. '
+    + 'Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
