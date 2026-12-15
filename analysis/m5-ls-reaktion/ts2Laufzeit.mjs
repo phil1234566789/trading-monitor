@@ -7,9 +7,9 @@ import { ladeTs3 } from '../ts3-jahressuche/ts3Laden.mjs';
 const SYMBOL = process.argv[2] ?? 'XAUUSD';
 const STAENDE = (process.argv[3] ?? '2026-05-14T14:30:00Z,2026-06-09T19:40:00Z,2026-09-14T08:10:00Z,2026-12-14T15:00:00Z').split(',').map(s => Date.parse(s) / 1000);
 const ctx = await ladeTs3(SYMBOL), load = p => ctx.server.ssrLoadModule(p);
-const [{ filterLsReactionCandidates }, { setup1Inputs, detectSetup1 }, { TRADE_SETUP_OB_SWEEP_PROFILE }, { hasUninterruptedSweepReaction }, { prepareM5StructureContext }, { buildHistoricalDailyAnchors }, ts3]
-  = await Promise.all(['/src/lsReaction.js', '/src/setup1Detection.js', '/src/tradeSetup.js', '/src/liquiditySweepReaction.js', '/src/m5StructureContext.js', '/src/dailyPivotAnchors.js', '/src/tradeSetup3.js'].map(load));
-const { markIgnoredCandles, strukturAnalyse } = ctx.lib, offset = s => ctx.berlin.berlinOffsetMinutes(s * 1000);
+const [{ filterLsReactionCandidates }, { setup1Inputs, detectSetup1 }, { TRADE_SETUP_OB_SWEEP_PROFILE }, { prepareM5StructureContext }, { buildHistoricalDailyAnchors }, ts3]
+  = await Promise.all(['/src/lsReaction.js', '/src/setup1Detection.js', '/src/tradeSetup.js', '/src/m5StructureContext.js', '/src/dailyPivotAnchors.js', '/src/tradeSetup3.js'].map(load));
+const { markIgnoredCandles, strukturAnalyse, hasUninterruptedSweepReaction } = ctx.lib, offset = s => ctx.berlin.berlinOffsetMinutes(s * 1000);
 const d1 = await (await load('/src/forexCandles.js')).fetchInitialCandles(SYMBOL, '1D', 600, Date.now());
 const zeit = async f => { const t = performance.now(); const r = await f(); return [r, performance.now() - t]; };
 const k = ts3.tradeSetup3Suche({ symbol: SYMBOL, candles: ctx.candles, sessions: ctx.sessions });
@@ -30,11 +30,12 @@ for (const at of STAENDE) {
   const [res, tPolicy] = await zeit(() => filterLsReactionCandidates({ ...eingabe, setups, includeChain: true }));
   const [, tKontext] = await zeit(() => prepareM5StructureContext({ ...eingabe }));
   const [chain, tKette] = await zeit(() => k.kette(at));
+  const [, tAlt] = await zeit(() => strukturAnalyse(k.kette(at), { tf: 'M5', asOf: at, ohneLsReaktion: true }));
   const [a, tAnalyse] = await zeit(() => strukturAnalyse(chain, { tf: 'M5', asOf: at }));
   const gruende = {}; for (const x of res.assessments) if (x.status === 'unknown') gruende[x.reason] = (gruende[x.reason] ?? 0) + 1;
   console.log(new Date(at * 1000).toISOString(), 'Anker', anker && new Date(anker.structureStartTime * 1000).toISOString(), 'M5 ab', new Date(m5[0].time * 1000).toISOString(), gruende);
   out.push({ stand: new Date(at * 1000).toISOString().slice(0, 16), m5: m5.length, setups: setups.length, passed: res.counts.passed, unmet: res.counts.unmet, unknown: res.counts.unknown,
-    'Setups ms': Math.round(tSetup), 'LS-Reaktion ms': Math.round(tPolicy), 'ein Strukturkontext ms': Math.round(tKontext), 'M5-Analyse Kette ms': Math.round(tKette), 'M5-Analyse LS ms': Math.round(tAnalyse), 'M5-Analyse-LS': a.ls.length });
+    'Setups ms': Math.round(tSetup), 'LS-Reaktion ms': Math.round(tPolicy), 'ein Strukturkontext ms': Math.round(tKontext), 'M5-Analyse Kette ms': Math.round(tKette), 'M5-Analyse vorher ms (mit Kette)': Math.round(tAlt), 'M5-Analyse LS ms': Math.round(tAnalyse), 'M5-Analyse-LS': a.ls.length });
 }
 console.table(out);
 await ctx.server.close();
