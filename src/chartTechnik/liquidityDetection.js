@@ -133,10 +133,11 @@ function firstIndexAtOrAfter(candles, time) {
   return lo;
 }
 
-export function detectOrderBlockLiquidityLevels(obs, candles, dir, evaluatedAt) {
-  const recognition = orderBlockRecognitionTimes(candles, '5m');
-  return obs.filter((ob) => ob.dir === -dir && recognition.get(ob.startTime) <= evaluatedAt).flatMap((ob) => {
-    const knownAt = recognition.get(ob.startTime), price = dir === 1 ? ob.top : ob.bottom;
+// knownAtOf: Erkennungszeit eines OB; Default = M5-OB auf diesen Kerzen. OBs anderer Zeitebenen (M15) bringen ihre eigene mit.
+export function detectOrderBlockLiquidityLevels(obs, candles, dir, evaluatedAt, knownAtOf = null) {
+  const recognition = knownAtOf ? null : orderBlockRecognitionTimes(candles, '5m'), bekannt = knownAtOf ?? ((ob) => recognition.get(ob.startTime));
+  return obs.filter((ob) => ob.dir === -dir && bekannt(ob) <= evaluatedAt).flatMap((ob) => {
+    const knownAt = bekannt(ob), price = dir === 1 ? ob.top : ob.bottom;
     // Suche ab der Erkennungskerze statt ab Kerze 0: ohne OB-Mindestabstand (GBP) sind es Hunderte OBs je Lauf.
     let touch = null;
     for (let i = firstIndexAtOrAfter(candles, knownAt); i < candles.length && candles[i].time + 300 <= evaluatedAt; i++)
