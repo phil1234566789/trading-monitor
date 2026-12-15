@@ -343,11 +343,10 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
-  // Kraft und POI rechnen auf M5 weiter mit den Pivot-Sweeps wie bisher (poiStand prüft den Reaktions-OB selbst); ob dort nur noch die
-  // gezeigten LS samt OB-Kanten zählen, ist offen (Spec XAU 17.11. 13:15 kippte sonst von Gleichstand auf Short).
+  // M5: Die Kraft zählt die gezeigten LQ-Sweeps (zaehlen). Der POI rechnet weiter mit den Pivot-Sweeps wie bisher.
   const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: (reaktion ? pivotLs.filter(gehalten) : ls).filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
     kontext: t => targetKontext(L, c4, t), kerzenSerie: chain.levels[tf].candles, retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
-    ...(tf === 'M5' && { toleranzPips: 0, zaehlen: true, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
+    ...(tf === 'M5' && { toleranzPips: 0, zaehlen: ls.filter(l => !l.frueherSchenkel), gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   if (retestPivotBruch && !chain.levels.M5?.intern) throw new Error('structure2: retestPivotBruch braucht den intern-zickzack auf M5');
   const retests = (st?.retests ?? []).filter(r => !retestPivotBruch || retestPivotTod(r, chain.levels.M5.intern, asOf, retestPivotBruch).totAb == null), ob4H = retests[0] ?? null;
