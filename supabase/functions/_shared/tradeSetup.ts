@@ -5,7 +5,7 @@
 import type { Candle } from "./orderBlocks.ts";
 import type { LiquidityLevel } from "./liquidityDetection.ts";
 import * as core from "../../../src/tradeSetup.js";
-import * as reaction from "../../../src/liquiditySweepReaction.js";
+import * as reaction from "../../../src/chartTechnik/index.ts";
 import { tradeSetupParameters } from "../../../src/tradeSetupParameters.js";
 export { TRADE_SETUP_M5_FRACTAL_PERIOD } from "../../../src/priceChartConstants.js";
 export { TRADE_SETUP_OB_SWEEP_PROFILE } from "./tradeSetupSourceSnapshot.js";

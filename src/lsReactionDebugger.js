@@ -1,6 +1,6 @@
 // Chart-Debugger-Sektion LS-Reaktion: Philips Pins als Fälle und je Fall, woran der Detektor scheitert.
 // Nur Anzeige: fragt die Bausteine von detectTradeSetups/LS-Reaktion einzeln ab, ändert keine Regel.
-import {hasUninterruptedSweepReaction} from './liquiditySweepReaction.js';
+import {hasUninterruptedSweepReaction} from './chartTechnik/index.ts';
 import {detectTradeSetups,detectSetupObs,findFirstSetupObAfter,sweepBrokenByClose,
  widenObForSweep,TRADE_SETUP_OB_SWEEP_PROFILE,TRADE_SETUP_DETECTOR_VERSION} from './tradeSetup.js';
 import {detectLiquidityLevels} from './chartTechnik/index.ts';

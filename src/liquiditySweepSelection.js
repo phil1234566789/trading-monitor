@@ -4,7 +4,7 @@
 // Alle gültigen LS dieser Kerze kommen mit (lsCount). Kein Zeitlimit: späte Reaktionen nach NY-Schluss sind normal (Philip).
 import {detectLiquidityLevels,detectOrderBlockLiquidityLevels} from './chartTechnik/index.ts';
 import {detectSetupObs} from './tradeSetup.js';
-import {evaluateLiquiditySweepReaction,LS_REACTION_EXTREME_PERIOD} from './liquiditySweepReaction.js';
+import {evaluateLiquiditySweepReaction,LS_REACTION_EXTREME_PERIOD} from './chartTechnik/index.ts';
 import {assessLiquiditySourceValidity} from './liquiditySourceOwnership.js';
 import {createM5StructureContextResolver} from './m5StructureContext.js';
 import {createCloseReactionCache} from './m5CloseReactionHistory.js';

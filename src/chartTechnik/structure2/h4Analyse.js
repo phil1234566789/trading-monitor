@@ -13,6 +13,8 @@ import { poiStand } from './h4Poi.js';
 import { retestPivotTod } from './retestPivotTod.js';
 import { instrumentConfig } from '../../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../rangeOrigin.js';
+import { evaluateLiquiditySweepReaction, LS_REACTION_EXTREME_PERIOD } from '../liquiditySweepReaction.js';
+import { detectLiquidityLevels } from '../liquidityDetection.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
 
@@ -37,7 +39,20 @@ const memo = (cache, L, key, f) => {
   if (!m.has(key)) m.set(key, f());
   return m.get(key);
 };
-const fenster = new WeakMap(), trends = new WeakMap(), kontexte = new WeakMap();
+const fenster = new WeakMap(), trends = new WeakMap(), kontexte = new WeakMap(), p2Pivots = new WeakMap();
+
+// LS-Reaktion eines M5-LS mit Stand asOf (dieselbe Funktion wie TS1.1/TS2.0): OBs der Kette, Kerzen ohne ignorierte, P2-Pivots einmal je
+// Fenster. Gelesen wird nur bis asOf: Pivots brauchen ihre Bestätigungskerzen, OBs ihren knownAt.
+function lsReaktionM5(chain, L, c4, asOf) {
+  const clean = c4.some(c => c.ignored) ? c4.filter(c => !c.ignored) : c4, obs = zonenDer(chain, 'M5').filter(z => z.knownAt <= asOf);
+  const alle = memo(p2Pivots, L, 0, () => detectLiquidityLevels(L.candles, LS_REACTION_EXTREME_PERIOD));
+  const bis = clean.at(-1 - LS_REACTION_EXTREME_PERIOD)?.time ?? -Infinity, bekannt = rows => rows.slice(0, firstAfter(rows.map(p => ({ time: p.pivotTime })), bis));
+  const m5 = { obs, candles: clean, pivots: { highs: bekannt(alle.highs), lows: bekannt(alle.lows) } };
+  return l => {
+    const r = evaluateLiquiditySweepReaction({ dir: l.typ === 'high' ? 1 : -1, ls: { price: l.preis, touchedTime: l.sweepZeit } }, m5);
+    return { status: r.status, grund: r.reason ?? null, umkehrOb: r.reactionOb?.startTime ?? null, extrem: r.extreme ? { zeit: r.extreme.time, preis: r.extreme.price } : null, extremGebrochen: r.extremeBrokenAt ?? null };
+  };
+}
 
 function imFenster(L, tf, asOf) {
   if (!FENSTER_SEC[tf]) return L;
@@ -243,7 +258,8 @@ export function h4Analyse(chain, opts) {
 
 // retestPivotBruch ('docht' | 'schluss', Standard aus): OB-Retests, deren M5-Pivot überboten wurde, sind tot (retestPivotTod.js). Als Option,
 // bis die Wirkung auf H1 Analyse und dobSetup gemessen und entschieden ist.
-export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip, retestPivotBruch = null }) {
+// ohneLsReaktion: nur Messung (analysis/m5-ls-reaktion), M5-LS wie vor der LS-Reaktion.
+export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip, retestPivotBruch = null, ohneLsReaktion = false }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: strukturAnalyse braucht asOf (Sekunden)');
   const L = imFenster(chain.levels[tf], tf, asOf);
   const trend = phaseAt(L, asOf, { asOf }).richtung;
@@ -269,7 +285,11 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
     }
     return true;
   };
-  const ls = alleLs(L, c4, asOf).filter(gehalten);
+  // M5: zusätzlich entscheidet die LS-Reaktion (dob-setup.md, dieselbe Funktion wie TS1.1/TS2.0). OUT oder ein überbotenes Sweep-Extrem
+  // töten den LS; ohne Umkehr-OB ist sie offen und der LS bleibt vorerst stehen. Der Tod per Schluss jenseits des Levels gilt weiter.
+  const reaktion = tf === 'M5' && !ohneLsReaktion ? lsReaktionM5(chain, L, c4, asOf) : null;
+  const ls = alleLs(L, c4, asOf).filter(gehalten).map(l => (reaktion ? { ...l, reaktion: reaktion(l) } : l))
+    .filter(l => !l.reaktion || (l.reaktion.status !== 'out' && l.reaktion.extremGebrochen == null));
   if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => zonenDer(chain, tf).filter(z => z.knownAt <= asOf);

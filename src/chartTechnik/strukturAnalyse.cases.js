@@ -22,7 +22,7 @@ const stand = (replay, name, description, expected, alle = XAUUSD_M5_2026_09_14)
 export default {
   docs: {
     strukturAnalyse: {
-      text: 'H4/H1/M5 Analyse einer Ebene von Struktur 2.0, Stand asOf. Ein LS lebt nur, solange das Level hält: Schließt eine Kerze nach dem Sweep wieder jenseits des Levels, ist der LS tot, außer ein Gegen-OB (Umkehr) nach dem Sweep war da schon bekannt und ist noch nicht gebrochen. Ein toter LS kommt nicht zurück.',
+      text: 'H4/H1/M5 Analyse einer Ebene von Struktur 2.0, Stand asOf. Ein LS lebt nur, solange das Level hält: Schließt eine Kerze nach dem Sweep wieder jenseits des Levels, ist der LS tot, außer ein Gegen-OB (Umkehr) nach dem Sweep war da schon bekannt und ist noch nicht gebrochen. Ein toter LS kommt nicht zurück. Auf M5 entscheidet zusätzlich die LS-Reaktion (evaluateLiquiditySweepReaction): OUT oder ein überbotenes Sweep-Extrem töten den LS; solange der Umkehr-OB fehlt, bleibt er stehen.',
     },
   },
   cases: [

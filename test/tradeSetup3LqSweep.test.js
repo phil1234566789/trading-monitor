@@ -6,7 +6,6 @@ import fs from 'node:fs';
 import { analyzeChain, tradeSetup3LqSweep, TRADE_SETUP_3_LQ_BEDINGUNGEN, detectOrderBlocks, orderBlockRecognitionTimes } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
 import { tradeSetup3LqSweepTrades } from '../src/tradeSetup3LqSweepAuswahl.js';
-import { lsReaktionZu } from '../src/tradeSetup3LqSweep.js';
 import { replayDaten } from './helpers/replay.js';
 
 const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-12-14-lq.json', import.meta.url)));
@@ -21,7 +20,7 @@ const obsZu = (m5, T, dir) => {
     .map(o => ({ startTime: o.startTime, top: o.top, bottom: o.bottom, recognizedAt: erkannt.get(o.startTime) }));
 };
 const stand = (t, entryOb, extra = {}) => tradeSetup3LqSweep(kette(t), { asOf: B(t), direction: 'short', entryPrice: 3693.81, pair,
-  entryOb, obs: obsZu(d['5m'], B(t), -1), lsReaktion: lsReaktionZu(d['5m'].filter(k => k.time + 300 <= B(t)), 'XAUUSD'), ...extra });
+  entryOb, obs: obsZu(d['5m'], B(t), -1), ...extra });
 
 describe('Trade-Setup 3.0 LQ-Sweep + DOB: Bedingungen am Entry', () => {
   it('Mustertrade Gold-Short 14.12. 15:50: Sweep, DOB und BOS stimmen, aber kein Entry am OB 15:25 (der BOS-OB 15:15 wird nie abgeholt)', () => {
@@ -59,8 +58,7 @@ describe('Trade-Setup 3.0 LQ-Sweep + DOB: Bedingungen am Entry', () => {
   });
 
   it('als Long gespiegelt kein Treffer', () => {
-    const r = tradeSetup3LqSweep(kette('14T15:50'), { asOf: B('14T15:50'), direction: 'long', entryPrice: 3693.81, pair, entryOb: { startTime: B('14T15:25'), istOb2: false },
-      lsReaktion: lsReaktionZu(d['5m'].filter(k => k.time + 300 <= B('14T15:50')), 'XAUUSD') });
+    const r = tradeSetup3LqSweep(kette('14T15:50'), { asOf: B('14T15:50'), direction: 'long', entryPrice: 3693.81, pair, entryOb: { startTime: B('14T15:25'), istOb2: false } });
     expect(r.treffer).toBe(false);
   });
 });
@@ -72,7 +70,7 @@ describe('Trade-Setup 3.0 LQ-Sweep + DOB: tote Sweeps und Entry-OB aus Philips D
   const fall = (tag, t, entryPrice, pair, entryOb) => {
     const T = Z(`${tag}T${t}`), m5 = faelle[`2026-${tag}`];
     const chain = analyzeChain(replayDaten({ ...d, '5m': m5 }, T), { internEbenen: ['4H', '1H', 'M5'] });
-    return tradeSetup3LqSweep(chain, { asOf: T, direction: 'short', entryPrice, pair, entryOb, obs: obsZu(m5, T, -1), lsReaktion: lsReaktionZu(m5.filter(k => k.time + 300 <= T), 'XAUUSD') });
+    return tradeSetup3LqSweep(chain, { asOf: T, direction: 'short', entryPrice, pair, entryOb, obs: obsZu(m5, T, -1) });
   };
 
   it('14.09. Entry 10:08: der LS 06:25 ist seit 07:35 tot, kein Sweep, kein Treffer', () => {

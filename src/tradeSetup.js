@@ -9,7 +9,7 @@
 import { detectOrderBlocks } from "./chartTechnik/index.ts";
 import { businessSecondsBetween } from "./chartTimeUtils.js";
 import { detectOrderBlockLiquidityLevels } from "./chartTechnik/index.ts";
-import { hasUninterruptedSweepReaction } from "./liquiditySweepReaction.js";
+import { hasUninterruptedSweepReaction } from "./chartTechnik/index.ts";
 import {evaluateSweepConfirmation,sweepSourceKey} from './tradeSetupSweepSources.js';
 import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
 

@@ -2,7 +2,7 @@
 // LQ-Algos mit TS1.1-Urteil und ATR am Touch, gespeichert in dob_ls_selections. Den LQ-Algo (15000 M5 + Struktur, größter CPU-Posten)
 // baut der Watcher nur für fehlende oder fällige Listen, höchstens einmal je Tick (Edge-CPU ~2 s je Worker). Deno-tauglich: relative Importe.
 import {LQ_COUPLING_MAX_OB1_SECONDS,DOB_LQ_R3_MAX_H1_ATR} from './dobLqSweepCoupling.js';
-import {sweepExtremeBrokenAt} from './liquiditySweepReaction.js';
+import {sweepExtremeBrokenAt} from './chartTechnik/index.ts';
 
 // poiOptions des Watchers für LQ-Sweep v3, gleich dem Lauf v3d (scripts/dobTradeSetupsFill.mjs).
 export const DOB_LQ_V3_POI_OPTIONS=Object.freeze({selection:'causal',coupling:'causal',maxR3Atr:DOB_LQ_R3_MAX_H1_ATR});

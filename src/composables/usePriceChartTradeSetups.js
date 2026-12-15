@@ -19,7 +19,7 @@
 import { ref } from "vue";
 import { setup1Inputs, setup1H1Levels, detectSetup1 } from "../setup1Detection.js";
 import { TRADE_SETUP_DETECTOR_VERSION } from "../tradeSetup.js";
-import { hasUninterruptedSweepReaction } from "../liquiditySweepReaction.js";
+import { hasUninterruptedSweepReaction } from "../chartTechnik/index.ts";
 import { setup1Configuration } from '../../supabase/functions/_shared/tradeSetupProvenance.js';
 import { mergeDbTradeSetups } from "../tradeSetups.js";
 import { setupInvalidationTarget } from "../setupInvalidationTarget.js";

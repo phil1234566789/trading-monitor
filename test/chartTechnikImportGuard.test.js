@@ -70,7 +70,6 @@ const KNOWN_DUPLICATES = {
   'src/chartTechnik/structure2/structure2.js': 'Struktur 2.0 neben Struktur 1.0 (marketStructureAnalysis), ersetzt sie erst nach Abnahme',
   'supabase/functions/_shared/forbiddenSession.ts': 'Session-Verbot neben sessions.js isForbiddenAt (sessions.js liest localStorage, nicht Deno-ladbar)',
   'src/sessions.js': 'isForbiddenAt, Gegenstück zu _shared/forbiddenSession.ts',
-  'src/liquiditySweepReaction.js': 'Sweep-Haltecheck neben structure2 schlussZurueck',
   'supabase/functions/trading-monitor-mcp/findTargetCandidates.js': 'MCP-Fassung von src/findTargets.js, liest DB-Zeilen statt Kerzen',
 };
 

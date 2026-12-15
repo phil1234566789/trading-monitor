@@ -1,6 +1,6 @@
 import {afterEach,expect,it,vi} from 'vitest';
 import * as detection from '../src/tradeSetup.js';
-import * as reaction from '../src/liquiditySweepReaction.js';
+import * as reaction from '../src/chartTechnik/index.ts';
 import {usePriceChartTradeSetups} from '../src/composables/usePriceChartTradeSetups.js';
 import candles from './fixtures/gbpusd-m5-2026-07-20-long-setup.json';
 afterEach(()=>vi.restoreAllMocks());
