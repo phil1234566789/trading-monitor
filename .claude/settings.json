@@ -38,5 +38,12 @@
         ]
       }
     ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git push:*)", 
+      "Bash(node scripts/dobTradeSetupsFill.mjs:*)",
+      "PowerShell(git push:*)"
+    ]
   }
 }

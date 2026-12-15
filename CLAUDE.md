@@ -31,6 +31,11 @@ rule below if needed.
 
 CI (`.github/workflows/ci.yml`: typecheck, test, build) runs on every branch push and PR, and
 `deploy.yml` runs it before deploying. Push to `main` only once CI is green on your branch.
+Handbuch-Commits im `trading`-Repo, die nur von Philip entschiedene Regeln festhalten, gehen ohne Rückfrage auf dessen
+`main`, auch wenn darunter weitere reine Doku-Commits liegen; Philip wird nach Git-Mechanik nicht gefragt.
+Grün getestete Code-Änderungen gehen ohne Rückfrage auf `main`. Mess- und Füll-Schreibläufe (z. B. `dobTradeSetupsFill.mjs`)
+startet die Session nach grünem CI selbst, sagt sie vorher in einer Zeile an (Skript, Zeitraum, Tabelle) und zählt danach
+per SQL nach; Philip bekommt keinen Befehl zum Selbstausführen. Briefs an Sessions geben das so weiter.
 
 Supabase (edge functions + DB), via `npx supabase` (no global install in this repo):
 - `npx supabase functions deploy <name>` — deploy one edge function
@@ -60,7 +65,10 @@ duplicates), `test/chartTechnikSnapshot.test.js` (characterization; red = behavi
 (OB, LS, Pivot, FVG, Session …) kommt per Grep in die Lib-Funktion, die es erzeugt oder bewertet, mit Spec-Test und Zitat;
 kein Aufrufer filtert nach. Gilt für alle TFs und Aufrufer, außer Philip schränkt ausdrücklich ein.
 **Jeder Fachbegriff hat in der Lib genau einen Wert.** Eine Regeländerung ändert diesen Wert, keine Schattenkopie daneben.
-Ändern sich dadurch DOB-Zahlen, werden sie beziffert und gemeldet, nie umgangen. The
+Ändern sich dadurch DOB-Zahlen, werden sie beziffert und gemeldet, nie umgangen.
+**Erst die Lib, dann fragen oder bauen.** Braucht ein Setup, Lauf oder Brief ein Chart-Objekt (LS, OB, BOS, Pivot …), wird
+vorher per Grep die Lib-Funktion gesucht, die es erkennt oder bewertet, und im Brief namentlich vorgegeben. Wann das Objekt
+gültig ist, beantwortet diese Funktion (und das Handbuch), nicht eine neue Frage an Philip und nie eine zweite Implementierung. The
 Pine Script source of truth for the trade-setup tuning constants lives in a sibling
 `tv-indikator` project (`tv-indikator/src/inputs.pine`), referenced in comments but not in this
 repo.
@@ -219,6 +227,9 @@ applies when explicitly invoked, not to every session in this repo.
   still be written in addition (context/why), but never as a substitute for the durable fix.
 - **Eine Frage („warum ist X so?“) ist kein Auftrag.** Erst erklären; einen dabei gefundenen Bug benennen
   und auf Philips Go warten, nicht selbst fixen, committen oder pushen.
+- **Pins und frühere Entscheidungen zuerst lesen.** Vor einer Fachfrage zu einem Trade oder Chart-Objekt die Pins dazu
+  (`pin_context`) und die Entscheidungen im Status-Quo-Artifact lesen. Widerspricht Philips neue Aussage einer davon, die
+  alte mit Datum und Chart-Link danebenstellen und klären, bevor etwas umgesetzt wird; keinen Kompromiss aus beiden bauen.
 - **Den Chat nicht blockieren.** Der Planungs-/Mainchat setzt nie selbst um, auch keinen Einzeiler-Fix: jeder Bug und jede Umsetzung geht in eine eigene Session. CI-/Deploy-Warten läuft im Hintergrund; Philip will nebenher weiterreden.
 - **Lauf-/Baustein-Messungen nach Winrate bewerten, nicht nach Summe R.** Solange TPs per Hand
   bzw. unkoordiniert sind, ist ΣR kein Gegenargument (schwache R kommen von den TPs; RR/Targets
