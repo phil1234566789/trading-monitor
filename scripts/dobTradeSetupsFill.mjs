@@ -92,6 +92,13 @@ if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v5'] = { label: 'v5 · Trade-Setup 3
   description: 'DOB, dessen OB1-Retest zugleich ein M5-LS im Trend ist (Sweeps der M5 Analyse); das Sweep-Extrem hält. Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. '
     + 'Ist er beim Entstehen des DOB schon da, Entry an OB2, sonst am ersten neuen M5-OB nach dem BOS; Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. '
     + 'M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
+// v6: wie v5, nach Philips Durchsicht. Tote Sweeps tragen nichts (M5 Analyse: ein Schluss jenseits des Levels tötet den LS), und der Entry-OB
+// nach spätem BOS folgt der Lib-Regel in tradeSetup3LqSweep. Rohdateien .debug/ts3-lq-v6; die von v5 (.debug/ts3-lq) bleiben stehen.
+if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v6'] = { ...RUNS['dob-lq-sweep-v5'], label: 'v6 · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 19, version: 'dob-lq-sweep-v6', ts3Dir: 'ts3-lq-v6',
+  description: 'DOB, dessen OB1-Retest zugleich ein lebender M5-LS im Trend ist (Sweeps der M5 Analyse; ein Schluss jenseits des Levels tötet den LS) mit LS-Reaktion IN wie TS1.1/TS2.0; das Sweep-Extrem (erster M5-Pivot ab dem Touch) ist bis zum Entry nicht überboten. '
+    + 'Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. Ist er beim Entstehen des DOB schon da, Entry an OB2. Sonst am M5-OB, der den BOS auslöst; solange der nicht abgeholt ist, '
+    + 'am frischesten M5-OB, von direkt aufeinanderfolgenden der hintere. Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. '
+    + 'M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
@@ -166,7 +173,7 @@ try {
   const ts3 = RUNS[RUN_ID].ts3 && await (async () => {
     const { tradeSetup3Suche, tradeSetup3Trades, ts3HintererOb2 } = await load('/src/tradeSetup3.js');
     const k = tradeSetup3Suche({ symbol: SYMBOL, ...await tradeSetup3Candles({ root, symbol: SYMBOL, fetchInitialCandles, supabase, berlinDayRangeUtcMs }) });
-    const lq = RUNS[RUN_ID].ts3 === 'lq', dir = path.join(root, '.debug', lq ? 'ts3-lq' : 'ts3'), teile = readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).map(f => JSON.parse(readFileSync(path.join(dir, f), 'utf8')));
+    const lq = RUNS[RUN_ID].ts3 === 'lq', dir = path.join(root, '.debug', RUNS[RUN_ID].ts3Dir ?? (lq ? 'ts3-lq' : 'ts3')), teile = readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).map(f => JSON.parse(readFileSync(path.join(dir, f), 'utf8')));
     if (!teile.length || teile.some(t => t.dataEnd !== k.dataEnd)) throw new Error(`Jahressuche fehlt oder hat ein anderes Datenende als die Kerzen (${k.dataEnd}): erst analysis/ts3-jahressuche/${lq ? 'ts3LqSuche' : 'ts3Suche'}.mjs laufen lassen`);
     const sign = t => (t.direction === 'long' ? 1 : -1);
     // LQ-Sweep + DOB: POI = der gesweepte M5-LS bis zum Sweep-Extrem; chart.secondOrderBlock ist der Entry-OB (SL an seiner fernen Kante).

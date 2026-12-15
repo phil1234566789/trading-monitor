@@ -8,7 +8,7 @@ import { ts3Kern } from './ts3Kern.mjs';
 const SYMBOL = process.argv[2] ?? 'XAUUSD', SEC = { '1m': 60, '5m': 300, '15m': 900, '1h': 3600, '4h': 14400 };
 const ctx = await ladeTs3(SYMBOL);
 const { tradeSetup3LqSweepEntries, tradeSetup3LqSweepTrades } = await ctx.server.ssrLoadModule('/src/tradeSetup3LqSweep.js');
-const dir = path.join(root, '.debug', 'ts3-lq');
+const dir = path.join(root, '.debug', 'ts3-lq-v6');
 const rows = tradeSetup3LqSweepTrades(fs.readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).flatMap(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).rows));
 const kern = r => JSON.stringify([r.direction, r.entryTime, r.entryPrice, r.stopPrice, r.ob1.startTime, r.ob2.startTime, r.entryOb.startTime, r.ok, r.ls, r.extrem, r.bos, r.bosVorDob, r.m5Protected]);
 let gleich = 0;

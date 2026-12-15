@@ -1,4 +1,4 @@
-import {detectOrderBlocks,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
+import {detectOrderBlocks,candleInvalidatesOrderBlock,orderBlockHinter} from './chartTechnik/index.ts';
 import {obMinimum,instrumentConfig} from './instrumentConfig.js';
 import {orderBlockRecognitionTimes,m5ObEngulfingEntry} from './chartTechnik/index.ts';
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
@@ -82,8 +82,7 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
  const holdHistory=(first,secondRetestAt)=>firstRetestHoldHistory(context,first,secondRetestAt,m1,evaluatedAt,roles.first.bridgeClosures);
  // Paar-Gates in fester Reihenfolge; Detektor-Paare und Retest-Kandidaten teilen sie, nur der Hold-Zeitpunkt unterscheidet sich.
  // Andere OB2-Kandidaten desselben OB1, die beim Retest von b noch offen sind (erkannt, weder gebrochen noch mit fertiger Reaktion):
- // gleiche Geometrie- und Abstands-Gates wie das Paar. rear = liegt hinter b: fernere ferne Kante, bei Gleichstand die fernere nahe Kante.
- const far=(ob,sign)=>sign===1?ob.bottom:ob.top,near=(ob,sign)=>sign===1?ob.top:ob.bottom;
+ // gleiche Geometrie- und Abstands-Gates wie das Paar. rear = liegt hinter b (orderBlockHinter).
  const competitorsOf=(a,b,sign)=>{
   const at=b.reaction.contact.knownAt,A=a.orderBlock,B=b.orderBlock;
   return candidates.filter(({orderBlock:C,reaction:r})=>C!==B&&C.dir===sign&&C.startTime>A.startTime&&C.recognizedAt<=at
@@ -91,7 +90,7 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
    &&!(r.contact&&r.contact.candleTime<a.reaction.fvg.recognizedAt)&&(r.state==='unknown'||r.knownAt>at)
    &&evaluateDoubleOrderBlockPriceGap(A,C,sign,instrument).status==='passed')
    .map(({orderBlock:C})=>({startTime:C.startTime,top:C.top,bottom:C.bottom,
-    rear:(far(B,sign)-far(C,sign))*sign>0||far(B,sign)===far(C,sign)&&(near(B,sign)-near(C,sign))*sign>0}));
+    rear:orderBlockHinter(C,B,sign)}));
  };
  const pairGates=(a,b,sign,holdAt)=>{
   if(!a||!b||a.orderBlock.dir!==sign||a.orderBlock.startTime>=b.orderBlock.startTime

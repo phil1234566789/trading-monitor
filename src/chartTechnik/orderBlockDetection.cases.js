@@ -1,5 +1,5 @@
 // Fälle der OB-Erkennung. Format: test/chartTechnikCases.test.js.
-import { candleInvalidatesOrderBlock, candleTouchesOrderBlock, detectOrderBlocks, orderBlockLifecycle } from './index.ts';
+import { candleInvalidatesOrderBlock, candleTouchesOrderBlock, detectOrderBlocks, orderBlockLifecycle, orderBlockHinter } from './index.ts';
 import { GBPUSD_M5_2026_09_09 } from './caseCandles/gbpusdM5_2026_09_09.js';
 
 // Bullische FVG zwischen c1.high (1,30000) und cur.low, Größe in Pips (vorher nur test/m15OrderBlocks.test.js).
@@ -31,6 +31,9 @@ const TOUCH = [k(0, 1.3005, 1.3012, 1.2998, 1.3011), k(1, 1.3014, 1.3016, 1.3011
 
 export default {
   docs: {
+    orderBlockHinter: {
+      text: 'Bei mehreren OBs zählt der hintere: Short der obere, Long der untere. Hinten liegt der OB mit der ferneren fernen Kante, bei gleicher ferner Kante der mit der ferneren nahen Kante.',
+    },
     detectOrderBlocks: {
       text: 'OB = Zone, die eine FVG hinterlässt: bullisch, wenn das Tief der aktuellen Kerze über dem Hoch von c1 liegt. Zone von der '
         + 'c1-Kante bis zur Gegenkante von c2 (M1–M5 über c1, c2 und die Kerze davor). Mindestlücke je Zeitebene (Forex in Pips: '
@@ -98,6 +101,16 @@ export default {
       run: (c) => orderBlockLifecycle(ZONE, c, { from: T0 }),
       expected: { state: 'invalidated', touchedAt: null, brokenAt: T0 + 600 },
       overlay: (r) => lifeOverlay([r]),
+    },
+    {
+      fn: 'orderBlockHinter', name: 'Short: der obere OB liegt hinten (XAU 14.12., OB 15:25 gegen OB 15:30)',
+      run: () => [orderBlockHinter({ top: 3705.91, bottom: 3699.24 }, { top: 3703.83, bottom: 3696.18 }, -1), orderBlockHinter({ top: 3703.83, bottom: 3696.18 }, { top: 3705.91, bottom: 3699.24 }, -1)],
+      expected: [true, false],
+    },
+    {
+      fn: 'orderBlockHinter', name: 'Long: der untere OB liegt hinten, bei gleicher ferner Kante entscheidet die nahe',
+      run: () => [orderBlockHinter({ top: 105, bottom: 100 }, { top: 108, bottom: 102 }, 1), orderBlockHinter({ top: 104, bottom: 100 }, { top: 106, bottom: 100 }, 1), orderBlockHinter({ top: 106, bottom: 100 }, { top: 106, bottom: 100 }, 1)],
+      expected: [true, true, false],
     },
   ],
 };

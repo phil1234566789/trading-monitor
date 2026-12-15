@@ -9,8 +9,10 @@ import { kennzahlen } from './ts3Kennzahlen.mjs';
 
 const dir = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(dir, '../..');
 const SYMBOL = process.argv.includes('--symbol') ? process.argv[process.argv.indexOf('--symbol') + 1] : 'XAUUSD';
-const teile = fs.readdirSync(path.join(root, '.debug', 'ts3-lq')).filter(f => f.startsWith(`${SYMBOL}-`)).sort()
-  .map(f => JSON.parse(fs.readFileSync(path.join(root, '.debug', 'ts3-lq', f), 'utf8')));
+const lies = d => (fs.existsSync(path.join(root, '.debug', d)) ? fs.readdirSync(path.join(root, '.debug', d)).filter(f => f.startsWith(`${SYMBOL}-`)).sort()
+  .map(f => JSON.parse(fs.readFileSync(path.join(root, '.debug', d, f), 'utf8'))) : []);
+// ts3-lq = Rohdaten von Lauf v5 (alte Sweeps, Entry am ersten neuen M5-OB), nur für den Vergleich.
+const teile = lies('ts3-lq-v6'), v5 = tradeSetup3LqSweepTrades(lies('ts3-lq').flatMap(t => t.rows));
 const roh = teile.flatMap(t => t.rows).sort((a, b) => a.entryTime - b.entryTime);
 const trades = tradeSetup3LqSweepTrades(roh);
 // Positionssperre wie der Lauf (src/dobOnePosition.js), Positionsende = Ausgang bei TP 2R; ein Ausgang ohne Zeit (Kerzenlücke) sperrt nichts.
@@ -29,19 +31,28 @@ const zeile = (name, list) => { const k = kennzahlen(list); return `| ${name} | 
 const paar = (name, list) => [zeile(name, list), zeile(`${name} · mit Positionssperre`, ohneGesperrte(list))];
 const mitte = v => { const s = [...v].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : null; };
 const ohne = k => tradeSetup3LqSweepTrades(roh, r => Object.keys(TEXT).every(b => b === k || r.ok[b]));
-const TEXT = { sweep: 'M5-LS im Trend', ob1Retest: 'OB1-Retest liegt in der Sweep-Bewegung', extremHaelt: 'Sweep-Extrem hält', m5Bos: 'interner M5-BOS nach dem Sweep-Extrem',
-  entryOb: 'Entry-OB (BOS vor dem DOB: OB2, sonst erster neuer M5-OB)', m5Swing: 'M5 Swing in Trade-Richtung', m5Intern: 'M5 intern in Trade-Richtung', h1Intern: '1H intern in Trade-Richtung' };
+const TEXT = { sweep: 'M5-LS im Trend', ob1Retest: 'OB1-Retest liegt in der Sweep-Bewegung', lsReaktion: 'LS-Reaktion des Sweeps ist IN (Regel von TS1.1/TS2.0)', extremHaelt: 'Sweep-Extrem bis zum Entry nicht überboten (R1)', m5Bos: 'interner M5-BOS nach dem Sweep-Extrem',
+  entryOb: 'Entry-OB (BOS vor dem DOB: OB2, sonst BOS-OB bzw. frischester M5-OB)', m5Swing: 'M5 Swing in Trade-Richtung', m5Intern: 'M5 intern in Trade-Richtung', h1Intern: '1H intern in Trade-Richtung' };
 const BED = Object.keys(TEXT);
 const prot = trades.filter(r => r.zuM5Protected);
+const ART = { ob2: 'OB2', bos: 'BOS-OB', frisch: 'frischer OB' };
+const nenne = r => `[Gold-${r.direction === 'long' ? 'Long' : 'Short'} ${berlin(r.entryTime, { day: '2-digit', month: '2-digit' })} Entry ${uhr(r.entryTime)}](${link(r)}) (${ERG[r.r2.status]})`;
+// Derselbe Trade in beiden Läufen = dasselbe DOB-Paar in derselben Richtung (die Lauf-ID des Trades).
+const paarId = r => `${r.direction}:${r.ob1.startTime}:${r.ob2.startTime}`, in6 = new Map(trades.map(r => [paarId(r), r])), in5 = new Map(v5.map(r => [paarId(r), r]));
+const liste = l => (l.length ? l.map(x => `- ${x}`) : ['- keine']);
 const zaehler = teile.reduce((a, t) => Object.fromEntries(Object.keys(t.zaehler).map(k => [k, (a[k] ?? 0) + t.zaehler[k]])), {});
 
-const md = [`# Trade-Setup 3.0 · LQ-Sweep + DOB · Jahressuche ${SYMBOL} 2026`, '',
+const md = [`# Trade-Setup 3.0 · LQ-Sweep + DOB · Lauf v6 · Jahressuche ${SYMBOL} 2026`, '',
   `Suche nach dem Mustertrade Gold-Short 14.12.2026 (Entry 15:50), Short und Long gespiegelt. Daten bis ${datum(teile[0].dataEnd)}. Kausal: jede Bedingung mit Stand am Entry. TP 2R, SL ferne Kante des Entry-OB.`, '',
   '## Ergebnis', '', ...kopf, ...paar('**alle Treffer**', trades), ...['Jan–Jun', 'Jul–Dez'].flatMap(h => paar(h, trades.filter(r => halbjahr(r) === h))),
   ...paar('Short', trades.filter(r => r.direction === 'short')), ...paar('Long', trades.filter(r => r.direction === 'long')),
-  zeile('BOS schon beim DOB da (Entry an OB2)', trades.filter(r => r.bosVorDob)), zeile('BOS nach dem DOB (Entry am neuen M5-OB)', trades.filter(r => !r.bosVorDob)),
+  zeile('BOS schon beim DOB da (Entry an OB2)', trades.filter(r => r.bosVorDob)), zeile('BOS nach dem DOB · Entry am BOS-OB', trades.filter(r => r.entryObArt === 'bos')), zeile('BOS nach dem DOB · Entry am frischesten M5-OB', trades.filter(r => r.entryObArt === 'frisch')),
   zeile('1H-Swing in Trade-Richtung', trades.filter(r => r.ok.h1Swing)), zeile('1H-Swing gegen die Trade-Richtung (wie der Mustertrade)', trades.filter(r => !r.ok.h1Swing)), '',
   'Winrate = Win / (Win + Loss). Max-DD und ΣR in Entry-Reihenfolge, Win +2R, Loss −1R. Positionssperre: kein Entry, solange die vorige Position (bis TP 2R oder SL) läuft.', '',
+  '## Vergleich mit Lauf v5', '', ...kopf, zeile('Lauf v5', v5), zeile('Lauf v6', trades), '',
+  `**Weg (${v5.filter(r => !in6.has(paarId(r))).length}):**`, ...liste(v5.filter(r => !in6.has(paarId(r))).map(nenne)), '',
+  `**Neu (${trades.filter(r => !in5.has(paarId(r))).length}):**`, ...liste(trades.filter(r => !in5.has(paarId(r))).map(nenne)), '',
+  '**Anderer Entry am selben DOB:**', ...liste(trades.filter(r => in5.has(paarId(r)) && in5.get(paarId(r)).entryTime !== r.entryTime).map(r => `v5 ${nenne(in5.get(paarId(r)))} → v6 ${nenne(r)}`)), '',
   '## Was passiert, wenn eine Bedingung wegfällt', '', ...kopf, ...BED.filter(k => k !== 'sweep' && k !== 'ob1Retest').map(k => zeile(`ohne · ${TEXT[k]}`, ohne(k))), '',
   'Sweep im Trend und OB1-Retest in der Sweep-Bewegung sind die Voraussetzung jeder Rohzeile und lassen sich hier nicht weglassen.', '',
   '## Mitgemessen', '',
@@ -50,6 +61,6 @@ const md = [`# Trade-Setup 3.0 · LQ-Sweep + DOB · Jahressuche ${SYMBOL} 2026`,
   `- M5 Protected der Gegenseite als Ziel: ${prot.length} Treffer haben eines, ${prot.filter(r => r.zuM5Protected.status === 'success').length} erreichen es vor dem SL (Median-Abstand ${mitte(prot.map(r => r.zuM5Protected.r))?.toFixed(1) ?? '–'} R).`, '',
   `## Treffer (${trades.length})`, '',
   '| Datum | Richtung | Entry-Zeit (Berlin) | Entry | SL | Ergebnis (TP 2R) | Entry-OB | M5-LS | Sweep | Sweep-Extrem | BOS gebrochen | 1H Swing/intern | M5 Protected vor SL | Chart |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
-  ...trades.map(r => `| ${datum(r.entryTime)} | ${r.direction === 'long' ? 'Long' : 'Short'} | ${uhr(r.entryTime)} | ${preis(r.entryPrice)} | ${preis(r.stopPrice)} | ${ERG[r.r2.status]} | ${r.entryOb.istOb2 ? 'OB2' : 'neuer OB'} ${zeit(r.entryOb.startTime)} | ${zeit(r.ls.zeit)} @ ${preis(r.ls.preis)} | ${zeit(r.ls.sweepZeit)} | ${preis(r.extrem.preis)} | ${zeit(r.bos.zeit)} | ${r.h1Trend ?? '–'}/${r.h1Intern ?? '–'} | ${r.zuM5Protected ? `${{ success: 'ja', loss: 'nein' }[r.zuM5Protected.status] ?? r.zuM5Protected.status} (${r.zuM5Protected.r.toFixed(1)}R)` : 'kein Level'} | [Chart](${link(r)}) |`), ''];
-fs.writeFileSync(path.join(dir, `treffer-lq-sweep-${SYMBOL.toLowerCase()}-2026.md`), md.join('\n'));
+  ...trades.map(r => `| ${datum(r.entryTime)} | ${r.direction === 'long' ? 'Long' : 'Short'} | ${uhr(r.entryTime)} | ${preis(r.entryPrice)} | ${preis(r.stopPrice)} | ${ERG[r.r2.status]} | ${ART[r.entryObArt]} ${zeit(r.entryOb.startTime)} | ${zeit(r.ls.zeit)} @ ${preis(r.ls.preis)} | ${zeit(r.ls.sweepZeit)} | ${preis(r.extrem.preis)} | ${zeit(r.bos.zeit)} | ${r.h1Trend ?? '–'}/${r.h1Intern ?? '–'} | ${r.zuM5Protected ? `${{ success: 'ja', loss: 'nein' }[r.zuM5Protected.status] ?? r.zuM5Protected.status} (${r.zuM5Protected.r.toFixed(1)}R)` : 'kein Level'} | [Chart](${link(r)}) |`), ''];
+fs.writeFileSync(path.join(dir, `treffer-lq-sweep-v6-${SYMBOL.toLowerCase()}-2026.md`), md.join('\n'));
 console.log(md.slice(4, 40).join('\n'));

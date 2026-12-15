@@ -26,6 +26,13 @@ export function candleInvalidatesOrderBlock(candle, zone) {
   return zone.dir === 1 ? candle.low <= zone.bottom : candle.high >= zone.top;
 }
 
+// „Bei mehreren OBs der hintere“ (Short der obere, Long der untere): c liegt hinter b, wenn seine ferne Kante ferner liegt, bei
+// Gleichstand die nahe. sign = Richtung der OBs (1 Long, -1 Short).
+export function orderBlockHinter(c, b, sign) {
+  const fern = o => (sign === 1 ? o.bottom : o.top), nah = o => (sign === 1 ? o.top : o.bottom);
+  return (fern(b) - fern(c)) * sign > 0 || (fern(b) === fern(c) && (nah(b) - nah(c)) * sign > 0);
+}
+
 const IRRELEVANT_PCT = 0.05; // Gap kleiner als das wird gar nicht erst als Zone angelegt (HTF: 15m/1h/4h/1D)
 
 // Lower-TF (M1/M3/M5, siehe tv-indikator/src/calculations.pine: capMode=true) hat im Pine-Original
