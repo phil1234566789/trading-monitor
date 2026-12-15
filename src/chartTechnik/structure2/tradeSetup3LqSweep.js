@@ -7,7 +7,9 @@ import { internerSchenkel } from './tradeSetup3.js';
 
 // Setup: sweep (lebender M5-LS im Trend), ob1Retest (der OB1-Retest liegt in der Sweep-Bewegung), lsReaktion (LS-Reaktion des Sweeps = IN,
 // aus der M5 Analyse), extremHaelt (R1: das Sweep-Extrem ist bis zum Entry nicht überboten).
-// Entry: m5Bos (interner M5-BOS nach dem Sweep-Extrem), entryOb (BOS vor dem DOB → OB2, sonst bosObVon).
+// Entry: m5Bos (interner M5-BOS nach dem Sweep-Extrem), entryOb: Der BOS-OB entscheidet nur, wenn mehrere OBs in Frage kommen. Gibt es
+// ihn (und entstand er nicht vor OB2), gilt nur er; wird er nicht retestet, gibt es keinen Trade. Gibt es keinen, gilt der OB, der da ist:
+// BOS schon beim DOB da → OB2, BOS später → der erste neue M5-OB nach dem BOS.
 // Trends: M5 Swing und intern, 1H intern. M5 intern gilt bei spätem BOS als erfüllt, sobald es den BOS gab: der Rücklauf zum BOS-OB
 // dreht den internen Schenkel oft, bevor der Retest kommt (14.05.: intern aufwärts um 16:24). Der 1H-Swing (h1Swing) wird gemessen, ist aber keine Bedingung: beim Mustertrade steht er
 // aufwärts, während 4H, 1H intern und M5 abwärts zeigen.
@@ -16,8 +18,8 @@ export const TRADE_SETUP_3_LQ_BEDINGUNGEN = ['sweep', 'ob1Retest', 'lsReaktion',
 // suchrichtung: gesucht wird nur in Richtung des 1H-Trends; ein Major Inducement gegen den 1H-Trend erlaubt auch die Gegenrichtung
 // (m5Suchrichtung). Ohne 1H-Trend ist keine Richtung erlaubt. h1Swing bleibt daneben als Messung „nur 1H-Trend, ohne Ausnahme“.
 
-// Entry-OB, wenn der BOS erst nach dem DOB kommt: nur der OB, dessen Impulskerze den BOS auslöst (BOS-OB). Wird er nicht retestet, gibt
-// es keinen Trade (Gold-Short 14.05.: BOS-OB 15:15, Retest 16:20; Mustertrade 14.12.: nie abgeholt). Entstanden OBs Kerze auf Kerze mit
+// BOS-OB: der OB, dessen Impulskerze den BOS auslöst (Gold-Short 14.05.: BOS-OB 15:15, Retest 16:20; Mustertrade 14.12.: nie abgeholt,
+// kein Trade). Entstanden OBs Kerze auf Kerze mit
 // ihm, gilt von ihnen der hintere (Short der obere). obs: M5-OBs in Trade-Richtung, bis asOf erkannt { startTime, top, bottom }.
 function bosObVon(bos, obs, sign) {
   const je = new Map(obs.map(o => [o.startTime, o])), gruppe = [];
@@ -27,7 +29,7 @@ function bosObVon(bos, obs, sign) {
   return { startTime: gruppe.reduce((w, o) => (orderBlockHinter(o, w, sign) ? o : w)).startTime, gruppe: gruppe.map(o => o.startTime) };
 }
 
-// pair { ob1RetestZeit, ob2RecognizedAt, recognizedAt, ob1: { top, bottom } } aus der DOB-Erkennung mit Stand asOf.
+// pair { ob1RetestZeit, ob2StartTime, ob2RecognizedAt, recognizedAt, ob1: { top, bottom } } aus der DOB-Erkennung mit Stand asOf.
 // entryOb { startTime, istOb2 }; obs = alle M5-OBs in Trade-Richtung, die bis asOf erkannt sind (siehe bosObVon).
 // Sweep und Sweep-Extrem kommen aus der M5 Analyse (ls.reaktion = LS-Reaktion, Extrem = erster M5-Pivot ab der Touch-Kerze).
 export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, entryOb, obs = [] }) {
@@ -55,13 +57,17 @@ export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, e
   const bos = !extrem ? null : (m5i.richtung === r ? m5i.bosListe : chain.levels.M5.intern.bos.filter(b => b.richtung === r && b.knownAt <= asOf)).find(b => b.zeit > extrem.zeit) ?? null;
   const bosVorDob = !!bos && bos.knownAt <= pair.recognizedAt;
   const bosOb = bos && bosObVon(bos, obs, d);
-  const nachBos = !!bosOb && !entryOb.istOb2 && entryOb.startTime === bosOb.startTime;
+  // Ein BOS-OB, der vor OB2 entstand, steht nicht zur Wahl: der Entry kommt vom DOB aus.
+  const entscheidet = !!bosOb && (!bosVorDob || bosOb.startTime > pair.ob2StartTime);
+  const ersterNachBos = bos && !bosVorDob && !bosOb ? obs.filter(o => o.startTime > bos.zeit).reduce((a, o) => (!a || o.startTime < a.startTime ? o : a), null) : null;
+  const entryObArt = !bos ? null : entscheidet ? (entryOb.startTime === bosOb.startTime ? 'bos' : null)
+    : bosVorDob ? (entryOb.istOb2 ? 'ob2' : null) : (ersterNachBos?.startTime === entryOb.startTime ? 'nachBos' : null);
   // M5 Protected der Gegenseite jenseits des Entrys: nur Mess-Target.
   const prot = m5.protected.filter(p => !p.ursprung && !p.choch && p.typ === (d > 0 ? 'high' : 'low') && (p.preis - entryPrice) * d > 0)
     .reduce((a, p) => (!a || Math.abs(p.preis - entryPrice) < Math.abs(a.preis - entryPrice) ? p : a), null);
   const suche = m5Suchrichtung(chain, { asOf });
-  const ok = { suchrichtung: !!suche?.richtungen.includes(direction), sweep: sweeps.length > 0 && m5.trend === r, ob1Retest: !!s, lsReaktion: s?.rk.status === 'in', extremHaelt: haelt, m5Bos: !!bos, entryOb: bosVorDob ? !!entryOb.istOb2 : nachBos,
+  const ok = { suchrichtung: !!suche?.richtungen.includes(direction), sweep: sweeps.length > 0 && m5.trend === r, ob1Retest: !!s, lsReaktion: s?.rk.status === 'in', extremHaelt: haelt, m5Bos: !!bos, entryOb: !!entryObArt,
     m5Swing: m5.trend === r, m5Intern: m5i.richtung === r || (!!bos && !bosVorDob), h1Swing: h1.trend === r, h1Intern: h1i.richtung === r };
   return { ok, treffer: TRADE_SETUP_3_LQ_BEDINGUNGEN.every(k => ok[k]), ls: s?.ls ?? null, sweepAlterSec: s ? asOf - s.ls.sweepZeit : null, lsReaktion: s ? { status: s.rk.status, reason: s.rk.grund, umkehrOb: s.rk.umkehrOb } : null, extrem, bos: bos && { zeit: bos.zeit, knownAt: bos.knownAt, nr: bos.nr, level: bos.level },
-    bosVorDob, entryObArt: bosVorDob ? 'ob2' : nachBos ? 'bos' : null, bosOb, m5Trend: m5.trend, m5Intern: m5i.richtung, h1Trend: h1.trend, h1Intern: h1i.richtung, suchrichtung: suche, m5Protected: prot?.preis ?? null };
+    bosVorDob, entryObArt, bosOb, m5Trend: m5.trend, m5Intern: m5i.richtung, h1Trend: h1.trend, h1Intern: h1i.richtung, suchrichtung: suche, m5Protected: prot?.preis ?? null };
 }

@@ -14,7 +14,7 @@ const erkannt = orderBlockRecognitionTimes(bars['5m'], '5m');
 const obs = detectOrderBlocks(bars['5m'], '5m', true, obMinimum('XAUUSD', '5m')).filter(o => o.dir === 1 && erkannt.get(o.startTime) <= asOf)
   .map(o => ({ startTime: o.startTime, top: o.top, bottom: o.bottom, recognizedAt: erkannt.get(o.startTime) }));
 const setup = ob1 => tradeSetup3LqSweep(chain, { asOf, direction: 'long', entryPrice: 5526.03, obs, entryOb: { startTime: B('15:05'), istOb2: true },
-  pair: { ob1, ob1RetestZeit: B('14:35'), ob2RecognizedAt: B('15:15'), recognizedAt: B('15:25') } });
+  pair: { ob1, ob1RetestZeit: B('14:35'), ob2StartTime: B('15:05'), ob2RecognizedAt: B('15:15'), recognizedAt: B('15:25') } });
 
 describe('LQ-Sweep + DOB: Sweep-Level nie innerhalb von OB1 (Gold-Long 29.01. 15:25)', () => {
   it('die M5 Analyse zeigt den LS an der M15-OB-Kante 12:15 (5504,93), geholt 14:35', () => {
