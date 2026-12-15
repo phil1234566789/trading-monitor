@@ -45,7 +45,7 @@ if (SYMBOL === 'XAUUSD') RUNS['dob-setup-v4'] = { label: 'v4 · Trade-Setup 3.0 
 // auf (features.poi_match), welche Stufe zählt, entscheidet die Konfig (poiMatchMode, Default gleiche Kante). Lauf-ID wie oben:
 // XAU dob-lq-sweep-v0, sonst mit Instrument (dob-lq-sweep-gbpusd-v0).
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v0' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v0`] = { label: 'v0 · LS-Reaktion an OB1/OB2',
-  description: 'DOB, dessen OB1 oder OB2 eine Kante mit einem LS-Reaktion-OB teilt (LS-Reaktion wie im Chart, mit Trend-Policy; Überlappung/daneben als Merkmal); Gegen-DOB-Status wie v3',
+  description: 'Zwischenstand, nur Januar bis Juni 2026. DOB, dessen OB1 oder OB2 eine Kante mit einem LS-Reaktion-OB teilt (LS-Reaktion wie im Chart, mit Trend-Policy; Überlappung/daneben als Merkmal); Gegen-DOB-Status wie v3',
   sort: 10, version: 'dob-lq-sweep-v0', poiType: 'lq_sweep', pick: r => r.setups, poiOptions: { match: 'adjacent' }, counterDob: true };
 // LQ-Sweep v1: Konfiguration wie v0, nur mit dem LS-Reaktion-Stand nach Philips Wurzel-Skizze (Pivot-Alter + Wurzel als Quelle, v7).
 // v0 bleibt als Vergleich stehen und kanonisch (dobCanonicalRunId).
@@ -93,11 +93,11 @@ if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v5'] = { label: 'v5 · Trade-Setup 3
     + 'Ist er beim Entstehen des DOB schon da, Entry an OB2, sonst am ersten neuen M5-OB nach dem BOS; Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. '
     + 'M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
 // v6: wie v5, nach Philips Durchsicht. Tote Sweeps tragen nichts (M5 Analyse: ein Schluss jenseits des Levels tötet den LS), und der Entry-OB
-// nach spätem BOS folgt der Lib-Regel in tradeSetup3LqSweep. Rohdateien .debug/ts3-lq-v6; die von v5 (.debug/ts3-lq) bleiben stehen.
-if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v6'] = { ...RUNS['dob-lq-sweep-v5'], label: 'v6 · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 19, version: 'dob-lq-sweep-v6', ts3Dir: 'ts3-lq-v6',
+// nach spätem BOS ist nur der OB, der den BOS auslöst (tradeSetup3LqSweep). Rohdateien .debug/ts3-lq-v6; die von v5 (.debug/ts3-lq) bleiben stehen.
+if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v6'] = { ...RUNS['dob-lq-sweep-v5'], label: 'v6 · Zwischenstand Jan–Jun · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 19, version: 'dob-lq-sweep-v6', ts3Dir: 'ts3-lq-v6',
   description: 'DOB, dessen OB1-Retest zugleich ein lebender M5-LS im Trend ist (Sweeps der M5 Analyse; ein Schluss jenseits des Levels tötet den LS) mit LS-Reaktion IN wie TS1.1/TS2.0; das Sweep-Extrem (erster M5-Pivot ab dem Touch) ist bis zum Entry nicht überboten. '
-    + 'Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. Ist er beim Entstehen des DOB schon da, Entry an OB2. Sonst am M5-OB, der den BOS auslöst; solange der nicht abgeholt ist, '
-    + 'am frischesten M5-OB, von direkt aufeinanderfolgenden der hintere. Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. '
+    + 'Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. Ist er beim Entstehen des DOB schon da, Entry an OB2. Sonst nur am M5-OB, der den BOS auslöst (von direkt aufeinanderfolgenden OBs der hintere); '
+    + 'wird er nicht retestet, kein Trade. Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. '
     + 'M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');

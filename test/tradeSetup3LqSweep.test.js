@@ -1,5 +1,5 @@
-// Spezifikationstest Trade-Setup 3.0, Setup „LQ-Sweep + DOB“: der Mustertrade Gold-Short 14.12.2026, Entry 15:50 (3693,81), muss Treffer
-// sein. Nie aufweichen. Zeiten Berlin (MEZ, +01:00). Kerzen: XAUUSD aus forex_candles, 4H/1H ab 02.01., M5 ab 09.12.
+// Spezifikationstest Trade-Setup 3.0, Setup „LQ-Sweep + DOB“. Mustertrade Gold-Short 14.12.2026: Sweep, DOB und BOS bleiben Spezifikation;
+// den Entry 15:50 am OB 15:25 hat Philip gestrichen (nur der BOS-OB zählt, und der wird hier nie abgeholt). Zeiten Berlin (MEZ, +01:00). Kerzen: XAUUSD aus forex_candles, 4H/1H ab 02.01., M5 ab 09.12.
 // DOB-Paar und Entry-OB sind die Werte der DOB-Erkennung mit Stand am Entry (src/tradeSetup3LqSweep.js liefert sie in der Suche).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -24,10 +24,11 @@ const stand = (t, entryOb, extra = {}) => tradeSetup3LqSweep(kette(t), { asOf: B
   entryOb, obs: obsZu(d['5m'], B(t), -1), lsReaktion: lsReaktionZu(d['5m'].filter(k => k.time + 300 <= B(t)), 'XAUUSD'), ...extra });
 
 describe('Trade-Setup 3.0 LQ-Sweep + DOB: Bedingungen am Entry', () => {
-  it('Mustertrade Gold-Short 14.12. 15:50: Treffer, Entry am ersten neuen M5-OB (15:25) nach dem BOS', () => {
+  it('Mustertrade Gold-Short 14.12. 15:50: Sweep, DOB und BOS stimmen, aber kein Entry am OB 15:25 (der BOS-OB 15:15 wird nie abgeholt)', () => {
     const r = stand('14T15:50', { startTime: B('14T15:25'), istOb2: false });
-    expect(r.ok).toMatchObject(Object.fromEntries(TRADE_SETUP_3_LQ_BEDINGUNGEN.map(k => [k, true])));
-    expect(r.treffer).toBe(true);
+    expect(r.ok).toMatchObject(Object.fromEntries(TRADE_SETUP_3_LQ_BEDINGUNGEN.map(k => [k, k !== 'entryOb'])));
+    expect(r.bosOb).toEqual({ startTime: B('14T15:15'), gruppe: [B('14T15:15')] });
+    expect(r.treffer).toBe(false);
     // Kraftquelle: M5-LS Hoch 08:00 (3716,27), geholt 13:50; Sweep-Extrem 3718,09.
     expect(r.ls).toMatchObject({ typ: 'high', zeit: B('14T08:00'), preis: 3716.27, sweepZeit: B('14T13:50') });
     expect(r.extrem).toEqual({ zeit: B('14T13:50'), preis: 3718.09 });
@@ -51,15 +52,10 @@ describe('Trade-Setup 3.0 LQ-Sweep + DOB: Bedingungen am Entry', () => {
     expect(r.treffer).toBe(false);
   });
 
-  // Der BOS-OB 15:15 (3704,03–3706,29) wird nie abgeholt, also der frischeste: 15:30 und 15:25 entstehen Kerze auf Kerze, der obere ist 15:25.
-  it('Entry-OB nach dem BOS: BOS-OB nicht abgeholt → frischester, von zwei direkt aufeinanderfolgenden der obere (15:25, nicht 15:30)', () => {
-    const r = stand('14T15:50', { startTime: B('14T15:25'), istOb2: false });
-    expect(r.entryObSoll).toEqual({ art: 'frisch', startTime: B('14T15:25'), bosOb: B('14T15:15'), abgeholt: false });
-    expect(r.entryObArt).toBe('frisch');
+  it('Entry-OB nach dem BOS: nur der OB, der den BOS auslöst (15:15); weder 15:25 noch 15:30 noch OB2', () => {
+    expect(stand('14T15:50', { startTime: B('14T15:15'), istOb2: false }).ok.entryOb).toBe(true);
     expect(stand('14T15:50', { startTime: B('14T15:30'), istOb2: false }).ok.entryOb).toBe(false);
     expect(stand('14T15:50', { startTime: B('14T14:00'), istOb2: true }).ok.entryOb).toBe(false);
-    // Der BOS-OB selbst wäre immer Entry-OB (hier ohne Retest, also ohne Entry).
-    expect(stand('14T15:50', { startTime: B('14T15:15'), istOb2: false }).ok.entryOb).toBe(true);
   });
 
   it('als Long gespiegelt kein Treffer', () => {
@@ -92,27 +88,22 @@ describe('Trade-Setup 3.0 LQ-Sweep + DOB: tote Sweeps und Entry-OB aus Philips D
     expect(r.treffer).toBe(false);
   });
 
-  // 14.05.: BOS-OB 15:15 (4700,85–4704,78, Philips Pin), danach 15:25 und 15:30 Kerze auf Kerze. Zum Entry 15:52 ist der BOS-OB noch nicht
-  // abgeholt (erst 16:20), die Lage gleicht dem Mustertrade: frischester, der obere = 15:25.
+  // 14.05.: BOS-OB 15:15 (4700,85–4704,78, Philips Pin), Retest durch die Kerze 16:20, Entry 16:24 an der M1-Engulfing, SL 4704,78.
+  // Der Sweep ist nach der LS-Reaktion IN (Philip: korrekter Sweep, TS2.0 erkennt ihn): Level 10:35, Touch 14:20, Extrem 14:35.
   const pair1405 = { ob1RetestZeit: 1778762100, ob2RecognizedAt: 1778763000, recognizedAt: 1778763120 };
-  it('14.05. Entry 15:52: BOS-OB noch nicht abgeholt → Entry-OB 15:25 wie beim Mustertrade', () => {
-    const r = fall('05-14', '15:52', 4684.98, pair1405, { startTime: Z('05-14T15:25'), istOb2: false });
-    expect(r.entryObSoll).toEqual({ art: 'frisch', startTime: Z('05-14T15:25'), bosOb: Z('05-14T15:15'), abgeholt: false });
-    // Der Sweep ist nach der LS-Reaktion IN (Philip: korrekter Sweep, TS2.0 erkennt ihn): Level 10:35, Touch 14:20, Extrem 14:35.
+  it('14.05. Entry 16:24 am BOS-OB 15:15: Treffer, auch wenn der Rücklauf den internen M5-Schenkel gedreht hat', () => {
+    const r = fall('05-14', '16:24', 4696.12, pair1405, { startTime: Z('05-14T15:15'), istOb2: false });
     expect(r.ls).toMatchObject({ zeit: Z('05-14T10:35'), preis: 4706.62, sweepZeit: Z('05-14T14:20') });
     expect(r.extrem).toEqual({ zeit: Z('05-14T14:35'), preis: 4710.04 });
     expect(r.lsReaktion.status).toBe('in');
-    expect(r.treffer).toBe(true);
+    expect(r.bos).toMatchObject({ zeit: Z('05-14T15:15'), level: { preis: 4696.01 } });
+    expect(r).toMatchObject({ m5Intern: 'up', entryObArt: 'bos', treffer: true });
   });
-  it('14.05. Entry 16:24 am BOS-OB 15:15: bis zu seinem Retest hat der interne M5-Schenkel nach oben gedreht, kein Treffer', () => {
-    const r = fall('05-14', '16:24', 4696.12, pair1405, { startTime: Z('05-14T15:15'), istOb2: false });
-    expect(r).toMatchObject({ m5Intern: 'up', bos: null, treffer: false });
-    expect(r.ok).toMatchObject({ sweep: true, extremHaelt: true, m5Bos: false, m5Intern: false });
+  it('14.05. Entry 15:52 am OB 15:25: kein Entry-OB, kein Treffer', () => {
+    const r = fall('05-14', '15:52', 4684.98, pair1405, { startTime: Z('05-14T15:25'), istOb2: false });
+    expect(r.ok.entryOb).toBe(false);
+    expect(r.treffer).toBe(false);
   });
-  // Philips Erwartung zum 14.05. (Pin: „der richtige entry, weil er das interne BOS auslöst“): nur der Entry am BOS-OB, nicht der um 15:52.
-  // Kausal ist 15:52 vom Mustertrade nicht zu unterscheiden; offen, bis Philip entscheidet, woran man „wird nicht abgeholt“ am Entry erkennt.
-  it.todo('14.05.: kein Entry 15:52 am OB 15:25, nur 16:24 am BOS-OB');
-
 
   it('ein Entry = ein Trade, Treffer aus den gespeicherten Bedingungen', () => {
     const zeile = (stopPrice, treffer = true) => ({ direction: 'short', entryTime: 1, entryPrice: 10, stopPrice, treffer });
