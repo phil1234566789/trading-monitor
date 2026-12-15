@@ -30,7 +30,7 @@ for (const at of STAENDE) {
   const [res, tPolicy] = await zeit(() => filterLsReactionCandidates({ ...eingabe, setups, includeChain: true }));
   const [, tKontext] = await zeit(() => prepareM5StructureContext({ ...eingabe }));
   const [chain, tKette] = await zeit(() => k.kette(at));
-  const [, tAlt] = await zeit(() => strukturAnalyse(k.kette(at), { tf: 'M5', asOf: at, ohneLsReaktion: true }));
+  const [, tAlt] = await zeit(() => strukturAnalyse(k.kette(at), { tf: 'M5', asOf: at, messung: 'vorher' }));
   const [a, tAnalyse] = await zeit(() => strukturAnalyse(chain, { tf: 'M5', asOf: at }));
   const gruende = {}; for (const x of res.assessments) if (x.status === 'unknown') gruende[x.reason] = (gruende[x.reason] ?? 0) + 1;
   console.log(new Date(at * 1000).toISOString(), 'Anker', anker && new Date(anker.structureStartTime * 1000).toISOString(), 'M5 ab', new Date(m5[0].time * 1000).toISOString(), gruende);

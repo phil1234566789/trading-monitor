@@ -36,8 +36,10 @@ export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, e
     const rk = l.reaktion, k = rk.extrem;
     return k && { ls: l, rk, extrem: k, retestDrin: pair.ob1RetestZeit >= l.sweepZeit && pair.ob1RetestZeit < k.zeit + 300 };
   };
-  // M5-LS im laufenden Trend (Short: ein Hoch wird geholt); ein LS aus einem früheren Schenkel zählt nicht. Der jüngste Sweep gewinnt.
-  const sweeps = m5.ls.filter(l => l.typ === (d < 0 ? 'high' : 'low') && !l.frueherSchenkel && l.sweepZeit <= pair.ob1RetestZeit).map(stand).filter(Boolean);
+  // M5-LS im laufenden Trend (Short: ein Hoch wird geholt); ein LS aus einem früheren Schenkel zählt nicht. Der jüngste Sweep gewinnt, bei
+  // gleicher Touch-Kerze das älteste Level (dob-setup.md, Reihenfolge der Kandidaten).
+  const sweeps = m5.ls.filter(l => l.typ === (d < 0 ? 'high' : 'low') && !l.frueherSchenkel && l.sweepZeit <= pair.ob1RetestZeit).map(stand).filter(Boolean)
+    .sort((a, b) => a.ls.sweepZeit - b.ls.sweepZeit || b.ls.zeit - a.ls.zeit);
   // Ein Sweep mit Reaktion IN geht vor; sonst bleibt der jüngste zum Messen (Bericht: Wirkung der LS-Reaktion).
   const s = sweeps.findLast(x => x.retestDrin && x.rk.status === 'in') ?? sweeps.findLast(x => x.retestDrin) ?? null, extrem = s?.extrem ?? null;
   // ponytail: geprüft auf geschlossenen M5-Kerzen; die angefangene M5-Kerze am Entry deckt der Engulfing-Finder ab (Bruch der fernen OB-Kante).

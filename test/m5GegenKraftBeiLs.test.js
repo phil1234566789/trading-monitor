@@ -26,12 +26,14 @@ const wahrscheinlichkeit = a => Object.fromEntries(a.targets.filter(t => t.art =
 describe('M5 Analyse XAU 17.11.: Retest des Long-POI gegen alle Trends bei lebendem M5-LS', () => {
   // Schenkel-Wende 1H: Der Schluss 10.11. 17:00 unter den Start des internen Schenkels (06.11. 14:00) dreht 1H abwärts;
   // um 13:10 zeigen damit alle Trends abwärts, wie Philip den Stand liest.
-  it('Replay 13:15: 4H, 1H und M5 abwärts, Long-POI (OB 12:45) angetestet, bärischer M5-LS 12:45', () => {
+  // Der Sweep 12:45 des Hochs 10:45 ist um 13:15 noch ohne Umkehr-OB (13:10, bekannt 13:20): kein LS, bevor die Reaktion IN ist.
+  it('Replay 13:15: 4H, 1H und M5 abwärts, Long-POI (OB 12:45) angetestet, Sweep 12:45 noch ohne LS', () => {
     const a = stand('13:15');
     expect(['4H', '1H', 'M5'].map(tf => a(tf).trend)).toEqual(['down', 'down', 'down']);
     const m5 = a('M5');
     expect(m5.targets.find(t => t.art === 'poi' && t.seite === 'long')).toMatchObject({ gold: true, retestZeit: B('13:10'), ob: { startTime: B('12:45') } });
-    expect(m5.ls.find(l => l.sweepZeit === B('12:45'))).toMatchObject({ typ: 'high', zeit: B('10:45') });
+    expect(m5.ls.some(l => l.sweepZeit === B('12:45'))).toBe(false);
+    expect(stand('13:20')('M5').ls.find(l => l.zeit === B('10:45'))).toMatchObject({ typ: 'high', sweepZeit: B('12:45'), reaktion: { status: 'in', umkehrOb: B('13:10') } });
   });
 
   // M5 zählt die LS je Seite (h4Poi.js, zaehlen): ein LS ist Argument ab seinem Reaktions-OB bis zum Schluss jenseits des Sweep-Levels, ein OB

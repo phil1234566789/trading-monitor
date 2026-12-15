@@ -3,6 +3,7 @@
 export { analyzeLevel } from './level.js';
 export { analyzeChain, phaseAt, m5Zonen, DEFAULT_CHAIN, DEFAULT_PERIODEN } from './chain.js';
 export { structureContext, zielErreicht, messFelder } from './context.js';
+export { lqLevelGueltig } from './lqLevelGueltig.js';
 export { h4Analyse, strukturAnalyse, strukturBos, internRanges, swingRanges, internBos, KIND_TF, FENSTER_SEC, lsGueltig, trendLiefWeiter } from './h4Analyse.js';
 export { BAR_SEC } from './pivots.js';
 export { buildPaneRows, chartPivots, phaseIntervals, zigzag, PANE_LOAD, PANE_ROWS } from './timeline.js';

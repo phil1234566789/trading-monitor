@@ -14,7 +14,8 @@ import { retestPivotTod } from './retestPivotTod.js';
 import { instrumentConfig } from '../../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../rangeOrigin.js';
 import { evaluateLiquiditySweepReaction, LS_REACTION_EXTREME_PERIOD } from '../liquiditySweepReaction.js';
-import { detectLiquidityLevels } from '../liquidityDetection.js';
+import { detectLiquidityLevels, detectOrderBlockLiquidityLevels } from '../liquidityDetection.js';
+import { lqLevelGueltig } from './lqLevelGueltig.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
 
@@ -50,7 +51,7 @@ function lsReaktionM5(chain, L, c4, asOf) {
   const m5 = { obs, candles: clean, pivots: { highs: bekannt(alle.highs), lows: bekannt(alle.lows) } };
   return l => {
     const r = evaluateLiquiditySweepReaction({ dir: l.typ === 'high' ? 1 : -1, ls: { price: l.preis, touchedTime: l.sweepZeit } }, m5);
-    return { status: r.status, grund: r.reason ?? null, umkehrOb: r.reactionOb?.startTime ?? null, extrem: r.extreme ? { zeit: r.extreme.time, preis: r.extreme.price } : null, extremGebrochen: r.extremeBrokenAt ?? null };
+    return { status: r.status, grund: r.reason ?? null, umkehrOb: r.reactionOb?.startTime ?? null, umkehrObBekannt: r.reactionOb?.knownAt ?? null, extrem: r.extreme ? { zeit: r.extreme.time, preis: r.extreme.price } : null, extremGebrochen: r.extremeBrokenAt ?? null };
   };
 }
 
@@ -180,13 +181,30 @@ function alleLs(L, candles, asOf) {
   return out;
 }
 
-// LS-Eintrag des Pivots p mit Sweep-Kerze k, Stand am Schluss von k; null = kein gültiger LS.
-function lsEintrag(L, p, k) {
+// OB-Kanten als LQ-Level der M5 Analyse (dob-setup.md „OB-Kante als LQ-Level“): ferne Kante eines M5-Gegen-OB, gültig nach der
+// OB-Kanten-Regel (OB vor dem Range-Extrem, gleiche Schenkel-Prüfung wie beim Pivot mit der OB-Zeit).
+// ponytail: nur M5-OBs wie TS2.0; M15-OB-Kanten fehlen dort wie hier.
+function obKantenLs(chain, L, asOf, pivotLs) {
+  const obs = zonenDer(chain, 'M5'), schon = new Set(pivotLs.map(l => `${l.typ}:${l.preis}:${l.sweepZeit}`));
+  return [1, -1].flatMap(dir => detectOrderBlockLiquidityLevels(obs, L.candles, dir, asOf)).flatMap(q => {
+    if (schon.has(`${q.dir === 1 ? 'high' : 'low'}:${q.price}:${q.touchedTime}`)) return []; // die OB-Kante ist das Pivot selbst
+    const e = lsEintrag(L, { typ: q.dir === 1 ? 'high' : 'low', zeit: q.pivotTime, preis: q.price, knownAt: q.sourceKnownAt }, { time: q.touchedTime }, true);
+    return e ? [{ ...e, obKante: true }] : [];
+  });
+}
+
+// LS-Eintrag des Pivots p mit Sweep-Kerze k, Stand am Schluss von k; null = kein gültiger LS. kante: p ist eine OB-Kante, kein Pivot.
+function lsEintrag(L, p, k, kante = false) {
   const schluss = k.time + L.sec;
   if (p.knownAt > schluss) return null;
   // Eigene Phase statt phaseAt: 4H liest die Richtung nicht vom Kind, und phaseAt je Pivot kostete mit 1H-Kind rund 1 s.
   const trend = ownPhaseAt(L, schluss, schluss).richtung;
-  if (!zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit)) return null;
+  if (!kante && !zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit)) return null;
+  // M5: Gültigkeit nach den TS2.0-Regeln auf Struktur 2.0 (lqLevelGueltig.js); gegen die aktuelle Range = frueherSchenkel.
+  if (L.tf === 'M5') {
+    const g = lqLevelGueltig(p, trendRanges(L, schluss, k.time), protectedVerlauf(L, schluss), () => trendLiefWeiter(zigzag(L, { asOf: schluss }), p, p.typ === 'high' ? -1 : 1, k.time));
+    return g.gueltig ? { typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time, regel: g.regel, ...(g.regel !== 'trend' && { frueherSchenkel: true }) } : null;
+  }
   const laufend = trend === (p.typ === 'high' ? 'down' : 'up') && lsGueltig(L, p, trend, k.time);
   if (!laufend && !imFrueherenSchenkel(L, p, schluss, k.time)) return null;
   return { typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time, ...(!laufend && { frueherSchenkel: true }) };
@@ -258,8 +276,8 @@ export function h4Analyse(chain, opts) {
 
 // retestPivotBruch ('docht' | 'schluss', Standard aus): OB-Retests, deren M5-Pivot überboten wurde, sind tot (retestPivotTod.js). Als Option,
 // bis die Wirkung auf H1 Analyse und dobSetup gemessen und entschieden ist.
-// ohneLsReaktion: nur Messung (analysis/m5-ls-reaktion), M5-LS wie vor der LS-Reaktion.
-export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip, retestPivotBruch = null, ohneLsReaktion = false }) {
+// messung (nur analysis/m5-ls-reaktion): 'vorher' = M5-LS wie vor der LS-Reaktion, 'kandidaten' = alle gültigen M5-Kandidaten ungefiltert.
+export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip, retestPivotBruch = null, messung = null }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: strukturAnalyse braucht asOf (Sekunden)');
   const L = imFenster(chain.levels[tf], tf, asOf);
   const trend = phaseAt(L, asOf, { asOf }).richtung;
@@ -285,11 +303,17 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
     }
     return true;
   };
-  // M5: zusätzlich entscheidet die LS-Reaktion (dob-setup.md, dieselbe Funktion wie TS1.1/TS2.0). OUT oder ein überbotenes Sweep-Extrem
-  // töten den LS; ohne Umkehr-OB ist sie offen und der LS bleibt vorerst stehen. Der Tod per Schluss jenseits des Levels gilt weiter.
-  const reaktion = tf === 'M5' && !ohneLsReaktion ? lsReaktionM5(chain, L, c4, asOf) : null;
-  const ls = alleLs(L, c4, asOf).filter(gehalten).map(l => (reaktion ? { ...l, reaktion: reaktion(l) } : l))
-    .filter(l => !l.reaktion || (l.reaktion.status !== 'out' && l.reaktion.extremGebrochen == null));
+  // M5 (trading 03-htf-bias.md „M5: wahrscheinlich ist die Seite mit mehr LS“): ein LS entsteht erst mit bestandener LS-Reaktion (IN,
+  // dieselbe Funktion wie TS1.1/TS2.0; offen oder OUT = kein LS) und lebt bis zum ersten Schluss jenseits des Sweep-Levels nach dem IN.
+  const reaktion = tf === 'M5' && messung !== 'vorher' ? lsReaktionM5(chain, L, c4, asOf) : null;
+  const pivotLs = alleLs(L, c4, asOf);
+  // TS2.0 (evaluateSweepConfirmation): ein später entstandenes, extremeres Pivot derselben Seite, das selbst geholt wird, ersetzt den Sweep
+  // (höherer Docht derselben Bewegung ist kein zweiter LS). OB-Kanten ersetzt nichts.
+  const ersetzt = l => !l.obKante && L.pivots.some(p => p.typ === l.typ && p.zeit > l.sweepZeit && p.knownAt <= asOf
+    && (l.typ === 'high' ? p.preis > l.preis : p.preis < l.preis) && !ungetroffen(p, c4));
+  const ls = !reaktion ? pivotLs.filter(gehalten) : [...pivotLs, ...obKantenLs(chain, L, asOf, pivotLs)]
+    .map(l => ({ ...l, reaktion: reaktion(l) })).sort((a, b) => a.zeit - b.zeit)
+    .filter(l => messung === 'kandidaten' || l.reaktion.status === 'in' && schlussZurueck(c4, l.reaktion.umkehrObBekannt, l.preis, l.typ === 'high' ? -1 : 1) == null && !ersetzt(l));
   if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => zonenDer(chain, tf).filter(z => z.knownAt <= asOf);
@@ -299,7 +323,9 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
-  const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: ls.filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
+  // Kraft und POI rechnen auf M5 weiter mit den Pivot-Sweeps wie bisher (poiStand prüft den Reaktions-OB selbst); ob dort nur noch die
+  // gezeigten LS samt OB-Kanten zählen, ist offen (Spec XAU 17.11. 13:15 kippte sonst von Gleichstand auf Short).
+  const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: (reaktion ? pivotLs.filter(gehalten) : ls).filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
     kontext: t => targetKontext(L, c4, t), kerzenSerie: chain.levels[tf].candles, retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
     ...(tf === 'M5' && { toleranzPips: 0, zaehlen: true, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.

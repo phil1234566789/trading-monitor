@@ -29,7 +29,7 @@ export function gezeichneteLs(ls) {
 const STUFE = { minor: "Minor", medium: "Medium", major: "Major" };
 const lsLabel = (p, tf) => (tf === "M5" ? "M5-LS" : `${tf} ${STUFE[lsInducementTier(p.zeit, p.sweepZeit)]} Inducement`);
 
-// sicht: Unter-Toggles für die Beschriftung von Protected, CHoCH und Trend-Start/-Extrem und für die Swing-/Intern-BOS-Strecken; fehlt ein Schlüssel, wird gezeichnet.
+// sicht: Unter-Toggles für die Beschriftung von Protected, CHoCH und Trend-Start/-Extrem, für die Swing-/Intern-BOS-Strecken und (M5) die LQ-Sweeps; fehlt ein Schlüssel, wird gezeichnet.
 export function renderH4Analyse(series, analyse, state, candles, barSeconds, sicht = {}) {
   const zeig = { protected: true, choch: true, trend: true, bos: true, internBos: true, ...sicht };
   for (const p of state.primitives) series.detachPrimitive(p);
@@ -72,7 +72,7 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds, sic
     const { type, ...rest } = pin;
     zeichne(ls, typ(type), { label, dir: p.typ === "high" ? 1 : -1, price: p.preis, from: p.zeit, styleKey, ...rest });
   };
-  for (const p of gezeichneteLs(analyse.ls)) strecke(p, p.sweepZeit, "h4AnalyseSweep", lsLabel(p, tf), { type: "ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
+  for (const p of sicht.lqSweeps === false ? [] : gezeichneteLs(analyse.ls)) strecke(p, p.sweepZeit, "h4AnalyseSweep", lsLabel(p, tf), { type: "ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
   // Start und Extrem je Trend; ein Protected auf dem Trend-Start steckt schon in der Range, sein Bruch steht an deren Label.
   for (const t of analyse.ranges ?? []) {
     const name = t.richtung === "up" ? "Uptrend" : "Downtrend";
