@@ -12,7 +12,7 @@ const d = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-
 const B = s => Date.parse(`2026-12-${s}+01:00`) / 1000;
 const kette = t => analyzeChain(replayDaten(d, B(t)), { internEbenen: ['4H', '1H', 'M5'] });
 // DOB: OB1 03:45 (Retest 13:52), OB2 14:00 (erkannt 14:10); das Paar entsteht 14:33 an der M1-Engulfing von OB2.
-const pair = { ob1RetestZeit: B('14T13:52'), ob2RecognizedAt: B('14T14:10'), recognizedAt: B('14T14:33') };
+const pair = { ob1: { top: 3722.81, bottom: 3717.29 }, ob1RetestZeit: B('14T13:52'), ob2RecognizedAt: B('14T14:10'), recognizedAt: B('14T14:33') };
 // M5-OBs in Trade-Richtung mit Stand T, wie die Suche sie der Lib reicht (src/tradeSetup3LqSweep.js).
 const obsZu = (m5, T, dir) => {
   const c = m5.filter(k => k.time + 300 <= T), erkannt = orderBlockRecognitionTimes(c, '5m');
@@ -74,21 +74,21 @@ describe('Trade-Setup 3.0 LQ-Sweep + DOB: tote Sweeps und Entry-OB aus Philips D
   };
 
   it('14.09. Entry 10:08: der LS 06:25 ist seit 07:35 tot, kein Sweep, kein Treffer', () => {
-    const r = fall('09-14', '10:08', 4314.52, { ob1RetestZeit: 1789365600, ob2RecognizedAt: 1789366800, recognizedAt: 1789366980 }, { startTime: 1789372200, istOb2: false });
+    const r = fall('09-14', '10:08', 4314.52, { ob1: { top: 4348.05, bottom: 4337.99 }, ob1RetestZeit: 1789365600, ob2RecognizedAt: 1789366800, recognizedAt: 1789366980 }, { startTime: 1789372200, istOb2: false });
     expect(r.ok.sweep).toBe(false);
     expect(r.ls).toBeNull();
     expect(r.treffer).toBe(false);
   });
 
   it('09.06. Entry 21:34: der LS 18:35 ist seit dem Schluss der Kerze 20:15 tot, kein Treffer', () => {
-    const r = fall('06-09', '21:34', 4258.01, { ob1RetestZeit: 1781029200, ob2RecognizedAt: 1781031000, recognizedAt: 1781031660 }, { startTime: 1781032500, istOb2: false });
+    const r = fall('06-09', '21:34', 4258.01, { ob1: { top: 4284.92, bottom: 4270.81 }, ob1RetestZeit: 1781029200, ob2RecognizedAt: 1781031000, recognizedAt: 1781031660 }, { startTime: 1781032500, istOb2: false });
     expect(r.ok.sweep).toBe(false);
     expect(r.treffer).toBe(false);
   });
 
   // 14.05.: BOS-OB 15:15 (4700,85–4704,78, Philips Pin), Retest durch die Kerze 16:20, Entry 16:24 an der M1-Engulfing, SL 4704,78.
   // Der Sweep ist nach der LS-Reaktion IN (Philip: korrekter Sweep, TS2.0 erkennt ihn): Level 10:35, Touch 14:20, Extrem 14:35.
-  const pair1405 = { ob1RetestZeit: 1778762100, ob2RecognizedAt: 1778763000, recognizedAt: 1778763120 };
+  const pair1405 = { ob1: { top: 4718.65, bottom: 4709.99 }, ob1RetestZeit: 1778762100, ob2RecognizedAt: 1778763000, recognizedAt: 1778763120 };
   it('14.05. Entry 16:24 am BOS-OB 15:15: Treffer, auch wenn der Rücklauf den internen M5-Schenkel gedreht hat', () => {
     const r = fall('05-14', '16:24', 4696.12, pair1405, { startTime: Z('05-14T15:15'), istOb2: false });
     expect(r.ls).toMatchObject({ zeit: Z('05-14T10:35'), preis: 4706.62, sweepZeit: Z('05-14T14:20') });

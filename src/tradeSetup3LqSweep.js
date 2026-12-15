@@ -23,7 +23,7 @@ export function tradeSetup3LqSweepEntries(k, symbol, at) {
     for (const p of paare) {
       const istOb2 = p.secondOrderBlock.startTime === z.startTime;
       const res = tradeSetup3LqSweep(chain, { asOf: E, direction, entryPrice: e.entryPrice, obs: obsE.map(o => ({ startTime: o.startTime, top: o.top, bottom: o.bottom, recognizedAt: erkannt.get(o.startTime) })), entryOb: { startTime: z.startTime, istOb2 },
-        pair: { ob1RetestZeit: p.firstRetest.candleTime, ob2RecognizedAt: p.secondOrderBlock.recognizedAt, recognizedAt: p.recognizedAt } });
+        pair: { ob1: { top: p.firstOrderBlock.top, bottom: p.firstOrderBlock.bottom }, ob1RetestZeit: p.firstRetest.candleTime, ob2RecognizedAt: p.secondOrderBlock.recognizedAt, recognizedAt: p.recognizedAt } });
       if (!res.ok.sweep || !res.ok.ob1Retest) continue;
       const kurz = o => ({ startTime: o.startTime, top: o.top, bottom: o.bottom, recognizedAt: o.recognizedAt });
       rows.push({ ...e, retestTime: grob.retestTime, entryOb: { ...kurz(z), istOb2 }, ob1: kurz(p.firstOrderBlock), ob2: kurz(p.secondOrderBlock),

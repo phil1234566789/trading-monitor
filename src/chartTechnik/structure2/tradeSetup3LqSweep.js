@@ -24,11 +24,12 @@ function bosObVon(bos, obs, sign) {
   return { startTime: gruppe.reduce((w, o) => (orderBlockHinter(o, w, sign) ? o : w)).startTime, gruppe: gruppe.map(o => o.startTime) };
 }
 
-// pair { ob1RetestZeit, ob2RecognizedAt, recognizedAt } aus der DOB-Erkennung mit Stand asOf.
+// pair { ob1RetestZeit, ob2RecognizedAt, recognizedAt, ob1: { top, bottom } } aus der DOB-Erkennung mit Stand asOf.
 // entryOb { startTime, istOb2 }; obs = alle M5-OBs in Trade-Richtung, die bis asOf erkannt sind (siehe bosObVon).
 // Sweep und Sweep-Extrem kommen aus der M5 Analyse (ls.reaktion = LS-Reaktion, Extrem = erster M5-Pivot ab der Touch-Kerze).
 export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, entryOb, obs = [] }) {
   const r = direction === 'long' ? 'up' : 'down', d = direction === 'long' ? 1 : -1;
+  if (!Number.isFinite(pair.ob1?.top) || !Number.isFinite(pair.ob1?.bottom)) throw new Error('structure2: tradeSetup3LqSweep braucht pair.ob1 { top, bottom }');
   const m5 = strukturAnalyse(chain, { tf: 'M5', asOf }), h1 = strukturAnalyse(chain, { tf: '1H', asOf });
   const m5i = internerSchenkel(chain, 'M5', asOf), h1i = internerSchenkel(chain, '1H', asOf);
   // Der OB1-Retest muss zwischen Touch-Kerze und Schluss der Extrem-Kerze liegen. Ohne Umkehr-OB (pending) gibt es noch kein Extrem.
@@ -38,7 +39,10 @@ export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, e
   };
   // M5-LS im laufenden Trend (Short: ein Hoch wird geholt); ein LS aus einem früheren Schenkel zählt nicht. Der jüngste Sweep gewinnt, bei
   // gleicher Touch-Kerze das älteste Level (dob-setup.md, Reihenfolge der Kandidaten).
-  const sweeps = m5.ls.filter(l => l.typ === (d < 0 ? 'high' : 'low') && !l.frueherSchenkel && l.sweepZeit <= pair.ob1RetestZeit).map(stand).filter(Boolean)
+  // Ein Sweep-Level liegt nie innerhalb von OB1 des DOB, egal aus welcher Quelle (Pivot, M5- oder M15-OB-Kante): sonst zählt der
+  // OB1-Retest selbst als Sweep (Gold-Long 29.01. 15:25: Kante des M15-OB, der mit OB1 beginnt). Kanten eingeschlossen.
+  const inOb1 = l => l.preis >= pair.ob1.bottom && l.preis <= pair.ob1.top;
+  const sweeps = m5.ls.filter(l => l.typ === (d < 0 ? 'high' : 'low') && !l.frueherSchenkel && l.sweepZeit <= pair.ob1RetestZeit && !inOb1(l)).map(stand).filter(Boolean)
     .sort((a, b) => a.ls.sweepZeit - b.ls.sweepZeit || b.ls.zeit - a.ls.zeit);
   // Ein Sweep mit Reaktion IN geht vor; sonst bleibt der jüngste zum Messen (Bericht: Wirkung der LS-Reaktion).
   const s = sweeps.findLast(x => x.retestDrin && x.rk.status === 'in') ?? sweeps.findLast(x => x.retestDrin) ?? null, extrem = s?.extrem ?? null;
