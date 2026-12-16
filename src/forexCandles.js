@@ -189,7 +189,7 @@ export async function fetchNextCandle(symbol, bar, afterSec) {
 // null nur, wenn WIRKLICH nichts gefunden wurde (Signal an den Aufrufer: live fetchen) — bei
 // einem Fehler nach bereits erfolgreich gelesenen Seiten lieber das Teilergebnis zurückgeben als
 // alles wegzuwerfen.
-async function fetchArchivedPage(symbol, bar, count, { ltIso, lteIso }) {
+async function fetchArchivedPage(symbol, bar, count, { ltIso, lteIso, gteIso }) {
   if (!DB_ARCHIVED_BARS.has(bar)) return null;
   const rows = [];
   let boundary = ltIso ?? lteIso;
@@ -204,6 +204,7 @@ async function fetchArchivedPage(symbol, bar, count, { ltIso, lteIso }) {
       .order("time", { ascending: false })
       .limit(pageLimit);
     query = inclusive ? query.lte("time", boundary) : query.lt("time", boundary);
+    if (gteIso) query = query.gte("time", gteIso);
     const { data, error } = await query;
     if (error) {
       if (isGoldInstrument(symbol) || bar === '1m') throw error;
@@ -217,6 +218,17 @@ async function fetchArchivedPage(symbol, bar, count, { ltIso, lteIso }) {
   }
   if (rows.length === 0) return isGoldInstrument(symbol) ? [] : null;
   return mapArchivedRows(rows);
+}
+
+// Alle archivierten Kerzen in [fromSec, toSec], aufsteigend: das Struktur-2.0-Pane braucht die Historie ab festem Start
+// (strukturKetteLaden.js), keine feste Anzahl. Monatsweise parallel, sonst ~100 Seiten à 1000 Zeilen nacheinander.
+const RANGE_CHUNK_SEC = 30 * 86400;
+export async function fetchArchivedRange(symbol, bar, fromSec, toSec) {
+  const chunks = [];
+  for (let a = fromSec; a <= toSec; a += RANGE_CHUNK_SEC) chunks.push([a, Math.min(a + RANGE_CHUNK_SEC - 1, toSec)]);
+  const iso = (sec) => new Date(sec * 1000).toISOString();
+  const pages = await Promise.all(chunks.map(([a, b]) => fetchArchivedPage(symbol, bar, Infinity, { lteIso: iso(b), gteIso: iso(a) })));
+  return pages.flatMap((p) => p ?? []);
 }
 
 // Die neuesten `count` archivierten Kerzen bis (inklusive) toIso — für den Initial-/TF-Wechsel-Load

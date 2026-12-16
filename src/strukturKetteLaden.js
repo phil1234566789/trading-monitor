@@ -1,0 +1,40 @@
+// Kerzen der Struktur-2.0-Kette fürs Pane: ab dem festen Kettenstart (KETTEN_VON, derselbe wie im Lauf) bis jetzt, einmal je Symbol geladen
+// und im Speicher gehalten; der Verlauf darauf wird wie im Lauf einmal gebaut und je Stand nur gelesen (zu, kausal). Ein Replay-Schritt kostet
+// so keinen Neuaufbau, nur eine neue Live-Kerze. Kein fetchCandlesCached: der zählt Kerzen, die Kette braucht einen Anfang, und bei XAU ist
+// das Archiv kürzer als jede Anzahl ab Start (Cache träfe nie).
+import { fetchArchivedRange, fetchInitialCandles } from "./forexCandles.js";
+import { mergeCandles } from "./candleCache.js";
+import { strukturKette, kettenStartSec, KETTEN_VON } from "./strukturKette.js";
+
+const BARS = Object.keys(KETTEN_VON);
+// Live-Rest über das Archivende hinaus (forexCandles: Archiv + cTrader). ponytail: hinkt das Archiv mehr als 500 Kerzen hinterher, bleibt eine
+// Lücke; dann den Rest bis zum Archivende über fetchCandles nachladen.
+const REST = 500;
+
+async function lade(symbol, bar, vonSec, bisSec) {
+  const [archiv, rest] = await Promise.all([fetchArchivedRange(symbol, bar, vonSec, bisSec), fetchInitialCandles(symbol, bar, REST, bisSec * 1000)]);
+  return mergeCandles(archiv, rest).filter((c) => c.time >= vonSec && c.time <= bisSec);
+}
+
+// jetzt(): Sekunden, im Test fest.
+export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000) } = {}) {
+  let mem = null; // { symbol, bis, rows: { bar: [...] }, verlauf }
+
+  // sessions: die Sessions des Instruments (wie markIgnored im Chart). Liefert die Kette zum Stand toSec, wie tradeSetup3Suche().kette(toSec).
+  async function kette(symbol, toSec, sessions) {
+    if (mem?.symbol !== symbol) mem = { symbol, bis: -Infinity, rows: {}, verlauf: null };
+    const m = mem;
+    if (toSec > m.bis) {
+      // Bis jetzt (im Replay auch über toSec hinaus, zu liest nur Bekanntes), ab der letzten gehaltenen Kerze: die war live vielleicht offen.
+      const bis = Math.max(toSec, jetzt());
+      const neu = await Promise.all(BARS.map((bar) => lade(symbol, bar, m.rows[bar]?.at(-1)?.time ?? kettenStartSec(bar), bis)));
+      if (mem !== m) return null; // Symbol inzwischen gewechselt
+      BARS.forEach((bar, i) => { m.rows[bar] = mergeCandles(m.rows[bar] ?? [], neu[i]); });
+      m.bis = Math.max(m.bis, bis);
+      m.verlauf = null;
+    }
+    m.verlauf ??= strukturKette({ symbol, candles: m.rows, sessions });
+    return m.verlauf.zu(toSec);
+  }
+  return { kette };
+}

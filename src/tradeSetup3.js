@@ -2,8 +2,9 @@
 // Bedingungen (chartTechnik tradeSetup3) mit Stand am Entry. Alles kausal: jede Lib-Funktion bekommt nur Kerzen, die zum Entry geschlossen
 // sind, die Struktur-2.0-Kette wird fortgeschrieben und liest je Entry nur bis dahin Bekanntes. Aufrufer: der Lauf dob-setup-v4
 // (scripts/dobTradeSetup3Fill.mjs) und die Analyse-Skripte unter analysis/ts3-jahressuche/.
-import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry, kettenVerlauf, detectDoubleOrderBlocks, dobM5OrderBlocks,
+import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry, detectDoubleOrderBlocks, dobM5OrderBlocks,
   evaluateDoubleOrderBlockOutcome, m1GapCovered, dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './chartTechnik/index.ts';
+import { strukturKette } from './strukturKette.js';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { ts3EinEntryEinTrade } from './tradeSetup3Auswahl.js';
 
@@ -17,10 +18,9 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   const grid = { symbol, m5Marked, m1Marked };
   const dataEnd = m1Marked.at(-1).time + 60;
 
-  // Kette fortgeschrieben über die ganze Historie (kettenVerlauf, = analyzeChain mit stand je asOf), dazu der interne Zickzack auf 4H/1H/M5
-  // (nur Merkmale; Phase und BOS ändert er nicht).
+  // Kette fortgeschrieben über die ganze Historie ab festem Start, dieselbe wie im Chart-Pane (strukturKette).
   let verlauf;
-  const v = () => (verlauf ??= kettenVerlauf({ instrument: symbol, candles, sessions, offset, internEbenen: ['4H', '1H', 'M5'], m1Markiert: m1Marked }));
+  const v = () => (verlauf ??= strukturKette({ symbol, candles, sessions, m1Markiert: m1Marked }));
   const kette = asOf => v().zu(asOf), dob = asOf => v().dob(asOf);
 
   // Kraftquellen-Felder einer Rohzeile (Suche und Nachtrag schreiben dieselbe Form).
