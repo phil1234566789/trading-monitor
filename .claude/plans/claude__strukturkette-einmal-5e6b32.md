@@ -3,6 +3,8 @@
 Branch `claude/strukturkette-einmal-5e6b32`, Basis `origin/main` (c558e301). Brain-Task
 `strukturkette-nur-einmal-bauen-kette-tradesetup3suche-auf-dobstructure2chain-umstellen`. Reiner Umbau: für Philip ändert sich nichts.
 
+Freigabe: 2026-12-16 Mainchat — Plan ok; Auflage: Die IDs der 14 v8b-Trades (die unter `run_id` in `dob_trade_setups` gespeicherte Setup-/Trade-ID) bleiben gleich.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Wortlaut (Task) | Was gebaut wird | Was ich ergänze |

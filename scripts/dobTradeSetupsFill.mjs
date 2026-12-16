@@ -208,7 +208,7 @@ try {
   // v8: Raster wie collectDobSetups der übrigen DOB-Läufe; die Kette je Entry-Zeit einmal über alle Rasterschritte (Freigabe-Auflage).
   // Fortschritt je Berliner Monat auf stderr: erledigt/gesamt Rasterschritte und Kettenaufbauten.
   function lqDobRows(k, endSec, checkLqSweepDobSetup) {
-    // Eine Kette belegt Megabytes: alle zu behalten sprengte den Heap nach 5 % des Halbjahrs. Urteile sind je Kandidat memoisiert (memo),
+    // Eine Kette belegt Megabytes: alle zu behalten sprengte den Heap nach 5 % des Halbjahrs. Urteile sind je Kandidat memoisiert (memo, räumt alte DOBs selbst ab),
     // eine Kette wird nur noch für weitere Paare mit derselben Entry-Zeit gebraucht, daher die letzten 32 und ein Zähler aller Aufbauten.
     const ketten = new Map(), memo = new Map(), t0 = Date.now();
     let aufbauten = 0;

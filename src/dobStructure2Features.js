@@ -6,20 +6,21 @@ import { analyzeChain, strukturAnalyse, phaseAt, messFelder, PANE_LOAD, PANE_ROW
 const BAR_TF = { '4h': '4H', '1h': '1H', '15m': 'M15', '5m': 'M5' };
 export const DOB_STR2_KEYS = Object.freeze({ '4H': 'str2_h4', '1H': 'str2_h1', M5: 'str2_m5', kontext: 'str2_ctx' });
 
-// Letzte n geschlossene Kerzen bis asOf (Kerzen aufsteigend).
+// Letzte n geschlossene Kerzen bis asOf (Kerzen aufsteigend). Binärsuche: der Lauf v8b baut Tausende Ketten über die Jahreshistorie.
 function fenster(candles, sec, asOf, n) {
-  let hi = candles.length;
-  while (hi > 0 && candles[hi - 1].time + sec > asOf) hi--;
-  return candles.slice(Math.max(0, hi - n), hi);
+  let lo = 0, hi = candles.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (candles[m].time + sec <= asOf) lo = m + 1; else hi = m; }
+  return candles.slice(Math.max(0, lo - n), lo);
 }
 
 // candles: { '4h', '1h', '15m', '5m' } roh (unmarkiert), sessions/offset wie markIgnored im Chart.
-export function dobStructure2Chain({ instrument, candles, sessions, offset, asOf }) {
+// internEbenen (optional): Ebenen mit internem Zickzack (Trade-Setup 3.0 nimmt 4H/1H/M5); ohne die Vorgabe von analyzeChain.
+export function dobStructure2Chain({ instrument, candles, sessions, offset, asOf, internEbenen }) {
   const bars = Object.fromEntries(PANE_LOAD.map(([bar, n]) => {
     const rows = markIgnoredCandles(fenster(candles[bar] ?? [], BAR_SEC[BAR_TF[bar]], asOf, n), sessions, offset);
     return [bar, bar === '5m' ? rows : htfObCandles(rows, sessions, offset)];
   }));
-  return analyzeChain({ instrument, ...bars }, { stand: asOf });
+  return analyzeChain({ instrument, ...bars }, { stand: asOf, ...(internEbenen ? { internEbenen } : {}) });
 }
 
 const lsJson = (l, closed, sec, asOf) => ({ typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit, frueherSchenkel: !!l.frueherSchenkel,
