@@ -108,6 +108,8 @@ Eine weiter fortgeschriebene M5-Analyse holt höchstens die ~75 s; offen, ob das
 
 ## Nachtrag Review 16.12.: Abweichungen vom Plan
 
+Freigabe: 2026-12-16 Mainchat — Abweichungen 1–4 aus „Nachtrag Review 16.12.“ ok. (1) Keine Schattenkopie von analyzeChain, ~4 s ist akzeptiert. (2) Fixture 05-12 ok. (3) und (4) sind Kausalitäts-Fixes, kein Blick in die Zukunft, also richtig so. R7 ohne wirksamen Test ist bekannt und blockiert nicht.
+
 | Plan | Gebaut | Grund |
 |---|---|---|
 | 4H/1H/M15 einmal über alle Kerzen | Zonen einmal (Basis, an jede M5-Kette weitergereicht; normZone lässt fertige Zonen unverändert). 4H/1H-Level rechnet `analyzeChain` je M5-Kettenaufbau neu (79 Aufbauten, ~4 s) | analyzeChain hat keinen Eingang für fertige Level; ein zweiter Ketten-Bau daneben wäre eine Schattenkopie |
