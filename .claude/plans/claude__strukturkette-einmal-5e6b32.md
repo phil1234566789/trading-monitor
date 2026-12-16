@@ -4,6 +4,7 @@ Branch `claude/strukturkette-einmal-5e6b32`, Basis `origin/main` (c558e301). Bra
 `strukturkette-nur-einmal-bauen-kette-tradesetup3suche-auf-dobstructure2chain-umstellen`. Reiner Umbau: für Philip ändert sich nichts.
 
 Freigabe: 2026-12-16 Mainchat — Plan ok; Auflage: Die IDs der 14 v8b-Trades (die unter `run_id` in `dob_trade_setups` gespeicherte Setup-/Trade-ID) bleiben gleich.
+Freigabe Nachtrag: 2026-12-16 Mainchat — (1) Zähler-Test auf 14.12. (16 = 7 DOBs + 9 Kandidaten, Gegenprobe rot) ok; (2) ID-Test nur Format ok, da 0 echte Fälle mit zwei Retest-Varianten, kein Mock; (3) vierte OB-Kopie in chartDebuggerCases.js über dobM5OrderBlocks ok.
 
 ## Wortlaut → Verständnis → Ergänzung
 

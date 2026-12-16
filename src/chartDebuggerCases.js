@@ -1,9 +1,6 @@
-import {detectOrderBlocks} from './chartTechnik/index.ts';
-import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
 import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
-import {obMinimum} from './instrumentConfig.js';
 import {createOrderBlockReactionContext,reactionOrSkip,internalOrderBlockFvgs} from './orderBlockReaction.js';
-import {detectDoubleOrderBlocks,reactionOptionsFor,firstRetestHoldAnchorOf,firstRetestHoldHistory} from './doubleOrderBlocks.js';
+import {detectDoubleOrderBlocks,dobM5OrderBlocks,reactionOptionsFor,firstRetestHoldAnchorOf,firstRetestHoldHistory} from './doubleOrderBlocks.js';
 import {orderBlockRetestHoldAt} from './orderBlockRetestHold.js';
 import {structuralState} from './obReactionGraph.js';
 import {formatBerlinTime} from './berlinTime.js';
@@ -99,12 +96,12 @@ export function caseSteps(c,fixture){
 export function evaluateCase(c,fixture,evaluatedAt,options={}){
  const instrument=caseInstrument(c);
  const input=doubleOrderBlockInput({m5:fixture.candles.m5,m1:fixture.candles.m1,symbol:instrument,evaluatedAt}),m5=input.m5Candles,m1=input.m1Candles;
- const recognition=orderBlockRecognitionTimes(m5,'5m'),zones=detectOrderBlocks(m5,'5m',true,obMinimum(instrument,'5m'));
+ const zones=dobM5OrderBlocks(m5,instrument);
  const context=createOrderBlockReactionContext(m1,evaluatedAt,instrument);
  const orderBlocks=c.orderBlocks.map((startTime,index)=>{
   // Ein Einzel-OB wird wie OB2 bewertet: nur dort trägt die Reaktion Entry-Routen (Pins 500/502 = OB2 von P14/P16).
   const role=c.orderBlocks.length===1||index===1?'second':'first',zone=zones.find(z=>z.startTime===startTime&&z.dir===c.dir);
-  const recognizedAt=recognition.get(startTime);
+  const recognizedAt=zone?.recognizedAt;
   if(!zone||!(recognizedAt<=evaluatedAt))return {role,startTime,orderBlock:null,reaction:null,internalFvgs:[]};
   const orderBlock={...zone,recognizedAt,timeframe:'5M'};
   const internalFvgs=internalOrderBlockFvgs(context,orderBlock);
