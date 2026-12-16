@@ -89,7 +89,9 @@ function rangeTable(values, pick) {
   };
 }
 
-function findDrehungen(level, parent, zones) {
+function findDrehungen(level, parent, alleZonen) {
+  // In der M5-Analyse fällt M15 vorerst ganz weg, auch als POI der Drehung (Philip, 16.12.: „lass M15 zeug erst mal weg“; dob-setup.md).
+  const zones = level.tf === 'M5' ? alleZonen.filter(z => z.tf !== 'M15') : alleZonen;
   const out = [];
   const cs = level.candles;
   const maxClose = rangeTable(cs.map(c => c.close), Math.max), minClose = rangeTable(cs.map(c => c.close), Math.min);

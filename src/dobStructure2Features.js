@@ -43,7 +43,8 @@ function ebene(chain, tf, asOf) {
     ls_long: lebend('long').length, ls_short: lebend('short').length, ls,
     trend_poi: a.trendPoi && { seite: a.trendPoi.seite, preis: a.trendPoi.preis, gold: a.trendPoi.gold },
     ob_retest: a.obRetest ? { startTime: a.obRetest.startTime, retestZeit: a.obRetest.retestZeit } : null,
-    kerzen_von: L.candles[0]?.time ?? null };
+    // Die fortgeschriebene Kette (kettenVerlauf) trägt auch spätere Kerzen: nur eine zum Stand geschlossene zählt.
+    kerzen_von: L.candles[0] && L.candles[0].time + L.sec <= asOf ? L.candles[0].time : null };
 }
 
 // M5-Regel „kein Gegen-Target, wenn 4H, 1H und M5 gleich laufen und ein M5-LS in diese Richtung lebt“ (trading 03-htf-bias.md) ist noch

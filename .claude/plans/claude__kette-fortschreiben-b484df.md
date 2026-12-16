@@ -1,6 +1,7 @@
 # Plan · kette-fortschreiben · M15-Kanten raus, Strukturkette fortschreiben
 
 Freigabe: 2026-12-16 Mainchat — Plan ok. E1 angenommen: ganze Historie statt PANE_LOAD. E2: DOB-Umzug nicht in diesem Task, dafür kommt ein eigener Brain-Task. M15: Kanten fallen als LQ-Level der M5-Analyse raus. M15-Zonen bleiben für Drehungen und den H1-Kind-Retest, weil mit E1 kein Fenster-Problem mehr besteht. Damit ist meine frühere Nachricht „auch als POI raus“ überholt.
+Freigabe-Korrektur: 2026-12-16 Mainchat — M15 fällt in der M5-Analyse auch als POI der Drehung weg (Commit 1b). H1-Kind-Retest und 1H-Drehungen bleiben unverändert. Der Rest der Freigabe gilt (E1 ja, E2 eigener Task).
 
 Branch `claude/kette-fortschreiben-b484df`, Basis `origin/main` (ffe84295). Brain-Task
 `strukturkette-fortschreiben-statt-neu-bauen-4h-1h-m5-zustandsverlauf`. Zustandsverlauf nur im Speicher je Lauf/Aufrufer, keine DB (Philip 16.12.).
