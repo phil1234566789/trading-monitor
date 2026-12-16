@@ -186,19 +186,17 @@ function alleLs(L, candles, asOf) {
 
 // OB-Kanten als LQ-Level der M5 Analyse (dob-setup.md „OB-Kante als LQ-Level“): ferne Kante eines M5-Gegen-OB, gültig nach der
 // OB-Kanten-Regel (OB vor dem Range-Extrem, gleiche Schenkel-Prüfung wie beim Pivot mit der OB-Zeit).
-// M5- und M15-OBs (dob-setup.md „OB-Kante als LQ-Level“). M15 nur, wenn der OB im Fenster der Ebene bekannt wurde: einem älteren fehlt
-// die Touch-Historie. Kante des M15-OB wie bei seiner Erkennung.
+// Nur M5-OBs: M15-OB-Kanten sind vorerst ausgesetzt (Philip, 16.12.: „lass M15 zeug erst mal weg“; dob-setup.md). M15-Zonen bleiben
+// für Drehungen und den H1-Kind-Retest.
 function obKantenLs(chain, L, asOf, pivotLs) {
   const schon = new Set(pivotLs.map(l => `${l.typ}:${l.preis}:${l.sweepZeit}`));
-  const m15 = zonenDer(chain, 'M15').filter(z => z.knownAt >= L.candles[0]?.time).map(z => zoneZu(z, z.knownAt));
-  const level = dir => [...detectOrderBlockLiquidityLevels(zonenDer(chain, 'M5'), L.candles, dir, asOf),
-    ...detectOrderBlockLiquidityLevels(m15, L.candles, dir, asOf, z => z.knownAt).map(q => ({ ...q, m15: true }))];
+  const level = dir => detectOrderBlockLiquidityLevels(zonenDer(chain, 'M5'), L.candles, dir, asOf);
   return [1, -1].flatMap(level).flatMap(q => {
     const key = `${q.dir === 1 ? 'high' : 'low'}:${q.price}:${q.touchedTime}`;
     if (schon.has(key)) return []; // die OB-Kante ist das Pivot selbst bzw. die Kante eines schon gezählten OB
     schon.add(key);
     const e = lsEintrag(L, { typ: q.dir === 1 ? 'high' : 'low', zeit: q.pivotTime, preis: q.price, knownAt: q.sourceKnownAt }, { time: q.touchedTime }, true);
-    return e ? [{ ...e, obKante: true, ...(q.m15 && { obTf: 'M15' }) }] : [];
+    return e ? [{ ...e, obKante: true }] : [];
   });
 }
 

@@ -26,14 +26,17 @@ const reihe = kerzen(M5_LS_KERZEN), reiheM15 = kerzen(M15_KANTEN_KERZEN);
 const um = (t) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(t * 1000);
 const GRUND = { offen: 'Der Umkehr-OB ist noch nicht bekannt, die LS-Reaktion offen', tot: 'Nach dem IN schließt eine Kerze jenseits des Levels',
   sweepReactionInterrupted: 'LS-Reaktion OUT: Gegen-FVG vor dem Umkehr-OB', sweepExtremeBroken: 'LS-Reaktion OUT: Sweep-Extrem vor dem Umkehr-OB überboten' };
-// m15: Beispiel einer M15-OB-Kante; die Kette bekommt dann auch die bis zum Stand geschlossenen M15-Kerzen.
+// m15: Beispiel einer M15-OB-Kante; die Kette bekommt dann auch die bis zum Stand geschlossenen M15-Kerzen. M15-Kanten sind vorerst
+// ausgesetzt (Philip, 16.12.: „lass M15 zeug erst mal weg“): die früheren Ja-Fälle erwarten keinen LS.
 const beispiel = (b, m15 = false) => {
   const level = { typ: b.typ, zeit: b.zeit, preis: b.preis, sweepZeit: b.sweepZeit }, wo = `${b.s.slice(0, 3)} ${m15 ? 'M15-OB-Kante' : b.kante ? 'OB-Kante' : 'Pivot'} ${b.typ === 'high' ? 'Hoch' : 'Tief'} ${um(b.zeit)}`;
-  return { fn: 'strukturAnalyse', source: { asset: b.s, tf: 'M5' }, candles: candlesKnownAt(reihe[b.s], b.stand, 300, Infinity), chart: { barSpacing: 3 }, expected: b.da ? [level] : [],
-    name: `M5-LS ${b.da ? 'ja' : 'nein'} · ${wo}, Replay ${um(b.stand)}`,
-    description: b.da ? `Sweep ${um(b.sweepZeit)}, Umkehr-OB ${um(b.umkehrOb)} bekannt: LS-Reaktion IN, kein Schluss jenseits des Levels.` : `Sweep ${um(b.sweepZeit)}. ${GRUND[b.grund]}: kein M5-LS.`,
+  const da = b.da && !m15;
+  return { fn: 'strukturAnalyse', source: { asset: b.s, tf: 'M5' }, candles: candlesKnownAt(reihe[b.s], b.stand, 300, Infinity), chart: { barSpacing: 3 }, expected: da ? [level] : [],
+    name: `M5-LS ${da ? 'ja' : 'nein'} · ${wo}, Replay ${um(b.stand)}`,
+    description: m15 ? `Sweep ${um(b.sweepZeit)}. M15-OB-Kanten zählen vorerst nicht als LQ-Level: kein M5-LS.`
+      : b.da ? `Sweep ${um(b.sweepZeit)}, Umkehr-OB ${um(b.umkehrOb)} bekannt: LS-Reaktion IN, kein Schluss jenseits des Levels.` : `Sweep ${um(b.sweepZeit)}. ${GRUND[b.grund]}: kein M5-LS.`,
     run: (c) => strukturAnalyse(analyzeChain({ instrument: b.s, '5m': c, ...(m15 && { '15m': candlesKnownAt(reiheM15[b.s], c.at(-1).time + 300, 900, Infinity) }) }), { tf: 'M5', asOf: c.at(-1).time + 300 }).ls
-      .filter((l) => (!m15 || l.obTf === 'M15') && l.typ === b.typ && l.zeit === b.zeit && l.sweepZeit === b.sweepZeit).map(({ typ, zeit, preis, sweepZeit }) => ({ typ, zeit, preis, sweepZeit })),
+      .filter((l) => l.typ === b.typ && l.zeit === b.zeit && l.sweepZeit === b.sweepZeit).map(({ typ, zeit, preis, sweepZeit }) => ({ typ, zeit, preis, sweepZeit })),
     overlay: (r, c) => ({ levels: [{ dir: b.typ === 'high' ? 1 : -1, price: b.preis, pivotTime: b.zeit, endTime: r.length ? c.at(-1).time : b.sweepZeit, touched: true }],
       markers: [{ time: b.sweepZeit, text: r.length ? 'LS' : 'kein LS' }] }) };
 };

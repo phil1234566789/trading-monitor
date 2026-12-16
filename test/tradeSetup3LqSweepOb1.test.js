@@ -2,6 +2,8 @@
 // Philip: „richtig. ein sweep-Level ist NICHT innerhalb der DOB-OB-1.“ Gilt für jede Level-Quelle, Short gespiegelt.
 // Gold-Long 29.01.2026, Entry 15:25 Berlin: OB1 12:15 (5474,49–5506,74), Retest 14:35. Der einzige „Sweep“ dazu ist die Unterkante 5504,93
 // des M15-OB, der mit OB1 beginnt: der OB1-Retest holt sie zwangsläufig. Paar und Entry-OB = Werte der Suche mit Stand am Entry.
+// Seit M15-OB-Kanten ausgesetzt sind (Philip, 16.12.: „lass M15 zeug erst mal weg“), ist das Level gar kein LS mehr; die Gegenprobe
+// (OB1 unter dem Level trägt den Trade) entfällt mangels Level, die R7-Regel bleibt. Ein M5-Beispiel für R7 fehlt noch.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { analyzeChain, strukturAnalyse, tradeSetup3LqSweep, detectOrderBlocks, orderBlockRecognitionTimes } from '../src/chartTechnik/index.ts';
@@ -17,8 +19,8 @@ const setup = ob1 => tradeSetup3LqSweep(chain, { asOf, direction: 'long', entryP
   pair: { ob1, ob1RetestZeit: B('14:35'), ob2StartTime: B('15:05'), ob2RecognizedAt: B('15:15'), recognizedAt: B('15:25') } });
 
 describe('LQ-Sweep + DOB: Sweep-Level nie innerhalb von OB1 (Gold-Long 29.01. 15:25)', () => {
-  it('die M5 Analyse zeigt den LS an der M15-OB-Kante 12:15 (5504,93), geholt 14:35', () => {
-    expect(strukturAnalyse(chain, { tf: 'M5', asOf }).ls.find(l => l.preis === 5504.93)).toMatchObject({ typ: 'low', zeit: B('12:15'), sweepZeit: B('14:35'), obTf: 'M15' });
+  it('M15-OB-Kanten ausgesetzt: die M5 Analyse zeigt an der Kante 12:15 (5504,93) keinen LS', () => {
+    expect(strukturAnalyse(chain, { tf: 'M5', asOf }).ls.find(l => l.preis === 5504.93)).toBeUndefined();
   });
 
   it('das Level liegt in OB1 (5474,49–5506,74): kein Sweep für diesen DOB, kein Trade', () => {
@@ -26,11 +28,5 @@ describe('LQ-Sweep + DOB: Sweep-Level nie innerhalb von OB1 (Gold-Long 29.01. 15
     expect(r.ls).toBeNull();
     expect(r.ok).toMatchObject({ ob1Retest: false, lsReaktion: false });
     expect(r.treffer).toBe(false);
-  });
-
-  it('Gegenprobe: läge OB1 unter dem Level, trüge derselbe LS den Trade', () => {
-    const r = setup({ top: 5504.92, bottom: 5474.49 });
-    expect(r.ls).toMatchObject({ preis: 5504.93 });
-    expect(r.treffer).toBe(true);
   });
 });

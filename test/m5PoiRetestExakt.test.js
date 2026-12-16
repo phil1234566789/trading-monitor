@@ -1,7 +1,7 @@
 // M5 Analyse, EURUSD 02.11.2026 (Zeiten Berlin, MEZ): M5 zählt die LQ-Sweeps je Seite (h4Poi.js, zaehlen), OB-Retests zählen nicht.
-// Philips Urteil zu diesen Ständen war Gleichstand („gibt keine LS oder sonstigen argument“, „wieder gleichstand: kein LS oder sonstiges“),
-// gefällt, bevor OB-Kanten als LQ-Level zählten. Seit M15-OB-Kanten zählen (dob-setup.md) und die Kraft die LQ-Sweeps zählt, lebt hier
-// ein bärischer LS: Oberkante des M15-OB 10:30 (1,12275), Sweep 14:35, Umkehr-OB 14:55. Offen bei Philip, ob er diesen LS gelten lässt.
+// Philips Urteil zu diesen Ständen war Gleichstand („gibt keine LS oder sonstigen argument“, „wieder gleichstand: kein LS oder sonstiges“).
+// Mit M15-OB-Kanten lebte hier ein bärischer LS (Oberkante des M15-OB 10:30, 1,12275, Sweep 14:35, Umkehr-OB 14:55); seit sie ausgesetzt
+// sind (Philip, 16.12.: „lass M15 zeug erst mal weg“), gilt wieder sein Urteil.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, strukturAnalyse } from '../src/chartTechnik/index.ts';
@@ -15,12 +15,8 @@ const wahrscheinlichkeit = replay => {
     .filter(t => t.art === 'target').map(t => [t.seite, t.wahrscheinlichkeit]));
 };
 
-describe('M5 Analyse EUR 02.11.: LS an der M15-OB-Kante 10:30', () => {
-  it('Replay 15:00: Umkehr-OB 14:55 noch nicht bekannt, Gleichstand', () => {
-    expect(wahrscheinlichkeit('15:00')).toEqual({ short: 'neutral', long: 'neutral' });
-  });
-
-  it('Replay 15:05 bis 15:35: LS-Reaktion IN, Short wahrscheinlich', () => {
-    for (const r of ['15:05', '15:10', '15:15', '15:20', '15:25', '15:30', '15:35']) expect(wahrscheinlichkeit(r), r).toEqual({ short: 'wahrscheinlich', long: 'unwahrscheinlich' });
+describe('M5 Analyse EUR 02.11.: M15-OB-Kante 10:30 ausgesetzt', () => {
+  it('Replay 15:00 bis 15:35: kein LS an der M15-Kante, Gleichstand', () => {
+    for (const r of ['15:00', '15:05', '15:10', '15:15', '15:20', '15:25', '15:30', '15:35']) expect(wahrscheinlichkeit(r), r).toEqual({ short: 'neutral', long: 'neutral' });
   });
 });
