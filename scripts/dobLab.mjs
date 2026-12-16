@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { loadDobRuns, DOB_SYMBOL as SYMBOL } from './dobRuns.mjs';
 import { dobTradeKey } from './dobSetupGrid.mjs';
-import { dobGridInputAt } from '../src/chartTechnik/index.ts';
+import { dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from '../src/chartTechnik/index.ts';
 
 const R_MAIN = [3, 5], R_SIDE = [2, 4];
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
@@ -39,7 +39,7 @@ try {
     if (featureCache.has(key)) return featureCache.get(key);
     const retestAt = t.chart.secondRetestTime + 60, src = t.poi;
     const poiRetestAt = src?.retestAgeSeconds != null ? t.chart.firstOrderBlockStart - src.retestAgeSeconds : null;
-    const dob = detectDoubleOrderBlocks({ ...dobGridInputAt({ symbol: SYMBOL, m5Marked, m1Marked }, t.entryTime, 2 * 86400), options: { retests: false } });
+    const dob = detectDoubleOrderBlocks({ ...dobGridInputAt({ symbol: SYMBOL, m5Marked, m1Marked }, t.entryTime, DOB_LIVE_LOOKBACK_SEC), options: { retests: false } });
     const f = {
       outer: Object.fromEntries([['m5', 300, m5Marked], ['h1', 3600, h1All]].flatMap(([tf, bar, rows]) => [5, 7].map(d =>
         [`${tf}_${d}d`, lab.dobOuterTrend(rows, retestAt, t.direction, { windowDays: d, barSeconds: bar })]))),

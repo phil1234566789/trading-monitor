@@ -20,7 +20,7 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   // Kette fortgeschrieben über die ganze Historie (kettenVerlauf, = analyzeChain mit stand je asOf), dazu der interne Zickzack auf 4H/1H/M5
   // (nur Merkmale; Phase und BOS ändert er nicht).
   let verlauf;
-  const v = () => (verlauf ??= kettenVerlauf({ instrument: symbol, candles, sessions, offset, internEbenen: ['4H', '1H', 'M5'] }));
+  const v = () => (verlauf ??= kettenVerlauf({ instrument: symbol, candles, sessions, offset, internEbenen: ['4H', '1H', 'M5'], m1Markiert: m1Marked }));
   const kette = asOf => v().zu(asOf), dob = asOf => v().dob(asOf);
 
   // Kraftquellen-Felder einer Rohzeile (Suche und Nachtrag schreiben dieselbe Form).

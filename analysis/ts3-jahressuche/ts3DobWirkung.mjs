@@ -2,7 +2,7 @@
 // DOB-Paare und Entries (Routen a/b, TP 2R) je Sessionende, einmal 'all' und einmal 'rear'. Nur Messung, der Standard bleibt 'all'.
 import { ladeTs3 } from './ts3Laden.mjs';
 import { ts3Kern } from './ts3Kern.mjs';
-import { dobGridInputAt } from '../../src/chartTechnik/index.ts';
+import { dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from '../../src/chartTechnik/index.ts';
 import { dobEntryKey, dobBackOb2 } from '../../src/dobEntryKey.js';
 
 const SYMBOL = 'XAUUSD', ctx = await ladeTs3(SYMBOL), k = ts3Kern({ symbol: SYMBOL, ...ctx });
@@ -10,7 +10,7 @@ const grid = { symbol: SYMBOL, m5Marked: k.m5Marked, m1Marked: k.m1Marked };
 const lauf = secondOrderBlock => {
   let paare = 0; const trades = new Map();
   for (const at of k.sessionEnden(0)) {
-    const live = ctx.dobLiveWindowInput(dobGridInputAt(grid, at, 2 * 86400));
+    const live = ctx.dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC));
     if (!live.m1Candles.length) continue;
     const r = ctx.dob.detectDoubleOrderBlocks({ ...live, options: { secondOrderBlock } });
     for (const p of r.pairs.filter(p => p.recognizedAt >= live.liveFrom)) {

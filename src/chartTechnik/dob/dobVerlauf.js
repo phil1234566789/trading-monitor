@@ -1,5 +1,5 @@
-// DOB als Ereignis der fortgeschriebenen M5-Analyse (kettenVerlauf mit M1). Erkannt wird an jedem M5-Schluss auf dem Live-Fenster: nur so
-// ist die Erkennungszeit exakt. Einmal je Session verschob sich die Zeit bei 4 von 1465 DOBs nach vorn (Blick in die Zukunft), 11 fehlten.
+// DOB als Ereignis der fortgeschriebenen M5-Analyse (kettenVerlauf mit M1). Erkannt wird an jedem M5-Schluss auf dem Live-Fenster, weil
+// eine gröbere Erkennung (je Session) Paare zu früh zeigt oder verliert; Lauf, Chart und Watcher lesen so dasselbe Ereignis.
 import { detectDoubleOrderBlocks } from './doubleOrderBlocks.js';
 import { dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './dobLiveWindow.js';
 
@@ -10,6 +10,7 @@ const OPTIONS = Object.freeze({ engulfingRoute: true });
 export function dobVerlauf({ instrument, m5, m1 }) {
   const grid = { symbol: instrument, m5Marked: m5, m1Marked: m1 };
   // Paare aus dem Vorlauf vor dem Marktschluss gehören zur Vorsession (liveFrom); das Ereignis kennt nur die der laufenden Session.
+  // stats/status bleiben die der Erkennung über das ganze Fenster.
   const stand = at => {
     const live = dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC));
     const res = detectDoubleOrderBlocks({ ...live, options: OPTIONS });
