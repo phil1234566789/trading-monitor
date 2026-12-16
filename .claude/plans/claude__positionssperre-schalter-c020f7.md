@@ -13,6 +13,7 @@ Task: `dob-konfig-schalter-eine-position-gleichzeitig-unter-risk-management`
 | Wirkung über `dobRowsGuardrailReasons`, kein Aufrufer filtert | eine Bedingung in `dobRowsGuardrailReasons`: `onePosition===false` → kein `openPosition`-Grund | `sameDirection`-Messvariante bleibt unverändert |
 | „brächte ±x R“, WR und Max-DD vor ΣR | Anzeige an/aus wie beim Gegenimpuls: `WR · Max-DD · ΣR · n` über `configStats` | – |
 | Kopfzeile „Mit Konfig“ nennt den Schalter, wenn aus | `dobGuardrailsSummary`: „mehrere Positionen gleichzeitig“ bei aus | an bleibt still (Default) |
+| „Skill `frontend`: bestehende Bedienelemente des Panels wiederverwenden (gleiches Checkbox-Muster wie „danach SL auf Entry“), Cursor + Feedback.“ | Checkbox im selben Muster wie „danach SL auf Entry“; Cursor `pointer` nur auf dem neuen Schalter (`.one-position`) | Feedback = bestehende Panel-Mechanik: Badge „nicht gespeichert“, Kennzahlen und Tradeliste aktualisieren sich sofort als Entwurf; keine neue Anzeige |
 | Watcher liest die Konfig-Zeile mit dem neuen Feld | `dob-watcher` bleibt unverändert (kein Select-Feld, kein Deploy, laut Freigabe) | **Befund:** der Watcher wendet „eine Position gleichzeitig“ heute gar nicht an (kein Aufruf von `src/dobOnePosition.js` in `supabase/functions`, nur Trockenlauf-Skript `scripts/dobWatcherOnePositionDry.mjs`). Der Schalter wirkt dort also erst, wenn die Regel in den Watcher kommt; das ist nicht Teil dieses Tasks |
 
 ## Wiederverwendet
