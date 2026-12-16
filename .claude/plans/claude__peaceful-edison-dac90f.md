@@ -54,3 +54,5 @@ Vor dem Code geschrieben:
 
 - Basis-Dump DOBs auf main: ~3 min; v8b vorher ~3 min; nach dem Umbau beides noch einmal ~3 min. Nacheinander, höchstens 1 Rechenjob.
 - Läuft ein Messlauf über 8 min, abbrechen und melden.
+
+Freigabe: 2026-12-16 Mainchat (Plan 8be8b63c; Chart nur Importpfade, Chart-Lesen der DOB-Ereignisse als eigener Brain-Task)
