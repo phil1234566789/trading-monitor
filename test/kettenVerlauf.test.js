@@ -2,13 +2,13 @@
 // ganze Historie). Gold jede M5-Kerze um die M5-Wurzelwechsel 07.05. 23:00 und 12.05. 01:00 Berlin.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { analyzeChain, kettenVerlauf, strukturAnalyse, m5Suchrichtung, tradeSetup3, markIgnoredCandles, htfObCandles } from '../src/chartTechnik/index.ts';
+import { analyzeChain, kettenVerlauf, strukturAnalyse, m5Suchrichtung, tradeSetup3, kettenKerzen } from '../src/chartTechnik/index.ts';
 import { replayDaten } from './helpers/replay.js';
 import { dobStructure2Features } from '../src/dobStructure2Features.js';
 
 const { asOf: ENDE, instrument, ...roh } = JSON.parse(readFileSync(new URL('./fixtures/top-down-wurzel/xau-2026-05-12.json', import.meta.url), 'utf8'));
 const sessions = [], offset = () => 60, IE = ['4H', '1H', 'M5'];
-const mark = (bar, rows) => (m => (bar === '5m' ? m : htfObCandles(m, sessions, offset)))(markIgnoredCandles(rows, sessions, offset));
+const mark = (bar, rows) => kettenKerzen(bar, rows, sessions, offset);
 // dobStructure2Features: die Etiketten, die der Lauf je Entry schreibt.
 const neu = T => analyzeChain({ instrument, ...Object.fromEntries(Object.entries(replayDaten(roh, T)).map(([b, r]) => [b, mark(b, r)])) },
   { stand: T, internEbenen: IE });

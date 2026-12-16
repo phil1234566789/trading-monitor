@@ -1,6 +1,7 @@
 // Struktur-2.0-Etiketten je DOB-Entry (Lauf dob-lq-sweep-v4): reine Beschreibung, kein Filter. Kette wie das Phasen-Pane im Chart
 // (usePriceChartStructure2.js): je Ebene die letzten PANE_LOAD-Kerzen, nur geschlossene (c.time + bar <= asOf), 4H/1H/15m mit
-// Session-Markierung, M5 nur mit Spread-Hour-Flag. Ein anderes Kerzenfenster ändert Pivots und Phasen, deshalb nicht die ganze Historie.
+// Session-Markierung, M5 nur mit Spread-Hour-Flag. Ein anderes Kerzenfenster ändert Pivots und Phasen. Ausnahme: Trade-Setup 3.0 reicht die
+// fortgeschriebene Kette über die ganze Historie (kettenVerlauf, tradeSetup3Suche).
 import { analyzeChain, strukturAnalyse, phaseAt, messFelder, PANE_LOAD, PANE_ROWS, BAR_SEC, kettenKerzen } from './chartTechnik/index.ts';
 
 const BAR_TF = { '4h': '4H', '1h': '1H', '15m': 'M15', '5m': 'M5' };
