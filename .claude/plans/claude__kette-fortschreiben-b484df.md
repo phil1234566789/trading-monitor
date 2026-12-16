@@ -93,3 +93,15 @@ Commit 2 (Fortschreiben), Test geschrieben vor dem Code:
 
 v8b-Trockenläufe à ~10–12 min: Basis (erledigt), nach Commit 1, nach Commit 2; nacheinander, höchstens 2 Jobs. Erwartung nach Commit 2:
 Raster ~150–250 s statt 585 s (Analyse/Kette ~7×, DOB-Erkennung 81 s unverändert). Dauert ein Lauf > 15 min: abbrechen und melden.
+
+## Nachtrag 16.12.: Laufzeit nachgemessen
+
+Die zuerst gemeldeten 431–441 s Raster liefen parallel zur vollen Vitest-Suite und sind ein Messfehler. Allein, ohne Profiler: Raster
+167 s statt 585 s (3,5×), Gesamtlauf 3:02, Dump byte-gleich zu 1b + Commit 2.
+
+Profil-Zähler (v8b, 1b + Commit 2): 1321 zu-Aufrufe für 1307 verschiedene Stände, 79 Kettenaufbauten, 76 Sichten, 1245 Sicht-Treffer
+(94 %). strukturAnalyse 2299 Aufrufe auf 1631 (tf, Stand)-Paare. Die Sichten wechseln also selten, und die Memos greifen über Stände.
+
+Rest (exklusiv, mit Profiler): DOB-Erkennung 65 s (nicht Teil der Kette), M5/1H-Analyse ~75 s (targetKontext 37 s, trendRanges 14 s,
+poiStand 11 s, protectedVerlauf 6 s, OB-Kanten/LQ 5 s), Zonen-Erkennung je Kettenaufbau 19 s, M5-Level und intern 18 s.
+Eine weiter fortgeschriebene M5-Analyse holt höchstens die ~75 s; offen, ob das noch im Task gebaut wird.
