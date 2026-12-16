@@ -207,7 +207,8 @@ async function fetchArchivedPage(symbol, bar, count, { ltIso, lteIso, gteIso }) 
     if (gteIso) query = query.gte("time", gteIso);
     const { data, error } = await query;
     if (error) {
-      if (isGoldInstrument(symbol) || bar === '1m') throw error;
+      // Bereichsabruf (gteIso): eine Lücke mitten in der Historie verfälschte die Kette still, also abbrechen.
+      if (isGoldInstrument(symbol) || bar === '1m' || gteIso) throw error;
       console.error("Kerzen-Archiv lesen fehlgeschlagen, falle auf Live-cTrader zurück:", error);
       break;
     }

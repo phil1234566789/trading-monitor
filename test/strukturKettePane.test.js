@@ -50,6 +50,18 @@ describe('Struktur-2.0-Pane: dieselbe Kette wie der Lauf', () => {
     }
   }, 120000);
 
+  it('Sessions geändert (Sync aus der DB, Sessions-Modal): neu markiert wie der Lauf mit diesen Sessions', async () => {
+    const SESSIONS = [{ label: 'Asia', danger: 'forbidden', fromMinutes: 0, toMinutes: 420, days: [1, 2, 3, 4, 5], ignoreLiquidity: false, highLowRelevant: true },
+      { label: 'Spread Hour', danger: 'forbidden', fromMinutes: 1380, toMinutes: 0, days: [1, 2, 3, 4, 5], ignoreLiquidity: true, highLowRelevant: true }];
+    const mit = tradeSetup3Suche({ symbol: instrument, candles: { ...roh, '1m': roh['5m'] }, sessions: SESSIONS });
+    const lader = strukturKetteLader({ jetzt: () => ENDE }), T = STÄNDE[1];
+    const ohne = await lader.kette(instrument, T, []);
+    expect(await lader.kette(instrument, T, [])).toBe(ohne); // gleiche Sessions: kein Neuaufbau
+    const neu = await lader.kette(instrument, T, SESSIONS);
+    expect(neu).not.toBe(ohne);
+    expect(bild(neu, T)).toBe(bild(mit.kette(T), T));
+  }, 120000);
+
   it('Gegenprobe: ein gekapptes M5-Fenster (wie PANE_LOAD) ergibt eine andere Kette', () => {
     const T = STÄNDE[1];
     const gekappt = { ...roh, '5m': roh['5m'].filter(c => c.time + 300 <= T).slice(-300) };

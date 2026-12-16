@@ -18,21 +18,34 @@ async function lade(symbol, bar, vonSec, bisSec) {
 
 // jetzt(): Sekunden, im Test fest.
 export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000) } = {}) {
-  let mem = null; // { symbol, bis, rows: { bar: [...] }, verlauf }
+  let mem = null; // { symbol, bis, rows: { bar: [...] }, laden, verlauf, sessionsKey }
+
+  // Lädt bis max(toSec, jetzt); ein laufender Abruf wird geteilt (Replay-Klicks während des Erstladens starten keinen zweiten).
+  async function bisStand(m, symbol, toSec) {
+    while (toSec > m.bis) {
+      m.laden ??= (async () => {
+        // Im Replay auch über toSec hinaus (zu liest nur Bekanntes), ab der letzten gehaltenen Kerze: die war live vielleicht offen.
+        const bis = Math.max(toSec, jetzt());
+        try {
+          const neu = await Promise.all(BARS.map((bar) => lade(symbol, bar, m.rows[bar]?.at(-1)?.time ?? kettenStartSec(bar), bis)));
+          BARS.forEach((bar, i) => { m.rows[bar] = mergeCandles(m.rows[bar] ?? [], neu[i]); });
+          m.bis = Math.max(m.bis, bis);
+          m.verlauf = null;
+        } finally { m.laden = null; }
+      })();
+      await m.laden;
+    }
+  }
 
   // sessions: die Sessions des Instruments (wie markIgnored im Chart). Liefert die Kette zum Stand toSec, wie tradeSetup3Suche().kette(toSec).
   async function kette(symbol, toSec, sessions) {
-    if (mem?.symbol !== symbol) mem = { symbol, bis: -Infinity, rows: {}, verlauf: null };
+    if (mem?.symbol !== symbol) mem = { symbol, bis: -Infinity, rows: {}, laden: null, verlauf: null, sessionsKey: null };
     const m = mem;
-    if (toSec > m.bis) {
-      // Bis jetzt (im Replay auch über toSec hinaus, zu liest nur Bekanntes), ab der letzten gehaltenen Kerze: die war live vielleicht offen.
-      const bis = Math.max(toSec, jetzt());
-      const neu = await Promise.all(BARS.map((bar) => lade(symbol, bar, m.rows[bar]?.at(-1)?.time ?? kettenStartSec(bar), bis)));
-      if (mem !== m) return null; // Symbol inzwischen gewechselt
-      BARS.forEach((bar, i) => { m.rows[bar] = mergeCandles(m.rows[bar] ?? [], neu[i]); });
-      m.bis = Math.max(m.bis, bis);
-      m.verlauf = null;
-    }
+    await bisStand(m, symbol, toSec);
+    if (mem !== m) return null; // Symbol inzwischen gewechselt
+    // Sessions geändert (Sessions-Modal, Sync aus der DB): neu markieren wie vorher je Stand.
+    const sessionsKey = JSON.stringify(sessions);
+    if (sessionsKey !== m.sessionsKey) { m.verlauf = null; m.sessionsKey = sessionsKey; }
     m.verlauf ??= strukturKette({ symbol, candles: m.rows, sessions });
     return m.verlauf.zu(toSec);
   }
