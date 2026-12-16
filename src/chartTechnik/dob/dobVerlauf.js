@@ -9,9 +9,11 @@ const OPTIONS = Object.freeze({ engulfingRoute: true });
 // m5/m1: markierte Gesamtreihen (markIgnoredCandles), aufsteigend.
 export function dobVerlauf({ instrument, m5, m1 }) {
   const grid = { symbol: instrument, m5Marked: m5, m1Marked: m1 };
+  // Paare aus dem Vorlauf vor dem Marktschluss gehören zur Vorsession (liveFrom); das Ereignis kennt nur die der laufenden Session.
   const stand = at => {
     const live = dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC));
-    return { live, res: detectDoubleOrderBlocks({ ...live, options: OPTIONS }) };
+    const res = detectDoubleOrderBlocks({ ...live, options: OPTIONS });
+    return { live, res: { ...res, pairs: res.pairs.filter(p => p.recognizedAt >= live.liveFrom) } };
   };
   let letzter = null;
   // DOB-Stand am M5-Schluss asOf; der Lauf fragt je Schritt mehrfach denselben Stand.
@@ -19,7 +21,7 @@ export function dobVerlauf({ instrument, m5, m1 }) {
     if (letzter?.asOf !== asOf) letzter = { asOf, res: stand(asOf).res };
     return letzter.res;
   }
-  // Erste Sichtung je DOB (Paar + OB1-Retest). Paare aus dem Vorlauf vor dem Marktschluss gehören zur Vorsession (liveFrom).
+  // Erste Sichtung je DOB (Paar + OB1-Retest).
   const ereignisse = [], gesehen = new Set();
   let i = 0;
   function dobEreignisse(bis) {
@@ -28,7 +30,7 @@ export function dobVerlauf({ instrument, m5, m1 }) {
       if (!live.m1Candles.length) continue;
       for (const pair of res.pairs) {
         const key = `${pair.id}:${pair.firstRetest.candleTime}`;
-        if (pair.recognizedAt < live.liveFrom || gesehen.has(key)) continue;
+        if (gesehen.has(key)) continue;
         gesehen.add(key);
         ereignisse.push({ erkanntBei: at, pair });
       }

@@ -30,7 +30,7 @@ export function checkLqSweepDobSetup(input) {
   const obsZu = new Map(), setups = [], rejected = [];
   const ab = Math.min(input.m5Candles[0]?.time ?? Infinity, input.m1Candles[0]?.time ?? Infinity);
   for (const [key, m] of memo) if (m.retest < ab) memo.delete(key);
-  for (const pair of dob.pairs.filter(p => p.recognizedAt >= (input.liveFrom ?? -Infinity))) {
+  for (const pair of dob.pairs) {
     const dir = pair.direction === 'long' ? 1 : -1, ob2 = pair.secondOrderBlock, d = pair.entries.d, dobKey = `${pair.id}:${pair.firstRetest.candleTime}`;
     if (!memo.has(dobKey)) memo.set(dobKey, { retest: pair.firstRetest.candleTime, fertig: null, kq: null, urteile: new Map() });
     const m = memo.get(dobKey);

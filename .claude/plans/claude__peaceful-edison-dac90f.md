@@ -69,3 +69,5 @@ Vor dem Code geschrieben:
 - Läuft ein Messlauf über 8 min, abbrechen und melden.
 
 Freigabe: 2026-12-16 Mainchat (Plan 8be8b63c; Chart nur Importpfade, Chart-Lesen der DOB-Ereignisse als eigener Brain-Task)
+
+Freigabe: 2026-12-16 Mainchat (Nachtrag nach Review, Punkte 1–5; liveFrom-Filter nur in der Lib)
