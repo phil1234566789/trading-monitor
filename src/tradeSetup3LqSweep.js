@@ -39,11 +39,13 @@ export function checkLqSweepDobSetup(input) {
         return g.status === 'ready' && g.entryTime <= evaluatedAt ? [{ ob: { ...o, istOb2: false }, E: g.entryTime, entryPrice: g.entryPrice, stopPrice: g.stopLoss, retestTime: g.retestTime }] : [];
       })].sort((a, b) => a.E - b.E || a.ob.startTime - b.ob.startTime);
     let treffer = null, letzter = null;
+    const gruende = [];
     for (const k of kandidaten) {
       const key = `${gegenBos}:${pair.id}:${pair.firstRetest.candleTime}:${k.ob.startTime}:${k.ob.top}:${k.ob.bottom}:${k.E}`;
       if (!memo.has(key)) memo.set(key, urteil(pair, k));
+      if (!memo.get(key)) continue;
       letzter = memo.get(key);
-      if (!letzter) continue;
+      gruende.push({ entryTime: k.E, obStart: k.ob.startTime, reason: TRADE_SETUP_3_LQ_BEDINGUNGEN.find(b => !letzter.ok[b]) ?? null });
       if (letzter.treffer) { treffer = letzter; break; }
       // Sweep-Extrem überboten: kein späterer Kandidat kann noch tragen.
       if (letzter.ok.ob1Retest && !letzter.ok.extremHaelt) break;
@@ -51,7 +53,7 @@ export function checkLqSweepDobSetup(input) {
     const basis = { id: `${pair.id}:lq`, pairId: pair.id, instrument, direction: pair.direction, gegenBos, dobZeit: pair.recognizedAt,
       ob1: kurz(pair.firstOrderBlock), ob2: kurz(ob2), ob1RetestZeit: pair.firstRetest.candleTime };
     const zeile = treffer ? { ...basis, ...treffer, route: 'd', recognizedAt: treffer.entryTime }
-      : { ...basis, kandidaten: kandidaten.length, reason: letzter ? TRADE_SETUP_3_LQ_BEDINGUNGEN.find(b => !letzter.ok[b]) : 'keinEntryKandidat' };
+      : { ...basis, kandidaten: kandidaten.length, reason: letzter ? TRADE_SETUP_3_LQ_BEDINGUNGEN.find(b => !letzter.ok[b]) : kandidaten.length ? 'entryObGeometrie' : 'keinEntryKandidat', gruende };
     (treffer ? setups : rejected).push(zeile);
     if (treffer || (letzter?.ok.ob1Retest && !letzter.ok.extremHaelt)) memo.set(fertig, { treffer: !!treffer, zeile });
   }

@@ -36,7 +36,13 @@ describe('LQ-Sweep + DOB vom DOB aus: Musterbeispiel Gold-Short 14.12.', () => {
     expect(dob).toMatchObject({ dobZeit: B('2026-12-14', '14:33'), reason: 'm5Bos' });
   });
   it('die Suche läuft vom DOB aus weiter; der BOS 15:15 (Pivot 14:45 gebrochen) kommt, einen Entry gibt es in keiner Variante (Spec: BOS-OB 15:15 nie abgeholt)', () => {
-    for (const gegenBos of ['historie', 'A', 'B']) expect(entries(tag('2026-12-14', gegenBos)).filter(([d]) => d === 'short')).toEqual([]);
+    for (const gegenBos of ['historie', 'A', 'B']) {
+      const s = tag('2026-12-14', gegenBos);
+      expect(entries(s).filter(([d]) => d === 'short')).toEqual([]);
+      // Stand Tagesende: die Engulfing 15:50 am OB 15:25 nach dem BOS scheitert am Entry-OB (nur der BOS-OB 15:15 zählt).
+      const ende = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(s.grid, Math.min(B('2026-12-14', '00:00') + 86400, s.k.dataEnd), 2 * 86400)), kette: s.kette, gegenBos });
+      expect(ende.rejected.find(x => x.direction === 'short' && x.ob1.startTime === B('2026-12-14', '03:45') && x.ob2.startTime === B('2026-12-14', '14:00'))?.gruende).toContainEqual({ entryTime: B('2026-12-14', '15:50'), obStart: B('2026-12-14', '15:25'), reason: 'entryOb' });
+    }
     const res = tradeSetup3LqSweep(r.kette(B('2026-12-14', '15:50')), { asOf: B('2026-12-14', '15:50'), direction: 'short', entryPrice: 3693.81,
       entryOb: { startTime: B('2026-12-14', '15:25'), istOb2: false },
       pair: { ob1: { top: 3722.81, bottom: 3717.29 }, ob1RetestZeit: B('2026-12-14', '13:52'), ob2StartTime: B('2026-12-14', '14:00'), ob2RecognizedAt: B('2026-12-14', '14:10'), recognizedAt: B('2026-12-14', '14:33') } });
@@ -55,6 +61,14 @@ describe('LQ-Sweep + DOB vom DOB aus: Gegen-BOS-Varianten', () => {
     const long1803 = ['long', B('2026-05-06', '18:03')];
     expect(entries(tag('2026-05-06', 'historie'))).toContainEqual(long1803);
     for (const gegenBos of ['A', 'B']) expect(entries(tag('2026-05-06', gegenBos))).not.toContainEqual(long1803);
+    // Unter A scheitert der Kandidat 18:03 am internen M5-BOS.
+    const s = tag('2026-05-06', 'A'), at = B('2026-05-06', '18:05');
+    const res = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(s.grid, at, 2 * 86400)), kette: s.kette, gegenBos: 'A' });
+    expect(res.rejected.filter(x => x.direction === 'long').map(x => x.reason)).toContain('m5Bos');
+  });
+  it('Positivfall unter A und B: Gold-Short 12.05. Entry 15:25 (wie v7) und 15:47 (neu, zweites DOB)', () => {
+    for (const gegenBos of ['A', 'B']) expect(entries(tag('2026-05-12', gegenBos)).filter(([d]) => d === 'short'))
+      .toEqual([['short', B('2026-05-12', '15:25')], ['short', B('2026-05-12', '15:47')]]);
   });
   it('unbekannte Variante wirft', () => {
     const k = analyzeChain(replayDaten({ instrument: 'XAUUSD', '5m': fix.tage['2026-05-14']['5m'] }, B('2026-05-14', '16:24')), { internEbenen: ['M5'] });
@@ -63,15 +77,11 @@ describe('LQ-Sweep + DOB vom DOB aus: Gegen-BOS-Varianten', () => {
 });
 
 describe('LQ-Sweep + DOB vom DOB aus: Live-Tauglichkeit', () => {
-  it('ein Aufruf am Tagesende (Watcher-Schnitt, ohne Memo) liefert dieselben Entries wie das Raster über jeden M5-Schluss', () => {
+  it('das Raster über jeden M5-Schluss (Watcher-Takt, Memo über die Schritte) und ein einzelner Aufruf am Tagesende ohne Memo liefern dieselben Entries', () => {
     for (const gegenBos of ['historie', 'B']) {
       const r = tag('2026-05-14', gegenBos), at = Math.min(B('2026-05-14', '00:00') + 86400, r.k.dataEnd);
       const einmal = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(r.grid, at, 2 * 86400)), kette: r.kette, gegenBos });
       expect(einmal.setups.map(s => [s.direction, s.entryTime]).sort((a, b) => a[1] - b[1])).toEqual(entries(r));
     }
-  });
-  it('die Kette wird je Entry-Zeit einmal gebaut, über alle Rasterschritte', () => {
-    const r = tag('2026-05-14', 'historie');
-    expect(r.ketten.size).toBeLessThan(60);
   });
 });

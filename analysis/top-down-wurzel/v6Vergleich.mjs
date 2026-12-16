@@ -1,4 +1,4 @@
-// Vergleicht zwei Rohläufe von ts3LqSuche.mjs (LQ-Sweep + DOB v6): Kennzahlen je Lauf und welche Trades dazukommen bzw. wegfallen.
+// Vergleicht zwei Rohläufe der früheren Suche ab jedem M5-OB (Skript entfernt) (LQ-Sweep + DOB v6): Kennzahlen je Lauf und welche Trades dazukommen bzw. wegfallen.
 // Aufruf: node analysis/top-down-wurzel/v6Vergleich.mjs <dirVorher> <dirNachher> [XAUUSD]   (Verzeichnisse unter .debug/)
 import fs from 'node:fs';
 import path from 'node:path';

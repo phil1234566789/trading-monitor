@@ -1,4 +1,4 @@
-// Bericht zur Jahressuche „LQ-Sweep + DOB“ (Trade-Setup 3.0) aus den Rohdateien von ts3LqSuche.mjs: Winrate/Max-DD/ΣR mit und ohne
+// Bericht zur Jahressuche „LQ-Sweep + DOB“ (Trade-Setup 3.0) aus den Rohdateien der früheren Suche ab jedem M5-OB (Läufe v5–v7, Skript entfernt; v8 rechnet scripts/dobTradeSetupsFill.mjs): Winrate/Max-DD/ΣR mit und ohne
 // Positionssperre, Wirkung je Bedingung, Treffertabelle als Markdown in analysis/ts3-jahressuche/. Aufruf: node …/ts3LqBericht.mjs [--symbol XAUUSD]
 import fs from 'node:fs';
 import path from 'node:path';

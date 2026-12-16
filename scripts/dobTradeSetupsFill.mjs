@@ -208,7 +208,7 @@ try {
     }) };
   })();
   // v8: Raster wie collectDobSetups der übrigen DOB-Läufe; die Kette je Entry-Zeit einmal über alle Rasterschritte (Freigabe-Auflage).
-  // Fortschritt je Berliner Tag auf stderr: erledigt/gesamt Rasterschritte und Kettenaufbauten.
+  // Fortschritt je Berliner Monat auf stderr: erledigt/gesamt Rasterschritte und Kettenaufbauten.
   function lqDobRows(k, { gegenBos }, endSec, checkLqSweepDobSetup) {
     // Eine Kette belegt Megabytes: alle zu behalten sprengte den Heap nach 5 % des Halbjahrs. Urteile sind je Kandidat memoisiert (memo),
     // eine Kette wird nur noch für weitere Paare mit derselben Entry-Zeit gebraucht, daher die letzten 32 und ein Zähler aller Aufbauten.
@@ -218,8 +218,8 @@ try {
       if (!ketten.has(asOf)) { aufbauten++; ketten.set(asOf, k.kette(asOf)); if (ketten.size > 32) ketten.delete(ketten.keys().next().value); }
       return ketten.get(asOf);
     };
-    let tag = null;
-    const progress = (i, n, at) => { const t = berlinDateStrFor(at - 1); if (t !== tag || i === n) { tag = t;
+    let monat = null;
+    const progress = (i, n, at) => { const t = berlinDateStrFor(at - 1).slice(0, 7); if (t !== monat || i === n) { monat = t;
       process.stderr.write(`${RUN_ID} ${t} · ${i}/${n} Rasterschritte · ${aufbauten} Kettenaufbauten · ${Math.round((Date.now() - t0) / 1000)} s\n`); } };
     const grid = { symbol: SYMBOL, m5All: k.m5Marked, m5Marked: k.m5Marked, m1Marked: k.m1Marked };
     const { setups } = collectDobSetups(grid, { startSec, dataEnd: Math.min(k.dataEnd, endSec), dobLiveWindowInput, progress,
