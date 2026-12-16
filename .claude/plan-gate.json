@@ -1,0 +1,3 @@
+{
+  "protected": ["src/chartTechnik/**", "src/tradeSetup*", "scripts/dob*"]
+}
