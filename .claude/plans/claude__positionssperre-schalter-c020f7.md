@@ -1,6 +1,7 @@
 # Plan: Schalter „Eine Position gleichzeitig“ (DOB-Konfig, Risk-Management)
 
 Freigabe: 2026-12-16 Mainchat — Plan ok; dob-watcher bleibt unverändert (kein one_position im Select, kein Deploy), Abnahme wie im Plan.
+Freigabe Nachtrag: 2026-12-16 Mainchat — Frontend-Zeile ok (pointer nur auf dem neuen Schalter, Feedback über bestehendes Badge „nicht gespeichert“ + Live-Kennzahlen); Abnahme mit aktueller Konfig (an 6 / aus 7, Gold-Short 12.05. 15:47 Berlin) ok.
 
 Task: `dob-konfig-schalter-eine-position-gleichzeitig-unter-risk-management`
 
