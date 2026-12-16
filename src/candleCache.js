@@ -347,6 +347,33 @@ export async function fetchCandlesCached(fetchFn, symbol, bar, targetCount, toMs
   return fresh;
 }
 
+// Alle Kerzen in [fromSec, toSec] statt einer Anzahl (Struktur-2.0-Kette ab festem Start, strukturKetteLaden.js). Holt nur die Stücke, die
+// coverage nicht deckt; fetchRange(symbol, bar, von, bis) muss den Bereich vollständig liefern (Archiv + Live-Rest). Die Coverage beginnt am
+// angefragten Start: beginnt das Archiv später (XAU), ist davor nachweislich nichts. Sie endet an der letzten geschlossenen Kerze (nowSec).
+export async function fetchCandleRangeCached(fetchRange, symbol, bar, fromSec, toSec, nowSec = Math.floor(Date.now() / 1000)) {
+  const { candles: cached, completeUpTo, coverage } = await getCachedCandles(symbol, bar);
+  const sec = barSecondsFor(bar);
+  const luecken = [];
+  let a = fromSec;
+  for (const r of coverage) {
+    if (r.to < a) continue;
+    if (r.from > toSec) break;
+    if (r.from > a) luecken.push([a, r.from - 1]);
+    a = Math.max(a, r.to + 1);
+  }
+  if (a <= toSec) luecken.push([a, toSec]);
+  const imBereich = (rows) => rows.filter((c) => c.time >= fromSec && c.time <= toSec);
+  if (!luecken.length) return imBereich(cached);
+  const frisch = await Promise.all(luecken.map(([von, bis]) => fetchRange(symbol, bar, von, bis)));
+  let merged = cached, cov = coverage;
+  luecken.forEach(([von, bis], i) => {
+    merged = mergeCandles(merged, frisch[i]);
+    cov = addCandleCoverage(cov, von, Math.min(bis, nowSec - sec), sec);
+  });
+  await setCachedCandles(symbol, bar, merged, cov.at(-1)?.to ?? completeUpTo, cov);
+  return imBereich(merged);
+}
+
 // Sicherheitsnetz — NICHT gegen den konkreten Bug vom 2026-07-21 selbst (der ist an der Wurzel
 // gefixt, siehe replayFetchToMs in chartTimeUtils.js: ein korrekt gebauter Request fällt gar nicht
 // erst kurz aus), sondern gegen die Poisoning-MECHANIK, die ihn zweimal reload-fest gemacht hat:

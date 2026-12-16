@@ -1,9 +1,8 @@
-// Kerzen der Struktur-2.0-Kette fürs Pane: ab dem festen Kettenstart (KETTEN_VON, derselbe wie im Lauf) bis jetzt, einmal je Symbol geladen
-// und im Speicher gehalten; der Verlauf darauf wird wie im Lauf einmal gebaut und je Stand nur gelesen (zu, kausal). Ein Replay-Schritt kostet
-// so keinen Neuaufbau, nur eine neue Live-Kerze. Kein fetchCandlesCached: der zählt Kerzen, die Kette braucht einen Anfang, und bei XAU ist
-// das Archiv kürzer als jede Anzahl ab Start (Cache träfe nie).
+// Kerzen der Struktur-2.0-Kette fürs Pane: ab dem festen Kettenstart (KETTEN_VON, derselbe wie im Lauf) bis jetzt, über den IndexedDB-Cache
+// (fetchCandleRangeCached) und je Symbol im Speicher gehalten; der Verlauf darauf wird wie im Lauf einmal gebaut und je Stand nur gelesen (zu,
+// kausal). Ein Replay-Schritt kostet so keinen Neuaufbau, nur eine neue Live-Kerze. Läuft im Worker (strukturKette.worker.js).
 import { fetchArchivedRange, fetchInitialCandles } from "./forexCandles.js";
-import { mergeCandles } from "./candleCache.js";
+import { mergeCandles, fetchCandleRangeCached } from "./candleCache.js";
 import { strukturKette, kettenStartSec, KETTEN_VON } from "./strukturKette.js";
 
 const BARS = Object.keys(KETTEN_VON);
@@ -24,11 +23,11 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
   async function bisStand(m, symbol, toSec) {
     while (toSec > m.bis) {
       m.laden ??= (async () => {
-        // Im Replay auch über toSec hinaus (zu liest nur Bekanntes), ab der letzten gehaltenen Kerze: die war live vielleicht offen.
+        // Im Replay auch über toSec hinaus (zu liest nur Bekanntes); der Cache holt nur, was ihm fehlt (auch die zuletzt offene Kerze).
         const bis = Math.max(toSec, jetzt());
         try {
-          const neu = await Promise.all(BARS.map((bar) => lade(symbol, bar, m.rows[bar]?.at(-1)?.time ?? kettenStartSec(bar), bis)));
-          BARS.forEach((bar, i) => { m.rows[bar] = mergeCandles(m.rows[bar] ?? [], neu[i]); });
+          const neu = await Promise.all(BARS.map((bar) => fetchCandleRangeCached(lade, symbol, bar, kettenStartSec(bar), bis, jetzt())));
+          BARS.forEach((bar, i) => { m.rows[bar] = neu[i]; });
           m.bis = Math.max(m.bis, bis);
           m.verlauf = null;
         } finally { m.laden = null; }

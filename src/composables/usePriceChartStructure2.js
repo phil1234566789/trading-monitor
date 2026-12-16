@@ -1,8 +1,8 @@
 // Phasen-Pane Struktur 2.0 (Task struktur-2-0-bauen…, AK 6): eigene Pane unter dem Chart wie der RSI,
-// je Ebene 4H/1H/M5 eine Zeile. Liest dieselbe Kette wie der Lauf (strukturKetteLaden.js, unabhängig vom angezeigten
+// je Ebene 4H/1H/M5 eine Zeile. Liest dieselbe Kette wie der Lauf (strukturKetteLaden.js im Worker, unabhängig vom angezeigten
 // Timeframe), as-of: im Replay nur, was zur Replay-Zeit bekannt war.
 import { LineSeries } from "lightweight-charts";
-import { strukturKetteLader } from "../strukturKetteLaden.js";
+import { createChartStructureWorker } from "../chartStructureWorkerClient.js";
 import { sessions } from "../sessions.js";
 import { m5Suchrichtung, strukturAnalyse, strukturBos, internBos, internRanges, BAR_SEC, buildPaneRows, chartPivots, PANE_ROWS } from "../chartTechnik/index.ts";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
@@ -43,10 +43,11 @@ export function usePriceChartStructure2() {
   // Je Ebene eigene Zeichnung, Pivots, beide Zickzacks und Pin-Listen.
   const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], swingZigzag: [], internZigzag: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
   let chainKey = null, chain = null, loading = null, onLoaded = null;
-  const lader = strukturKetteLader();
+  // Kette im Worker (strukturKette.worker.js): Laden und Bau blockieren den Chart nicht.
+  const worker = createChartStructureWorker({ stateful: true, createWorker: () => new Worker(new URL("../strukturKette.worker.js", import.meta.url), { type: "module" }) });
 
   function create(chartInstance, rerender, candleSeriesInstance) { chart = chartInstance; onLoaded = rerender; candleSeries = candleSeriesInstance; }
-  function dispose() { chart = null; candleSeries = null; series = null; primitive = null; for (const e of Object.values(ebenen)) { e.pivots.length = 0; e.swingZigzag.length = 0; e.internZigzag.length = 0; e.state.primitives = []; for (const l of Object.values(e.state.pins)) l.length = 0; } }
+  function dispose() { worker.dispose(); chart = null; candleSeries = null; series = null; primitive = null; for (const e of Object.values(ebenen)) { e.pivots.length = 0; e.swingZigzag.length = 0; e.internZigzag.length = 0; e.state.primitives = []; for (const l of Object.values(e.state.pins)) l.length = 0; } }
 
   function removePane() {
     if (!series) return;
@@ -79,13 +80,13 @@ export function usePriceChartStructure2() {
     loading = job;
     try {
       // Dieselbe Kette wie der Lauf (strukturKette): Kerzen ab festem Start, Stand = toSec.
-      const next = await lader.kette(symbol, toSec, sessions.filter((s) => s.instrument === symbol));
+      const next = await worker.run({ symbol, toSec, sessions: sessions.filter((s) => s.instrument === symbol) });
       if (loading !== job || !next) return;
       chain = next;
       chainKey = key;
       onLoaded?.();
     } catch (err) {
-      console.error("Struktur 2.0: Kerzen laden fehlgeschlagen", err);
+      if (err.name !== "AbortError") console.error("Struktur 2.0: Kette laden fehlgeschlagen", err);
     } finally {
       if (loading === job) loading = null;
     }

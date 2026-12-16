@@ -84,3 +84,20 @@ describe('normal chart structure worker lifecycle', () => {
     client.dispose(); expect(workers[0].terminate).toHaveBeenCalledOnce();
   });
 });
+
+describe('stateful worker (Struktur-2.0-Kette): keeps its data, matches answers by key', () => {
+  it('a new input aborts only the wait, not the worker; the late old answer is ignored', async () => {
+    const workers = [];
+    const client = createChartStructureWorker({ stateful: true, createWorker: () => { const w = { postMessage: vi.fn(), terminate: vi.fn() }; workers.push(w); return w; } });
+    const old = client.run(input(3));
+    const rejected = expect(old).rejects.toMatchObject({ name: 'AbortError' });
+    const current = client.run(input(4));
+    expect(workers).toHaveLength(1);
+    expect(workers[0].terminate).not.toHaveBeenCalled();
+    workers[0].onmessage({ data: { key: JSON.stringify(input(3)), result: { stale: true } } });
+    workers[0].onmessage({ data: { key: JSON.stringify(input(4)), result: { current: true } } });
+    await rejected;
+    expect(await current).toEqual({ current: true });
+    client.dispose();
+  });
+});

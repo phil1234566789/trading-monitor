@@ -4,9 +4,11 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { strukturAnalyse, m5Suchrichtung, internRanges, kettenVerlauf, strukturBos, internBos, buildPaneRows, chartPivots } from '../src/chartTechnik/index.ts';
 import { replayDaten } from './helpers/replay.js';
+import { fakeIndexedDb } from './helpers/fakeIndexedDb.js';
 
 const { asOf: ENDE, instrument, ...roh } = JSON.parse(readFileSync(new URL('./fixtures/top-down-wurzel/xau-2026-05-12.json', import.meta.url), 'utf8'));
 const abrufe = [];
+vi.stubGlobal('indexedDB', fakeIndexedDb()); // echter Cache-Weg (candleCache.fetchCandleRangeCached)
 vi.mock('../src/forexCandles.js', () => ({
   fetchArchivedRange: async (sym, bar, von, bis) => { abrufe.push(['range', bar, von, bis]); return roh[bar].filter(c => c.time >= von && c.time <= bis); },
   fetchInitialCandles: async (sym, bar, count, toMs) => { abrufe.push(['rest', bar]); return roh[bar].filter(c => c.time <= toMs / 1000).slice(-count); },
