@@ -1,0 +1,46 @@
+# Plan · chart-pane-auf-kettenverlauf-umstellen · Pane liest dieselbe Kette wie der Lauf
+
+Branch `claude/charming-aryabhata-3fa03e`, Basis `origin/main` (bec02d76). Brain-Task `chart-pane-auf-kettenverlauf-umstellen`.
+Die Lib-Analyse (`src/chartTechnik/**`) bleibt unberührt, weil `dob-in-m5-analyse` parallel daran arbeitet.
+
+## Wortlaut → Verständnis → Ergänzung
+
+| Wortlaut | Was gebaut wird | Was ich ergänze |
+|---|---|---|
+| „Das Pane liest dieselbe Kette wie der Lauf (`kettenVerlauf(...).zu(asOf)`, live und im Replay)“ | Neu `src/strukturKette.js` mit `strukturKette({ symbol, candles, sessions })` = `kettenVerlauf({ instrument, candles ab Kettenstart, sessions, offset: berlinOffsetMinutes, internEbenen: ['4H','1H','M5'] })`. `tradeSetup3Suche().kette` und das Pane rufen beide diese eine Funktion auf. | Das Pane bekommt damit auch den internen 4H-Zickzack, den der Lauf schon hat. Session-Offset im Pane ist dann Berlin statt Browser-Ortszeit; bei Philip ist das dieselbe Zeit. |
+| „mit der ganzen Historie“ | Kettenstart je Ebene = die Tage, ab denen der Lauf heute lädt (`scripts/tradeSetup3Candles.mjs` VORLAUF): 4h/1h 01.03.2025, 15m 10.12.2025, 5m 01.10.2025 (Berlin). Die Daten wandern als `KETTEN_VON` nach `src/strukturKette.js`, das Skript importiert sie. `strukturKette` schneidet die Kerzen auf `time ≥ Start`. Lauf und Pane haben so denselben Kerzenanfang. | Bei XAU beginnt das Archiv erst am 02.01.2026, der Schnitt greift also nicht: Lauf und DOB-Zahlen bleiben gleich. Bei GBP/EUR lud der Lauf bisher je nach Cache-Datum unscharf früher. Ab jetzt gilt derselbe feste Start wie im Pane. |
+| „PANE_LOAD als zweiter Weg fällt weg, wo er nur noch die Kette begrenzt“ | `usePriceChartStructure2.js` nutzt `PANE_LOAD`/`analyzeChain` nicht mehr. Die Kerzen kommen aus `src/strukturKetteLaden.js`: einmal je Symbol das Archiv von `KETTEN_VON` bis Stand, monatsweise parallel gelesen. Dazu der Live-Rest über `fetchInitialCandles` (wie heute). Beides wird im Speicher gehalten. Ein neuer Stand (neue M5-Kerze oder Replay-Schritt vor) lädt nur das Fehlende nach, ein Replay-Schritt zurück schneidet nur. Je Stand: `strukturKette(Kerzen bekannt bis Stand).zu(Stand)`. | `dobStructure2Chain` (Watcher, alte Läufe) behält PANE_LOAD. Das wäre ein eigener Umbau am Edge-Watcher (Folge-Task, Meldung an den Mainchat). Keine IndexedDB für diese Kerzen, erst messen: Ein Seiten-Reload lädt sie neu. |
+| „Chart soll natürlich den neuesten shit bekommen“ | Live: Stand = nächste M5-Grenze wie heute. Jede neue M5-Kerze lädt den Rest nach und rechnet die Kette neu. | – |
+| „Ladezeit vorher/nachher messen; spürbar langsamer → melden, nicht still begrenzen“ | Messung im Browser (Dev-Server): Zeit von `load()`-Start bis Kette fertig, für XAU und GBP, Erstladen und Folge-Stand, vorher auf bec02d76 und nachher. Gemessen wird mit lokaler Instrumentierung, die nicht committet wird. | Ist das Erstladen spürbar langsamer (> ~1 s mehr), melde ich es mit Zahlen und begrenze nichts still. |
+| „Pinnen/TSC-Auswahl der Analyse-Objekte funktioniert weiter“ | `pinSources`/`renderH4Analyse` unverändert, sie bekommen nur die neue Kette. | Im Browser ein Analyse-Objekt anklicken bzw. die Pin-Liste prüfen. |
+
+## Wiederverwendet
+
+- `kettenVerlauf`, `kettenKerzen` (`src/chartTechnik/structure2/kettenVerlauf.js`), unverändert. `candlesKnownAt` (chartTechnik) für den kausalen Schnitt.
+- `fetchInitialCandles` (`src/forexCandles.js`) für den Live-Rest, `fetchArchivedPage`-Logik (ebenda, paginiert und PostgREST-Cap-fest) für das Archiv. `mergeCandles` (`src/candleCache.js`).
+- `berlinOffsetMinutes`, `berlinDayRangeUtcMs` (`src/berlinTime.js`), `sessions` (`src/sessions.js`).
+- `strukturAnalyse`, `strukturBos`, `internBos`, `internRanges`, `buildPaneRows`, `chartPivots`, `m5Suchrichtung` und alle Renderer im Pane: unverändert, nur andere Kette.
+
+## Neu gebaut
+
+- `src/strukturKette.js`: `KETTEN_VON`, `strukturKette`. Die Kette mit Lauf-Optionen gibt es bisher nur inline in `tradeSetup3Suche`. Herausgezogen, damit Pane und Lauf denselben Aufruf haben.
+- `src/strukturKetteLaden.js` (Frontend): Kerzen ab Kettenstart laden und halten. Bisher lädt nur `fetchCandlesCached` mit fester Anzahl. Das passt nicht: Bei XAU ist das Archiv kürzer als jede Anzahl ab Start, der Cache träfe nie und jeder Replay-Schritt lüde ~90k Kerzen neu.
+- In `src/forexCandles.js` ein exportiertes `fetchArchivedRange(symbol, bar, fromSec, toSec)`. Es baut auf der vorhandenen Seitenlogik auf, mit `gte`/`lte`, monatsweise parallel.
+- Test `test/strukturKettePane.test.js`.
+
+## Handbuch-Regeln
+
+- Keine Fachregel ändert sich. Die Kette rechnet die Lib wie bisher; die Regelsuche („Struktur 2.0 Kette Chart Pane“) ergab nichts Einschlägiges.
+- CLAUDE.md „Zwei Laufzeiten, eine Erkennung“ und „Jeder Fachbegriff hat einen Wert“: genau das wird hier für den Kerzenanfang der Kette hergestellt.
+
+## Abnahme
+
+- Positiv (Gleichheitstest, vor dem Code geschrieben): Fixture `test/fixtures/top-down-wurzel/xau-2026-05-12`, `forexCandles` gemockt. Das Pane bekommt über `strukturKetteLaden` für mehrere Replay-Stände T (inkl. einem früheren Stand nach einem späteren und einem Folge-Stand mit Nachladen) dieselbe Kette wie `tradeSetup3Suche({…}).kette(T)`. Verglichen werden `strukturAnalyse` 4H/1H/M5 (Trend, LS, Targets, POI), `m5Suchrichtung`, Wurzeln, `internRanges`.
+- Negativ: Eine Kette aus einem gekappten Fenster (wie heute M5 nur die letzten 300 Kerzen) weicht im selben Test von der Lauf-Kette ab. Das zeigt, dass der Vergleich Fensterunterschiede sieht.
+- Unverändert grün: `test/kettenVerlauf.test.js`, `test/dobStructure2Features.test.js`, `test/chartTechnikSnapshot.test.js`, Guards. Volle Suite + typecheck + build einmal vor dem Push.
+- Browser: Replay Gold 03.03.2026 10:05 Berlin (`replay=1772528700`). Die Pane-Objekte H4/H1/M5 (Trend, LS, Targets) im Seitenkontext serialisiert müssen gleich der Lauf-Kette sein, die Node an diesem Stand aus dem Lauf-Cache `.debug/dob-setup` baut. Dazu ein Screenshot. Pin-Liste der Analyse-Objekte gefüllt.
+- Ladezeit vorher/nachher wie oben, Zahlen in der Fertig-Meldung.
+
+## Laufzeit
+
+entfällt (kein Lauf). Tests ~1 min, volle Suite einmal.
