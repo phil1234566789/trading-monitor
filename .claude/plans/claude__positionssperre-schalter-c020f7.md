@@ -1,5 +1,7 @@
 # Plan: Schalter „Eine Position gleichzeitig“ (DOB-Konfig, Risk-Management)
 
+Freigabe: 2026-12-16 Mainchat — Plan ok; dob-watcher bleibt unverändert (kein one_position im Select, kein Deploy), Abnahme wie im Plan.
+
 Task: `dob-konfig-schalter-eine-position-gleichzeitig-unter-risk-management`
 
 ## Wortlaut → Verständnis → Ergänzung
@@ -11,7 +13,7 @@ Task: `dob-konfig-schalter-eine-position-gleichzeitig-unter-risk-management`
 | Wirkung über `dobRowsGuardrailReasons`, kein Aufrufer filtert | eine Bedingung in `dobRowsGuardrailReasons`: `onePosition===false` → kein `openPosition`-Grund | `sameDirection`-Messvariante bleibt unverändert |
 | „brächte ±x R“, WR und Max-DD vor ΣR | Anzeige an/aus wie beim Gegenimpuls: `WR · Max-DD · ΣR · n` über `configStats` | – |
 | Kopfzeile „Mit Konfig“ nennt den Schalter, wenn aus | `dobGuardrailsSummary`: „mehrere Positionen gleichzeitig“ bei aus | an bleibt still (Default) |
-| Watcher liest die Konfig-Zeile mit dem neuen Feld | `one_position` in die Spaltenliste des `dob_guardrails`-Selects im `dob-watcher`, Deploy | **Befund:** der Watcher wendet „eine Position gleichzeitig“ heute gar nicht an (kein Aufruf von `src/dobOnePosition.js` in `supabase/functions`, nur Trockenlauf-Skript `scripts/dobWatcherOnePositionDry.mjs`). Der Schalter wirkt dort also erst, wenn die Regel in den Watcher kommt; das ist nicht Teil dieses Tasks |
+| Watcher liest die Konfig-Zeile mit dem neuen Feld | `dob-watcher` bleibt unverändert (kein Select-Feld, kein Deploy, laut Freigabe) | **Befund:** der Watcher wendet „eine Position gleichzeitig“ heute gar nicht an (kein Aufruf von `src/dobOnePosition.js` in `supabase/functions`, nur Trockenlauf-Skript `scripts/dobWatcherOnePositionDry.mjs`). Der Schalter wirkt dort also erst, wenn die Regel in den Watcher kommt; das ist nicht Teil dieses Tasks |
 
 ## Wiederverwendet
 

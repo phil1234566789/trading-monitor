@@ -37,13 +37,13 @@ export function dobPositionEnds({swingStopPrice=null,...t},options){
   ...Object.fromEntries(DOB_BREAKEVEN_AT_R_LEVELS.map(atR=>[dobPositionEndVariant(atR),dobStepTimes(t,{...options,breakevenAtR:atR})])),
   ...(swingStopPrice==null?{}:{swing:dobStepTimes({...t,stopPrice:swingStopPrice},{...options,rScale:Math.abs(t.entryPrice-t.stopPrice)/Math.abs(t.entryPrice-swingStopPrice)})})};
 }
-// Sperrgrund je Lauf-Zeile inklusive „Position läuft noch“: Map Zeile → Grund oder null. Listen (Statistik, Chart) nehmen diese
+// Sperrgrund je Lauf-Zeile inklusive „Position läuft noch“ (Konfig-Schalter onePosition, aus = nie): Map Zeile → Grund oder null. Listen (Statistik, Chart) nehmen diese
 // Funktion statt dobRowGuardrailReason, das eine Zeile ohne ihre Vorgänger nicht beurteilen kann.
 export function dobRowsGuardrailReasons(config,rows,options={}){
  const reasons=new Map(rows.map(r=>[r,dobRowGuardrailReason(config,r)]));
  const entries=rows.map(row=>({row,entryTime:row.entry_time,endTime:(options.endOf??dobRowPositionEnd)(config,row),direction:row.direction,
   key:`${row.instrument}:${dobRunPoiType(row.run_id??'')}`,blocked:reasons.get(row)!=null}));
- for(const e of dobOpenPositionBlocked(entries,options))reasons.set(e.row,DOB_OPEN_POSITION_REASON);
+ if(config.onePosition!==false)for(const e of dobOpenPositionBlocked(entries,options))reasons.set(e.row,DOB_OPEN_POSITION_REASON);
  return reasons;
 }
 export const dobAllowedRows=(config,rows)=>{const reasons=dobRowsGuardrailReasons(config,rows);return rows.filter(r=>!reasons.get(r));};

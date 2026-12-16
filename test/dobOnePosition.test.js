@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {dobRowsGuardrailReasons,dobOpenPositionBlocked,dobRowPositionEnd,dobPositionEnds,DOB_OPEN_POSITION_REASON} from '../src/dobOnePosition.js';
 import {DOB_RAW_CONFIG} from '../src/dobChartPositions.js';
-import {dobGuardrailsFromRow} from '../src/dobGuardrails.js';
+import {dobGuardrailsFromRow,dobGuardrailsToRow} from '../src/dobGuardrails.js';
 
 // Spec (Philip): Lauf dob-setup-v4, Gold-Short 12.11.2026. Der Entry 06:41 zählt nicht, weil die Position vom Entry 06:08 noch läuft
 // (Win erst 07:54) und ihr Ausgang um 06:41 nicht bekannt ist. Zeiten und Preise aus dob_trade_setups.
@@ -52,5 +52,25 @@ describe('eine Position gleichzeitig',()=>{
   expect(dobRowPositionEnd(cfg({partial_at_r:3,partial_pct:50,partial_be:true}),r)).toBe(6180);
   // Zeile ohne pos_end (alter Lauf): Untergrenze 2R-Ausgang.
   expect(dobRowPositionEnd(cfg(),{...r,features:{}})).toBe(6060);
+ });
+});
+
+// Spec (Philip, 16.12.2026: „Ja, als Schalter“): „Eine Position gleichzeitig“ ist ein Konfig-Schalter je Instrument + POI-Familie
+// (dob_guardrails.one_position), Default an. Aus = kein Sperrgrund „Position läuft noch“, die übrigen Konfig-Sperren wirken weiter.
+describe('Schalter eine Position gleichzeitig',()=>{
+ const off=dobGuardrailsFromRow({one_position:false});
+ it('aus: Gold-Short 12.11. 06:41 zählt',()=>expect(reasons([e1409,e0641,e0608],{...DOB_RAW_CONFIG,onePosition:false})).toEqual([null,null,null]));
+ it('Default und Zeile ohne Spalte: an',()=>{
+  expect(dobGuardrailsFromRow({}).onePosition).toBe(true);
+  expect(reasons([e0608,e0641],dobGuardrailsFromRow({}))).toEqual([null,DOB_OPEN_POSITION_REASON]);
+  expect(off.onePosition).toBe(false);
+ });
+ it('aus lässt Konfig-Sperren stehen',()=>{
+  const cfg=dobGuardrailsFromRow({one_position:false,entry_windows:[{from:360,to:420,action:'block'}]});
+  expect(reasons([e0608,e0641,e1409],cfg)).toEqual(['blockedEntryHour','blockedEntryHour',null]);
+ });
+ it('Speicherform hin und zurück',()=>{
+  expect(dobGuardrailsToRow('XAUUSD',off,'lq_sweep').one_position).toBe(false);
+  expect(dobGuardrailsFromRow(dobGuardrailsToRow('XAUUSD',dobGuardrailsFromRow({}),'lq_sweep')).onePosition).toBe(true);
  });
 });
