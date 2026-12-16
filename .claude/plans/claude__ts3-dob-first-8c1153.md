@@ -17,6 +17,10 @@ Branch `claude/ts3-dob-first-8c1153`, Basis `origin/main` (2d5eec2b). Brain-Task
 | (Nachtrag) | – | **Ketten-Memo:** behält die letzten 32 Ketten, weil alle Ketten den Heap sprengten; die Urteile je Kandidat sind gemerkt, deshalb wird keine Kette für denselben Kandidaten neu gebraucht. Der Fortschritt zählt alle Aufbauten. |
 | (Nachtrag) | – | **Grund `entryObGeometrie`:** ein Kandidat-OB steht mit Stand am Entry (nur bis dahin geschlossene M5) nicht mit derselben Geometrie da; er wird nicht beurteilt, damit kein späterer Stand (Lookahead) den Entry-OB bestimmt. |
 | (Nachtrag) | – | **`ts3LqGegenprobe.mjs` gelöscht:** importierte die entfernte Suche; die Lookahead-Gegenprobe der alten Läufe v5–v7 entfällt, die Läufe sind abgelöst. |
+| „yo B“ (Mainchat 2026-12-16, A/B-Entscheidung) | Gegen-BOS-Regel B ist die einzige: Option `gegenBos`, `TRADE_SETUP_3_LQ_GEGEN_BOS` und die Zweige `historie`/`A` fallen aus Lib, Pipeline und Fill-Skript; Läufe v8a/v8h fallen weg, v8b bleibt. | Tests, die nur historie/A prüfen, werden auf B umgestellt (14.05. 16:24 liegt in B; 06.05. 18:03 ist in B kein Entry). Die Spec `test/tradeSetup3LqSweep.test.js` bleibt unverändert und muss unter B grün sein; ist sie es nicht, melde ich das, statt sie zu ändern. |
+| „ja“ (Laufzeit-Hebel: Kraftquelle einmal je DOB mit Stand Entstehen, extremHaelt weiter je Kandidat) | Lib bekommt `tradeSetup3LqKraftquelle(chain, {asOf, direction, pair})` (sweep, ob1Retest, lsReaktion, gewählter Sweep samt Extrem), herausgelöst aus `tradeSetup3LqSweep`, das sie ohne Vorgabe selbst aufruft (Spec unverändert). Pipeline: je DOB einmal mit `kette(pair.recognizedAt)`; fehlt die Kraftquelle, wird das DOB ohne Kandidaten-Ketten abgelehnt und festgeschrieben. Sonst bekommt jeder Kandidat die Kraftquelle mit, und `extremHaelt` liest die LS-Reaktion desselben LS mit Stand E. | Fehlt derselbe LS mit Stand E in der M5 Analyse, gilt `extremHaelt` = false (wird im Vergleich sichtbar). `suchrichtung` und die Trends bleiben je Kandidat. |
+| „dann ok“ / „ist in ordnung“ (zweiter Entry am selben M5-OB durch ein neues DOB, Gold-Short 12.05. 15:47) | Bleibt so. | – |
+| Handbuch nachziehen (Mainchat) | `trading/dob-setup.md` › „Korrektur bestätigt“ bekommt einen Punkt: Für die Entry-Bestätigung von LQ-Sweep + DOB gilt der interne M5-BOS nach dem Sweep-Extrem, bis ein Gegen-BOS-2 kommt; ein Docht-Bruch setzt nicht zurück. Commit direkt auf `main` des trading-Repos. | Der bestehende Satz („dreht bei jedem Gegen-BOS“) bleibt für die Richtung der inneren Struktur stehen, weil `internerSchenkel` damit weiter `m5Intern`/`h1Intern` rechnet; nur der Entry-BOS folgt B. **Bitte bestätigen.** |
 
 ## Wiederverwendet
 
@@ -59,7 +63,9 @@ Tests vor dem Code, bestehende Spec-Tests bleiben unverändert grün (Modus `his
 
 ## Laufzeit
 
-Messung `dobTradeSetupsFill.mjs --run dob-lq-sweep-v8a --dry` (und v8b, v8h), Gold Jan–Jun 2026, höchstens 2 parallel. Erwartung je Lauf **unter 10 Minuten** (DOB-Raster wie die übrigen DOB-Läufe, Kette nur für Kandidaten mit Kraftquelle). Über 20 Minuten: abbrechen und melden. Fortschritt erledigt/gesamt je Monat auf stderr. Kein Füll-Schreiblauf, Philip entscheidet A/B und den Lauf.
+Nachtrag B/Hebel: ein Lauf `dob-lq-sweep-v8b --dry`, Ziel **unter 10 Minuten**, Fortschritt erledigt/gesamt; Vergleich mit dem bisherigen v8b (14 Trades, 57,1 %), jede Abweichung einzeln mit Chart-Link. Über 20 Minuten abbrechen und melden.
+
+Bisher: Messung `dobTradeSetupsFill.mjs --run dob-lq-sweep-v8a --dry` (und v8b, v8h), Gold Jan–Jun 2026, höchstens 2 parallel. Erwartung je Lauf **unter 10 Minuten** (DOB-Raster wie die übrigen DOB-Läufe, Kette nur für Kandidaten mit Kraftquelle). Über 20 Minuten: abbrechen und melden. Fortschritt erledigt/gesamt je Monat auf stderr. Kein Füll-Schreiblauf, Philip entscheidet A/B und den Lauf.
 
 
 Freigabe: 2026-12-16 Mainchat — B wie geplant (wie Schnellcheck: zurück erst ab Gegen-BOS mit nr ≥ 2), 14.12. ohne Entry ok (Spec), Standard historie nur bis Philips A/B-Entscheidung. Auflage: Kette über alle Rasterschritte memoisieren und Anzahl Kettenaufbauten im Fortschritt ausgeben.
