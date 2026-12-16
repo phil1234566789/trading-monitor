@@ -29,47 +29,57 @@ function bosObVon(bos, obs, sign) {
   return { startTime: gruppe.reduce((w, o) => (orderBlockHinter(o, w, sign) ? o : w)).startTime, gruppe: gruppe.map(o => o.startTime) };
 }
 
-// pair { ob1RetestZeit, ob2StartTime, ob2RecognizedAt, recognizedAt, ob1: { top, bottom } } aus der DOB-Erkennung mit Stand asOf.
-// entryOb { startTime, istOb2 }; obs = alle M5-OBs in Trade-Richtung, die bis asOf erkannt sind (siehe bosObVon).
-// Sweep und Sweep-Extrem kommen aus der M5 Analyse (ls.reaktion = LS-Reaktion, Extrem = erster M5-Pivot ab der Touch-Kerze).
-// gegenBos: welcher interne M5-BOS nach dem Sweep-Extrem zählt. 'historie' (Lauf v7, Spec 14.05.): hat der Schenkel gedreht, der erste
-// BOS in Trade-Richtung aus der Historie. 'A' (dob-setup.md, Korrektur bestätigt): jeder Gegen-BOS und Docht-Bruch des Ursprungs setzt
-// zurück, es zählen nur BOS des laufenden Schenkels. 'B' (Philips offene Alternative): erst ein Gegen-BOS-2 setzt zurück, danach zählt
-// wieder ein neuer BOS in Trade-Richtung; ein Docht-Bruch setzt nicht zurück.
-export const TRADE_SETUP_3_LQ_GEGEN_BOS = ['historie', 'A', 'B'];
-function bosNachExtrem(chain, m5i, { r, extrem, asOf, gegenBos }) {
-  const alle = chain.levels.M5.intern.bos.filter(b => b.knownAt <= asOf), nach = b => b.richtung === r && b.zeit > extrem.zeit;
-  if (gegenBos === 'A') return m5i.richtung === r ? m5i.bosListe.find(nach) ?? null : null;
-  if (gegenBos === 'B') {
-    const zurueck = alle.findLast(b => b.richtung !== r && b.nr >= 2)?.knownAt ?? -Infinity;
-    return alle.find(b => nach(b) && b.knownAt > zurueck) ?? null;
-  }
-  return (m5i.richtung === r ? m5i.bosListe : alle).find(nach) ?? null;
+// Interner M5-BOS nach dem Sweep-Extrem (Regel B, Philip „yo B“; dob-setup.md › Korrektur bestätigt, Entry-BOS): ein BOS in Trade-Richtung
+// gilt, bis danach ein Gegen-BOS-2 kommt, danach zählt wieder ein neuer; ein Docht-Bruch des Ursprungs setzt nicht zurück.
+function bosNachExtrem(chain, { r, extrem, asOf }) {
+  const alle = chain.levels.M5.intern.bos.filter(b => b.knownAt <= asOf);
+  const zurueck = alle.findLast(b => b.richtung !== r && b.nr >= 2)?.knownAt ?? -Infinity;
+  return alle.find(b => b.richtung === r && b.zeit > extrem.zeit && b.knownAt > zurueck) ?? null;
 }
 
-export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, entryOb, obs = [], gegenBos = 'historie' }) {
-  if (!TRADE_SETUP_3_LQ_GEGEN_BOS.includes(gegenBos)) throw new Error(`structure2: tradeSetup3LqSweep kennt gegenBos ${gegenBos} nicht`);
+// Kraftquelle (sweep, ob1Retest, lsReaktion) aus der M5 Analyse m5 mit ihrem Stand. Der OB1-Retest muss zwischen Touch-Kerze und Schluss
+// der Extrem-Kerze liegen; ohne Umkehr-OB (pending) gibt es noch kein Extrem.
+// M5-LS im laufenden Trend (Short: ein Hoch wird geholt); ein LS aus einem früheren Schenkel zählt nicht. Der jüngste Sweep gewinnt, bei
+// gleicher Touch-Kerze das älteste Level (dob-setup.md, Reihenfolge der Kandidaten).
+// Ein Sweep-Level liegt nie innerhalb von OB1 des DOB, egal aus welcher Quelle (Pivot, M5- oder M15-OB-Kante): sonst zählt der
+// OB1-Retest selbst als Sweep (Gold-Long 29.01. 15:25: Kante des M15-OB, der mit OB1 beginnt). Kanten eingeschlossen.
+function kraftquelleAus(m5, { direction, pair }) {
   const r = direction === 'long' ? 'up' : 'down', d = direction === 'long' ? 1 : -1;
   if (!Number.isFinite(pair.ob1?.top) || !Number.isFinite(pair.ob1?.bottom)) throw new Error('structure2: tradeSetup3LqSweep braucht pair.ob1 { top, bottom }');
-  const m5 = strukturAnalyse(chain, { tf: 'M5', asOf }), h1 = strukturAnalyse(chain, { tf: '1H', asOf });
-  const m5i = internerSchenkel(chain, 'M5', asOf), h1i = internerSchenkel(chain, '1H', asOf);
-  // Der OB1-Retest muss zwischen Touch-Kerze und Schluss der Extrem-Kerze liegen. Ohne Umkehr-OB (pending) gibt es noch kein Extrem.
   const stand = l => {
     const rk = l.reaktion, k = rk.extrem;
     return k && { ls: l, rk, extrem: k, retestDrin: pair.ob1RetestZeit >= l.sweepZeit && pair.ob1RetestZeit < k.zeit + 300 };
   };
-  // M5-LS im laufenden Trend (Short: ein Hoch wird geholt); ein LS aus einem früheren Schenkel zählt nicht. Der jüngste Sweep gewinnt, bei
-  // gleicher Touch-Kerze das älteste Level (dob-setup.md, Reihenfolge der Kandidaten).
-  // Ein Sweep-Level liegt nie innerhalb von OB1 des DOB, egal aus welcher Quelle (Pivot, M5- oder M15-OB-Kante): sonst zählt der
-  // OB1-Retest selbst als Sweep (Gold-Long 29.01. 15:25: Kante des M15-OB, der mit OB1 beginnt). Kanten eingeschlossen.
   const inOb1 = l => l.preis >= pair.ob1.bottom && l.preis <= pair.ob1.top;
   const sweeps = m5.ls.filter(l => l.typ === (d < 0 ? 'high' : 'low') && !l.frueherSchenkel && l.sweepZeit <= pair.ob1RetestZeit && !inOb1(l)).map(stand).filter(Boolean)
     .sort((a, b) => a.ls.sweepZeit - b.ls.sweepZeit || b.ls.zeit - a.ls.zeit);
   // Ein Sweep mit Reaktion IN geht vor; sonst bleibt der jüngste zum Messen (Bericht: Wirkung der LS-Reaktion).
-  const s = sweeps.findLast(x => x.retestDrin && x.rk.status === 'in') ?? sweeps.findLast(x => x.retestDrin) ?? null, extrem = s?.extrem ?? null;
+  const s = sweeps.findLast(x => x.retestDrin && x.rk.status === 'in') ?? sweeps.findLast(x => x.retestDrin) ?? null;
+  return { s, ok: { sweep: sweeps.length > 0 && m5.trend === r, ob1Retest: !!s, lsReaktion: s?.rk.status === 'in' } };
+}
+const KRAFTQUELLE = ['sweep', 'ob1Retest', 'lsReaktion'];
+
+// Kraftquelle des DOB mit Stand asOf (Pipeline: einmal je DOB mit Stand Entstehen, Philip „ja“ zum Laufzeit-Hebel). Das Ergebnis geht als
+// kraftquelle in tradeSetup3LqSweep; extremHaelt prüft der Richter weiter je Entry-Stand.
+export function tradeSetup3LqKraftquelle(chain, { asOf, direction, pair }) {
+  const k = kraftquelleAus(strukturAnalyse(chain, { tf: 'M5', asOf }), { direction, pair });
+  return { ...k, asOf, traegt: KRAFTQUELLE.every(b => k.ok[b]) };
+}
+
+// pair { ob1RetestZeit, ob2StartTime, ob2RecognizedAt, recognizedAt, ob1: { top, bottom } } aus der DOB-Erkennung mit Stand asOf.
+// entryOb { startTime, istOb2 }; obs = alle M5-OBs in Trade-Richtung, die bis asOf erkannt sind (siehe bosObVon).
+// Sweep und Sweep-Extrem kommen aus der M5 Analyse (ls.reaktion = LS-Reaktion, Extrem = erster M5-Pivot ab der Touch-Kerze).
+// kraftquelle (optional, tradeSetup3LqKraftquelle mit früherem Stand): Sweep und Kraftquelle von dort; extremHaelt liest die LS-Reaktion
+// desselben LS mit Stand asOf (fehlt er, hält das Extrem nicht).
+export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, entryOb, obs = [], kraftquelle }) {
+  const r = direction === 'long' ? 'up' : 'down', d = direction === 'long' ? 1 : -1;
+  const m5 = strukturAnalyse(chain, { tf: 'M5', asOf }), h1 = strukturAnalyse(chain, { tf: '1H', asOf });
+  const m5i = internerSchenkel(chain, 'M5', asOf), h1i = internerSchenkel(chain, '1H', asOf);
+  const kq = kraftquelle ?? kraftquelleAus(m5, { direction, pair }), s = kq.s, extrem = s?.extrem ?? null;
+  const lsE = s && m5.ls.find(l => l.typ === s.ls.typ && l.zeit === s.ls.zeit && l.preis === s.ls.preis && l.sweepZeit === s.ls.sweepZeit);
   // ponytail: geprüft auf geschlossenen M5-Kerzen; die angefangene M5-Kerze am Entry deckt der Engulfing-Finder ab (Bruch der fernen OB-Kante).
-  const haelt = !!s && s.rk.extremGebrochen == null;
-  const bos = extrem ? bosNachExtrem(chain, m5i, { r, extrem, asOf, gegenBos }) : null;
+  const haelt = !!lsE?.reaktion && lsE.reaktion.extremGebrochen == null;
+  const bos = extrem ? bosNachExtrem(chain, { r, extrem, asOf }) : null;
   const bosVorDob = !!bos && bos.knownAt <= pair.recognizedAt;
   const bosOb = bos && bosObVon(bos, obs, d);
   // Ein BOS-OB, der vor OB2 entstand, steht nicht zur Wahl: der Entry kommt vom DOB aus.
@@ -81,7 +91,7 @@ export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, e
   const prot = m5.protected.filter(p => !p.ursprung && !p.choch && p.typ === (d > 0 ? 'high' : 'low') && (p.preis - entryPrice) * d > 0)
     .reduce((a, p) => (!a || Math.abs(p.preis - entryPrice) < Math.abs(a.preis - entryPrice) ? p : a), null);
   const suche = m5Suchrichtung(chain, { asOf });
-  const ok = { suchrichtung: !!suche?.richtungen.includes(direction), sweep: sweeps.length > 0 && m5.trend === r, ob1Retest: !!s, lsReaktion: s?.rk.status === 'in', extremHaelt: haelt, m5Bos: !!bos, entryOb: !!entryObArt,
+  const ok = { suchrichtung: !!suche?.richtungen.includes(direction), ...kq.ok, extremHaelt: haelt, m5Bos: !!bos, entryOb: !!entryObArt,
     m5Swing: m5.trend === r, m5Intern: m5i.richtung === r || (!!bos && !bosVorDob), h1Swing: h1.trend === r, h1Intern: h1i.richtung === r };
   return { ok, treffer: TRADE_SETUP_3_LQ_BEDINGUNGEN.every(k => ok[k]), ls: s?.ls ?? null, sweepAlterSec: s ? asOf - s.ls.sweepZeit : null, lsReaktion: s ? { status: s.rk.status, reason: s.rk.grund, umkehrOb: s.rk.umkehrOb } : null, extrem, bos: bos && { zeit: bos.zeit, knownAt: bos.knownAt, nr: bos.nr, level: bos.level },
     bosVorDob, entryObArt, bosOb, m5Trend: m5.trend, m5Intern: m5i.richtung, h1Trend: h1.trend, h1Intern: h1i.richtung, suchrichtung: suche, m5Protected: prot?.preis ?? null };
