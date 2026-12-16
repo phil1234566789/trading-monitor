@@ -2,7 +2,7 @@
 // src-Module laden die Skripte über Vite und reichen sie herein; nur der reine Entry-Schlüssel (src/dobEntryKey.js) ist direkt importiert.
 import { dobEntryKey, dobBackOb2 } from '../src/dobEntryKey.js';
 
-import { dobGridInputAt } from '../src/chartTechnik/index.ts';
+import { dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from '../src/chartTechnik/index.ts';
 
 // Raster wie der spätere Watcher: jeder M5-Schluss, Live-Fenster. Letzte Sichtung je ID gewinnt (Entry kommt nach dem Warten).
 // keep (optional): Rasterzeitpunkt → bool, z. B. nur ausgewählte Tage eines Probelaufs.
@@ -12,7 +12,7 @@ export function collectDobSetups(data, { startSec, dataEnd, checkDobTradeSetup, 
   const schritte = data.m5All.map(c => c.time + 300).filter(at => at > startSec && at <= dataEnd && (!keep || keep(at)));
   for (const [i, at] of schritte.entries()) {
     progress?.(i + 1, schritte.length, at);
-    const live = dobLiveWindowInput(dobGridInputAt(data, at, 2 * 86400));
+    const live = dobLiveWindowInput(dobGridInputAt(data, at, DOB_LIVE_LOOKBACK_SEC));
     if (!live.m1Candles.length) continue;
     const t0 = performance.now();
     const result = checkDobTradeSetup(live);

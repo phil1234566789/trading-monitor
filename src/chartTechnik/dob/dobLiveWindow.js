@@ -5,7 +5,9 @@ import {m1GapCovered} from './goldWeekendGap.js';
 
 const lowerBound=(rows,t)=>{let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>1;if(rows[m].time<t)lo=m+1;else hi=m;}return lo;};
 const slice=(rows,from,to)=>rows.slice(lowerBound(rows,from),lowerBound(rows,to));
-// Eingabe eines Stands at aus markierten Gesamtreihen: die letzten lookbackSec vor at (Raster der Läufe: 2 Tage).
+// Kerzen vor dem Stand, aus denen das Live-Fenster schneidet; reicht über jedes Wochenende bis zum letzten Marktschluss.
+export const DOB_LIVE_LOOKBACK_SEC=2*86400;
+// Eingabe eines Stands at aus markierten Gesamtreihen: die letzten lookbackSec vor at (Raster der Läufe: DOB_LIVE_LOOKBACK_SEC).
 export const dobGridInputAt=({symbol,m5Marked,m1Marked},at,lookbackSec)=>({instrument:symbol,evaluatedAt:at,
  m5Candles:slice(m5Marked,at-lookbackSec,at),m1Candles:slice(m1Marked,at-lookbackSec,at)});
 

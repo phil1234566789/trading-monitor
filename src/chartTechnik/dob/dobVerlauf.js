@@ -1,9 +1,8 @@
 // DOB als Ereignis der fortgeschriebenen M5-Analyse (kettenVerlauf mit M1). Erkannt wird an jedem M5-Schluss auf dem Live-Fenster: nur so
 // ist die Erkennungszeit exakt. Einmal je Session verschob sich die Zeit bei 4 von 1465 DOBs nach vorn (Blick in die Zukunft), 11 fehlten.
 import { detectDoubleOrderBlocks } from './doubleOrderBlocks.js';
-import { dobLiveWindowInput, dobGridInputAt } from './dobLiveWindow.js';
+import { dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './dobLiveWindow.js';
 
-const LOOKBACK_SEC = 2 * 86400;
 // Route d (M1-Engulfing an OB2) gehört zum Ereignis: Trade-Setup 3.0 entsteht an ihr.
 const OPTIONS = Object.freeze({ engulfingRoute: true });
 
@@ -11,7 +10,7 @@ const OPTIONS = Object.freeze({ engulfingRoute: true });
 export function dobVerlauf({ instrument, m5, m1 }) {
   const grid = { symbol: instrument, m5Marked: m5, m1Marked: m1 };
   const stand = at => {
-    const live = dobLiveWindowInput(dobGridInputAt(grid, at, LOOKBACK_SEC));
+    const live = dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC));
     return { live, res: detectDoubleOrderBlocks({ ...live, options: OPTIONS }) };
   };
   let letzter = null;

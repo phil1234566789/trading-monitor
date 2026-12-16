@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { dobCandleCache } from './dobCandleCache.mjs';
-import { dobGridInputAt } from '../src/chartTechnik/index.ts';
+import { dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from '../src/chartTechnik/index.ts';
 
 const SYMBOL = 'XAUUSD';
 // Philip 17.11.2026: negativ = gegen den kurzfristigen M5-Trend (muss verworfen werden), positiv = Winner im Trend (bleibt).
@@ -36,7 +36,7 @@ try {
   const cases = [];
   for (const [id, expected] of PINS) {
     const pin = pins.find(p => p.id === id), ctx = pin.dob_trade_context, at = ctx.entry_time + 60;
-    const result = checkDobTradeSetup({ ...dobLiveWindowInput(dobGridInputAt(grid, at, 2 * 86400)), poiContext });
+    const result = checkDobTradeSetup({ ...dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC)), poiContext });
     const setup = [...result.setups, ...result.rejected].find(s => s.id === ctx.setup_id);
     if (!setup) throw new Error(`Pin ${id}: Setup ${ctx.setup_id} nicht gefunden`);
     const retestAt = setup.chart.secondRetestTime + 60, trend = dobM5Trend(m5Marked, retestAt);

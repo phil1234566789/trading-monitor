@@ -14,6 +14,19 @@ Brain-Task `dob-erkennung-in-die-lib-als-ereignis-der-m5-analyse`. Basis `origin
 | „DOBs aus der Analyse identisch mit dem heutigen Raster … Bekannte Abweichungen (11 fehlende, 4 zu früh je Session) beziffern und erklären.“ | Vergleichsskript (Scratchpad): Basis auf main vor dem Umzug (Raster jeder M5-Schluss, Route d an) gegen `dobEreignisse` nach dem Umzug, XAU Jan–Jun, je DOB Schlüssel + `recognizedAt` + erster Sicht-Schluss. Erwartung 1465 = 1465, 0 Abweichungen. | Die 11/4 gehören zur verworfenen Variante „einmal je Session“ (gleitendes 2-Tage-Fenster ohne Marktschluss 02.01./25.05.; Blick in die Zukunft). Gebaut wird je M5-Schluss, daher erwartet 0; der Bericht nennt beides. |
 | „v8b liefert dieselben 14 Trades. Win-Rate vorher/nachher, Laufzeit vorher/nachher, ohne parallele Last.“ | `dobTradeSetupsFill.mjs --run dob-lq-sweep-v8b --dry --dump` vor und nach dem Umbau, Dumps bitgleich vergleichen, Laufzeit mit `time`. | Messläufe nacheinander, nie zwei parallel; vorher prüfen, dass kein anderer node-Lauf rechnet. |
 
+### Nachtrag nach Review (30e5a8ff), zur erneuten Freigabe
+
+| Entscheidung im Diff | Warum |
+|---|---|
+| `dobEreignisse` zählt ein DOB als Paar-ID + OB1-Retest und lässt Paare mit `recognizedAt < liveFrom` weg. | Genau so filtert und schlüsselt `checkLqSweepDobSetup` heute (Memo-Schlüssel `pair.id:firstRetest.candleTime`, Filter `liveFrom`): Paare aus dem Vorlauf vor dem Marktschluss gehören zur Vorsession. Die Raster-Basis (1465) nutzt denselben Filter und Schlüssel. |
+| `checkLqSweepDobSetup` gibt `input.options` nicht mehr an die DOB-Erkennung weiter. | Kein Aufrufer setzt `options` (Lauf, Tests); das Ereignis hat feste Optionen (Route d an). |
+| Spec-Test `tradeSetup3LqSweepDobFirst.test.js`: die drei Aufrufe bekommen zusätzlich `dob: k.dob`, Erwartungen unverändert. | `dob` ist die neue Pflicht-Eingabe statt der eigenen Erkennung; ohne sie gäbe es einen zweiten Weg. |
+| Import-Guard: benannte Ausnahme `SPY_NAMESPACE` für zwei DOB-Tests. | `vi.spyOn` ersetzt eine Funktion nur im Modul-Namespace, über den die Erkennung ruft; über `index.ts` greift der Spy nicht. Erwartungen unverändert. |
+| `chartTechnikCases`: Allowlist `DOB_UMZUG` für die 63 umgezogenen Funktionen (+ `dobVerlauf`). | Umzug ohne neue Fachregel; Spezifikation bleibt in den DOB-Tests. Galerie-Fälle wären ein eigener Task. |
+| Lookback „2 Tage“ als ein Wert `DOB_LIVE_LOOKBACK_SEC` (dobLiveWindow.js), genutzt von dobVerlauf, Raster (`collectDobSetups`), `tradeSetup3Suche` und den Pin-Fixture-Skripten. | Ein Fachbegriff, ein Wert (Reviewer Punkt 4). |
+| `kettenVerlauf` baut den DOB-Verlauf erst beim ersten `dob`-Aufruf. | Aufrufer ohne DOB (v4, Pane) markieren keine M1. |
+| Bleibt: Live-Fenster je Rasterschritt zweimal geschnitten (Raster des Laufs + `dob(asOf)`). | Gemessen +6 s auf 170 s; zusammenlegen hieße, den Lauf-Rahmen umzubauen. |
+
 ## Wiederverwendet
 
 - `detectDoubleOrderBlocks`, `dobM5OrderBlocks` (`src/doubleOrderBlocks.js`) → unverändert verschoben.

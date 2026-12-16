@@ -44,6 +44,8 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
     const mit = (L, w) => (w == null ? L : { ...L, wurzel: w, ...(L.intern ? { intern: { ...L.intern, wurzel: w } } : {}) });
     return merke(ansichten, key, { ch, sicht: { ...ch, levels: { ...ch.levels, '1H': mit(ch.levels['1H'], l1), M5: mit(ch.levels.M5, l5) } } }).sicht;
   }
-  const dobs = candles['1m'] ? dobVerlauf({ instrument, m5: M5, m1: markIgnoredCandles(candles['1m'], sessions, offset) }) : {};
-  return { zu, ...dobs };
+  // DOB-Verlauf erst bei Bedarf: Aufrufer, die nur die Kette lesen, markieren die M1 nicht.
+  let dobs;
+  const d = () => (dobs ??= dobVerlauf({ instrument, m5: M5, m1: markIgnoredCandles(candles['1m'], sessions, offset) }));
+  return { zu, ...(candles['1m'] ? { dob: asOf => d().dob(asOf), dobEreignisse: bis => d().dobEreignisse(bis) } : {}) };
 }

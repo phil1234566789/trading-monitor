@@ -1,6 +1,6 @@
 // Trade-Setup 3.0, Setup „LQ-Sweep + DOB“, vom DOB aus (Philip: „Lass lieber DOBs erkennen. Dann bei jedem DOB prüfen, ob es ein valides
-// setup gibt“). Aufbau wie checkDobTradeSetup (src/dobTradeSetup.js): Eingabe in dobLiveWindowInput-Form, einmal die DOB-Erkennung, dann je
-// Paar die Entry-Kandidaten ab dem DOB: die Engulfing an OB2 (Route d) und die Engulfings neuer M5-OBs in Trade-Richtung. Ob ein Kandidat
+// setup gibt“). Aufbau wie checkDobTradeSetup (src/dobTradeSetup.js): Eingabe in dobLiveWindowInput-Form, die DOBs des Stands aus input.dob
+// (Ereignis der M5-Analyse, kettenVerlauf), dann je Paar die Entry-Kandidaten ab dem DOB: die Engulfing an OB2 (Route d) und die Engulfings neuer M5-OBs in Trade-Richtung. Ob ein Kandidat
 // trägt, entscheidet nur chartTechnik tradeSetup3LqSweep mit Stand am Kandidaten; der erste Treffer ist der Entry des DOB.
 import { tradeSetup3LqSweep, tradeSetup3LqKraftquelle, TRADE_SETUP_3_LQ_BEDINGUNGEN, m5ObEngulfingEntry, dobM5OrderBlocks } from './chartTechnik/index.ts';
 

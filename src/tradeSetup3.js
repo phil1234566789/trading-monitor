@@ -3,7 +3,7 @@
 // sind, die Struktur-2.0-Kette wird fortgeschrieben und liest je Entry nur bis dahin Bekanntes. Aufrufer: der Lauf dob-setup-v4
 // (scripts/dobTradeSetup3Fill.mjs) und die Analyse-Skripte unter analysis/ts3-jahressuche/.
 import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry, kettenVerlauf, detectDoubleOrderBlocks, dobM5OrderBlocks,
-  evaluateDoubleOrderBlockOutcome, m1GapCovered, dobLiveWindowInput, dobGridInputAt } from './chartTechnik/index.ts';
+  evaluateDoubleOrderBlockOutcome, m1GapCovered, dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { ts3EinEntryEinTrade } from './tradeSetup3Auswahl.js';
 
@@ -46,7 +46,7 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   // M5-OBs einer Session mit ihrer M1-Engulfing (Finder d), je Variante (Start, Richtung, Kanten) höchstens einmal je Entry-Zeit.
   // Geteilt von beiden Setups (1H OB + DOB hier, LQ-Sweep + DOB in src/tradeSetup3LqSweep.js).
   function sessionEngulfings(at) {
-    const live = dobLiveWindowInput(dobGridInputAt(grid, at, 2 * 86400));
+    const live = dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC));
     if (!live.m1Candles.length) return { obs: 0, liste: [] };
     // OBs aus jedem M5-Schluss der Session, nicht nur vom Sessionende: so entscheidet kein späterer Stand, welche OBs (und mit welcher
     // Geometrie) es zum Entry gab. Je Variante (Start, Richtung, Kanten) eine Engulfing-Suche; gültig wird nur, was der Stand E bestätigt.
@@ -70,7 +70,7 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
     }
     return { obs: new Set([...zonen.values()].map(z => `${z.dir}:${z.startTime}`)).size, liste, zonen: [...zonen.values()] };
   }
-  const standZu = E => dobLiveWindowInput(dobGridInputAt(grid, E, 2 * 86400));
+  const standZu = E => dobLiveWindowInput(dobGridInputAt(grid, E, DOB_LIVE_LOOKBACK_SEC));
 
   function sessionEntries(at) {
     const { obs, liste } = sessionEngulfings(at), entries = [];
