@@ -40,6 +40,8 @@ describe('Struktur-2.0-Pane: dieselbe Kette wie der Lauf', () => {
       const vorher = abrufe.length;
       const pane = await lader.kette(instrument, T, []);
       expect(bild(pane, T), new Date(T * 1000).toISOString()).toBe(bild(lauf.kette(T), T));
+      // Die Sicht geht per postMessage aus dem Worker (strukturKette.worker.js): geklont muss sie dasselbe ergeben.
+      expect(bild(structuredClone(pane), T)).toBe(bild(pane, T));
       if (T === STÄNDE[2]) expect(abrufe.length).toBe(vorher);
     }
   }, 120000);

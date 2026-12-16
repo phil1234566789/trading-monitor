@@ -29,3 +29,14 @@ it('holt nur, was die Coverage nicht deckt; vor dem Archivbeginn wird nicht erne
   await fetchCandleRangeCached(ladeBereich, 'XAUUSD', '1h', START, JETZT, JETZT);
   expect(ladeBereich).toHaveBeenLastCalledWith('XAUUSD', '1h', JETZT - H + 1, JETZT);
 });
+
+it('hängt das Archiv grob hinterher, gilt nur bis zur letzten gelieferten Kerze als gedeckt (kein vergifteter Cache)', async () => {
+  vi.stubGlobal('indexedDB', fakeIndexedDb());
+  vi.resetModules();
+  const { fetchCandleRangeCached } = await import('../src/candleCache.js');
+  const steht = archiv.slice(0, 150), letzte = steht.at(-1).time; // Archiv steht ~6 Tage vor JETZT
+  const holen = vi.fn(async (_s, _b, von, bis) => steht.filter(c => c.time >= von && c.time <= bis));
+  await fetchCandleRangeCached(holen, 'GBPUSD', '1h', START, JETZT, JETZT);
+  await fetchCandleRangeCached(holen, 'GBPUSD', '1h', START, JETZT, JETZT);
+  expect(holen).toHaveBeenLastCalledWith('GBPUSD', '1h', letzte + 1, JETZT);
+});

@@ -74,13 +74,15 @@ export function usePriceChartStructure2() {
   }
 
   async function load(symbol, toSec) {
-    const key = `${symbol}:${toSec}`;
+    const eigene = sessions.filter((s) => s.instrument === symbol);
+    // Sessions im Schlüssel: geänderte Sessions bauen die Kette neu (Markierung der Kerzen), auch beim selben Stand.
+    const key = `${symbol}:${toSec}:${JSON.stringify(eigene)}`;
     if (key === chainKey || loading?.key === key) return;
     const job = { key };
     loading = job;
     try {
       // Dieselbe Kette wie der Lauf (strukturKette): Kerzen ab festem Start, Stand = toSec.
-      const next = await worker.run({ symbol, toSec, sessions: sessions.filter((s) => s.instrument === symbol) });
+      const next = await worker.run({ symbol, toSec, sessions: eigene });
       if (loading !== job || !next) return;
       chain = next;
       chainKey = key;

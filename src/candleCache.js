@@ -309,7 +309,8 @@ export async function fetchCandlesCached(fetchFn, symbol, bar, targetCount, toMs
     // statt mit Loch weiterzumergen — fresh deckt targetCount für sich allein bereits ab.
     const bridgesGap = fresh.length > 0 && fresh[0].time - lastCachedTime <= MAX_ACCEPTABLE_GAP_SEC;
     const merged = bridgesGap ? mergeCandles(cached, fresh) : fresh;
-    await setCachedCandles(symbol, bar, merged, completeUpTo,coverage);
+    // Verworfener alter Teil: dessen Coverage gilt nicht mehr (der Bereichs-Cache des Struktur-Panes läse sonst eine gekürzte Historie).
+    await setCachedCandles(symbol, bar, merged, bridgesGap ? completeUpTo : null, bridgesGap ? coverage : []);
     return merged.slice(-targetCount);
   }
 
@@ -368,7 +369,10 @@ export async function fetchCandleRangeCached(fetchRange, symbol, bar, fromSec, t
   let merged = cached, cov = coverage;
   luecken.forEach(([von, bis], i) => {
     merged = mergeCandles(merged, frisch[i]);
-    cov = addCandleCoverage(cov, von, Math.min(bis, nowSec - sec), sec);
+    // Gedeckt nur, was der Abruf belegt: keine grobe Innenlücke, und hinkt die letzte Kerze grob hinterher (Archiv steht), nur bis zu ihr.
+    // Sonst stünde eine Lücke dauerhaft als gedeckt in IndexedDB (Gotcha CLAUDE.md, „poisoned cache“).
+    const ende = Math.min(bis, nowSec - sec), belegt = frisch[i].length && !hasLargeCandleGap(frisch[i]) ? safeCompleteUpTo(frisch[i], ende) : null;
+    if (belegt != null) cov = addCandleCoverage(cov, von, Math.min(ende, belegt), sec);
   });
   await setCachedCandles(symbol, bar, merged, cov.at(-1)?.to ?? completeUpTo, cov);
   return imBereich(merged);

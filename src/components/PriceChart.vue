@@ -2564,7 +2564,8 @@ watch(() => props.showRsiDivergenceStats, refreshRsiDivergenceInternal);
 // SessionsModal.vue, deep weil Label/Zeiten/Farbe direkt auf den reactive-Objekten mutiert werden,
 // kein splice/push) sollen beide sofort neu zeichnen, nicht erst beim nächsten refreshChart()-Zyklus.
 watch(() => props.showSessions, refreshSessionsInternal);
-watch(sessions, refreshSessionsInternal, { deep: true });
+// Struktur-2.0-Pane: die Kette markiert ihre Kerzen mit den Sessions, ein Sessions-Wechsel baut sie neu (usePriceChartStructure2.js).
+watch(sessions, () => { refreshSessionsInternal(); refreshStructure2Internal(); }, { deep: true });
 // showNews (Toggle) UND der newsEvents-Store selbst (async-Fetch beim Modul-Laden, siehe
 // newsEvents.js) sollen beide sofort neu zeichnen, nicht erst beim nächsten refreshChart()-Zyklus —
 // sonst blieben die Marker leer, falls der Fetch erst NACH dem ersten refreshChart() ankommt.
