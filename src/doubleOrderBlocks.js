@@ -63,6 +63,11 @@ export function reactionOptionsFor(role,options={}) {
  return {nearTouch:NEAR_TOUCH_ROLES[nearTouch][role],bridgeClosures:Boolean(bridgeClosures)};
 }
 
+// M5-OBs mit Erkennungszeit, wie die DOB-Erkennung sie sieht; die Trade-Setup-3.0-Suchen nehmen dieselbe Liste.
+export function dobM5OrderBlocks(m5,instrument){
+ const recognition=orderBlockRecognitionTimes(m5,'5m');
+ return detectOrderBlocks(m5,'5m',true,obMinimum(instrument,'5m')).map(z=>({...z,recognizedAt:recognition.get(z.startTime)}));
+}
 // Sämtliche Partner werden geprüft: benachbarte/überlappende OBs dürfen sich nicht gegenseitig verdrängen.
 export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='XAUUSD',evaluatedAt,options={}}){
  const roles={first:reactionOptionsFor('first',options),second:reactionOptionsFor('second',options)};
@@ -77,7 +82,7 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
   stats:{m5Bars:m5.length,m1Bars:m1.length,orderBlocks:0,reactions:{first:{true:0,false:0,unknown:0},second:{true:0,false:0,unknown:0}},pairChecks:0,
    firstHoldRejected:0,firstHoldUnknown:0,differentRetestDays:0,priceGapRejected:0,rearSecondRejected:0,pairsWithoutEntry:0}};
  if(!Number.isFinite(evaluatedAt)||!m5.length||!m1.length)return result;
- const recognition=orderBlockRecognitionTimes(m5,'5m'),zones=detectOrderBlocks(m5,'5m',true,obMinimum(instrument,'5m'));
+ const zones=dobM5OrderBlocks(m5,instrument);
  const context=createOrderBlockReactionContext(m1,evaluatedAt,instrument),qualified=[],awaiting=[],candidates=[];
  const holdHistory=(first,secondRetestAt)=>firstRetestHoldHistory(context,first,secondRetestAt,m1,evaluatedAt,roles.first.bridgeClosures);
  // Paar-Gates in fester Reihenfolge; Detektor-Paare und Retest-Kandidaten teilen sie, nur der Hold-Zeitpunkt unterscheidet sich.
@@ -109,7 +114,7 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
  const latestPartners=list=>{const latest=Math.max(...list.map(p=>p.a.reaction.fvg.recognizedAt));return list.filter(p=>p.a.reaction.fvg.recognizedAt===latest);};
  result.stats.orderBlocks=zones.length;
  for(const zone of zones){
-  const orderBlock={...zone,recognizedAt:recognition.get(zone.startTime),timeframe:'5M'};
+  const orderBlock={...zone,timeframe:'5M'};
   // Gleiche Optionen beider Rollen teilen sich eine Auswertung.
   const firstReaction=reactionOrSkip(context,orderBlock,roles.first);
   const secondReaction=roles.second.nearTouch===roles.first.nearTouch?firstReaction:reactionOrSkip(context,orderBlock,roles.second);
@@ -125,8 +130,8 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
   const m5Invalidation=m5.find(c=>!c.ignored&&c.time>=orderBlock.recognizedAt&&candleInvalidatesOrderBlock(c,orderBlock));
   // Ein späterer Bruch löscht den vorher bestätigten Vergleichsbeleg nicht aus dem Verlauf.
   const m5Confirmation=zone.touchedTime==null?null:zones.find(other=>other.dir===zone.dir&&other.startTime>zone.touchedTime
-   &&recognition.get(other.startTime)<=(m5Invalidation?.time??Infinity));
-  if(asFirst)asFirst.m5ReactionKnownAt=m5Confirmation?recognition.get(m5Confirmation.startTime):null;
+   &&other.recognizedAt<=(m5Invalidation?.time??Infinity));
+  if(asFirst)asFirst.m5ReactionKnownAt=m5Confirmation?m5Confirmation.recognizedAt:null;
   qualified.push({orderBlock,asFirst,asSecond});
  }
  for(let second=1;second<qualified.length;second++){

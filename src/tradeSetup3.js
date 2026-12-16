@@ -2,20 +2,18 @@
 // Bedingungen (chartTechnik tradeSetup3) mit Stand am Entry. Alles kausal: jede Lib-Funktion bekommt nur Kerzen, die zum Entry geschlossen
 // sind, die Struktur-2.0-Kette wird je Entry neu aus dem Pane-Fenster gebaut (wie der Chart im Replay). Aufrufer: der Lauf dob-setup-v4
 // (scripts/dobTradeSetup3Fill.mjs) und die Analyse-Skripte unter analysis/ts3-jahressuche/.
-import { analyzeChain, tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, htfObCandles, PANE_LOAD, BAR_SEC, detectOrderBlocks,
-  orderBlockRecognitionTimes, m5ObEngulfingEntry } from './chartTechnik/index.ts';
+import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
-import { detectDoubleOrderBlocks } from './doubleOrderBlocks.js';
+import { detectDoubleOrderBlocks, dobM5OrderBlocks } from './doubleOrderBlocks.js';
+import { dobStructure2Chain } from './dobStructure2Features.js';
 import { evaluateDoubleOrderBlockOutcome } from './doubleOrderBlockOutcome.js';
 import { m1GapCovered } from './goldWeekendGap.js';
 import { dobLiveWindowInput } from './dobTradeSetup.js';
-import { obMinimum } from './instrumentConfig.js';
 import { dobGridInputAt } from '../scripts/dobSetupGrid.mjs';
 import { ts3EinEntryEinTrade } from './tradeSetup3Auswahl.js';
 
 export { tradeSetup3Trades, ts3HintererOb2, ts3EinEntryEinTrade } from './tradeSetup3Auswahl.js';
 
-const BAR_TF = { '4h': '4H', '1h': '1H', '15m': 'M15', '5m': 'M5' };
 const lowerBound = (rows, t) => { let lo = 0, hi = rows.length; while (lo < hi) { const m = (lo + hi) >> 1; if (rows[m].time < t) lo = m + 1; else hi = m; } return lo; };
 
 export function tradeSetup3Suche({ symbol, candles, sessions }) {
@@ -24,16 +22,8 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   const grid = { symbol, m5Marked, m1Marked };
   const dataEnd = m1Marked.at(-1).time + 60;
 
-  // Kette wie src/dobStructure2Features.js (dobStructure2Chain): je Ebene die letzten PANE_LOAD geschlossenen Kerzen bis asOf.
-  // Zusätzlich der interne Zickzack auf 4H (nur für das Merkmal „H4 intern“; Phase und BOS der Ebenen ändert er nicht).
-  function kette(asOf) {
-    const bars = Object.fromEntries(PANE_LOAD.map(([bar, n]) => {
-      const all = candles[bar], hi = lowerBound(all, asOf - BAR_SEC[BAR_TF[bar]] + 1);
-      const rows = mark(all.slice(Math.max(0, hi - n), hi));
-      return [bar, bar === '5m' ? rows : htfObCandles(rows, sessions, offset)];
-    }));
-    return analyzeChain({ instrument: symbol, ...bars }, { internEbenen: ['4H', '1H', 'M5'], stand: asOf });
-  }
+  // Kette wie das Pane (dobStructure2Chain), zusätzlich der interne Zickzack auf 4H/1H/M5 (nur Merkmale; Phase und BOS ändert er nicht).
+  const kette = asOf => dobStructure2Chain({ instrument: symbol, candles, sessions, offset, asOf, internEbenen: ['4H', '1H', 'M5'] });
 
   // Kraftquellen-Felder einer Rohzeile (Suche und Nachtrag schreiben dieselbe Form).
   const box = z => z && { startTime: z.startTime, retestZeit: z.retestZeit, top: z.top, bottom: z.bottom, tod: z.tod };
@@ -64,10 +54,10 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
     // Geometrie) es zum Entry gab. Je Variante (Start, Richtung, Kanten) eine Engulfing-Suche; gültig wird nur, was der Stand E bestätigt.
     const m5 = live.m5Candles, zonen = new Map();
     for (let i = 3; i <= m5.length; i++) {
-      const teil = m5.slice(0, i), erkannt = orderBlockRecognitionTimes(teil, '5m');
-      for (const z of detectOrderBlocks(teil, '5m', true, obMinimum(symbol, '5m'))) {
-        const recognizedAt = erkannt.get(z.startTime), key = `${z.dir}:${z.startTime}:${z.top}:${z.bottom}`;
-        if (recognizedAt >= live.liveFrom && recognizedAt <= teil.at(-1).time + 300 && !zonen.has(key)) zonen.set(key, { ...z, recognizedAt });
+      const teil = m5.slice(0, i);
+      for (const z of dobM5OrderBlocks(teil, symbol)) {
+        const key = `${z.dir}:${z.startTime}:${z.top}:${z.bottom}`;
+        if (z.recognizedAt >= live.liveFrom && z.recognizedAt <= teil.at(-1).time + 300 && !zonen.has(key)) zonen.set(key, z);
       }
     }
     const liste = [], gesehen = new Set();

@@ -67,6 +67,18 @@ describe('LQ-Sweep + DOB vom DOB aus: Kraftquelle einmal je DOB', () => {
     expect(ohne.length).toBeGreaterThan(0);
     for (const x of ohne) expect(['sweep', 'ob1Retest', 'lsReaktion']).toContain(x.reason);
   });
+  it('Ketten-Zähler: je DOB eine Kette (Stand Entstehen), dazu eine je beurteiltem Kandidat; DOBs ohne Kraftquelle bauen keine weitere', () => {
+    const r = tag('2026-12-14'), asOf = [], kette = t => { asOf.push(t); return r.kette(t); };
+    const res = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(r.grid, Math.min(B('2026-12-14', '00:00') + 86400, r.k.dataEnd), 2 * 86400)), kette });
+    const ohne = res.rejected.filter(x => x.kandidaten === 0), beurteilt = res.rejected.flatMap(x => x.gruende.filter(g => g.reason !== 'entryObGeometrie'));
+    expect(res.setups).toEqual([]);
+    expect(ohne.length).toBeGreaterThan(0);
+    expect(asOf.length).toBe(res.rejected.length + beurteilt.length);
+  });
+  it('Zeilen-ID je Retest-Variante des Paars (wie das Memo): das Raster überschreibt keine frühere Variante', () => {
+    const r = tag('2026-12-14'), res = ende(r, Math.min(B('2026-12-14', '00:00') + 86400, r.k.dataEnd));
+    for (const x of [...res.setups, ...res.rejected]) expect(x.id).toBe(`${x.pairId}:${x.ob1RetestZeit}:lq`);
+  });
 });
 
 describe('LQ-Sweep + DOB vom DOB aus: Live-Tauglichkeit', () => {
