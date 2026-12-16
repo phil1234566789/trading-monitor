@@ -57,3 +57,5 @@ Tests vor dem Code, bestehende Spec-Tests bleiben unverändert grün (Modus `his
 
 Messung `dobTradeSetupsFill.mjs --run dob-lq-sweep-v8a --dry` (und v8b, v8h), Gold Jan–Jun 2026, höchstens 2 parallel. Erwartung je Lauf **unter 10 Minuten** (DOB-Raster wie die übrigen DOB-Läufe, Kette nur für Kandidaten mit Kraftquelle). Über 20 Minuten: abbrechen und melden. Fortschritt erledigt/gesamt je Monat auf stderr. Kein Füll-Schreiblauf, Philip entscheidet A/B und den Lauf.
 
+
+Freigabe: 2026-12-16 Mainchat — B wie geplant (wie Schnellcheck: zurück erst ab Gegen-BOS mit nr ≥ 2), 14.12. ohne Entry ok (Spec), Standard historie nur bis Philips A/B-Entscheidung. Auflage: Kette über alle Rasterschritte memoisieren und Anzahl Kettenaufbauten im Fortschritt ausgeben.
