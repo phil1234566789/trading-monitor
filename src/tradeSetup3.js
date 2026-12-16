@@ -1,11 +1,10 @@
 // Trade-Setup 3.0, die Suche: Kandidaten = M5-OBs mit Engulfing-Entry (Route d), die zum Entry OB2 eines DOB sind; je Kandidat die acht
 // Bedingungen (chartTechnik tradeSetup3) mit Stand am Entry. Alles kausal: jede Lib-Funktion bekommt nur Kerzen, die zum Entry geschlossen
-// sind, die Struktur-2.0-Kette wird je Entry neu aus dem Pane-Fenster gebaut (wie der Chart im Replay). Aufrufer: der Lauf dob-setup-v4
+// sind, die Struktur-2.0-Kette wird fortgeschrieben und liest je Entry nur bis dahin Bekanntes. Aufrufer: der Lauf dob-setup-v4
 // (scripts/dobTradeSetup3Fill.mjs) und die Analyse-Skripte unter analysis/ts3-jahressuche/.
-import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry } from './chartTechnik/index.ts';
+import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry, kettenVerlauf } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { detectDoubleOrderBlocks, dobM5OrderBlocks } from './doubleOrderBlocks.js';
-import { dobStructure2Chain } from './dobStructure2Features.js';
 import { evaluateDoubleOrderBlockOutcome } from './doubleOrderBlockOutcome.js';
 import { m1GapCovered } from './goldWeekendGap.js';
 import { dobLiveWindowInput } from './dobTradeSetup.js';
@@ -22,8 +21,10 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   const grid = { symbol, m5Marked, m1Marked };
   const dataEnd = m1Marked.at(-1).time + 60;
 
-  // Kette wie das Pane (dobStructure2Chain), zusätzlich der interne Zickzack auf 4H/1H/M5 (nur Merkmale; Phase und BOS ändert er nicht).
-  const kette = asOf => dobStructure2Chain({ instrument: symbol, candles, sessions, offset, asOf, internEbenen: ['4H', '1H', 'M5'] });
+  // Kette fortgeschrieben über die ganze Historie (kettenVerlauf, = analyzeChain mit stand je asOf), dazu der interne Zickzack auf 4H/1H/M5
+  // (nur Merkmale; Phase und BOS ändert er nicht).
+  let verlauf;
+  const kette = asOf => (verlauf ??= kettenVerlauf({ instrument: symbol, candles, sessions, offset, internEbenen: ['4H', '1H', 'M5'] })).zu(asOf);
 
   // Kraftquellen-Felder einer Rohzeile (Suche und Nachtrag schreiben dieselbe Form).
   const box = z => z && { startTime: z.startTime, retestZeit: z.retestZeit, top: z.top, bottom: z.bottom, tod: z.tod };

@@ -37,9 +37,9 @@ export const STRUKTUR_START = {
 // Beginnt ab der Wurzel kein eigener Trend der Ebene, bleibt der dort laufende Trend ganz drin (leseAb); sonst wäre die Analyse leer.
 export const WURZEL_VORLAUF_SEC = { M5: 2 * 86400 };
 const letztes = (L, stand, pred) => L?.segments.findLast(r => r.knownAt <= stand && pred(r));
-const eigenerTrend = (L, w, stand) => L.segments.some(r => r.knownAt <= stand && r.trendVon >= w);
-const leseAb = (L, w, stand) => (eigenerTrend(L, w, stand) ? w : Math.min(w, letztes(L, stand, r => r.von <= w)?.trendVon ?? w));
-function wurzel(tf, levels, bars, stand) {
+export const eigenerTrend = (L, w, stand) => L.segments.some(r => r.knownAt <= stand && r.trendVon >= w);
+export const leseAb = (L, w, stand) => (eigenerTrend(L, w, stand) ? w : Math.min(w, letztes(L, stand, r => r.von <= w)?.trendVon ?? w));
+export function wurzel(tf, levels, bars, stand) {
   if (tf === '1H') return letztes(levels['4H'], stand, r => r.phase === 'up' || r.phase === 'down')?.von ?? null;
   if (tf !== 'M5') return null;
   const r = letztes(levels['1H'], stand, x => x.trendVon != null && (x.richtung === 'up' || x.richtung === 'down'));

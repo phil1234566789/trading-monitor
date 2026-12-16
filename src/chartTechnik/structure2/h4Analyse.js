@@ -179,7 +179,8 @@ function alleLs(L, candles, asOf) {
       while (s.i < candles.length && !(p.typ === 'high' ? candles[s.i].high > p.preis : candles[s.i].low < p.preis)) s.i++;
       if (s.i < candles.length) s.eintrag = lsEintrag(L, p, candles[s.i]);
     }
-    if (s.eintrag) out.push({ ...s.eintrag });
+    // Ein früherer Stand nach einem späteren (fortgeschriebene Kette, kettenVerlauf.js): die Sweep-Kerze liegt dann noch hinter candles.
+    if (s.eintrag && s.i < candles.length) out.push({ ...s.eintrag });
   }
   return out;
 }
