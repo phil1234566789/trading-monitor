@@ -8,6 +8,8 @@ import { ts3Kern } from './ts3Kern.mjs';
 
 const flag = (name, def) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : def);
 const SYMBOL = flag('--symbol', 'XAUUSD'), VON = flag('--von', '2026-01'), BIS = flag('--bis', '2026-12');
+// --out: Ordner unter .debug (Lauf dob-setup-v5 liest .debug/ts3-v5, damit ältere Rohdateien nie mitgelesen werden).
+const OUT = flag('--out', 'ts3');
 const ctx = await ladeTs3(SYMBOL), k = ts3Kern({ symbol: SYMBOL, ...ctx });
 const monat = s => ctx.berlin.berlinDateStrFor(s).slice(0, 7);
 const enden = k.sessionEnden(0).filter(e => monat(e - 60) >= VON && monat(e - 60) <= BIS);
@@ -29,7 +31,7 @@ for (const at of enden) {
   }
   if (monat(at - 60) !== letzter) { letzter = monat(at - 60); console.error(`${SYMBOL} ${letzter} läuft · ${rows.length} DOB-Entries bisher`); }
 }
-const out = path.join(root, '.debug', 'ts3');
+const out = path.join(root, '.debug', OUT);
 await fs.mkdir(out, { recursive: true });
 await fs.writeFile(path.join(out, `${SYMBOL}-${VON}-${BIS}.json`), JSON.stringify({ symbol: SYMBOL, von: VON, bis: BIS, dataEnd: k.dataEnd, zaehler, rows }));
 console.error(`fertig: ${JSON.stringify(zaehler)}`);

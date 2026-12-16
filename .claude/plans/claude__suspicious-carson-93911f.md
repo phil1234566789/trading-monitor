@@ -47,3 +47,5 @@ Nur Lauf-Definitionen in `scripts/dobTradeSetupsFill.mjs`:
 - HTF-OB: `ts3Suche.mjs` je Asset zwei Hälften parallel, erwartet ~10–20 min je Asset; Fill danach ~5 min.
 - Kerzen-Cache im Worktree neu (Supabase-Paging), ~2–5 min je Asset beim ersten Lauf.
 - Höchstens 2 Jobs parallel. Läuft ein Job mehr als doppelt so lang wie erwartet: abbrechen und melden.
+
+Freigabe: 2026-12-16 Mainchat (HTF-OB-Schwelle 1,5 × H1-ATR nur an XAU gemessen, gilt für GBP/EUR unverändert; fehlt ein Mustertrade aus v4/v8b: stopp und melden)
