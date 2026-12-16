@@ -71,3 +71,4 @@ Bisher: Messung `dobTradeSetupsFill.mjs --run dob-lq-sweep-v8a --dry` (und v8b, 
 
 
 Freigabe: 2026-12-16 Mainchat — B wie geplant (wie Schnellcheck: zurück erst ab Gegen-BOS mit nr ≥ 2), 14.12. ohne Entry ok (Spec), Standard historie nur bis Philips A/B-Entscheidung. Auflage: Kette über alle Rasterschritte memoisieren und Anzahl Kettenaufbauten im Fortschritt ausgeben.
+Freigabe Nachtrag: 2026-12-16 Mainchat (Zeilen 16–19)
