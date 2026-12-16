@@ -76,7 +76,7 @@ export function checkLqSweepDobSetup(input) {
     const dir = pair.direction === 'long' ? 1 : -1, oKey = `${dir}:${k.E}`;
     if (!obsZu.has(oKey)) obsZu.set(oKey, obsBis(input.m5Candles, instrument, k.E, dir));
     const obsE = obsZu.get(oKey);
-    if (!k.ob.istOb2 && !obsE.some(o => o.startTime === k.ob.startTime && o.top === k.ob.top && o.bottom === k.ob.bottom)) return null;
+    if (!obsE.some(o => o.startTime === k.ob.startTime && o.top === k.ob.top && o.bottom === k.ob.bottom)) return null;
     const res = tradeSetup3LqSweep(kette(k.E), { asOf: k.E, direction: pair.direction, entryPrice: k.entryPrice, obs: obsE, kraftquelle,
       entryOb: { startTime: k.ob.startTime, istOb2: k.ob.istOb2 },
       pair: pairArg(pair) });
