@@ -2,7 +2,7 @@
 // Der alte Algo (marketStructureAnalysis.ts) bleibt parallel stehen, bis die Messung entschieden hat.
 export { analyzeLevel } from './level.js';
 export { analyzeChain, phaseAt, m5Zonen, DEFAULT_CHAIN, DEFAULT_PERIODEN, WURZEL_VORLAUF_SEC } from './chain.js';
-export { kettenVerlauf } from './kettenVerlauf.js';
+export { kettenVerlauf, kettenKerzen } from './kettenVerlauf.js';
 export { structureContext, zielErreicht, messFelder } from './context.js';
 export { lqLevelGueltig } from './lqLevelGueltig.js';
 export { h4Analyse, m5Suchrichtung, strukturAnalyse, strukturBos, internRanges, swingRanges, internBos, KIND_TF, FENSTER_SEC, lsGueltig, trendLiefWeiter } from './h4Analyse.js';

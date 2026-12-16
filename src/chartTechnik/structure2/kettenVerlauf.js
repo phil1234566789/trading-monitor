@@ -3,20 +3,20 @@
 // nur die Top-down-Wurzel hängt am Stand. Der Verlauf lebt im Speicher des Aufrufers, keine Tabelle, kein Cache auf Platte (Philip, 16.12.).
 import { analyzeChain, wurzel, leseAb, eigenerTrend, WURZEL_VORLAUF_SEC } from './chain.js';
 import { markIgnoredCandles, htfObCandles } from '../sessionOccurrences.js';
+import { firstAfter } from './pivots.js';
 
 // M5 wird je Wurzel einmal gebaut, bis Stand + Puffer; danach neu (kostet wie ein Aufbau, der Puffer spart nur Wiederholungen).
 const PUFFER_SEC = 3 * 86400;
-const MAX_KETTEN = 8;
-const ab = (rows, t) => { let lo = 0, hi = rows.length; while (lo < hi) { const m = (lo + hi) >> 1; if (rows[m].time < t) lo = m + 1; else hi = m; } return lo; };
-const merke = (map, key, wert) => { map.delete(key); map.set(key, wert); if (map.size > MAX_KETTEN) map.delete(map.keys().next().value); return wert; };
+const MAX_JE_CACHE = 8;
+const merke = (map, key, wert) => { map.delete(key); map.set(key, wert); if (map.size > MAX_JE_CACHE) map.delete(map.keys().next().value); return wert; };
 
-// candles: { '4h', '1h', '15m', '5m' } roh, aufsteigend; sessions/offset wie markIgnoredCandles. Markiert wird einmal, wie dobStructure2Chain.
+// Markierung der Ketten-Kerzen wie das Pane: alle mit Session-Ignorieren, 4h/1h/15m zusätzlich mit Session-Kante für HTF-OBs.
+export const kettenKerzen = (bar, rows, sessions, offset) => (m => (bar === '5m' ? m : htfObCandles(m, sessions, offset)))(markIgnoredCandles(rows, sessions, offset));
+
+// candles: { '4h', '1h', '15m', '5m' } roh, aufsteigend; sessions/offset wie markIgnoredCandles. Markiert wird einmal.
 export function kettenVerlauf({ instrument, candles, sessions, offset, internEbenen }) {
   const bars = { instrument };
-  for (const b of ['4h', '1h', '15m', '5m']) {
-    const m = markIgnoredCandles(candles[b] ?? [], sessions, offset);
-    bars[b] = b === '5m' ? m : htfObCandles(m, sessions, offset);
-  }
+  for (const b of ['4h', '1h', '15m', '5m']) bars[b] = kettenKerzen(b, candles[b] ?? [], sessions, offset);
   const opt = internEbenen ? { internEbenen } : {};
   const basis = analyzeChain(bars, { ...opt, chain: ['4H', '1H'] });
   const M5 = bars['5m'], ketten = new Map(), ansichten = new Map();
@@ -26,8 +26,8 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
     const k = ketten.get(key);
     if (k && (key == null || asOf <= k.bis)) return merke(ketten, key, k).chain;
     const bis = key == null ? Infinity : asOf + PUFFER_SEC;
-    const rows = key == null ? M5 : M5.slice(ab(M5, key - WURZEL_VORLAUF_SEC.M5), ab(M5, bis + 1));
-    return merke(ketten, key, { bis, chain: analyzeChain({ ...bars, '5m': rows }, opt) }).chain;
+    const rows = key == null ? M5 : M5.slice(firstAfter(M5, key - WURZEL_VORLAUF_SEC.M5 - 1), firstAfter(M5, bis));
+    return merke(ketten, key, { bis, chain: analyzeChain({ ...bars, '5m': rows }, { ...opt, zones: basis.zones }) }).chain;
   }
 
   // Ansicht je (Kette, Wurzeln): flache Kopien mit wurzel, damit die Memos in h4Analyse.js je Ansicht gelten (imFenster liest nur eigene Felder).

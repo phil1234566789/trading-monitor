@@ -4,10 +4,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { analyzeChain, kettenVerlauf, strukturAnalyse, m5Suchrichtung, tradeSetup3, markIgnoredCandles, htfObCandles } from '../src/chartTechnik/index.ts';
 import { replayDaten } from './helpers/replay.js';
+import { dobStructure2Features } from '../src/dobStructure2Features.js';
 
 const { asOf: ENDE, instrument, ...roh } = JSON.parse(readFileSync(new URL('./fixtures/top-down-wurzel/xau-2026-05-12.json', import.meta.url), 'utf8'));
 const sessions = [], offset = () => 60, IE = ['4H', '1H', 'M5'];
 const mark = (bar, rows) => (m => (bar === '5m' ? m : htfObCandles(m, sessions, offset)))(markIgnoredCandles(rows, sessions, offset));
+// dobStructure2Features: die Etiketten, die der Lauf je Entry schreibt.
 const neu = T => analyzeChain({ instrument, ...Object.fromEntries(Object.entries(replayDaten(roh, T)).map(([b, r]) => [b, mark(b, r)])) },
   { stand: T, internEbenen: IE });
 
@@ -15,7 +17,7 @@ const OHNE = new Set(['candles', 'child', 'levels', 'parent']);
 const json = x => JSON.stringify(x, (k, v) => (OHNE.has(k) ? undefined : v));
 const bild = (ch, T) => json({
   a: ['4H', '1H', 'M5'].map(tf => strukturAnalyse(ch, { tf, asOf: T })),
-  such: m5Suchrichtung(ch, { asOf: T }), w: [ch.levels['1H'].wurzel, ch.levels.M5.wurzel],
+  f: dobStructure2Features({ chain: ch, asOf: T, direction: 'long' }), such: m5Suchrichtung(ch, { asOf: T }), w: [ch.levels['1H'].wurzel, ch.levels.M5.wurzel],
   ts3: ['long', 'short'].map(direction => tradeSetup3(ch, { asOf: T, direction, entryPrice: roh['5m'].findLast(c => c.time + 300 <= T).close })) });
 
 const U = s => Date.parse(s) / 1000;

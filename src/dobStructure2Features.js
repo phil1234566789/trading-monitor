@@ -1,7 +1,7 @@
 // Struktur-2.0-Etiketten je DOB-Entry (Lauf dob-lq-sweep-v4): reine Beschreibung, kein Filter. Kette wie das Phasen-Pane im Chart
 // (usePriceChartStructure2.js): je Ebene die letzten PANE_LOAD-Kerzen, nur geschlossene (c.time + bar <= asOf), 4H/1H/15m mit
 // Session-Markierung, M5 nur mit Spread-Hour-Flag. Ein anderes Kerzenfenster ändert Pivots und Phasen, deshalb nicht die ganze Historie.
-import { analyzeChain, strukturAnalyse, phaseAt, messFelder, PANE_LOAD, PANE_ROWS, BAR_SEC, markIgnoredCandles, htfObCandles } from './chartTechnik/index.ts';
+import { analyzeChain, strukturAnalyse, phaseAt, messFelder, PANE_LOAD, PANE_ROWS, BAR_SEC, kettenKerzen } from './chartTechnik/index.ts';
 
 const BAR_TF = { '4h': '4H', '1h': '1H', '15m': 'M15', '5m': 'M5' };
 export const DOB_STR2_KEYS = Object.freeze({ '4H': 'str2_h4', '1H': 'str2_h1', M5: 'str2_m5', kontext: 'str2_ctx' });
@@ -16,10 +16,7 @@ function fenster(candles, sec, asOf, n) {
 // candles: { '4h', '1h', '15m', '5m' } roh (unmarkiert), sessions/offset wie markIgnored im Chart.
 // internEbenen (optional): Ebenen mit internem Zickzack (Trade-Setup 3.0 nimmt 4H/1H/M5); ohne die Vorgabe von analyzeChain.
 export function dobStructure2Chain({ instrument, candles, sessions, offset, asOf, internEbenen }) {
-  const bars = Object.fromEntries(PANE_LOAD.map(([bar, n]) => {
-    const rows = markIgnoredCandles(fenster(candles[bar] ?? [], BAR_SEC[BAR_TF[bar]], asOf, n), sessions, offset);
-    return [bar, bar === '5m' ? rows : htfObCandles(rows, sessions, offset)];
-  }));
+  const bars = Object.fromEntries(PANE_LOAD.map(([bar, n]) => [bar, kettenKerzen(bar, fenster(candles[bar] ?? [], BAR_SEC[BAR_TF[bar]], asOf, n), sessions, offset)]));
   return analyzeChain({ instrument, ...bars }, { stand: asOf, ...(internEbenen ? { internEbenen } : {}) });
 }
 

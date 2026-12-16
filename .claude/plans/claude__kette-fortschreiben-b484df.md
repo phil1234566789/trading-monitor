@@ -105,3 +105,16 @@ Profil-Zähler (v8b, 1b + Commit 2): 1321 zu-Aufrufe für 1307 verschiedene Stä
 Rest (exklusiv, mit Profiler): DOB-Erkennung 65 s (nicht Teil der Kette), M5/1H-Analyse ~75 s (targetKontext 37 s, trendRanges 14 s,
 poiStand 11 s, protectedVerlauf 6 s, OB-Kanten/LQ 5 s), Zonen-Erkennung je Kettenaufbau 19 s, M5-Level und intern 18 s.
 Eine weiter fortgeschriebene M5-Analyse holt höchstens die ~75 s; offen, ob das noch im Task gebaut wird.
+
+## Nachtrag Review 16.12.: Abweichungen vom Plan
+
+| Plan | Gebaut | Grund |
+|---|---|---|
+| 4H/1H/M15 einmal über alle Kerzen | Zonen einmal (Basis, an jede M5-Kette weitergereicht; normZone lässt fertige Zonen unverändert). 4H/1H-Level rechnet `analyzeChain` je M5-Kettenaufbau neu (79 Aufbauten, ~4 s) | analyzeChain hat keinen Eingang für fertige Level; ein zweiter Ketten-Bau daneben wäre eine Schattenkopie |
+| Gleichheitstest auf `xau-2026-01-29.json` | `xau-2026-05-12.json`, Stände um die Wurzelwechsel 07.05. 23:00 und 12.05. 01:00 | 29.01. liegt vor bzw. am XAU-Strukturstart, dort gibt es gar keine M5-Wurzel |
+| — | `alleLs`: ein Eintrag zählt nur, wenn seine Sweep-Kerze in den geschlossenen Kerzen liegt | das Memo nahm monotone Stände an; die fortgeschriebene Kette fragt auch rückwärts (Test „rückwärts gefragt“) |
+| — | `kerzen_von` (dobStructure2Features): nur eine zum Stand geschlossene Kerze, sonst null | die fortgeschriebene Kette trägt spätere Kerzen; vorher stand dort bei 5 Januar-Trades eine 4H-Kerze nach dem Entry |
+| — | `kettenKerzen`: eine Markierung für Pane-Fenster und Verlauf | Review: sonst doppelt |
+
+Offen ohne Fix: R7 („Sweep-Level nie in OB1“) hat nach dem Wegfall der M15-Kanten keinen wirksamen Test mehr; dafür fehlt ein M5-Beispiel.
+v8b nach den Review-Fixes: Dump byte-gleich, Raster 158 s (ohne Last), Gesamtlauf 2:51.

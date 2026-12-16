@@ -132,6 +132,8 @@ function findDrehungen(level, parent, alleZonen) {
 
 const TF_ALIAS = { '15M': 'M15', '15m': 'M15', '1h': '1H', '4h': '4H' };
 function normZone(x) {
+  // Schon erkannte Zonen (kettenVerlauf reicht die Zonen der Basis weiter) bleiben dasselbe Objekt, samt Schlüsselreihenfolge.
+  if (x.knownAt != null && BAR_SEC[x.tf]) return x;
   const tf = TF_ALIAS[x.tf] ?? x.tf;
   if (!BAR_SEC[tf]) throw new Error(`structure2: Zone mit unbekannter Zeitebene ${x.tf}`);
   return { knownAt: x.startTime + 2 * BAR_SEC[tf], ...x, tf };
