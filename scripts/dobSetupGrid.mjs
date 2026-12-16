@@ -9,11 +9,12 @@ export const dobGridInputAt = ({ symbol, m5Marked, m1Marked }, at, lookbackSec) 
 
 // Raster wie der spätere Watcher: jeder M5-Schluss, Live-Fenster. Letzte Sichtung je ID gewinnt (Entry kommt nach dem Warten).
 // keep (optional): Rasterzeitpunkt → bool, z. B. nur ausgewählte Tage eines Probelaufs.
-export function collectDobSetups(data, { startSec, dataEnd, checkDobTradeSetup, dobLiveWindowInput, keep }) {
+// progress (optional): (erledigt, gesamt, at) nach jedem Rasterschritt; der Aufrufer entscheidet, wie oft er schreibt.
+export function collectDobSetups(data, { startSec, dataEnd, checkDobTradeSetup, dobLiveWindowInput, keep, progress }) {
   const durations = [], bars = [], setups = new Map(), waitedFirst = new Set();
-  for (const c of data.m5All) {
-    const at = c.time + 300;
-    if (at <= startSec || at > dataEnd || (keep && !keep(at))) continue;
+  const schritte = data.m5All.map(c => c.time + 300).filter(at => at > startSec && at <= dataEnd && (!keep || keep(at)));
+  for (const [i, at] of schritte.entries()) {
+    progress?.(i + 1, schritte.length, at);
     const live = dobLiveWindowInput(dobGridInputAt(data, at, 2 * 86400));
     if (!live.m1Candles.length) continue;
     const t0 = performance.now();

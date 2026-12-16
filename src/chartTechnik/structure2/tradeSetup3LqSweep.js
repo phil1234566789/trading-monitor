@@ -32,7 +32,23 @@ function bosObVon(bos, obs, sign) {
 // pair { ob1RetestZeit, ob2StartTime, ob2RecognizedAt, recognizedAt, ob1: { top, bottom } } aus der DOB-Erkennung mit Stand asOf.
 // entryOb { startTime, istOb2 }; obs = alle M5-OBs in Trade-Richtung, die bis asOf erkannt sind (siehe bosObVon).
 // Sweep und Sweep-Extrem kommen aus der M5 Analyse (ls.reaktion = LS-Reaktion, Extrem = erster M5-Pivot ab der Touch-Kerze).
-export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, entryOb, obs = [] }) {
+// gegenBos: welcher interne M5-BOS nach dem Sweep-Extrem zählt. 'historie' (Lauf v7, Spec 14.05.): hat der Schenkel gedreht, der erste
+// BOS in Trade-Richtung aus der Historie. 'A' (dob-setup.md, Korrektur bestätigt): jeder Gegen-BOS und Docht-Bruch des Ursprungs setzt
+// zurück, es zählen nur BOS des laufenden Schenkels. 'B' (Philips offene Alternative): erst ein Gegen-BOS-2 setzt zurück, danach zählt
+// wieder ein neuer BOS in Trade-Richtung; ein Docht-Bruch setzt nicht zurück.
+export const TRADE_SETUP_3_LQ_GEGEN_BOS = ['historie', 'A', 'B'];
+function bosNachExtrem(chain, m5i, { r, extrem, asOf, gegenBos }) {
+  const alle = chain.levels.M5.intern.bos.filter(b => b.knownAt <= asOf), nach = b => b.richtung === r && b.zeit > extrem.zeit;
+  if (gegenBos === 'A') return m5i.richtung === r ? m5i.bosListe.find(nach) ?? null : null;
+  if (gegenBos === 'B') {
+    const zurueck = alle.findLast(b => b.richtung !== r && b.nr >= 2)?.knownAt ?? -Infinity;
+    return alle.find(b => nach(b) && b.knownAt > zurueck) ?? null;
+  }
+  return (m5i.richtung === r ? m5i.bosListe : alle).find(nach) ?? null;
+}
+
+export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, entryOb, obs = [], gegenBos = 'historie' }) {
+  if (!TRADE_SETUP_3_LQ_GEGEN_BOS.includes(gegenBos)) throw new Error(`structure2: tradeSetup3LqSweep kennt gegenBos ${gegenBos} nicht`);
   const r = direction === 'long' ? 'up' : 'down', d = direction === 'long' ? 1 : -1;
   if (!Number.isFinite(pair.ob1?.top) || !Number.isFinite(pair.ob1?.bottom)) throw new Error('structure2: tradeSetup3LqSweep braucht pair.ob1 { top, bottom }');
   const m5 = strukturAnalyse(chain, { tf: 'M5', asOf }), h1 = strukturAnalyse(chain, { tf: '1H', asOf });
@@ -53,8 +69,7 @@ export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, e
   const s = sweeps.findLast(x => x.retestDrin && x.rk.status === 'in') ?? sweeps.findLast(x => x.retestDrin) ?? null, extrem = s?.extrem ?? null;
   // ponytail: geprüft auf geschlossenen M5-Kerzen; die angefangene M5-Kerze am Entry deckt der Engulfing-Finder ab (Bruch der fernen OB-Kante).
   const haelt = !!s && s.rk.extremGebrochen == null;
-  // Läuft der interne Schenkel in Trade-Richtung, zählen seine BOS; hat er gedreht, der erste BOS in Trade-Richtung aus der Historie.
-  const bos = !extrem ? null : (m5i.richtung === r ? m5i.bosListe : chain.levels.M5.intern.bos.filter(b => b.richtung === r && b.knownAt <= asOf)).find(b => b.zeit > extrem.zeit) ?? null;
+  const bos = extrem ? bosNachExtrem(chain, m5i, { r, extrem, asOf, gegenBos }) : null;
   const bosVorDob = !!bos && bos.knownAt <= pair.recognizedAt;
   const bosOb = bos && bosObVon(bos, obs, d);
   // Ein BOS-OB, der vor OB2 entstand, steht nicht zur Wahl: der Entry kommt vom DOB aus.

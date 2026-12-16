@@ -86,7 +86,7 @@ RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v4' : `dob-lq-sweep-${SYMBOL.toLowerCas
     + 'M5-Regel „kein Gegen-Target bei 4H=1H=M5 und lebendem M5-LS“ noch nicht im Algo, nur als Kandidat (str2_ctx.m5_topdown.sperre). '
     + (SYMBOL === 'XAUUSD' ? 'Gegenüber v3d fehlen 2 XAU-Longs vom 08.05.2026 (OB1 09:30): Gleichstand am OB1-Retest-Extrem 4.706,53 um 10:05 ist seit 05.12. ein Bruch, kein DOB' : ''),
   sort: 17, version: 'dob-lq-sweep-v4', structure2Features: true };
-// v5: Trade-Setup 3.0, Setup „LQ-Sweep + DOB“ (src/tradeSetup3LqSweep.js). Entries aus analysis/ts3-jahressuche/ts3LqSuche.mjs (Rohdateien
+// v5: Trade-Setup 3.0, Setup „LQ-Sweep + DOB“. Entries aus der früheren Suche ab jedem M5-OB (Skript entfernt, Rohdateien
 // .debug/ts3-lq); Kraftquelle ist ein M5-LS im Trend, deshalb POI-Familie LQ-Sweep. Die LS-Reaktion-Maschinerie der Läufe v0–v4 läuft hier nicht.
 if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v5'] = { label: 'v5 · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 18, version: 'dob-lq-sweep-v5', poiType: 'lq_sweep', ts3: 'lq', structure2Features: true,
   description: 'DOB, dessen OB1-Retest zugleich ein M5-LS im Trend ist (Sweeps der M5 Analyse); das Sweep-Extrem hält. Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. '
@@ -106,6 +106,13 @@ if (SYMBOL === 'XAUUSD') RUNS['dob-lq-sweep-v7'] = { ...RUNS['dob-lq-sweep-v5'],
     + 'Suchrichtung: nur in Richtung des 1H-Trends, mit Major Inducement gegen den 1H-Trend auch die Gegenrichtung. Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. '
     + 'Gibt es einen M5-OB, der den BOS auslöst (und entstand er nicht vor OB2), gilt nur er; wird er nicht retestet, kein Trade. Sonst Entry an OB2 (BOS schon beim DOB da) bzw. am ersten neuen M5-OB nach dem BOS. '
     + 'Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
+// v8: dasselbe Setup vom DOB aus (src/tradeSetup3LqSweep.js checkLqSweepDobSetup): Raster jeder M5-Schluss wie die übrigen DOB-Läufe, je DOB
+// die Entry-Suche ab seinem Entstehen. Nur Jan–Jun (endDay). a/b = Gegen-BOS-Variante (Philip entscheidet), h = Historien-BOS wie v7.
+const V8_GEGEN_BOS = { a: ['A', 'jeder Gegen-BOS setzt den internen M5-BOS zurück'], b: ['B', 'erst ein Gegen-BOS-2 setzt den internen M5-BOS zurück'],
+  h: ['historie', 'BOS aus der Historie wie v7, auch nach gedrehtem Schenkel'] };
+if (SYMBOL === 'XAUUSD') for (const [v, [gegenBos, text]] of Object.entries(V8_GEGEN_BOS)) RUNS[`dob-lq-sweep-v8${v}`] = { ...RUNS['dob-lq-sweep-v7'],
+  label: `v8${v} · Jan–Jun · LQ-Sweep + DOB vom DOB aus (Gegen-BOS ${gegenBos})`, sort: 21, version: `dob-lq-sweep-v8${v}`, lqDob: { gegenBos }, endDay: '2026-07-01', ts3Dir: undefined,
+  description: `Wie v7, aber vom DOB aus: erst DOBs erkennen, dann je DOB ab seinem Entstehen nach dem Entry suchen (OB2-Engulfing oder neuer M5-OB nach dem internen M5-BOS); ${text}` };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
@@ -180,8 +187,11 @@ try {
   const ts3 = RUNS[RUN_ID].ts3 && await (async () => {
     const { tradeSetup3Suche, tradeSetup3Trades, ts3HintererOb2 } = await load('/src/tradeSetup3.js');
     const k = tradeSetup3Suche({ symbol: SYMBOL, ...await tradeSetup3Candles({ root, symbol: SYMBOL, fetchInitialCandles, supabase, berlinDayRangeUtcMs }) });
-    const lq = RUNS[RUN_ID].ts3 === 'lq', dir = path.join(root, '.debug', RUNS[RUN_ID].ts3Dir ?? (lq ? 'ts3-lq' : 'ts3')), teile = readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).map(f => JSON.parse(readFileSync(path.join(dir, f), 'utf8')));
-    if (!teile.length || teile.some(t => t.dataEnd !== k.dataEnd)) throw new Error(`Jahressuche fehlt oder hat ein anderes Datenende als die Kerzen (${k.dataEnd}): erst analysis/ts3-jahressuche/${lq ? 'ts3LqSuche' : 'ts3Suche'}.mjs laufen lassen`);
+    const lq = RUNS[RUN_ID].ts3 === 'lq', lqDob = RUNS[RUN_ID].lqDob;
+    const teile = lqDob ? [{ dataEnd: k.dataEnd, rows: lqDobRows(k, lqDob, berlinDayRangeUtcMs(RUNS[RUN_ID].endDay).startUtcMs / 1000,
+      (await load('/src/tradeSetup3LqSweep.js')).checkLqSweepDobSetup) }]
+      : (dir => readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).map(f => JSON.parse(readFileSync(path.join(dir, f), 'utf8'))))(path.join(root, '.debug', RUNS[RUN_ID].ts3Dir ?? (lq ? 'ts3-lq' : 'ts3')));
+    if (!teile.length || teile.some(t => t.dataEnd !== k.dataEnd)) throw new Error(`Jahressuche fehlt oder hat ein anderes Datenende als die Kerzen (${k.dataEnd}): ${lq ? 'Rohdateien der früheren LQ-Suche fehlen' : 'erst analysis/ts3-jahressuche/ts3Suche.mjs laufen lassen'}`);
     const sign = t => (t.direction === 'long' ? 1 : -1);
     // LQ-Sweep + DOB: POI = der gesweepte M5-LS bis zum Sweep-Extrem; chart.secondOrderBlock ist der Entry-OB (SL an seiner fernen Kante).
     if (lq) return { k, trades: (await load('/src/tradeSetup3LqSweep.js')).tradeSetup3LqSweepTrades(teile.flatMap(t => t.rows)).filter(t => t.entryTime >= startSec).map(t => ({
@@ -197,6 +207,20 @@ try {
         chart: { firstOrderBlockStart: ob1.startTime, secondOrderBlockStart: t.ob2.startTime, secondOrderBlock: t.ob2 } };
     }) };
   })();
+  // v8: Raster wie collectDobSetups der übrigen DOB-Läufe; die Kette je Entry-Zeit einmal über alle Rasterschritte (Freigabe-Auflage).
+  // Fortschritt je Berliner Tag auf stderr: erledigt/gesamt Rasterschritte und Kettenaufbauten.
+  function lqDobRows(k, { gegenBos }, endSec, checkLqSweepDobSetup) {
+    const ketten = new Map(), memo = new Map(), t0 = Date.now();
+    const kette = asOf => { if (!ketten.has(asOf)) ketten.set(asOf, k.kette(asOf)); return ketten.get(asOf); };
+    let tag = null;
+    const progress = (i, n, at) => { const t = berlinDateStrFor(at - 1); if (t !== tag || i === n) { tag = t;
+      process.stderr.write(`${RUN_ID} ${t} · ${i}/${n} Rasterschritte · ${ketten.size} Kettenaufbauten · ${Math.round((Date.now() - t0) / 1000)} s\n`); } };
+    const grid = { symbol: SYMBOL, m5All: k.m5Marked, m5Marked: k.m5Marked, m1Marked: k.m1Marked };
+    const { setups } = collectDobSetups(grid, { startSec, dataEnd: Math.min(k.dataEnd, endSec), dobLiveWindowInput, progress,
+      keep: DAYS && (at => DAYS.includes(berlinDateStrFor(at - 1))),
+      checkDobTradeSetup: live => checkLqSweepDobSetup({ ...live, kette, gegenBos, memo }) });
+    return [...setups.values()];
+  }
   const trades = ts3 ? ts3.trades : dobGridTrades(collectDobSetups(grid, { startSec, dataEnd, checkDobTradeSetup: runSetups, dobLiveWindowInput,
     keep: DAYS && (at => DAYS.includes(berlinDateStrFor(at - 1))) }).setups,
     grid, dataEnd, evaluateDoubleOrderBlockOutcome);

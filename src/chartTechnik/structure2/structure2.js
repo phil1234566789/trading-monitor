@@ -12,5 +12,5 @@ export { POI_RETEST_TOLERANZ_PIPS, poiStand } from './h4Poi.js';
 export { zoneZu } from './zoneEdge.js';
 export { retestPivotTod, RETEST_PIVOT_BRUCH } from './retestPivotTod.js';
 export { tradeSetup3, tradeSetup3ObBos, TRADE_SETUP_3_BEDINGUNGEN, TRADE_SETUP_3_PIVOT_BRUCH } from './tradeSetup3.js';
-export { tradeSetup3LqSweep, TRADE_SETUP_3_LQ_BEDINGUNGEN } from './tradeSetup3LqSweep.js';
+export { tradeSetup3LqSweep, TRADE_SETUP_3_LQ_BEDINGUNGEN, TRADE_SETUP_3_LQ_GEGEN_BOS } from './tradeSetup3LqSweep.js';
 export { breakRetests, breakRetestLinie } from './breakRetest.js';
