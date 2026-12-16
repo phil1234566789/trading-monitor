@@ -1,5 +1,7 @@
 import {describe,expect,it} from 'vitest';
-import {DOB_ENTRY_M1_CASES,dobEntryM1Window,dobEntryM1Display,dobEntryM1CaseOf,dobEntryM1LeadOf} from '../src/dobEntryM1Cases.js';
+import {readFileSync} from 'node:fs';
+import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
+import {DOB_ENTRY_M1_CASES,dobEntryM1Window,dobEntryM1Display,dobEntryM1CaseOf,dobEntryM1LeadOf,dobEntryM1Zones} from '../src/dobEntryM1Cases.js';
 
 describe('DOB-Entry-M1-Fälle',()=>{
  it('15 eindeutige v3-Trades: 10 Losses inkl. 28.08. 15:38 Short, 5 Wins',()=>{
@@ -42,5 +44,23 @@ describe('DOB-Entry-M1-Fälle',()=>{
   expect(dobEntryM1CaseOf(DOB_ENTRY_M1_CASES[14].id).code).toBe('W5');
   expect(dobEntryM1CaseOf('W10').label).toBe('04.11. 20:51 Long b');
   expect(dobEntryM1CaseOf('X9')).toBeNull();
+ });
+});
+
+describe('dobEntryM1Zones',()=>{
+ const load=name=>JSON.parse(readFileSync(new URL(`./fixtures/dob-native/${name}.json`,import.meta.url),'utf8'));
+ const {candles:{m5,m1},provenance}=load(load('references').days[0]);
+ const [pair]=detectDoubleOrderBlocks({instrument:'XAUUSD',m5Candles:m5,m1Candles:m1,evaluatedAt:provenance.query.to}).pairs;
+ const row={instrument:'XAUUSD',direction:pair.firstOrderBlock.dir===1?'long':'short',exit_time:provenance.query.to,
+  first_ob_start:pair.firstOrderBlock.startTime,second_ob_start:pair.secondOrderBlock.startTime};
+
+ it('findet OB1 und OB2 wie der Detektor',()=>{
+  const zones=dobEntryM1Zones(row,m5,m1);
+  expect(zones.map(z=>[z.label,z.zone?.startTime,z.zone?.top,z.zone?.bottom])).toEqual(
+   [['OB1',pair.firstOrderBlock],['OB2',pair.secondOrderBlock]].map(([l,o])=>[l,o.startTime,o.top,o.bottom]));
+ });
+ it('Gegenrichtung: keine Zone',()=>{
+  const direction=row.direction==='long'?'short':'long';
+  expect(dobEntryM1Zones({...row,direction},m5,m1).map(z=>z.zone)).toEqual([null,null]);
  });
 });
