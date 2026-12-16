@@ -61,10 +61,12 @@ describe('LQ-Sweep + DOB vom DOB aus: Gegen-BOS-Varianten', () => {
     const long1803 = ['long', B('2026-05-06', '18:03')];
     expect(entries(tag('2026-05-06', 'historie'))).toContainEqual(long1803);
     for (const gegenBos of ['A', 'B']) expect(entries(tag('2026-05-06', gegenBos))).not.toContainEqual(long1803);
-    // Unter A scheitert der Kandidat 18:03 am internen M5-BOS.
-    const s = tag('2026-05-06', 'A'), at = B('2026-05-06', '18:05');
-    const res = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(s.grid, at, 2 * 86400)), kette: s.kette, gegenBos: 'A' });
-    expect(res.rejected.filter(x => x.direction === 'long').map(x => x.reason)).toContain('m5Bos');
+    // Unter A und B scheitert der Kandidat 18:03 am DOB des v7-Trades am internen M5-BOS (ein zweites Long-DOB scheitert schon am OB1-Retest).
+    for (const gegenBos of ['A', 'B']) {
+      const s = tag('2026-05-06', gegenBos);
+      const res = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(s.grid, B('2026-05-06', '18:05'), 2 * 86400)), kette: s.kette, gegenBos });
+      expect(res.rejected.flatMap(x => x.direction === 'long' ? x.gruende.filter(g => g.entryTime === long1803[1]) : []).map(g => g.reason)).toContain('m5Bos');
+    }
   });
   it('Positivfall unter A und B: Gold-Short 12.05. Entry 15:25 (wie v7) und 15:47 (neu, zweites DOB)', () => {
     for (const gegenBos of ['A', 'B']) expect(entries(tag('2026-05-12', gegenBos)).filter(([d]) => d === 'short'))

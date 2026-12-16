@@ -9,6 +9,7 @@ import { obMinimum } from './instrumentConfig.js';
 export { tradeSetup3LqSweepTrades } from './tradeSetup3LqSweepAuswahl.js';
 export const TRADE_SETUP_3_LQ_DOB_VERSION = 'ts3-lq-dob-first';
 
+const ersteFehlende = u => TRADE_SETUP_3_LQ_BEDINGUNGEN.find(b => !u.ok[b]) ?? null;
 const kurz = o => ({ startTime: o.startTime, top: o.top, bottom: o.bottom, recognizedAt: o.recognizedAt });
 // M5-OBs einer Richtung aus den bis asOf geschlossenen M5 (Erkennung wie detectDoubleOrderBlocks).
 function obsBis(m5Candles, instrument, asOf, dir) {
@@ -43,9 +44,10 @@ export function checkLqSweepDobSetup(input) {
     for (const k of kandidaten) {
       const key = `${gegenBos}:${pair.id}:${pair.firstRetest.candleTime}:${k.ob.startTime}:${k.ob.top}:${k.ob.bottom}:${k.E}`;
       if (!memo.has(key)) memo.set(key, urteil(pair, k));
-      if (!memo.get(key)) continue;
-      letzter = memo.get(key);
-      gruende.push({ entryTime: k.E, obStart: k.ob.startTime, reason: TRADE_SETUP_3_LQ_BEDINGUNGEN.find(b => !letzter.ok[b]) ?? null });
+      const u = memo.get(key);
+      gruende.push({ entryTime: k.E, obStart: k.ob.startTime, reason: u ? ersteFehlende(u) : 'entryObGeometrie' });
+      if (!u) continue;
+      letzter = u;
       if (letzter.treffer) { treffer = letzter; break; }
       // Sweep-Extrem überboten: kein späterer Kandidat kann noch tragen.
       if (letzter.ok.ob1Retest && !letzter.ok.extremHaelt) break;
@@ -53,7 +55,7 @@ export function checkLqSweepDobSetup(input) {
     const basis = { id: `${pair.id}:lq`, pairId: pair.id, instrument, direction: pair.direction, gegenBos, dobZeit: pair.recognizedAt,
       ob1: kurz(pair.firstOrderBlock), ob2: kurz(ob2), ob1RetestZeit: pair.firstRetest.candleTime };
     const zeile = treffer ? { ...basis, ...treffer, route: 'd', recognizedAt: treffer.entryTime }
-      : { ...basis, kandidaten: kandidaten.length, reason: letzter ? TRADE_SETUP_3_LQ_BEDINGUNGEN.find(b => !letzter.ok[b]) : kandidaten.length ? 'entryObGeometrie' : 'keinEntryKandidat', gruende };
+      : { ...basis, kandidaten: kandidaten.length, reason: letzter ? ersteFehlende(letzter) : kandidaten.length ? 'entryObGeometrie' : 'keinEntryKandidat', gruende };
     (treffer ? setups : rejected).push(zeile);
     if (treffer || (letzter?.ok.ob1Retest && !letzter.ok.extremHaelt)) memo.set(fertig, { treffer: !!treffer, zeile });
   }
