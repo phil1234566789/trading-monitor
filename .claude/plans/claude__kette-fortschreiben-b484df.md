@@ -43,7 +43,7 @@ Bt = neu bis hier gebaut mit ganzer Historie, Bf = eine fortgeschriebene Kette, 
 
 | Wortlaut | Was gebaut wird | Was ich ergänze |
 |---|---|---|
-| „kA dann lass M15 zeug erst mal weg“ (Philip 16.12.) | `obKantenLs` in `h4Analyse.js` nimmt nur noch M5-OB-Kanten; M15-Zonen bleiben für Drehungen und H1-Kind-Retest. Eigener Commit. | Spec-Test mit Zitat: M5-Analyse liefert keinen LS mit `obTf: 'M15'`. Umgestellt: `tradeSetup3LqSweepOb1` (LS 5504,93 fehlt, kein Trade; Gegenprobe entfällt mangels Level), `m5PoiRetestExakt` (zurück zu Philips Urteil Gleichstand), `strukturAnalyse.cases.js` M15-Beispiele erwarten „kein LS“. |
+| „kA dann lass M15 zeug erst mal weg“ (Philip 16.12.); Mainchat: gilt in der M5-Analyse für LQ-Level und POI der Drehung | (a) `obKantenLs` in `h4Analyse.js` nimmt nur noch M5-OB-Kanten. (b) `findDrehungen` (`chain.js`) bekommt für die M5-Ebene keine M15-Zonen mehr als POI (Fall Gold 03.03.: Drehung 19.02. 21:00 am M15-OB 19.02. 14:30 entfällt). H1-Kind-Retest (`KIND_TF`, `obKind`) unverändert. Eigener Commit. | Gemeldet: `obKind` liest M15-Kerzen und -Zonen aus `chain.kerzen.M15` = 700er-Fenster, hängt also am Fenster (siehe E1). 1H-Drehungen könnten M15-Zonen als POI nehmen (Filter fehlt), gemessen an einem Stand 24.06.: 0 von 21; bleibt unangetastet. | Spec-Test mit Zitat: M5-Analyse liefert keinen LS mit `obTf: 'M15'`. Umgestellt: `tradeSetup3LqSweepOb1` (LS 5504,93 fehlt, kein Trade; Gegenprobe entfällt mangels Level), `m5PoiRetestExakt` (zurück zu Philips Urteil Gleichstand), `strukturAnalyse.cases.js` M15-Beispiele erwarten „kein LS“. |
 | „Handbuch dob-setup.md … auf ‚nur M5-OB, M15 vorerst ausgesetzt‘“ | Abschnitt „OB-Kante als LQ-Level“ und R7-Satz angepasst, vorher `handbuch-check`. | Commit im trading-Repo auf main. |
 | „v8b-Lauf, der zeigt, welche Trades sich ändern“ | Trockenlauf nach Commit 1, Diff gegen den Basislauf (14 Trades). | Liste: Asset, Richtung, Datum, Entry Berlin, Chart-Link, Ausgang; WR vorher/nachher. Neuer Stand = Referenz für Schritt 2. |
 | „nicht mehr je Stichtag neu gebaut, sondern Kerze für Kerze fortgeschrieben … eine Liste ‚ab Zeit t gilt Zustand X‘“ | Neu `kettenVerlauf({ instrument, candles, sessions, offset, internEbenen })` in `src/chartTechnik/structure2/kettenVerlauf.js` mit `zu(asOf)` → Kette mit Stand asOf. Der Verlauf sind die Ebenen selbst: Pivots, Segmente, Events, Drehungen tragen schon `knownAt`; abgefragt wird je Stichtag. | Kerzen einmal markiert. 4H/1H/M15 einmal über alles; M5 einmal je Wurzel (Wurzel − 2 Tage bis Stand + Puffer, Neubau nach Puffer). Sicht je (M5-Kette, 1H-Wurzel, M5-Wurzel) gecacht, damit Stände die Memos der Analyse teilen. Kleine feste Cache-Größe (Heap). |
@@ -68,6 +68,7 @@ Bt = neu bis hier gebaut mit ganzer Historie, Bf = eine fortgeschriebene Kette, 
 ## Handbuch-Regeln
 
 - `trading/dob-setup.md` › LQ-Kandidaten und Gültigkeit › OB-Kante als LQ-Level (M5 oder M15) → wird „nur M5, M15 vorerst ausgesetzt“; R7 nennt M15 als Quelle → Satz angepasst.
+- Drehung am POI (dob-setup.md › Korrektur bestätigt; Zitat in `chain.js` `findDrehungen`): Satz „auf M5 zählt ein M15-OB vorerst nicht als POI der Drehung“ an der Fundstelle, die `handbuch-check` nennt.
 - `marktstruktur.md` › Top-down (Wurzel 1H → M5): unverändert, wiederverwendet.
 - `03-htf-bias.md` › M5: wahrscheinlich ist die Seite mit mehr LS: zählt weniger LS (ohne M15-Kanten); Regel selbst unverändert.
 
@@ -75,7 +76,8 @@ Bt = neu bis hier gebaut mit ganzer Historie, Bf = eine fortgeschriebene Kette, 
 
 Commit 1 (M15 raus):
 - Positiv: Spec-Test „M5-Analyse zeigt keinen LS mit obTf M15“ (Gold 29.01., Level 5504,93) grün; `m5PoiRetestExakt` erwartet Gleichstand.
-- Negativ: derselbe Test schlägt fehl, wenn `obKantenLs` M15-Zonen wieder aufnimmt (einmal lokal gegengeprüft, nicht committet).
+- Positiv: Spec-Test „keine M5-Drehung mit POI M15“ auf einem Fixture, das heute mindestens eine M5-Drehung am M15-OB hat (sonst zeigt die Gegenprobe nichts); 1H-Drehungen dürfen M15 weiter nehmen.
+- Negativ: beide Tests schlagen fehl, wenn M15 wieder aufgenommen wird (einmal lokal gegengeprüft, nicht committet).
 - v8b-Trockenlauf: Trade-Diff gegen Basislauf als Liste an den Mainchat.
 
 Commit 2 (Fortschreiben), Test geschrieben vor dem Code:
