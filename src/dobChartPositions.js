@@ -1,8 +1,8 @@
 import {dobRowGuardrailReason,DOB_GUARDRAILS_DEFAULT} from './dobGuardrails.js';
 import {dobRowConfigScore} from './dobPartialProfit.js';
 import {dobRowStopPrice} from './dobTradeStatistics.js';
-import {entryRiskScale} from './entryRisk.js';
-import {candleTouchesPrice} from './structurePivotTime.ts';
+import {entryRiskScale} from './chartTechnik/index.ts';
+import {candleTouchesPrice} from './chartTechnik/index.ts';
 
 // Roher Lauf wie die Kachel „Standard“: TP 2R, nichts gesperrt. Der Default sperrt lebende Gegen-DOBs, deshalb hier ausdrücklich aus.
 export const DOB_RAW_CONFIG=Object.freeze({...DOB_GUARDRAILS_DEFAULT,counterDobMode:'off'});

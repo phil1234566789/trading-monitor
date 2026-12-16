@@ -1,7 +1,7 @@
 import { describe,it,expect } from 'vitest';
 import original from './fixtures/xauusd-dr121-exploratory-short.json';
 import reference from './fixtures/xauusd-dr121-entry-pattern2-reference.json';
-import { evaluateM1FvgRetestSequence } from '../src/m1FvgRetestSequence.js';
+import { evaluateM1FvgRetestSequence } from '../src/chartTechnik/index.ts';
 
 const at=clock=>Date.parse(`2026-10-29T${clock}:00+01:00`)/1000;
 const input={candles:original.candles.m1,direction:'short',

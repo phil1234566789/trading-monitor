@@ -1,4 +1,4 @@
-import { barSecondsFor, barSecondsForTimeframeCi } from './timeframes.js';
+import { barSecondsFor, barSecondsForTimeframeCi } from '../../timeframes.js';
 import { closedCandleEnd } from './closedCandlePrefix.js';
 
 export function checklistEvaluationTime(replayUntil, nowSec, m5Candles = []) {

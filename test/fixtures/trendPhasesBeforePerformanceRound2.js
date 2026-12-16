@@ -2,7 +2,7 @@
 // buildMarketStructureState liefert nur den Endzustand — die Sequenz kommt über dessen onStep-
 // Protokoll, damit die Merge-Schleife nicht ein zweites Mal nachgebaut wird.
 import { buildMarketStructureState, collectNestedChain, pivotTimeOf } from "./marketStructureAnalysisBeforePerformanceRound2";
-import { firstTouchAfter } from "../../src/structurePivotTime";
+import { firstTouchAfter } from "../../src/chartTechnik/index.ts";
 import { deriveM5CloseReaction } from "../../src/m5CloseReaction.js";
 
 // Phase = Trend der innersten bestätigten Ebene. Voll = Haupttrend ODER ein CHoCH-Trend, der sich

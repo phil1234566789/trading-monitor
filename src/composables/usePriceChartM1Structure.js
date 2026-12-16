@@ -6,7 +6,7 @@ import { nextCandlePollDelay } from '../candlePolling.js';
 import { REPLAY_LOOKAHEAD_SEC } from '../timeframes.js';
 import { markIgnored } from '../ignoredCandles.js';
 import { renderLowerStructure } from '../structureOverlay.js';
-import { closedReplayEvaluationTime, closedChecklistCandles } from '../closedCandleTimeBasis.js';
+import { closedReplayEvaluationTime, closedChecklistCandles } from '../chartTechnik/index.ts';
 import { afterBrowserPaint } from '../afterBrowserPaint.js';
 
 // cTrader liefert höchstens 14000 Bars je Request (siehe fetchOneTrendbar); M1 ist teuer, deshalb wählt

@@ -6,8 +6,9 @@ import fs from 'node:fs';
 import { tradeSetup3LqSweep } from '../src/chartTechnik/index.ts';
 import { tradeSetup3Suche } from '../src/tradeSetup3.js';
 import { checkLqSweepDobSetup } from '../src/tradeSetup3LqSweep.js';
-import { dobLiveWindowInput } from '../src/dobTradeSetup.js';
-import { collectDobSetups, dobGridInputAt } from '../scripts/dobSetupGrid.mjs';
+import { dobLiveWindowInput } from '../src/chartTechnik/index.ts';
+import { collectDobSetups } from '../scripts/dobSetupGrid.mjs';
+import { dobGridInputAt } from '../src/chartTechnik/index.ts';
 
 const htf = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-12-14-lq.json', import.meta.url)));
 const fix = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-lq-dob-first.json', import.meta.url)));
@@ -20,13 +21,13 @@ function rechneTag(t) {
   const k = tradeSetup3Suche({ symbol: 'XAUUSD', sessions: fix.sessions, candles: { ...fix.tage[t], '1h': htf['1h'], '4h': htf['4h'] } });
   const ketten = new Map(), memo = new Map(), kette = asOf => ketten.get(asOf) ?? ketten.set(asOf, k.kette(asOf)).get(asOf);
   const grid = { symbol: 'XAUUSD', m5All: k.m5Marked, m5Marked: k.m5Marked, m1Marked: k.m1Marked };
-  const check = live => checkLqSweepDobSetup({ ...live, kette, memo });
+  const check = live => checkLqSweepDobSetup({ ...live, kette, dob: k.dob, memo });
   const { setups } = collectDobSetups(grid, { startSec: B(t, '00:00'), dataEnd: B(t, '00:00') + 86400, dobLiveWindowInput, checkDobTradeSetup: check });
   return { k, grid, check, kette, ketten, trades: [...setups.values()] };
 }
 const entries = r => r.trades.map(s => [s.direction, s.entryTime]).sort((a, b) => a[1] - b[1]);
 
-const ende = (s, t) => checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(s.grid, t, 2 * 86400)), kette: s.kette });
+const ende = (s, t) => checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(s.grid, t, 2 * 86400)), kette: s.kette, dob: s.k.dob });
 
 describe('LQ-Sweep + DOB vom DOB aus: Musterbeispiel Gold-Short 14.12.', () => {
   const r = tag('2026-12-14');
@@ -69,7 +70,7 @@ describe('LQ-Sweep + DOB vom DOB aus: Kraftquelle einmal je DOB', () => {
   });
   it('Ketten-Zähler: je DOB eine Kette (Stand Entstehen), dazu eine je beurteiltem Kandidat; DOBs ohne Kraftquelle bauen keine weitere', () => {
     const r = tag('2026-12-14'), asOf = [], kette = t => { asOf.push(t); return r.kette(t); };
-    const res = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(r.grid, Math.min(B('2026-12-14', '00:00') + 86400, r.k.dataEnd), 2 * 86400)), kette });
+    const res = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(r.grid, Math.min(B('2026-12-14', '00:00') + 86400, r.k.dataEnd), 2 * 86400)), kette, dob: r.k.dob });
     const ohne = res.rejected.filter(x => x.kandidaten === 0), beurteilt = res.rejected.flatMap(x => x.gruende.filter(g => g.reason !== 'entryObGeometrie'));
     expect(res.setups).toEqual([]);
     expect(ohne.length).toBeGreaterThan(0);

@@ -1,0 +1,40 @@
+// DOB als Ereignis der fortgeschriebenen M5-Analyse (kettenVerlauf mit M1). Erkannt wird an jedem M5-Schluss auf dem Live-Fenster: nur so
+// ist die Erkennungszeit exakt. Einmal je Session verschob sich die Zeit bei 4 von 1465 DOBs nach vorn (Blick in die Zukunft), 11 fehlten.
+import { detectDoubleOrderBlocks } from './doubleOrderBlocks.js';
+import { dobLiveWindowInput, dobGridInputAt } from './dobLiveWindow.js';
+
+const LOOKBACK_SEC = 2 * 86400;
+// Route d (M1-Engulfing an OB2) gehört zum Ereignis: Trade-Setup 3.0 entsteht an ihr.
+const OPTIONS = Object.freeze({ engulfingRoute: true });
+
+// m5/m1: markierte Gesamtreihen (markIgnoredCandles), aufsteigend.
+export function dobVerlauf({ instrument, m5, m1 }) {
+  const grid = { symbol: instrument, m5Marked: m5, m1Marked: m1 };
+  const stand = at => {
+    const live = dobLiveWindowInput(dobGridInputAt(grid, at, LOOKBACK_SEC));
+    return { live, res: detectDoubleOrderBlocks({ ...live, options: OPTIONS }) };
+  };
+  let letzter = null;
+  // DOB-Stand am M5-Schluss asOf; der Lauf fragt je Schritt mehrfach denselben Stand.
+  function dob(asOf) {
+    if (letzter?.asOf !== asOf) letzter = { asOf, res: stand(asOf).res };
+    return letzter.res;
+  }
+  // Erste Sichtung je DOB (Paar + OB1-Retest). Paare aus dem Vorlauf vor dem Marktschluss gehören zur Vorsession (liveFrom).
+  const ereignisse = [], gesehen = new Set();
+  let i = 0;
+  function dobEreignisse(bis) {
+    for (; i < m5.length && m5[i].time + 300 <= bis; i++) {
+      const at = m5[i].time + 300, { live, res } = stand(at);
+      if (!live.m1Candles.length) continue;
+      for (const pair of res.pairs) {
+        const key = `${pair.id}:${pair.firstRetest.candleTime}`;
+        if (pair.recognizedAt < live.liveFrom || gesehen.has(key)) continue;
+        gesehen.add(key);
+        ereignisse.push({ erkanntBei: at, pair });
+      }
+    }
+    return ereignisse.filter(e => e.erkanntBei <= bis);
+  }
+  return { dob, dobEreignisse };
+}

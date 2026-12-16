@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {evaluateOrderBlockMitigation} from '../src/orderBlockMitigation.js';
+import {evaluateOrderBlockMitigation} from '../src/chartTechnik/index.ts';
 import cases from './fixtures/gbpusd-ob-mitigation-pins.json';
 
 const ob={dir:-1,startTime:-600,recognizedAt:0,top:1.312,bottom:1.299};

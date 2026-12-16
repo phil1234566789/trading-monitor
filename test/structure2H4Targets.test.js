@@ -6,7 +6,7 @@ import { analyzeChain, h4Analyse, lsGueltig, h4Targets, htfObCandles, markIgnore
 import { renderH4Analyse } from '../src/h4AnalyseRendering.js';
 import { replayKerzen } from './helpers/replay.js';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
-import { closedReplayEvaluationTime } from '../src/closedCandleTimeBasis.js';
+import { closedReplayEvaluationTime } from '../src/chartTechnik/index.ts';
 
 const g = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/gbpusd-2026-4h.json', import.meta.url)))['4h'];
 const B = s => Date.parse(s) / 1000;

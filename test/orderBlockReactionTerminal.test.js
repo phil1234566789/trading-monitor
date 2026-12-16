@@ -1,11 +1,11 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
-import {createOrderBlockReactionContext,evaluateOrderBlockReaction,evaluateReactionStop,internalOrderBlockFvgs,internalFvgOpenAt} from '../src/orderBlockReaction.js';
+import {createOrderBlockReactionContext,evaluateOrderBlockReaction,evaluateReactionStop,internalOrderBlockFvgs,internalFvgOpenAt} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
-import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
-import {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_VERSION} from '../src/doubleOrderBlocks.js';
-import {m1FvgFullyFilled} from '../src/m1FvgEntrySequence.js';
+import {closedChecklistCandles} from '../src/chartTechnik/index.ts';
+import {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_VERSION} from '../src/chartTechnik/index.ts';
+import {m1FvgFullyFilled} from '../src/chartTechnik/index.ts';
 
 // Philip, 16.11.2026: ein vollständiger A-Entry beendet die Reaktion; B ist danach kein weiterer Versuch.
 const cases=[

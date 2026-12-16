@@ -1,4 +1,4 @@
-import {berlinDateStrFor} from './berlinTime.js';
+import {berlinDateStrFor} from '../../berlinTime.js';
 
 export function evaluateDoubleOrderBlockRetestDay(firstTouchTime,secondTouchTime) {
  if(![firstTouchTime,secondTouchTime].every(t=>Number.isSafeInteger(t)&&t>0))

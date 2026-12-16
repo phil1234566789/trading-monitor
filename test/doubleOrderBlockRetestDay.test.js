@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {expect,it,vi,afterEach} from 'vitest';
-import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
-import * as dayPolicy from '../src/doubleOrderBlockRetestDay.js';
-import {evaluateDoubleOrderBlockRetestDay} from '../src/doubleOrderBlockRetestDay.js';
+import {detectDoubleOrderBlocks} from '../src/chartTechnik/index.ts';
+import * as dayPolicy from '../src/chartTechnik/dob/doubleOrderBlockRetestDay.js';
+import {evaluateDoubleOrderBlockRetestDay} from '../src/chartTechnik/index.ts';
 const t=iso=>Date.parse(iso)/1000;
 afterEach(()=>vi.restoreAllMocks());
 it.each([

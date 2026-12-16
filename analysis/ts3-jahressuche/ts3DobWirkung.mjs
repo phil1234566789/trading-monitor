@@ -2,7 +2,7 @@
 // DOB-Paare und Entries (Routen a/b, TP 2R) je Sessionende, einmal 'all' und einmal 'rear'. Nur Messung, der Standard bleibt 'all'.
 import { ladeTs3 } from './ts3Laden.mjs';
 import { ts3Kern } from './ts3Kern.mjs';
-import { dobGridInputAt } from '../../scripts/dobSetupGrid.mjs';
+import { dobGridInputAt } from '../../src/chartTechnik/index.ts';
 import { dobEntryKey, dobBackOb2 } from '../../src/dobEntryKey.js';
 
 const SYMBOL = 'XAUUSD', ctx = await ladeTs3(SYMBOL), k = ts3Kern({ symbol: SYMBOL, ...ctx });

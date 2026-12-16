@@ -1,8 +1,8 @@
 import {describe,expect,it} from 'vitest';
 import fixture from './fixtures/xauusd-dr119-trend-continuation.json';
 import {detectOrderBlocks,candleTouchesOrderBlock} from '../src/chartTechnik/index.ts';
-import {orderBlockMitigationFvg} from '../src/orderBlockMitigation.js';
-import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
+import {orderBlockMitigationFvg} from '../src/chartTechnik/index.ts';
+import {closedChecklistCandles} from '../src/chartTechnik/index.ts';
 import {tintM1FvgCandle} from '../src/fvgCandleTint.js';
 import {assertNativeReferenceCandles} from './helpers/nativeReferenceFixture.js';
 

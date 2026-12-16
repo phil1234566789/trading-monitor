@@ -1,5 +1,5 @@
-import { toPips, fromPips } from './pipConfig.js';
-import { pricePrecisionForInstrument } from './format.js';
+import { toPips, fromPips } from '../../pipConfig.js';
+import { pricePrecisionForInstrument } from '../../instrumentConfig.js';
 import { M1_FVG_RETEST_PATTERN_VERSION } from './m1FvgRetestSequence.js';
 
 export const MAX_FOREX_WIDE_STOP_PIPS = 6;

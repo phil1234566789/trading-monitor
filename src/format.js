@@ -2,11 +2,8 @@ export function fmtPrice(n, precision = 2) {
   return n == null ? "–" : n.toLocaleString("de-DE", { maximumFractionDigits: precision });
 }
 
-// Forex-Paare (GBPUSD/EURUSD) brauchen 5 Nachkommastellen, BTC-USDT 2 — siehe
-// cfg.pricePrecision in supabase/functions/poi-watcher/index.ts (dieselbe Zuordnung).
-export function pricePrecisionForInstrument(instrument) {
-  return instrument === "BTC-USDT" || instrument === "XAUUSD" ? 2 : 5;
-}
+// Liegt als reine Konfiguration in instrumentConfig.js, damit die DOB-Erkennung der Lib sie lesen darf.
+export { pricePrecisionForInstrument } from "./instrumentConfig.js";
 
 // Akzeptiert sowohl Unix-Sekunden (Chart-Zeit) als auch ISO-Strings (direkt aus Supabase).
 export function fmtDateTime(input, options = {}) {

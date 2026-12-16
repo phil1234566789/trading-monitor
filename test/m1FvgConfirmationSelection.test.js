@@ -2,7 +2,7 @@ import {expect,it} from 'vitest';
 import native from './fixtures/xau27OctM1ObBreakSelection.json';
 import {createM1FvgEntryProjection} from '../src/m1FvgEntryProjection.js';
 import {createM1FvgChartSelection} from '../src/m1FvgChartSelection.js';
-import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult} from '../src/m1FvgEntrySequence.js';
+import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult} from '../src/chartTechnik/index.ts';
 const at=clock=>Date.parse(`2026-10-27T${clock}:00+01:00`)/1000;
 it('retains the native valid confirmation but rejects OB breaks before both later false confirmations',()=>{
  for(const direction of ['short','long']){

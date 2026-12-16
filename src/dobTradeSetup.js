@@ -1,11 +1,9 @@
-import {detectDoubleOrderBlocks} from './doubleOrderBlocks.js';
-import {closedChecklistCandles} from './closedCandleTimeBasis.js';
-import {m1GapCovered} from './goldWeekendGap.js';
+import {detectDoubleOrderBlocks} from './chartTechnik/index.ts';
 import {dobPoiContext,nearestHtfPoi,poiPassed,poiMaxDistanceAtr,dobPoiZoneAgeSeconds} from './dobHtfObPoi.js';
 import {dobZoneAgeBlocked,dobEntryRule,dobCounterDobBlocked,dobCounterDobTpR,dobCounterCandlesBlocked,dobCounterPaBlocked,dobCounterImpulseBlocked,dobCounterFvgBlocked,dobPartialPlan,DOB_DEFAULT_TP_R,dobMonthBlocked} from './dobGuardrails.js';
 import {dobTradeFeatures,dobPoiFeatures,dobCounterFeatures,DOB_OPPOSING_M1_FVG_KEY} from './dobTradeFeatures.js';
 import {dobOpposingM1Fvg} from './dobOpposingM1Fvg.js';
-import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
+import {evaluateDoubleOrderBlockOutcome} from './chartTechnik/index.ts';
 import {dobPoiTypeOf} from './dobPoiType.js';
 import {lqSweepPoi} from './dobLqSweepPoi.js';
 
@@ -141,41 +139,4 @@ export function checkDobTradeSetup(input){
  // pairs: DOB-Paar je pairId (das fertige Paar überschreibt den Retest-Kandidaten), damit der Watcher es beim ersten Alarm anpinnen kann.
  return {version:input.counterDobGate?DOB_TRADE_SETUP_V3_VERSION:DOB_TRADE_SETUP_VERSION,poiType,dobVersion:dob.version,status:dob.status,evaluatedAt:input.evaluatedAt,setups,rejected,stats:dob.stats,
   pairs:new Map(candidates.map(([pair])=>[pair.id,pair]))};
-}
-
-// Erste M1-Zeit nach dem letzten XAU-Marktschluss vor evaluatedAt (evaluatedAt selbst, solange der Markt zu ist).
-// Ein OB verfällt am ersten Schluss nach seiner Erkennung und Retests müssen am selben Berliner Tag liegen,
-// deshalb ändern ältere Kerzen kein Setup, dessen Entry noch kommen kann. Ohne Schluss im Input: -Infinity.
-export function dobLiveWindowStart(m1Candles,instrument,evaluatedAt){
- const rows=closedChecklistCandles(m1Candles,'1m',evaluatedAt);
- let next=Math.floor(evaluatedAt/60)*60;
- for(let i=rows.length-1;i>=0;i--){
-  const end=rows[i].time+60;
-  if(end<next&&m1GapCovered(instrument,end,next))return next;
-  next=rows[i].time;
- }
- return -Infinity;
-}
-
-// Datenstand des Live-Laufs: der M1-Feed liefert die letzte Kerze 1–2 min nach ihrem Schluss. Gegen die Uhrzeit gerechnet endet jeder
-// Reaktions-Walk sonst in einer Lücke (missingHistory statt awaitingFvg), und der OB2-Retest-Alarm kam nie. Bis maxLag gilt der Schluss der
-// letzten M1 als Stand; längere Lücken bleiben Lücken (Stale-Alarm, Marktschluss).
-export function dobDataAsOf(m1Candles,evaluatedAt,maxLag=180){
- const last=closedChecklistCandles(m1Candles,'1m',evaluatedAt).at(-1);
- const asOf=last?last.time+60:null;
- return asOf!=null&&evaluatedAt-asOf<=maxLag?Math.min(evaluatedAt,asOf):evaluatedAt;
-}
-
-// Kerzen vor dem Schluss, die ein M5-OB/M1-FVG direkt nach dem Reopen als Vorgänger braucht: ohne sie fehlten
-// über 2026 13 Setups, die das Chart-Fenster zeigt. ponytail: fest 1 h, mehr nur, falls die Gegenprobe wieder abweicht.
-const LIVE_LOOKBACK_BARS={m5:12,m1:60};
-const fromIndex=(rows,isLive)=>{const i=rows.findIndex(isLive);return i<0?rows.length:i;};
-
-// Live-Schnitt (~290 M5 / ~1450 M1): laufende Trades von vor dem Schluss fallen heraus, ihr Ausgang braucht das volle Fenster.
-export function dobLiveWindowInput(input){
- const {evaluatedAt}=input,start=dobLiveWindowStart(input.m1Candles,input.instrument,evaluatedAt);
- const m1=closedChecklistCandles(input.m1Candles,'1m',evaluatedAt),m5=closedChecklistCandles(input.m5Candles,'5m',evaluatedAt);
- if(start===Math.floor(evaluatedAt/60)*60)return {...input,liveFrom:start,m1Candles:[],m5Candles:[]};
- return {...input,liveFrom:start,m1Candles:m1.slice(Math.max(0,fromIndex(m1,c=>c.time>=start)-LIVE_LOOKBACK_BARS.m1)),
-  m5Candles:m5.slice(Math.max(0,fromIndex(m5,c=>c.time+300>start)-LIVE_LOOKBACK_BARS.m5))};
 }

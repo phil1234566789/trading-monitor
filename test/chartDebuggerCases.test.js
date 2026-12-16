@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {CHART_DEBUGGER_CASES,loadCaseFixture,evaluateCase,caseSteps,expectationOf,expectedText,productMatches} from '../src/chartDebuggerCases.js';
-import {measureReactionContact} from '../src/orderBlockReaction.js';
+import {measureReactionContact} from '../src/chartTechnik/index.ts';
 import {dobPairGraph} from '../src/dobPairGraph.js';
 
 const NEAR={nearTouch:'second'};

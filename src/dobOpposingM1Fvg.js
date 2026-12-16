@@ -1,7 +1,7 @@
 // Gegen-FVG (M1) am DOB-Entry: die preislich nächste Gegen-FVG vor der Entry-Nase der OB2-Reaktion (orderBlockReaction.js
 // opposingFvgs, nearest). Offen bei der Reaktion lehnt heute schon Route a ab; Philip vermutet sie hinter schwachen b-Entries und will
 // auf die FVG selbst sperren statt auf die Route (überlebt künftige Entry-Muster). Deno-tauglich: relative Importe mit Endung.
-import {openAt} from './orderBlockReaction.js';
+import {openAt} from './chartTechnik/index.ts';
 import {instrumentConfig} from './instrumentConfig.js';
 
 // Größen-Einheit wie „knapp daneben“ in dobLqSweepPoi.js: XAU in USD, Forex in Pips.

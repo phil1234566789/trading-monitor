@@ -1,11 +1,11 @@
-import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
+import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from '../orderBlockDetection.js';
 import {measureOrderBlockPenetration} from './orderBlockPenetration.js';
 import {m1FvgEntryCandidates} from './m1FvgEntrySelection.js';
 import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult,m1FvgFullyFilled,priceRoundingTolerance} from './m1FvgEntrySequence.js';
 import {m1GapCovered} from './goldWeekendGap.js';
 import {reactionVerdict} from './orderBlockReactionVerdict.js';
-import {barSecondsFor} from './timeframes.js';
-import {berlinOffsetMinutes,formatDatedTime} from './berlinTime.js';
+import {barSecondsFor} from '../../timeframes.js';
+import {berlinOffsetMinutes,formatDatedTime} from '../../berlinTime.js';
 
 export const NEAR_TOUCH_FRACTION=.1;
 // Philip wertet ≤ 2 % der OB-Höhe an beiden Kanten als Berührung (Pin 504 Kontakt, Pin 501 Gegenkante); kein Referenzpaar

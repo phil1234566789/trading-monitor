@@ -4,7 +4,7 @@ import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 import {obReactionGraph,graphChangeTimes} from '../src/obReactionGraph.js';
 import {describe,it,expect} from 'vitest';
 import {chartDebuggerFvgZones,chartDebuggerReactionZones} from '../src/chartDebuggerFvgs.js';
-import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalOrderBlockFvgs} from '../src/orderBlockReaction.js';
+import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalOrderBlockFvgs} from '../src/chartTechnik/index.ts';
 
 describe('interne FVG-Zonen im Chart-Debugger',()=>{
  const fvg={direction:'long',bottom:100,top:102,candleTime:480,recognizedAt:600};

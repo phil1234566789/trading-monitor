@@ -3,7 +3,7 @@ import {usePriceChartTradeSetups} from './usePriceChartTradeSetups.js';
 import {loadLsReactionContext} from '../lsReactionContextLoader.js';
 import {sessions} from '../sessions.js';
 import {createLsReactionWorker} from '../lsReactionWorkerClient.js';
-import {closedChecklistCandles} from '../closedCandleTimeBasis.js';
+import {closedChecklistCandles} from '../chartTechnik/index.ts';
 import {mergeCandles} from '../candleCache.js';
 import {TRADE_SETUP_OB_SWEEP_PROFILE} from '../tradeSetup.js';
 import {restoreTradeSetupSourceReferences} from '../../supabase/functions/_shared/tradeSetupSourceSnapshot.js';

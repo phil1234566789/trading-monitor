@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
+import {detectDoubleOrderBlocks} from '../src/chartTechnik/index.ts';
 import {DOB_ENTRY_M1_CASES,dobEntryM1Window,dobEntryM1Display,dobEntryM1CaseOf,dobEntryM1LeadOf,dobEntryM1Zones} from '../src/dobEntryM1Cases.js';
 
 describe('DOB-Entry-M1-Fälle',()=>{

@@ -10,7 +10,7 @@ import { candleTouchesOrderBlock, candlesKnownAt, orderBlockLifecycle } from "./
 import { PIP_SIZE } from "./pipConfig.js";
 import {isChartOrderBlockTimeframe} from './chartOrderBlockPin.js';
 import { obMinimum, strategyDistance } from './instrumentConfig.js';
-import { isGoldInstrument } from './goldChartPolicy.js';
+import { isGoldInstrument } from './chartTechnik/index.ts';
 import { isWatchedObTimeframe } from '../supabase/functions/_shared/obTimeframes.js';
 
 // Historische Gold-Boxen enden beim ersten Touch, auch wenn eine spätere Invalidierung endTime ersetzt.

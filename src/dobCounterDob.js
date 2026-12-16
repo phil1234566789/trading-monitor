@@ -1,4 +1,4 @@
-import {detectDoubleOrderBlocks} from './doubleOrderBlocks.js';
+import {detectDoubleOrderBlocks} from './chartTechnik/index.ts';
 
 // DOB-Setup v3 (Philip, Merkmal-Labor): kein Trade, wenn zwischen dem Retest des POI (Start der letzten Touch-Episode
 // vor OB1) und dem Entry ein DOB-Paar in Gegenrichtung erkannt wurde. Tot (zählt nicht): Ein M1-Schluss vor dem Entry lag jenseits

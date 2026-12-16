@@ -4,7 +4,7 @@ const root=fileURLToPath(new URL('../',import.meta.url)).replace(/[\/]$/,'');
 const server=await createServer({root,server:{middlewareMode:true,hmr:false},appType:'custom',logLevel:'silent'});
 const median=values=>values.sort((a,b)=>a-b)[values.length>>1];
 try{
- const {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_VERSION}=await server.ssrLoadModule('/src/doubleOrderBlocks.js');
+ const {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_VERSION}=await server.ssrLoadModule('/src/chartTechnik/index.ts');
  const load=day=>JSON.parse(fs.readFileSync(`${root}/test/fixtures/dob-native/${day}.json`,'utf8'));
  const fixtures=JSON.parse(fs.readFileSync(root+'/test/fixtures/dob-native/references.json','utf8')).days.map(load);
  const inputs=fixtures.map(f=>({instrument:'XAUUSD',m5Candles:f.candles.m5,m1Candles:f.candles.m1,evaluatedAt:f.provenance.query.to}));

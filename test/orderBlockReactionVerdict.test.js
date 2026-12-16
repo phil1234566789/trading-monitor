@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {reactionVerdict} from '../src/orderBlockReactionVerdict.js';
+import {reactionVerdict} from '../src/chartTechnik/index.ts';
 
 it('waits after structural confirmation until an unblocked route really enters',()=>{
  const r={structuralState:'true',knownAt:120,routes:{a:{status:'rejected',reason:'opposingFvgOpen',knownAt:120},b:{status:'pending'}}};

@@ -12,10 +12,10 @@ import { PIP_SIZE } from "./pipConfig.js";
 import type { Pivot, MarketStructureState } from "./chartTechnik/index.ts";
 import type { Candle } from "./chartTechnik/index.ts";
 import { pivotTimeOf, collectNestedChain } from "./chartTechnik/index.ts";
-import { firstTouchAfter } from './structurePivotTime';
+import { firstTouchAfter } from "./chartTechnik/index.ts";
 import { structureRangePath } from './structureRangePath.js';
 import { chartEventCoordinate } from './chartEventCoordinate.js';
-export { firstTouchAfter } from './structurePivotTime';
+export { firstTouchAfter } from "./chartTechnik/index.ts";
 
 // --- Zeichnung ----------------------------------------------------------------------------------
 // Pfeil-Marker (roh: kleines gefülltes Dreieck) für range.high/range.low — sitzt ganz rechts am

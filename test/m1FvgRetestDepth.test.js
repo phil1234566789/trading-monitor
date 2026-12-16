@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import native from './fixtures/dr128M1FvgSelection.json';
-import {m1FvgEntryCandidates,m1FvgEntryPrefill} from '../src/m1FvgEntrySelection.js';
+import {m1FvgEntryCandidates,m1FvgEntryPrefill} from '../src/chartTechnik/index.ts';
 const candle=(time,open,high,low,close)=>({time,open,high,low,close});
 const base=depth=>[candle(-60,111,113,110,111),candle(0,111,112,110,111),candle(60,111,111.2,100,101),candle(120,101,102,99,100),
   candle(180,101,102+8*depth,100,101),candle(240,101,101,98,99)];

@@ -6,7 +6,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { loadDobRuns, DOB_SYMBOL as SYMBOL } from './dobRuns.mjs';
-import { dobGridInputAt, dobTradeKey } from './dobSetupGrid.mjs';
+import { dobTradeKey } from './dobSetupGrid.mjs';
+import { dobGridInputAt } from '../src/chartTechnik/index.ts';
 
 const R_MAIN = [3, 5], R_SIDE = [2, 4];
 const root = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
@@ -17,7 +18,7 @@ const server = await createServer({ root, envDir, server: { middlewareMode: true
 try {
   const load = p => server.ssrLoadModule(p);
   const [lab, { detectDoubleOrderBlocks }, { supabase }, { dobGuardrailsFromRow, dobConfigTpR, dobGuardrailsQuery }] = await Promise.all(
-    ['/src/dobLabFeatures.js', '/src/doubleOrderBlocks.js', '/src/supabaseClient.js', '/src/dobGuardrails.js'].map(load));
+    ['/src/dobLabFeatures.js', '/src/chartTechnik/index.ts', '/src/supabaseClient.js', '/src/dobGuardrails.js'].map(load));
   const { runs, m5Marked, m1Marked, h1All, h4All, dataEnd, evaluateDoubleOrderBlockOutcome, berlinDateStrFor, gitHash } = await loadDobRuns(server, root);
   const { data: cfgRow, error: cfgError } = await dobGuardrailsQuery(supabase, SYMBOL, 'htf_ob');
   if (cfgError) throw cfgError;

@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
+import {detectDoubleOrderBlocks} from '../src/chartTechnik/index.ts';
 import {load} from './dobFixtures.js';
 import {doubleOrderBlockPinSnapshot} from '../src/doubleOrderBlockPin.js';
 

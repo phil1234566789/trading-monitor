@@ -5,7 +5,7 @@ import {evaluateLiquiditySweepReaction} from './chartTechnik/index.ts';
 import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {obMinimum} from './instrumentConfig.js';
-import {closedChecklistCandles} from './closedCandleTimeBasis.js';
+import {closedChecklistCandles} from './chartTechnik/index.ts';
 import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 
 export {LS_REACTION_VERSION} from './lsReaction.js';

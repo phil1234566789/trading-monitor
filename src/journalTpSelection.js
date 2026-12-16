@@ -1,4 +1,4 @@
-import {closedChecklistCandles,closedReplayEvaluationTime} from './closedCandleTimeBasis.js';
+import {closedChecklistCandles,closedReplayEvaluationTime} from './chartTechnik/index.ts';
 import {candleTouchesOrderBlock} from './chartTechnik/index.ts';
 
 export function journalTpLines(trade) {

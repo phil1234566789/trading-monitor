@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {m1GapCovered} from '../src/goldWeekendGap.js';
+import {m1GapCovered} from '../src/chartTechnik/index.ts';
 
 // New York im November 2026 = EST (UTC−5), im Juli = EDT (UTC−4).
 const ny=(y,mo,d,h,mi,offset)=>Date.UTC(y,mo-1,d,h+offset,mi)/1000;

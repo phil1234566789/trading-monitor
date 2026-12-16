@@ -1,10 +1,10 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {describe,expect,it} from 'vitest';
-import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalFvgOpenAt} from '../src/orderBlockReaction.js';
+import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalFvgOpenAt} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks,candleTouchesOrderBlock} from '../src/chartTechnik/index.ts';
 import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
-import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
+import {closedChecklistCandles} from '../src/chartTechnik/index.ts';
 import {CHART_DEBUGGER_CASES,expectationOf,productMatches} from '../src/chartDebuggerCases.js';
 
 // Soll aus ff698950: ob-reaction-counter.test.cjs:3–5, ob-reaction-debugger-cases.js:6–8,18

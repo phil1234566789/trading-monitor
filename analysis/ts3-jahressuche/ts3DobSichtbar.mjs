@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ladeTs3, root } from './ts3Laden.mjs';
 import { ts3Kern } from './ts3Kern.mjs';
-import { dobGridInputAt } from '../../scripts/dobSetupGrid.mjs';
+import { dobGridInputAt } from '../../src/chartTechnik/index.ts';
 
 const SYMBOL = 'XAUUSD', M5_ANZAHL = 2500, SPAETER = [5, 15, 30, 60, 120];
 const ctx = await ladeTs3(SYMBOL), k = ts3Kern({ symbol: SYMBOL, ...ctx }), dir = path.join(root, '.debug', 'ts3');

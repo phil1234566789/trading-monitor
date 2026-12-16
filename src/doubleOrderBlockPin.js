@@ -1,5 +1,5 @@
 import {DOB_PIN_CONTEXT_VERSION,assertDoubleOrderBlockPin,cloneDoubleOrderBlockContext} from '../supabase/functions/_shared/doubleOrderBlockPin.js';
-import {DOUBLE_ORDER_BLOCK_VERSION,doubleOrderBlockDisplay} from './doubleOrderBlocks.js';
+import {DOUBLE_ORDER_BLOCK_VERSION,doubleOrderBlockDisplay} from './chartTechnik/index.ts';
 import {registerChartObjectType} from './chartObjectRegistry.js';
 import {fmtPrice,pricePrecisionForInstrument} from './format.js';
 

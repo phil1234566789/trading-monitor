@@ -2,13 +2,13 @@
 import CopyButton from "./ui/CopyButton.vue";
 import Icon from "./ui/Icon.vue";
 import {lsReactionRequestedBoundary} from '../lsReactionContextLoader.js';
-import {closedReplayEvaluationTime} from '../closedCandleTimeBasis.js';
+import {closedReplayEvaluationTime} from '../chartTechnik/index.ts';
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { nextCandlePollDelay } from "../candlePolling.js";
 import { usePriceChartM1Structure } from '../composables/usePriceChartM1Structure.js';
 import M1StructureStatus from './M1StructureStatus.vue';
 import { useM5CandleClock } from "../composables/useM5CandleClock.js";
-import { isGoldInstrument } from '../goldChartPolicy.js';
+import { isGoldInstrument } from '../chartTechnik/index.ts';
 import { goldWeekendClosed } from '../fxcmGoldCalendar.js';
 import { useGoldChartHistory } from '../composables/useGoldChartHistory.js';
 import {useDoubleOrderBlockChart} from '../composables/useDoubleOrderBlockChart.js';

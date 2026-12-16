@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {doubleOrderBlockDisplay} from '../src/doubleOrderBlocks.js';
+import {doubleOrderBlockDisplay} from '../src/chartTechnik/index.ts';
 const entry=(entryTime,status,recognizedAt)=>({status:'ready',entryTime,outcome:{status,recognizedAt}});
 const pair={recognizedAt:120,entries:{a:entry(120,'loss',300),b:entry(240,'success',420)}};
 

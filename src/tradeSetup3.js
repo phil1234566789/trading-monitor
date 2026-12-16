@@ -2,13 +2,9 @@
 // Bedingungen (chartTechnik tradeSetup3) mit Stand am Entry. Alles kausal: jede Lib-Funktion bekommt nur Kerzen, die zum Entry geschlossen
 // sind, die Struktur-2.0-Kette wird fortgeschrieben und liest je Entry nur bis dahin Bekanntes. Aufrufer: der Lauf dob-setup-v4
 // (scripts/dobTradeSetup3Fill.mjs) und die Analyse-Skripte unter analysis/ts3-jahressuche/.
-import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry, kettenVerlauf } from './chartTechnik/index.ts';
+import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry, kettenVerlauf, detectDoubleOrderBlocks, dobM5OrderBlocks,
+  evaluateDoubleOrderBlockOutcome, m1GapCovered, dobLiveWindowInput, dobGridInputAt } from './chartTechnik/index.ts';
 import { berlinOffsetMinutes } from './berlinTime.js';
-import { detectDoubleOrderBlocks, dobM5OrderBlocks } from './doubleOrderBlocks.js';
-import { evaluateDoubleOrderBlockOutcome } from './doubleOrderBlockOutcome.js';
-import { m1GapCovered } from './goldWeekendGap.js';
-import { dobLiveWindowInput } from './dobTradeSetup.js';
-import { dobGridInputAt } from '../scripts/dobSetupGrid.mjs';
 import { ts3EinEntryEinTrade } from './tradeSetup3Auswahl.js';
 
 export { tradeSetup3Trades, ts3HintererOb2, ts3EinEntryEinTrade } from './tradeSetup3Auswahl.js';
@@ -24,7 +20,8 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   // Kette fortgeschrieben über die ganze Historie (kettenVerlauf, = analyzeChain mit stand je asOf), dazu der interne Zickzack auf 4H/1H/M5
   // (nur Merkmale; Phase und BOS ändert er nicht).
   let verlauf;
-  const kette = asOf => (verlauf ??= kettenVerlauf({ instrument: symbol, candles, sessions, offset, internEbenen: ['4H', '1H', 'M5'] })).zu(asOf);
+  const v = () => (verlauf ??= kettenVerlauf({ instrument: symbol, candles, sessions, offset, internEbenen: ['4H', '1H', 'M5'] }));
+  const kette = asOf => v().zu(asOf), dob = asOf => v().dob(asOf);
 
   // Kraftquellen-Felder einer Rohzeile (Suche und Nachtrag schreiben dieselbe Form).
   const box = z => z && { startTime: z.startTime, retestZeit: z.retestZeit, top: z.top, bottom: z.bottom, tod: z.tod };
@@ -44,7 +41,7 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   }
 
   // Alle Entries einer Session: jeder M5-OB (Erkennung wie in detectDoubleOrderBlocks) mit Engulfing-Entry E; dann die DOB-Erkennung mit
-  // Stand E. Der OB zählt, wenn er dort OB2 eines Paars mit Route d ist (engulfingRoute in src/doubleOrderBlocks.js, Entry genau E);
+  // Stand E. Der OB zählt, wenn er dort OB2 eines Paars mit Route d ist (engulfingRoute in detectDoubleOrderBlocks, Entry genau E);
   // Geometrie und Entry kommen aus dem Stand E, nicht aus dem Sessionende.
   // M5-OBs einer Session mit ihrer M1-Engulfing (Finder d), je Variante (Start, Richtung, Kanten) höchstens einmal je Entry-Zeit.
   // Geteilt von beiden Setups (1H OB + DOB hier, LQ-Sweep + DOB in src/tradeSetup3LqSweep.js).
@@ -101,5 +98,5 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
     return { r: +r.toFixed(2), status: ausgang(t, r).status };
   };
 
-  return { kette, pruefe, kraftFelder, bosDerKerze, sessionEnden, sessionEntries, sessionEngulfings, standZu, eindeutig: ts3EinEntryEinTrade, ausgang, zuTarget, dataEnd, m1Marked, m5Marked };
+  return { kette, dob, pruefe, kraftFelder, bosDerKerze, sessionEnden, sessionEntries, sessionEngulfings, standZu, eindeutig: ts3EinEntryEinTrade, ausgang, zuTarget, dataEnd, m1Marked, m5Marked };
 }

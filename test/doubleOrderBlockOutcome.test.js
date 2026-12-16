@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {evaluateDoubleOrderBlockOutcome} from '../src/doubleOrderBlockOutcome.js';
+import {evaluateDoubleOrderBlockOutcome} from '../src/chartTechnik/index.ts';
 const candle=(time,low,high)=>({time,low,high,open:(low+high)/2,close:(low+high)/2});
 const entry={direction:'long',entryTime:120,entryPrice:100,stopPrice:99};
 const run=(candles,evaluatedAt=300,overrides={})=>evaluateDoubleOrderBlockOutcome({...entry,...overrides,candles,evaluatedAt});

@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import native from './fixtures/dr128M1FvgSelection.json';
-import {m1FvgEntryCandidates,m1FvgEntryPrefill,matchM1FvgEntryCandidate,m1FvgCardPrefill} from '../src/m1FvgEntrySelection.js';
+import {m1FvgEntryCandidates,m1FvgEntryPrefill,matchM1FvgEntryCandidate,m1FvgCardPrefill} from '../src/chartTechnik/index.ts';
 import {tintM1FvgCandidates} from '../src/fvgCandleTint.js';
 const at=clock=>Date.parse(`2026-11-05T${clock}:00+01:00`)/1000;
 const fvg=(rows,clock,direction='short')=>m1FvgEntryCandidates(rows,at('21:10'),direction).find(f=>f.candleTime===at(clock));

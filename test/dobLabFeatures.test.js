@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
-import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
+import {detectDoubleOrderBlocks} from '../src/chartTechnik/index.ts';
 import {dobObsInPoiZone,dobCounterDobs} from '../src/dobLabFeatures.js';
 import {createDobCounterDobGate} from '../src/dobCounterDob.js';
 

@@ -1,4 +1,4 @@
-import {instrumentConfig} from './instrumentConfig.js';
+import {instrumentConfig} from '../../instrumentConfig.js';
 import {measureOrderBlockPriceGeometry} from './orderBlockPriceGeometry.js';
 
 export function evaluateDoubleOrderBlockPriceGap(first,second,dir,instrument) {

@@ -1,6 +1,6 @@
-import {dobM5OrderBlocks} from './doubleOrderBlocks.js';
+import {dobM5OrderBlocks} from './chartTechnik/index.ts';
 import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
-import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
+import {evaluateDoubleOrderBlockOutcome} from './chartTechnik/index.ts';
 
 // Sektion „DOB-Entry M1“: Philip sieht sich M1 rund um DOB-Entries an, bevor es eine Erkennungslogik gibt.
 // Auswahl aus dob-setup-v3 (XAUUSD, Kombi = counter_dob_status ≠ live): 10 Losses (sl_hit, max_r < 2, also Loss bei jedem

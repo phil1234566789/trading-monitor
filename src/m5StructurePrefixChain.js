@@ -7,7 +7,7 @@
 import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 import {computeRangesPivots,initMarketStructureState,applyMarketStructurePivot,applyInnerMarketStructurePivot,
  collectNestedChain} from './chartTechnik/index.ts';
-import {closedChecklistCandles} from './closedCandleTimeBasis.js';
+import {closedChecklistCandles} from './chartTechnik/index.ts';
 import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {withCandleCloseWindow} from './chartTechnik/index.ts';

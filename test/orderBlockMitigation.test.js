@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest';
-import {evaluateOrderBlockMitigation} from '../src/orderBlockMitigation.js';
+import {evaluateOrderBlockMitigation} from '../src/chartTechnik/index.ts';
 
 const rows=Array.from({length:12},(_,i)=>({time:i*60,open:1.3,close:1.3,
  high:i%4===1?1.311:i%4===2?1.307:1.301,low:i%4===1?1.309:i%4===2?1.305:1.299}));

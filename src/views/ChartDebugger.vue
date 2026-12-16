@@ -8,7 +8,7 @@ import {renderDoubleOrderBlocks} from '../doubleOrderBlockRendering.js';
 import {tintM1FvgCandidates} from '../fvgCandleTint.js';
 import {cssColor,cssColorScaled} from '../chartColors.js';
 import {CHART_DEBUGGER_CASES,CASE_GROUPS,expectedText,productMatches,loadCaseFixture,evaluateCase,caseSteps,caseInstrument} from '../chartDebuggerCases.js';
-import {DOUBLE_ORDER_BLOCK_DEFAULT_OPTIONS,reactionOptionsFor} from '../doubleOrderBlocks.js';
+import {DOUBLE_ORDER_BLOCK_DEFAULT_OPTIONS,reactionOptionsFor} from '../chartTechnik/index.ts';
 import {obReactionGraph,graphChangeTimes,structuralState} from '../obReactionGraph.js';
 import {chartDebuggerFvgZones,chartDebuggerReactionZones,chartDebuggerOpponentZones} from '../chartDebuggerFvgs.js';
 import ObReactionGraph from '../components/ObReactionGraph.vue';

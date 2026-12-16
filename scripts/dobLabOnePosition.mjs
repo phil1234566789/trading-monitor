@@ -17,7 +17,7 @@ try {
   const L = p => server.ssrLoadModule(p);
   const [{ supabase }, st, g, pp, bt, { fetchAllRows }, op, poi, cp, rs, { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles }, { fetchInitialCandles }, { dobRunTradeChartUrl }] = await Promise.all(
     ['/src/supabaseClient.js', '/src/dobTradeStatistics.js', '/src/dobGuardrails.js', '/src/dobPartialProfit.js', '/src/berlinTime.js', '/src/dbReadPaging.js',
-      '/src/dobOnePosition.js', '/src/dobPoiType.js', '/src/dobChartPositions.js', '/src/dobRowStop.js', '/src/doubleOrderBlockOutcome.js', '/src/chartTechnik/index.ts',
+      '/src/dobOnePosition.js', '/src/dobPoiType.js', '/src/dobChartPositions.js', '/src/dobRowStop.js', '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts',
       '/src/forexCandles.js', '/src/dobAlarm.js'].map(L));
   const carriers = [{ instrument: 'XAUUSD', run: 'dob-setup-v4', poiType: 'htf_ob' },
     ...['XAUUSD', 'GBPUSD', 'EURUSD'].flatMap(instrument => ['htf_ob', 'lq_sweep'].map(poiType => ({ instrument, poiType, run: poi.dobCanonicalRunId(instrument, poiType) })))];

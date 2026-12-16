@@ -1,13 +1,13 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it} from 'vitest';
-import {measureOrderBlockPenetration} from '../src/orderBlockPenetration.js';
-import {evaluateDoubleOrderBlockRetestDay} from '../src/doubleOrderBlockRetestDay.js';
-import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/orderBlockRetestHold.js';
-import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
+import {measureOrderBlockPenetration} from '../src/chartTechnik/index.ts';
+import {evaluateDoubleOrderBlockRetestDay} from '../src/chartTechnik/index.ts';
+import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/chartTechnik/index.ts';
+import {detectDoubleOrderBlocks} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {obMinimum} from '../src/instrumentConfig.js';
-import {evaluateDoubleOrderBlockPriceGap} from '../src/doubleOrderBlockPriceGap.js';
+import {evaluateDoubleOrderBlockPriceGap} from '../src/chartTechnik/index.ts';
 
 const directory=new URL('./fixtures/dob-native/',import.meta.url);
 const manifest=JSON.parse(readFileSync(new URL('negative-references.json',directory),'utf8'));

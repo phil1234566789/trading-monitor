@@ -15,10 +15,11 @@ export const DOB_OB_SAMPLES = [['#134', '2026-11-12', '14:11', 'short'], ['#135'
 // symbol: Instrument der Messung (Standard XAU wie alle bisherigen Messungen); Kerzen-Cache je Instrument.
 export async function loadDobRuns(server, root, startDay = '2026-01-01', symbol = DOB_SYMBOL) {
   const load = p => server.ssrLoadModule(p);
-  const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput }, { evaluateDoubleOrderBlockOutcome },
+  const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup }, { evaluateDoubleOrderBlockOutcome },
     { markIgnoredCandles, htfObCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes }, { dobPoiContext, h1AtrAt }]
-    = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js', '/src/doubleOrderBlockOutcome.js',
+    = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js', '/src/chartTechnik/index.ts',
       '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js'].map(load));
+  const { dobLiveWindowInput } = await load('/src/chartTechnik/index.ts');
   const startSec = berlinDayRangeUtcMs(startDay).startUtcMs / 1000, htfStart = berlinDayRangeUtcMs('2025-11-15').startUtcMs / 1000;
   const cacheOf = from => dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol, refresh: false,
     defaultStartSec: from, startSec: from, fetchInitialCandles, supabase });

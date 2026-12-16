@@ -2,7 +2,7 @@
 // buildMarketStructureState liefert nur den Endzustand — die Sequenz kommt über dessen onStep-
 // Protokoll, damit die Merge-Schleife nicht ein zweites Mal nachgebaut wird.
 import { buildMarketStructureState, collectNestedChain, pivotTimeOf } from "./chartTechnik/index.ts";
-import { firstTouchAfter } from "./structurePivotTime";
+import { firstTouchAfter } from "./chartTechnik/index.ts";
 import { deriveM5CloseReaction } from "./m5CloseReaction.js";
 import { withCandleCloseWindow } from "./chartTechnik/index.ts";
 

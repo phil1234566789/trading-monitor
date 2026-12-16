@@ -1,6 +1,6 @@
 import { computeRangesPivots } from './chartTechnik/index.ts';
 import { buildStructureWithPhases } from './trendPhases.js';
-import { closedChecklistCandles } from './closedCandleTimeBasis.js';
+import { closedChecklistCandles } from './chartTechnik/index.ts';
 import { M1_STRUCTURE_PERIOD } from './m1StructureSettings.js';
 
 export { M1_STRUCTURE_PERIOD };

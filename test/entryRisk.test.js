@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entryRiskScale, entryRiskSpec } from '../src/entryRisk.js';
+import { entryRiskScale, entryRiskSpec } from '../src/chartTechnik/index.ts';
 
 describe('entry risk scales', () => {
   it.each([null,undefined])('does not abort other variants for missing scale %s',scale=>{

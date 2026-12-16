@@ -4,6 +4,7 @@
 import { analyzeChain, wurzel, leseAb, eigenerTrend, WURZEL_VORLAUF_SEC } from './chain.js';
 import { markIgnoredCandles, htfObCandles } from '../sessionOccurrences.js';
 import { firstAfter } from './pivots.js';
+import { dobVerlauf } from '../dob/dobVerlauf.js';
 
 // M5 wird je Wurzel einmal gebaut, bis Stand + Puffer; danach neu (kostet wie ein Aufbau, der Puffer spart nur Wiederholungen).
 const PUFFER_SEC = 3 * 86400;
@@ -13,7 +14,8 @@ const merke = (map, key, wert) => { map.delete(key); map.set(key, wert); if (map
 // Markierung der Ketten-Kerzen wie das Pane: alle mit Session-Ignorieren, 4h/1h/15m zusätzlich mit Session-Kante für HTF-OBs.
 export const kettenKerzen = (bar, rows, sessions, offset) => (m => (bar === '5m' ? m : htfObCandles(m, sessions, offset)))(markIgnoredCandles(rows, sessions, offset));
 
-// candles: { '4h', '1h', '15m', '5m' } roh, aufsteigend; sessions/offset wie markIgnoredCandles. Markiert wird einmal.
+// candles: { '4h', '1h', '15m', '5m', '1m'? } roh, aufsteigend; sessions/offset wie markIgnoredCandles. Markiert wird einmal.
+// Mit M1 trägt der Verlauf die DOB-Ereignisse der M5-Analyse (dob, dobEreignisse; dob/dobVerlauf.js).
 export function kettenVerlauf({ instrument, candles, sessions, offset, internEbenen }) {
   const bars = { instrument };
   for (const b of ['4h', '1h', '15m', '5m']) bars[b] = kettenKerzen(b, candles[b] ?? [], sessions, offset);
@@ -42,5 +44,6 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
     const mit = (L, w) => (w == null ? L : { ...L, wurzel: w, ...(L.intern ? { intern: { ...L.intern, wurzel: w } } : {}) });
     return merke(ansichten, key, { ch, sicht: { ...ch, levels: { ...ch.levels, '1H': mit(ch.levels['1H'], l1), M5: mit(ch.levels.M5, l5) } } }).sicht;
   }
-  return { zu };
+  const dobs = candles['1m'] ? dobVerlauf({ instrument, m5: M5, m1: markIgnoredCandles(candles['1m'], sessions, offset) }) : {};
+  return { zu, ...dobs };
 }

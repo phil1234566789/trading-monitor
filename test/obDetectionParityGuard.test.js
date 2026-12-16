@@ -22,7 +22,7 @@ const DETECTORS = /\b(detectOrderBlocks)\(/g; // ohne Leerzeichen: "detectOrderB
 // bewusst null (Konfig-Fingerprints), der Default liest dieselbe FOREX_MIN_FVG_PIPS, und Gold-Lücken sind
 // ≥ 0,01 USD, also über jedem Pip-Default (siehe Verhaltenstest unten).
 const ALLOWED = {
-  'src/m1FvgEntrySelection.js': [1, 'M1, Schwelle kommt als Parameter'],
+  'src/chartTechnik/dob/m1FvgEntrySelection.js': [1, 'M1, Schwelle kommt als Parameter'],
   'src/priceChartObZones.js': [2, 'Chart selbst: M1-Default, M5 mit m5MinGap-Parameter'],
   'src/tradeSetup.js': [1, 'detectSetupObs, Schwelle kommt als Parameter (Aufrufer nutzen obMinimum)'],
   'supabase/functions/trading-monitor-mcp/tools/dataExport.ts': [1, 'M5-Default, Funktion kennt das Instrument nicht'],

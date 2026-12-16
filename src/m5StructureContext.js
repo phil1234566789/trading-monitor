@@ -2,7 +2,7 @@
 // LQ-Algo (liquiditySourceOwnership.js); beide fragen hier nur, statt Struktur selbst zu bauen.
 import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 import {computeRangesPivots,buildMarketStructureState,collectNestedChain} from './chartTechnik/index.ts';
-import {closedChecklistCandles} from './closedCandleTimeBasis.js';
+import {closedChecklistCandles} from './chartTechnik/index.ts';
 import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes} from './berlinTime.js';
 import {deriveM5CloseReaction} from './m5CloseReaction.js';

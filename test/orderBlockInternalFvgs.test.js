@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {expect,it} from 'vitest';
-import {createOrderBlockReactionContext,internalOrderBlockFvgs,internalFvgOpenAt} from '../src/orderBlockReaction.js';
+import {createOrderBlockReactionContext,internalOrderBlockFvgs,internalFvgOpenAt} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 

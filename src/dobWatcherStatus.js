@@ -1,5 +1,5 @@
 import {formatBerlinTime} from './berlinTime.js';
-import {m1GapCovered} from './goldWeekendGap.js';
+import {m1GapCovered} from './chartTechnik/index.ts';
 
 // Herzschlag des dob-watchers für Navigation und Panel (ein Punkt, ein Text): rot steht (letzter Lauf > 3 min oder Fehler),
 // orange Daten-Lücke (keine neue M1 > 3 min bei offenem Markt), grau Pause (22–02 Uhr), sonst grün läuft. states = dob_watcher_state je

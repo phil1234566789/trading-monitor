@@ -1,6 +1,6 @@
 import {formatBerlinTime,berlinDateStrFor} from './berlinTime.js';
 import {dobPoiLabel,dobRetestLabel,dobLsReactionLabel} from './dobPoiLabel.js';
-import {m1GapCovered} from './goldWeekendGap.js';
+import {m1GapCovered} from './chartTechnik/index.ts';
 import {dobConfigTpR,dobPartialPlan,dobEntryRule,dobMonthBlocked,dobEntryTimeBlocked} from './dobGuardrails.js';
 import {dobBlockKey,dobBlockStatsText,dobTpWinrateText} from './dobBlockStats.js';
 import {instrumentConfig} from './instrumentConfig.js';

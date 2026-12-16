@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {sessions} from '../src/sessions.js';
 import {doubleOrderBlockInput} from '../src/doubleOrderBlockInput.js';
 import {loadCaseFixture,evaluateCase} from '../src/chartDebuggerCases.js';
-import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
+import {detectDoubleOrderBlocks} from '../src/chartTechnik/index.ts';
 
 // Spread Hour wie in Philips XAUUSD-Sessions: 23:00–00:00 Berlin, Mo–Fr, Kerzen ignorieren.
 const SPREAD_HOUR={id:'spread',instrument:'XAUUSD',fromMinutes:1380,toMinutes:0,days:[1,2,3,4,5],ignoreLiquidity:true};

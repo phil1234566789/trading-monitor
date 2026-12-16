@@ -1,4 +1,4 @@
-import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
+import {evaluateDoubleOrderBlockOutcome} from './chartTechnik/index.ts';
 
 // Wie weit hätte die Kraft getragen? Höchste Stufe (0,5R-Raster bis 5R), die vor dem SL erreicht wird, verfolgt wie der 2R-Ausgang
 // ab Entry auf M1 bis zum SL, bis 5R oder bis zum Datenende (kein Schnitt am Marktschluss, sonst wiche Ziel 2R vom Ausgang ab).

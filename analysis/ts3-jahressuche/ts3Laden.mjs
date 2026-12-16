@@ -13,11 +13,11 @@ export async function ladeTs3(symbol) {
   const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
   const load = p => server.ssrLoadModule(p);
   const [forex, { supabase }, lib, berlin, dob, outcome, gap] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js',
-    '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/doubleOrderBlocks.js', '/src/doubleOrderBlockOutcome.js', '/src/goldWeekendGap.js'].map(load));
+    '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts'].map(load));
   const ts3 = await load('/src/tradeSetup3.js');
   const { candles, sessions } = await tradeSetup3Candles({ root, symbol, fetchInitialCandles: forex.fetchInitialCandles, supabase, berlinDayRangeUtcMs: berlin.berlinDayRangeUtcMs });
   for (const [bar, rows] of Object.entries(candles)) console.error(`${symbol} ${bar}: ${rows.length} Kerzen, ${new Date(rows[0].time * 1000).toISOString()} → ${new Date(rows.at(-1).time * 1000).toISOString()}`);
-  return { server, candles, sessions, lib, berlin, dob, outcome, gap, ts3, dobLiveWindowInput: (await load('/src/dobTradeSetup.js')).dobLiveWindowInput };
+  return { server, candles, sessions, lib, berlin, dob, outcome, gap, ts3, dobLiveWindowInput: lib.dobLiveWindowInput };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

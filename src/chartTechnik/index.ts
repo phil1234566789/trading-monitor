@@ -21,5 +21,7 @@ export type * from "./range.type.ts";
 export * from "./rsi.js";
 export * from "./rsiDivergenceOutcome.js";
 export * from "./sessionOccurrences.js";
+// DOB-Erkennung: Barrel dob/dob.js (Ereignis der M5-Analyse über kettenVerlauf).
+export * from "./dob/dob.js";
 // Struktur 2.0 (H4/H1/M5 Analyse): öffentliche Fläche ist der Barrel structure2.js, die Einzeldateien bleiben intern.
 export * from "./structure2/structure2.js";

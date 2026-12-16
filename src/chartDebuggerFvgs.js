@@ -1,4 +1,4 @@
-import {internalFvgOpenAt} from './orderBlockReaction.js';
+import {internalFvgOpenAt} from './chartTechnik/index.ts';
 import {internalFvgSources,internalFvgPlacement,fvgFillChangeAt} from './obReactionGraph.js';
 import {formatBerlinTime} from './berlinTime.js';
 

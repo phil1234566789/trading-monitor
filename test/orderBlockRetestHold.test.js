@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/orderBlockRetestHold.js';
+import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/chartTechnik/index.ts';
 
 // Gleichstand mit dem Retest-Extrem ist schon ein Bruch (Philip 05.12.2026: „Tot ist tot, da gibts keine kompromisse.“).
 // Neutrale Kerzen liegen deshalb knapp auf der haltenden Seite des Ankers 10.

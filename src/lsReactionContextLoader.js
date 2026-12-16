@@ -1,6 +1,6 @@
 import {fetchInitialCandles} from './forexCandles.js';
 import {fetchCandlesCached} from './candleCache.js';
-import {closedChecklistCandles} from './closedCandleTimeBasis.js';
+import {closedChecklistCandles} from './chartTechnik/index.ts';
 import {barSecondsFor} from './timeframes.js';
 import {buildHistoricalDailyAnchors} from './dailyPivotAnchors.js';
 import {TRADE_SETUP_M5_CANDLE_COUNT} from './priceChartConstants.js';

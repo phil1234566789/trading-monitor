@@ -1,6 +1,6 @@
-import {closedChecklistCandles} from './closedCandleTimeBasis.js';
-import {m1FvgEntryCandidates} from './m1FvgEntrySelection.js';
-import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult} from './m1FvgEntrySequence.js';
+import {closedChecklistCandles} from './chartTechnik/index.ts';
+import {m1FvgEntryCandidates} from './chartTechnik/index.ts';
+import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult} from './chartTechnik/index.ts';
 
 const FIELDS=['time','open','high','low','close','ignored'];
 function sameRows(a,b) {

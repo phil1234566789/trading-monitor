@@ -127,13 +127,14 @@ while (!existsSync(path.join(envDir, '.env')) && path.dirname(envDir) !== envDir
 const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error' });
 try {
   const load = p => server.ssrLoadModule(p);
-  const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput },
+  const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup },
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles, htfObCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
     { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS, DOB_OPPOSING_M1_FVG_KEY, DOB_POSITION_END_KEY },
     { dobLsReactionFromRow, dobLqMatchRank }, { fetchAllRows }, { lsReactionRowVerdicts, LS_REACTION_VERSION }, { createDobSwingStopGate }, { SL_ALGO_V1, SL_ALGO_POI_TYPES }, { dobIntradayOutcome },
     { createLiquiditySweepSelector }, { createDobCounterImpulseGate }, { dobCounterLs }, { dobStructure2Chain, dobStructure2Features }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
-      '/src/doubleOrderBlockOutcome.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
+      '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
       '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js', '/src/dobStructure2Features.js'].map(load));
+  const { dobLiveWindowInput } = await load('/src/chartTechnik/index.ts');
   const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }, { dobPositionEnds }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js', '/src/dobOnePosition.js'].map(load));
   const LQ = RUNS[RUN_ID].poiType === 'lq_sweep' && !RUNS[RUN_ID].ts3, COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
   // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext. v3 urteilt je
@@ -209,14 +210,14 @@ try {
   // Fortschritt je Berliner Monat auf stderr: erledigt/gesamt Rasterschritte.
   function lqDobRows(k, endSec, checkLqSweepDobSetup) {
     // Die Kette schreibt tradeSetup3Suche fort (kettenVerlauf); Urteile sind je Kandidat memoisiert (memo, räumt alte DOBs selbst ab).
-    const memo = new Map(), t0 = Date.now(), kette = k.kette;
+    const memo = new Map(), t0 = Date.now(), { kette, dob } = k;
     let monat = null;
     const progress = (i, n, at) => { const t = berlinDateStrFor(at - 1).slice(0, 7); if (t !== monat || i === n) { monat = t;
       process.stderr.write(`${RUN_ID} ${t} · ${i}/${n} Rasterschritte · ${Math.round((Date.now() - t0) / 1000)} s\n`); } };
     const grid = { symbol: SYMBOL, m5All: k.m5Marked, m5Marked: k.m5Marked, m1Marked: k.m1Marked };
     const { setups } = collectDobSetups(grid, { startSec, dataEnd: Math.min(k.dataEnd, endSec), dobLiveWindowInput, progress,
       keep: DAYS && (at => DAYS.includes(berlinDateStrFor(at - 1))),
-      checkDobTradeSetup: live => checkLqSweepDobSetup({ ...live, kette, memo }) });
+      checkDobTradeSetup: live => checkLqSweepDobSetup({ ...live, kette, dob, memo }) });
     return [...setups.values()];
   }
   const trades = ts3 ? ts3.trades : dobGridTrades(collectDobSetups(grid, { startSec, dataEnd, checkDobTradeSetup: runSetups, dobLiveWindowInput,

@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
-import {evaluateDoubleOrderBlockPriceGap} from '../src/doubleOrderBlockPriceGap.js';
-import {measureOrderBlockPriceGeometry} from '../src/orderBlockPriceGeometry.js';
+import {evaluateDoubleOrderBlockPriceGap} from '../src/chartTechnik/index.ts';
+import {measureOrderBlockPriceGeometry} from '../src/chartTechnik/index.ts';
 import {instrumentConfig} from '../src/instrumentConfig.js';
 
 it.each([1,-1])('allows exactly 2 USD and rejects a wider XAU gap in direction %s',dir=>{

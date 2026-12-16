@@ -15,7 +15,7 @@ while (!existsSync(path.join(envDir, '.env')) && path.dirname(envDir) !== envDir
 const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 try {
   const [{ supabase }, bt, op, { evaluateDoubleOrderBlockOutcome }, { fetchInitialCandles }, { fetchAllRows }] = await Promise.all(['/src/supabaseClient.js', '/src/berlinTime.js',
-    '/src/dobOnePosition.js', '/src/doubleOrderBlockOutcome.js', '/src/forexCandles.js', '/src/dbReadPaging.js'].map(p => server.ssrLoadModule(p)));
+    '/src/dobOnePosition.js', '/src/chartTechnik/index.ts', '/src/forexCandles.js', '/src/dbReadPaging.js'].map(p => server.ssrLoadModule(p)));
   const { data: events, error } = await fetchAllRows((from, to) => supabase.from('dob_alarm_events').select('id,instrument,poi_type,direction,signal_at,text')
     .eq('phase', 'entry').eq('status', 'sent').is('guardrail', null).order('signal_at').order('id').range(from, to));
   if (error) throw error;

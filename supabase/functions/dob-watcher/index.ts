@@ -1,9 +1,10 @@
 // DOB-Live-Watcher: jede Minute (pg_cron) checkDobTradeSetup() auf dem Fenster seit der letzten Tagespause, Alarm an Telegram
 // („Milky Land Alerts“, TELEGRAM_CHAT_ID). Erkennung und Texte kommen unverändert aus src/, damit Statistik und Alarm gleich rechnen.
-import {checkDobTradeSetup,dobDataAsOf,dobLiveWindowInput} from '../../../src/dobTradeSetup.js';
+import {checkDobTradeSetup} from '../../../src/dobTradeSetup.js';
+import {dobDataAsOf,dobLiveWindowInput} from '../../../src/chartTechnik/index.ts';
 import {markIgnoredCandles,htfObCandles,SESSION_ROW_COLUMNS,sessionFromRow} from '../../../src/chartTechnik/index.ts';
 import {berlinOffsetMinutes,berlinDateStrFor,formatBerlinTime} from '../../../src/berlinTime.js';
-import {insideEntryWindow} from '../../../src/orderBlockReaction.js';
+import {insideEntryWindow} from '../../../src/chartTechnik/index.ts';
 import {dobPoiTypeAlarmRuns,dobStaleAlarm} from '../../../src/dobAlarm.js';
 import {dobBlockStats} from '../../../src/dobBlockStats.js';
 import {dobWatcherCandidates} from '../../../src/dobWatcherCandidates.js';

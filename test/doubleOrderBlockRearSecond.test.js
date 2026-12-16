@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_DEFAULT_OPTIONS} from '../src/doubleOrderBlocks.js';
+import {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_DEFAULT_OPTIONS} from '../src/chartTechnik/index.ts';
 import {load} from './dobFixtures.js';
 
 // Philip (XAU Short 12.11.2026, OB1 05:05): „bei mehreren DOBs, bitte den oberen (bei short) nehmen“, „nicht den unteren“.

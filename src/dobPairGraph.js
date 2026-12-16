@@ -1,6 +1,6 @@
-import {evaluateDoubleOrderBlockPriceGap} from './doubleOrderBlockPriceGap.js';
-import {evaluateDoubleOrderBlockRetestDay} from './doubleOrderBlockRetestDay.js';
-import {doubleOrderBlockDisplay} from './doubleOrderBlocks.js';
+import {evaluateDoubleOrderBlockPriceGap} from './chartTechnik/index.ts';
+import {evaluateDoubleOrderBlockRetestDay} from './chartTechnik/index.ts';
+import {doubleOrderBlockDisplay} from './chartTechnik/index.ts';
 import {structuralState,reasonText,price,time,range,usePricePrecision} from './obReactionGraph.js';
 
 // DOB-Ebene des Chart-Debuggers: Paar-Gates in der Reihenfolge von detectDoubleOrderBlocks. Die OB-Reaktion ist hier nur

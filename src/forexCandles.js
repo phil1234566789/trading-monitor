@@ -8,7 +8,7 @@ import { supabase } from "./supabaseClient.js";
 import { barSecondsFor } from "./timeframes.js";
 import { DB_READ_PAGE_SIZE } from "./dbReadPaging.js";
 import { MAX_PLAUSIBLE_GAP_SEC } from "./priceChartConstants.js";
-import { isGoldInstrument } from './goldChartPolicy.js';
+import { isGoldInstrument } from './chartTechnik/index.ts';
 import { isGoldWeekendPlaceholder } from './fxcmGoldCalendar.js';
 
 const FOREX_FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/forex-candles`;

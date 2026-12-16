@@ -2,8 +2,8 @@ import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {CHART_DEBUGGER_CASES,loadCaseFixture,evaluateCase,caseSteps} from '../src/chartDebuggerCases.js';
 import {obReactionGraph,graphChangeTimes} from '../src/obReactionGraph.js';
-import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalFvgOpenAt} from '../src/orderBlockReaction.js';
-import {reactionOptionsFor} from '../src/doubleOrderBlocks.js';
+import {createOrderBlockReactionContext,evaluateOrderBlockReaction,internalFvgOpenAt} from '../src/chartTechnik/index.ts';
+import {reactionOptionsFor} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
 

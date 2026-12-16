@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { dobCandleCache } from './dobCandleCache.mjs';
-import { dobGridInputAt } from './dobSetupGrid.mjs';
+import { dobGridInputAt } from '../src/chartTechnik/index.ts';
 
 const SYMBOL = 'XAUUSD';
 // 526: „bärische DOBs direkt gegen den Long“, 522: ebenfalls markiert; 521: Loss ohne Gegen-DOB (Kontrolle).
@@ -18,9 +18,10 @@ while (!existsSync(path.join(envDir, '.env')) && path.dirname(envDir) !== envDir
 const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 try {
   const load = p => server.ssrLoadModule(p);
-  const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput }, { markIgnoredCandles, htfObCandles },
+  const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup }, { markIgnoredCandles, htfObCandles },
     { berlinDayRangeUtcMs, berlinOffsetMinutes, formatDatedTime }, { dobPoiContext }, ] = await Promise.all(['/src/forexCandles.js',
     '/src/supabaseClient.js', '/src/dobTradeSetup.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js'].map(load));
+  const { dobLiveWindowInput } = await load('/src/chartTechnik/index.ts');
   const cacheOf = day => dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol: SYMBOL, refresh: false,
     defaultStartSec: berlinDayRangeUtcMs(day).startUtcMs / 1000, startSec: berlinDayRangeUtcMs(day).startUtcMs / 1000, fetchInitialCandles, supabase });
   const ltf = cacheOf('2026-01-01'), htf = cacheOf('2025-11-15');

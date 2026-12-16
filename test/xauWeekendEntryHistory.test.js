@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {goldWeekendGapCovered,goldM1ClosureCovered} from '../src/goldWeekendGap.js';
+import {goldWeekendGapCovered,goldM1ClosureCovered} from '../src/chartTechnik/index.ts';
 const sec=s=>Date.parse(s)/1000,bar=t=>({time:sec(t),open:10,high:11,low:9,close:10});
 describe('native FXCM Gold weekend history',()=>{
  it('does not excuse missing candles during an open weekday',()=>expect(goldWeekendGapCovered(sec('2026-09-21T12:00:00+02:00'),sec('2026-09-21T12:05:00+02:00'))).toBe(false));

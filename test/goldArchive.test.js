@@ -8,7 +8,7 @@ vi.mock('../src/supabaseClient.js', () => ({ supabase: { from() {
   return q;
 } }}));
 import { fetchInitialCandles, fetchOlderCandles, fetchNextCandle } from '../src/forexCandles.js';
-import { goldChartSelection } from '../src/goldChartPolicy.js';
+import { goldChartSelection } from '../src/chartTechnik/index.ts';
 const row = day => ({ time:`2026-09-${day}T10:00:00Z`,open:4400,high:4405,low:4390,close:4401,volume:20 });
 beforeEach(() => { mock.pages=[];mock.boundaries=[]; vi.stubGlobal('fetch', vi.fn(() => {throw Error('Unexpected fallback');})); });
 it('reads M1 through short archive pages beyond the edge count cap', async () => {

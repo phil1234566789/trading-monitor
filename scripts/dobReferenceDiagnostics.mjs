@@ -11,8 +11,8 @@ const previousPolicy=previous.version.endsWith('v5')?{version:previous.version,p
  footprint:previous.footprint.map(({day,pairCount})=>({day,pairCount}))}:previous.previousPolicy;
 const server=await createServer({root,server:{middlewareMode:true},appType:'custom'});
 try{
- const {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_VERSION}=await server.ssrLoadModule('/src/doubleOrderBlocks.js');
- const touch=`${(await server.ssrLoadModule('/src/orderBlockReaction.js')).TOUCH_TOLERANCE_FRACTION*100}%`;
+ const {detectDoubleOrderBlocks,DOUBLE_ORDER_BLOCK_VERSION}=await server.ssrLoadModule('/src/chartTechnik/index.ts');
+ const touch=`${(await server.ssrLoadModule('/src/chartTechnik/index.ts')).TOUCH_TOLERANCE_FRACTION*100}%`;
  for(const day of manifest.days){
   const fixture=JSON.parse(await readFile(new URL(`../test/fixtures/dob-native/${day}.json`,import.meta.url),'utf8'));
   const result=detectDoubleOrderBlocks({instrument:manifest.instrument,m5Candles:fixture.candles.m5,

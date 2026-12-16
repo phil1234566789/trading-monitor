@@ -9,7 +9,8 @@ import { execSync } from 'node:child_process';
 import { createServer } from 'vite';
 import { aggregateDobByMonth } from './dobWinrateAggregate.mjs';
 import { dobCandleCache } from './dobCandleCache.mjs';
-import { collectDobSetups, dobGridInputAt, dobGridTrades, uniqueDobTrades } from './dobSetupGrid.mjs';
+import { collectDobSetups, dobGridTrades, uniqueDobTrades } from './dobSetupGrid.mjs';
+import { dobGridInputAt } from '../src/chartTechnik/index.ts';
 
 const flag = name => process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined;
 const SYMBOL = 'XAUUSD', START_DAY = flag('--from') ?? '2026-01-01', FIXTURE_DAY = flag('--fixture');
@@ -20,10 +21,11 @@ while (!existsSync(path.join(envDir, '.env')) && path.dirname(envDir) !== envDir
 const server = await createServer({ root, envDir, server: { middlewareMode: true, hmr: false }, appType: 'custom', logLevel: 'error' });
 try {
   const load = p => server.ssrLoadModule(p);
-  const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup, dobLiveWindowInput },
+  const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup },
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
     { m1GapCovered }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
-    '/src/doubleOrderBlockOutcome.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/goldWeekendGap.js'].map(load));
+    '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/chartTechnik/index.ts'].map(load));
+  const { dobLiveWindowInput } = await load('/src/chartTechnik/index.ts');
 
   // Basismessung = jedes DOB-Setup ohne POI (v0); der POI misst dobPoiMeasurement.mjs auf dieser Datei.
   const BASE_VERSION = 'dob-setup-v0';

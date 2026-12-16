@@ -27,12 +27,18 @@ const libFiles = () => sources().filter(([rel]) => rel.startsWith(`${LIB}/`));
 // Reine Konfiguration außerhalb der Lib, die Lib-Module lesen dürfen: Deno-ladbar, ohne Fachlogik.
 const LIB_MAY_IMPORT = new Set(['src/pipConfig.js', 'src/instrumentConfig.js', 'src/timeframes.js', 'src/berlinTime.js']);
 
+// vi.spyOn ersetzt eine Funktion nur im Modul-Namespace, über den die Erkennung selbst ruft; der Barrel index.ts reicht dafür nicht.
+const SPY_NAMESPACE = {
+  'test/doubleOrderBlockRetestDay.test.js': '../src/chartTechnik/dob/doubleOrderBlockRetestDay.js',
+  'test/doubleOrderBlockFirstRetestHold.test.js': '../src/chartTechnik/dob/doubleOrderBlockPriceGap.js',
+};
+
 it('außerhalb der Lib wird nur über src/chartTechnik/index.ts importiert', () => {
   const wrong = [];
   for (const [rel, src] of sources()) {
     if (rel.startsWith(`${LIB}/`)) continue;
     for (const spec of specifiers(src)) {
-      if (/chartTechnik\//.test(spec) && !/chartTechnik\/index\.ts$/.test(spec)) wrong.push(`${rel}: ${spec}`);
+      if (/chartTechnik\//.test(spec) && !/chartTechnik\/index\.ts$/.test(spec) && SPY_NAMESPACE[rel] !== spec) wrong.push(`${rel}: ${spec}`);
     }
     // Skripte laden Module per Vite-Pfad ('/src/…') statt per import.
     for (const m of src.matchAll(/['"]\/src\/chartTechnik\/([^'"]+)['"]/g)) if (m[1] !== 'index.ts') wrong.push(`${rel}: /src/chartTechnik/${m[1]}`);

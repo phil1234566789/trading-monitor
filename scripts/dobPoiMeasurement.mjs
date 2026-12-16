@@ -33,7 +33,7 @@ try {
     { detectOrderBlocks, candleTouchesOrderBlock, candleInvalidatesOrderBlock }, { detectLiquidityLevels, liquidityTouch, LIQUIDITY_FRACTAL_PERIOD },
     { orderBlockRecognitionTimes }, { obMinimum }, { dobLiveWindowStart }, { dobPoiContext, htfPoiCandidates, h1AtrAt }] = await Promise.all(['/src/forexCandles.js',
     '/src/supabaseClient.js', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts',
-    '/src/chartTechnik/index.ts', '/src/instrumentConfig.js', '/src/dobTradeSetup.js', '/src/dobHtfObPoi.js'].map(load));
+    '/src/chartTechnik/index.ts', '/src/instrumentConfig.js', '/src/chartTechnik/index.ts', '/src/dobHtfObPoi.js'].map(load));
   const sec = day => berlinDayRangeUtcMs(day).startUtcMs / 1000;
   const cacheOf = from => dobCandleCache({ outDir: path.join(root, '.debug', 'dob-setup'), symbol: SYMBOL, refresh: false,
     defaultStartSec: sec(from), startSec: sec(from), fetchInitialCandles, supabase });

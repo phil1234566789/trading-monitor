@@ -1,12 +1,12 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
-import {detectDoubleOrderBlocks,firstRetestHoldAnchor,reactionOptionsFor} from '../src/doubleOrderBlocks.js';
-import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/orderBlockRetestHold.js';
-import {createOrderBlockReactionContext,evaluateOrderBlockReaction,exactRetestAnchor} from '../src/orderBlockReaction.js';
+import {detectDoubleOrderBlocks,firstRetestHoldAnchor,reactionOptionsFor} from '../src/chartTechnik/index.ts';
+import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from '../src/chartTechnik/index.ts';
+import {createOrderBlockReactionContext,evaluateOrderBlockReaction,exactRetestAnchor} from '../src/chartTechnik/index.ts';
 import {detectOrderBlocks} from '../src/chartTechnik/index.ts';
 import {orderBlockRecognitionTimes} from '../src/chartTechnik/index.ts';
-import {closedChecklistCandles} from '../src/closedCandleTimeBasis.js';
-import {m1FvgFullyFilled} from '../src/m1FvgEntrySequence.js';
+import {closedChecklistCandles} from '../src/chartTechnik/index.ts';
+import {m1FvgFullyFilled} from '../src/chartTechnik/index.ts';
 
 const load=name=>JSON.parse(readFileSync(new URL(`./fixtures/dob-native/${name}.json`,import.meta.url),'utf8'));
 const manifest=load('references'),days=new Map(manifest.days.map(day=>[day,load(day)]));

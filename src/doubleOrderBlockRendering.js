@@ -1,6 +1,6 @@
 import {OrderBlockPrimitive,obZoneNaturalKey} from './orderBlocks.js';
 import {cssColor,cssColorScaled} from './chartColors.js';
-import {doubleOrderBlockDisplay} from './doubleOrderBlocks.js';
+import {doubleOrderBlockDisplay} from './chartTechnik/index.ts';
 import {formatDatedTime} from './berlinTime.js';
 import {fmtPrice,pricePrecisionForInstrument} from './format.js';
 

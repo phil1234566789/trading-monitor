@@ -1,6 +1,6 @@
 import { onMounted, onScopeDispose, ref } from 'vue';
 import { fetchInitialCandles } from '../forexCandles.js';
-import { isGoldInstrument } from '../goldChartPolicy.js';
+import { isGoldInstrument } from '../chartTechnik/index.ts';
 import { WATCHED_OB_TIMEFRAMES } from '../../supabase/functions/_shared/obTimeframes.js';
 
 // Native H1/H4/M15 statt aggregierter M5: Replay muss Touch/Invalidierung zum damaligen Stand rechnen.

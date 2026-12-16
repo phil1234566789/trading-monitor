@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {measureOrderBlockPenetration,orderBlockPenetration} from '../src/orderBlockPenetration.js';
+import {measureOrderBlockPenetration,orderBlockPenetration} from '../src/chartTechnik/index.ts';
 const ob={top:110,bottom:100};
 describe('shared order block penetration measurement without a strategy threshold',()=>{
  it('measures mirrored long and short depth including exact edges and a breach',()=>{

@@ -28,3 +28,9 @@ export function strategyDistance(forexPriceDistance, symbol) {
 export function obMinimum(symbol, timeframe) {
   return instrumentConfig(symbol).minFvg[timeframe] ?? null;
 }
+
+// Forex-Paare (GBPUSD/EURUSD) brauchen 5 Nachkommastellen, BTC-USDT 2 — siehe
+// cfg.pricePrecision in supabase/functions/poi-watcher/index.ts (dieselbe Zuordnung).
+export function pricePrecisionForInstrument(instrument) {
+  return instrument === "BTC-USDT" || instrument === "XAUUSD" ? 2 : 5;
+}

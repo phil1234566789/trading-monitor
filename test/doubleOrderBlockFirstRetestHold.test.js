@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it,vi,afterEach} from 'vitest';
-import {detectDoubleOrderBlocks} from '../src/doubleOrderBlocks.js';
-import * as priceGapPolicy from '../src/doubleOrderBlockPriceGap.js';
+import {detectDoubleOrderBlocks} from '../src/chartTechnik/index.ts';
+import * as priceGapPolicy from '../src/chartTechnik/dob/doubleOrderBlockPriceGap.js';
 
 const provenance=JSON.parse(readFileSync(new URL('./fixtures/dob-native/pin471-regression.json',import.meta.url),'utf8'));
 const source=readFileSync(new URL(`./fixtures/dob-native/${provenance.sourceFixture}`,import.meta.url),'utf8');
