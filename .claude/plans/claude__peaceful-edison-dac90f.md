@@ -25,6 +25,7 @@ Brain-Task `dob-erkennung-in-die-lib-als-ereignis-der-m5-analyse`. Basis `origin
 | `chartTechnikCases`: Allowlist `DOB_UMZUG` für die 63 umgezogenen Funktionen (+ `dobVerlauf`). | Umzug ohne neue Fachregel; Spezifikation bleibt in den DOB-Tests. Galerie-Fälle wären ein eigener Task. |
 | Lookback „2 Tage“ als ein Wert `DOB_LIVE_LOOKBACK_SEC` (dobLiveWindow.js), genutzt von dobVerlauf, Raster (`collectDobSetups`), `tradeSetup3Suche` und den Pin-Fixture-Skripten. | Ein Fachbegriff, ein Wert (Reviewer Punkt 4). |
 | `kettenVerlauf` baut den DOB-Verlauf erst beim ersten `dob`-Aufruf. | Aufrufer ohne DOB (v4, Pane) markieren keine M1. |
+| Bleibt (zweiter Nachtrag): `checkDobTradeSetup` (Watcher, Läufe v0–v4), `dobSetupWinrate.mjs` und `ts3DobWirkung.mjs` filtern `liveFrom` weiter selbst wie vor dem Diff. Folgetask `livefrom-filter-der-dob-paare-nur-in-der-lib`. | Sie rufen `detectDoubleOrderBlocks` direkt, nicht das Ereignis; den Filter in die Erkennung zu ziehen ändert Chart und Watcher und gehört nicht zu diesem Umzug. Der v8b-Weg filtert nur noch in der Lib. |
 | Bleibt: Live-Fenster je Rasterschritt zweimal geschnitten (Raster des Laufs + `dob(asOf)`). | Gemessen +6 s auf 170 s; zusammenlegen hieße, den Lauf-Rahmen umzubauen. |
 
 ## Wiederverwendet
@@ -71,3 +72,5 @@ Vor dem Code geschrieben:
 Freigabe: 2026-12-16 Mainchat (Plan 8be8b63c; Chart nur Importpfade, Chart-Lesen der DOB-Ereignisse als eigener Brain-Task)
 
 Freigabe: 2026-12-16 Mainchat (Nachtrag nach Review, Punkte 1–5; liveFrom-Filter nur in der Lib)
+
+Freigabe: 2026-12-16 Mainchat (zweiter Nachtrag: alte Aufrufer filtern liveFrom vorerst selbst, Folgetask offen)
