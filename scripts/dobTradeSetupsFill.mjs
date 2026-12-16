@@ -37,7 +37,7 @@ const RUNS = Object.fromEntries([
     sort: 3, pick: r => r.setups, poiOptions: { requireRetest: true }, counterDob: true }],
 ].map(([v, run]) => [runId(v), { ...run, version: `dob-setup-${v}`, poiType: 'htf_ob' }]));
 // v4: Trade-Setup 3.0 (src/tradeSetup3.js). Die Entries kommen aus der Jahressuche (analysis/ts3-jahressuche/ts3Suche.mjs, Rohdateien
-// .debug/ts3) statt aus dem DOB-Raster; Zeilenform, Wächter und Schreibweg sind dieselben. Nur XAU, bis Philip GBP/EUR freigibt.
+// .debug/ts3) statt aus dem DOB-Raster; Zeilenform, Wächter und Schreibweg sind dieselben. Nur XAU; GBP/EUR laufen über den Jahreslauf v5.
 // Trade-Setup-3.0-Läufe werden immer gebaut (v5/v9 leiten sich davon ab), v4 und LQ v5–v8b aber nur für XAU registriert.
 const TS3 = {};
 TS3['dob-setup-v4'] = { label: 'v4 · Trade-Setup 3.0 (Struktur 2.0)', sort: 4, version: 'dob-setup-v4', poiType: 'htf_ob', ts3: true, structure2Features: true,
@@ -120,6 +120,8 @@ RUNS[runId('v5')] = { ...TS3['dob-setup-v4'], label: 'v5 · Jahr · Trade-Setup 
   description: `${TS3['dob-setup-v4'].description}. Jahreslauf 2026 wie v4 auf dem Code-Stand mit fortgeschriebener Kette` };
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v9' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v9`] = { ...TS3['dob-lq-sweep-v8b'], endDay: undefined,
   label: 'v9 · Jahr · LQ-Sweep + DOB vom DOB aus', sort: 22, version: 'dob-lq-sweep-v9',
+  // Mustertrades von v8b muss der Jahreslauf ebenfalls treffen (LQ-Läufe prüfen sonst nur eigene Pins).
+  modelRuns: ['dob-lq-sweep-v8b'],
   description: `${TS3['dob-lq-sweep-v8b'].description}. Jahreslauf 2026 (v8b endete Juni)` };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
@@ -311,7 +313,7 @@ try {
   // „LQ-Sweep + DOB“ ist ein eigenes Setup in der LQ-Sweep-Familie: die Mustertrades des LS-Reaktion-Setups (Läufe v1–v3d) gehören nicht hinein,
   // geprüft werden nur Pins dieses Laufs.
   const missingModels = missingDobModelTrades((await fetchDobTradePins(SYMBOL)).filter(p => (!DAYS || DAYS.includes(berlinDateStrFor(p.dobTradeContext?.entry_time)))
-    && (RUNS[RUN_ID].ts3 !== 'lq' || p.dobTradeContext?.run_id === RUN_ID)), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
+    && (RUNS[RUN_ID].ts3 !== 'lq' || [RUN_ID, ...(RUNS[RUN_ID].modelRuns ?? [])].includes(p.dobTradeContext?.run_id))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
   for (const pin of missingModels) console.error(`Mustertrade fehlt: ${pin.dobTradeContext.direction} ${berlinDateStrFor(pin.dobTradeContext.entry_time)} (Pin ${pin.id}${pin.dealingRangeId ? `, DR #${pin.dealingRangeId}` : ''})`);
   if (missingModels.length && !process.argv.includes('--allow-missing-model')) { console.error('Abbruch: Mustertrade(s) fehlen im Lauf.'); process.exitCode = 1; }
   // DOB-Setup = TS1.1 + DOB (Philip): eine LQ-Sweep-Zeile der kausalen Kopplung ohne LS-Reaktion „passed“ wird nie geschrieben. Die Regel
