@@ -1,6 +1,5 @@
-import {detectOrderBlocks} from './chartTechnik/index.ts';
+import {dobM5OrderBlocks} from './doubleOrderBlocks.js';
 import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
-import {obMinimum} from './instrumentConfig.js';
 import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
 
 // Sektion „DOB-Entry M1“: Philip sieht sich M1 rund um DOB-Entries an, bevor es eine Erkennungslogik gibt.
@@ -55,7 +54,7 @@ export function dobEntryM1Window(row,kind,lead='ob1',tail='3h'){
 // OB1/OB2 wie im Detektor: dieselbe Eingabe (geschlossen + Session-Ignore) und dieselbe M5-OB-Erkennung, gesucht über Startzeit.
 export function dobEntryM1Zones(row,m5,m1){
  const input=doubleOrderBlockInput({m5,m1,symbol:row.instrument,evaluatedAt:row.exit_time??row.entry_time});
- const dir=row.direction==='long'?1:-1,zones=detectOrderBlocks(input.m5Candles,'5m',true,obMinimum(row.instrument,'5m'));
+ const dir=row.direction==='long'?1:-1,zones=dobM5OrderBlocks(input.m5Candles,row.instrument);
  return [['OB1',row.first_ob_start],['OB2',row.second_ob_start]].map(([label,start])=>({label,zone:zones.find(z=>z.startTime===start&&z.dir===dir)??null}));
 }
 

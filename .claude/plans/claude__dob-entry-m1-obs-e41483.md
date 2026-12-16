@@ -31,3 +31,5 @@ Keine Fachregel berührt: gleiche OB-Erkennung, gleiche Parameter, gleiche Einga
 ## Laufzeit
 
 entfällt (kein Lauf, keine Messung)
+
+Freigabe: 2026-12-16 Mainchat — Plan ok (Umstellung auf dobM5OrderBlocks, Charakterisierungstest positiv + Gegenrichtung, dobPoiMeasurement.mjs bleibt).
