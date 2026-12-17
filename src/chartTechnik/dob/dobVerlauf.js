@@ -5,9 +5,12 @@ import { dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './dob
 
 // Route d (M1-Engulfing an OB2) gehört zum Ereignis: Trade-Setup 3.0 entsteht an ihr.
 const OPTIONS = Object.freeze({ engulfingRoute: true });
+const keyOf = pair => `${pair.id}:${pair.firstRetest.candleTime}`;
 
 // m5/m1: markierte Gesamtreihen (markIgnoredCandles), aufsteigend.
-export function dobVerlauf({ instrument, m5, m1 }) {
+// vorher: DOB-Verlauf derselben Reihen mit weniger Kerzen am Ende (Chart live, neue Kerze; gleicher M1-Start, gleiche Markierung). Übernommen
+// wird, was bis zum letzten vollständigen Schluss der alten Kerzen feststand; nur die Schlüsse danach werden gerechnet.
+export function dobVerlauf({ instrument, m5, m1, vorher }) {
   const grid = { symbol: instrument, m5Marked: m5, m1Marked: m1 };
   // Paare aus dem Vorlauf vor dem Marktschluss gehören zur Vorsession (liveFrom); das Ereignis kennt nur die der laufenden Session.
   // stats/status bleiben die der Erkennung über das ganze Fenster.
@@ -22,21 +25,46 @@ export function dobVerlauf({ instrument, m5, m1 }) {
     if (letzter?.asOf !== asOf) letzter = { asOf, res: stand(asOf).res };
     return letzter.res;
   }
-  // Erste Sichtung je DOB (Paar + OB1-Retest).
-  const ereignisse = [], gesehen = new Set();
-  let i = 0;
-  function dobEreignisse(bis) {
+  // Je DOB (Paar + OB1-Retest) die erste Sichtung und alle Sichtungen [{ at, pair }] in Schlussreihenfolge.
+  // Vor der ersten M1 gibt es kein Live-Fenster mit M1: Durchlauf ab dem ersten Schluss danach (gleiches Ergebnis, ohne leere Erkennungen).
+  let ereignisse = [], sichtungen = new Map(), fertigBis = -Infinity;
+  let i = m1.length ? m5.findIndex(c => c.time + 300 > m1[0].time) : m5.length;
+  if (i < 0) i = m5.length;
+  // Vollständig sind die alten Kerzen bis zum Ende der letzten M1/M5; spätere Schlüsse sahen evtl. noch nicht alle M1 (Feed-Verzug).
+  const datenBis = Math.min((m1.at(-1)?.time ?? -Infinity) + 60, (m5.at(-1)?.time ?? -Infinity) + 300);
+  if (vorher) {
+    const z = vorher.zustand(), bis = Math.min(z.fertigBis, z.datenBis);
+    ereignisse = z.ereignisse.filter(e => e.erkanntBei <= bis);
+    for (const [k, s] of z.sichtungen) { const r = s.filter(x => x.at <= bis); if (r.length) sichtungen.set(k, r); }
+    fertigBis = bis;
+    while (i < m5.length && m5[i].time + 300 <= bis) i++;
+  }
+  function weiter(bis) {
     for (; i < m5.length && m5[i].time + 300 <= bis; i++) {
       const at = m5[i].time + 300, { live, res } = stand(at);
+      fertigBis = at;
       if (!live.m1Candles.length) continue;
       for (const pair of res.pairs) {
-        const key = `${pair.id}:${pair.firstRetest.candleTime}`;
-        if (gesehen.has(key)) continue;
-        gesehen.add(key);
+        const key = keyOf(pair), s = sichtungen.get(key);
+        if (s) { s.push({ at, pair }); continue; }
+        sichtungen.set(key, [{ at, pair }]);
         ereignisse.push({ erkanntBei: at, pair });
       }
     }
+  }
+  function dobEreignisse(bis) {
+    weiter(bis);
     return ereignisse.filter(e => e.erkanntBei <= bis);
   }
-  return { dob, dobEreignisse };
+  // Wie dobEreignisse, je DOB aber das Paar der letzten Sichtung bis bis (spätere Entries, Ausgang); der Chart zeichnet daraus.
+  function dobStand(bis) {
+    return dobEreignisse(bis).map(e => {
+      const s = sichtungen.get(keyOf(e.pair));
+      let j = s.length - 1;
+      while (s[j].at > bis) j--;
+      return { erkanntBei: e.erkanntBei, pair: s[j].pair };
+    });
+  }
+  const zustand = () => ({ ereignisse, sichtungen, fertigBis, datenBis });
+  return { dob, dobEreignisse, dobStand, zustand };
 }

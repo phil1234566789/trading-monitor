@@ -16,8 +16,9 @@ export const kettenKerzen = (bar, rows, sessions, offset) => (m => (bar === '5m'
 
 // candles: { '4h', '1h', '15m', '5m', '1m'? } roh, aufsteigend; sessions/offset wie markIgnoredCandles. Markiert wird einmal.
 // Mit M1 trägt der Verlauf die DOB-Ereignisse der M5-Analyse (dob, dobEreignisse; dob/dobVerlauf.js). m1Markiert: dieselben M1, vom Aufrufer
-// schon mit markIgnoredCandles markiert (spart die zweite Markierung).
-export function kettenVerlauf({ instrument, candles, sessions, offset, internEbenen, m1Markiert }) {
+// schon mit markIgnoredCandles markiert (spart die zweite Markierung). dobVorher: dobFortsetzung() eines Verlaufs derselben Reihen mit weniger
+// Kerzen am Ende (gleiche Sessions, gleicher M1-Start); der DOB-Verlauf rechnet dann nur die neuen Schlüsse (dobVerlauf, vorher).
+export function kettenVerlauf({ instrument, candles, sessions, offset, internEbenen, m1Markiert, dobVorher }) {
   const bars = { instrument };
   for (const b of ['4h', '1h', '15m', '5m']) bars[b] = kettenKerzen(b, candles[b] ?? [], sessions, offset);
   const opt = internEbenen ? { internEbenen } : {};
@@ -46,6 +47,7 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
   }
   // DOB-Verlauf erst bei Bedarf: Aufrufer, die nur die Kette lesen, markieren die M1 nicht.
   let dobs;
-  const d = () => (dobs ??= dobVerlauf({ instrument, m5: M5, m1: m1Markiert ?? markIgnoredCandles(candles['1m'], sessions, offset) }));
-  return { zu, ...(candles['1m'] ? { dob: asOf => d().dob(asOf), dobEreignisse: bis => d().dobEreignisse(bis) } : {}) };
+  const d = () => (dobs ??= dobVerlauf({ instrument, m5: M5, m1: m1Markiert ?? markIgnoredCandles(candles['1m'], sessions, offset), vorher: dobVorher }));
+  return { zu, ...(candles['1m'] ? { dob: asOf => d().dob(asOf), dobEreignisse: bis => d().dobEreignisse(bis), dobStand: bis => d().dobStand(bis),
+    dobFortsetzung: () => dobs } : {}) };
 }
