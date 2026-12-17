@@ -3,7 +3,7 @@
 // sprechen von 4H/1H; für die H1 Analyse gilt dasselbe eine Ebene tiefer (1H/M15), für M5 ohne Kind-Retest.
 // OBs = Zonen der Kette (detectZones), mit Chart-Kante (zoneEdge.js), Pivots = Zickzack der Ebene, Touch = candleTouchesOrderBlock.
 import { candleTouchesOrderBlock, candleInvalidatesOrderBlock } from '../orderBlockDetection.js';
-import { phaseAt, m5Zonen } from './chain.js';
+import { phaseAt, m5Zonen, eigenerTrend, WURZEL_OHNE_ALTTREND } from './chain.js';
 import { zigzag } from './timeline.js';
 import { ownPhaseAt } from './level.js';
 import { BAR_SEC, firstAfter, schlussZurueck } from './pivots.js';
@@ -58,8 +58,12 @@ function lsReaktionM5(chain, L, c4, asOf) {
 function imFenster(L, tf, asOf) {
   if (!FENSTER_SEC[tf]) return L;
   // Top-down-Wurzel der Kette (chain.js) ersetzt das feste Fenster; der intern-Zickzack der Ebene trägt dieselbe Wurzel.
-  if (L.wurzel != null) return memo(fenster, L, L.wurzel, () => ({ ...L, candles: L.candles.filter(c => c.time >= L.wurzel), pivots: L.pivots.filter(p => p.zeit >= L.wurzel),
-    segments: L.segments.filter(r => r.von >= L.wurzel), events: L.events.filter(e => e.zeit >= L.wurzel) }));
+  // Ohne eigenen Trend ab der Wurzel (WURZEL_OHNE_ALTTREND) fallen Phasen und BOS des alten Trends weg: kein Trend, keine Ranges, keine LS.
+  if (L.wurzel != null) {
+    const w = L.wurzel, alt = WURZEL_OHNE_ALTTREND.includes(tf) && !eigenerTrend(L, w, asOf);
+    return memo(fenster, L, `${w}|${alt}`, () => ({ ...L, candles: L.candles.filter(c => c.time >= w), pivots: L.pivots.filter(p => p.zeit >= w),
+      segments: L.segments.filter(r => r.von >= w && !(alt && r.trendVon < w)), events: L.events.filter(e => e.zeit >= w && !(alt && e.von < w)) }));
+  }
   // Ab dem Segment, das am Fensteranfang lief, samt dessen Trendstart: ein länger laufender Trend bleibt ganz drin.
   const r = L.segments.findLast(x => x.von <= asOf - FENSTER_SEC[tf]);
   if (!r) return L;

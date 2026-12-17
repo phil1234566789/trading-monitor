@@ -1,7 +1,7 @@
 // Struktur-2.0-Kette fortgeschrieben statt je Stand neu gebaut: zu(asOf) liefert dieselbe Kette wie analyzeChain mit stand asOf auf den bis
 // dahin geschlossenen Kerzen (ganze Historie, Spec test/kettenVerlauf.test.js). Geht, weil jede Ebene kausal rechnet (alles trägt knownAt);
 // nur die Top-down-Wurzel hängt am Stand. Der Verlauf lebt im Speicher des Aufrufers, keine Tabelle, kein Cache auf Platte (Philip, 16.12.).
-import { analyzeChain, wurzel, leseAb, eigenerTrend, WURZEL_VORLAUF_SEC } from './chain.js';
+import { analyzeChain, wurzel, leseAb, WURZEL_VORLAUF_SEC } from './chain.js';
 import { markIgnoredCandles, htfObCandles } from '../sessionOccurrences.js';
 import { firstAfter } from './pivots.js';
 import { dobVerlauf } from '../dob/dobVerlauf.js';
@@ -24,7 +24,7 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
   const basis = analyzeChain(bars, { ...opt, chain: ['4H', '1H'] });
   const M5 = bars['5m'], ketten = new Map(), ansichten = new Map();
 
-  // key null = M5 über alle Kerzen (keine 1H-Wurzel oder kein eigener M5-Trend ab der Wurzel), sonst ab Wurzel minus Vorlauf.
+  // key null = M5 über alle Kerzen (keine 1H-Wurzel), sonst ab Wurzel minus Vorlauf.
   function kette(key, asOf) {
     const k = ketten.get(key);
     if (k && (key == null || asOf <= k.bis)) return merke(ketten, key, k).chain;
@@ -36,8 +36,7 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
   // Ansicht je (Kette, Wurzeln): flache Kopien mit wurzel, damit die Memos in h4Analyse.js je Ansicht gelten (imFenster liest nur eigene Felder).
   function zu(asOf) {
     const w1 = wurzel('1H', basis.levels, bars, asOf), w5 = wurzel('M5', basis.levels, bars, asOf);
-    let ch = kette(w5, asOf);
-    if (w5 != null && !eigenerTrend(ch.levels.M5, w5, asOf)) ch = kette(null, asOf);
+    const ch = kette(w5, asOf);
     const l1 = w1 == null ? undefined : leseAb(ch.levels['1H'], w1, asOf), l5 = w5 == null ? undefined : leseAb(ch.levels.M5, w5, asOf);
     const key = `${w5}|${l1}|${l5}`;
     const v = ansichten.get(key);

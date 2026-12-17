@@ -34,11 +34,14 @@ export const STRUKTUR_START = {
 // Analyse liest ab der Wurzel.
 // M5 ab dem ersten M5-Pivot des neuesten 1H-Swing-Schenkels = dem Extrem in dessen Startkerze (ab der 1H-Kerze selbst kippt M5). M5
 // rechnet nur den Vorlauf davor mit, damit die Struktur an der Wurzel steht (2 Tage = wie 45 Tage, analysis/top-down-wurzel).
-// Beginnt ab der Wurzel kein eigener Trend der Ebene, bleibt der dort laufende Trend ganz drin (leseAb); sonst wäre die Analyse leer.
+// Beginnt ab der Wurzel kein eigener Trend der Ebene, bleibt auf 1H der dort laufende Trend ganz drin (leseAb). M5 zeigt dann keinen Trend,
+// bis ab der Wurzel ein eigener bestätigt ist (Philip, 17.12., marktstruktur.md › Top-down); imFenster (h4Analyse.js) blendet den alten aus.
 export const WURZEL_VORLAUF_SEC = { M5: 2 * 86400 };
+export const WURZEL_OHNE_ALTTREND = ['M5'];
 const letztes = (L, stand, pred) => L?.segments.findLast(r => r.knownAt <= stand && pred(r));
 export const eigenerTrend = (L, w, stand) => L.segments.some(r => r.knownAt <= stand && r.trendVon >= w);
-export const leseAb = (L, w, stand) => (eigenerTrend(L, w, stand) ? w : Math.min(w, letztes(L, stand, r => r.von <= w)?.trendVon ?? w));
+export const leseAb = (L, w, stand) => (WURZEL_OHNE_ALTTREND.includes(L.tf) || eigenerTrend(L, w, stand) ? w
+  : Math.min(w, letztes(L, stand, r => r.von <= w)?.trendVon ?? w));
 export function wurzel(tf, levels, bars, stand) {
   if (tf === '1H') return letztes(levels['4H'], stand, r => r.phase === 'up' || r.phase === 'down')?.von ?? null;
   if (tf !== 'M5') return null;
@@ -158,8 +161,6 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     const ebene = rows => analyzeLevel(rows, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
       protectedSchenkel: HTF_EBENEN.includes(tf), internerSchenkel: SCHENKEL_EBENEN.includes(tf) });
     levels[tf] = ebene(candles);
-    // Der laufende M5-Trend begann vor dem Vorlauf: dann über alle Kerzen wie ohne Wurzel (selten).
-    if (wM5 != null && !eigenerTrend(levels[tf], wM5, stand)) levels[tf] = ebene(bars[BAR_KEY[tf]]);
     if (internEbenen.includes(tf)) levels[tf].intern = internerZickzack(levels[tf]);
     levels[tf].htf = HTF_EBENEN.includes(tf);
     if (start && tf === chain[0]) levels[tf].start = start;

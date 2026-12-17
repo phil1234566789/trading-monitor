@@ -3,6 +3,8 @@
 Branch `claude/interesting-curran-f65724`, Basis `origin/main` (0cba4c14). Brain-Task
 `struktur-2-0-m5-nach-neuem-h1-anker-ohne-eigenen-trend-kein-trend-statt-alter-trend-ber-ganze-historie`.
 
+Freigabe: 2026-12-17 Mainchat — Plan ok, alle drei Punkte so. (1) nur der Zustand „noch kein eigener Trend“ blendet aus; (2) 1H-Kind-Folge hinnehmen, beziffern wie oft sich eine 1H-Phase ändert, 1–2 Beispiele mit Chart-Link; (3) --allow-missing-model nur für die 3 bekannten Gold-Shorts, sonst Stopp. Spec-Fall Gold 20.01.2026 06:00–06:30.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Wortlaut | Was gebaut wird | Was ich ergänze |
