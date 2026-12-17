@@ -17,7 +17,7 @@ async function lade(symbol, bar, vonSec, bisSec) {
 
 // jetzt(): Sekunden, im Test fest.
 export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000) } = {}) {
-  let mem = null; // { symbol, bis, rows: { bar: [...] }, laden, verlauf, sessionsKey }
+  let mem = null; // { symbol, bis, rows: { bar: [...] }, laden, verlauf, zu, sessionsKey }
 
   // Lädt bis max(toSec, jetzt); ein laufender Abruf wird geteilt (Replay-Klicks während des Erstladens starten keinen zweiten).
   async function bisStand(m, symbol, toSec) {
@@ -45,8 +45,10 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
     // Sessions geändert (Sessions-Modal, Sync aus der DB): neu markieren wie vorher je Stand.
     const sessionsKey = JSON.stringify(sessions);
     if (sessionsKey !== m.sessionsKey) { m.verlauf = null; m.sessionsKey = sessionsKey; }
-    m.verlauf ??= strukturKette({ symbol, candles: m.rows, sessions });
-    return m.verlauf.zu(toSec);
+    if (!m.verlauf) { m.verlauf = strukturKette({ symbol, candles: m.rows, sessions }); m.zu = null; }
+    // Live fragt jeder Refresh (asOf = jetzt) denselben Stand; zu kostet am Jahresende ~0,25 s.
+    if (m.zu?.toSec !== toSec) m.zu = { toSec, sicht: m.verlauf.zu(toSec) };
+    return m.zu.sicht;
   }
   return { kette };
 }

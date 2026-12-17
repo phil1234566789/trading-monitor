@@ -1,10 +1,10 @@
 // Phasen-Pane Struktur 2.0 (Task struktur-2-0-bauen…, AK 6): eigene Pane unter dem Chart wie der RSI,
 // je Ebene 4H/1H/M5 eine Zeile. Liest dieselbe Kette wie der Lauf (strukturKetteLaden.js im Worker, unabhängig vom angezeigten
-// Timeframe), as-of: im Replay nur, was zur Replay-Zeit bekannt war.
+// Timeframe), as-of: im Replay nur, was zur Replay-Zeit bekannt war. Der Worker schickt nur die Pane-Sicht (strukturPaneSicht.js).
 import { LineSeries } from "lightweight-charts";
 import { createChartStructureWorker } from "../chartStructureWorkerClient.js";
 import { sessions } from "../sessions.js";
-import { m5Suchrichtung, strukturAnalyse, strukturBos, internBos, internRanges, BAR_SEC, buildPaneRows, chartPivots, PANE_ROWS } from "../chartTechnik/index.ts";
+import { BAR_SEC, chartPivots, PANE_ROWS } from "../chartTechnik/index.ts";
 import { Structure2PanePrimitive } from "../structure2Rendering.js";
 import { renderDailyPivotMarkers } from "../dailyPivotMarkers.js";
 import { renderH4Analyse } from "../h4AnalyseRendering.js";
@@ -42,7 +42,7 @@ export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
   // Je Ebene eigene Zeichnung, Pivots, beide Zickzacks und Pin-Listen.
   const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], swingZigzag: [], internZigzag: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
-  let chainKey = null, chain = null, loading = null, onLoaded = null;
+  let sichtKey = null, sicht = null, loading = null, onLoaded = null;
   // Kette im Worker (strukturKette.worker.js): Laden und Bau blockieren den Chart nicht.
   const worker = createChartStructureWorker({ stateful: true, createWorker: () => new Worker(new URL("../strukturKette.worker.js", import.meta.url), { type: "module" }) });
 
@@ -73,19 +73,19 @@ export function usePriceChartStructure2() {
     series.attachPrimitive(primitive);
   }
 
-  async function load(symbol, toSec) {
+  async function load(symbol, toSec, asOf, from) {
     const eigene = sessions.filter((s) => s.instrument === symbol);
     // Sessions im Schlüssel: geänderte Sessions bauen die Kette neu (Markierung der Kerzen), auch beim selben Stand.
-    const key = `${symbol}:${toSec}:${JSON.stringify(eigene)}`;
-    if (key === chainKey || loading?.key === key) return;
+    const key = `${symbol}:${toSec}:${asOf}:${from}:${JSON.stringify(eigene)}`;
+    if (key === sichtKey || loading?.key === key) return;
     const job = { key };
     loading = job;
     try {
       // Dieselbe Kette wie der Lauf (strukturKette): Kerzen ab festem Start, Stand = toSec.
-      const next = await worker.run({ symbol, toSec, sessions: eigene });
+      const next = await worker.run({ symbol, toSec, asOf, from, sessions: eigene });
       if (loading !== job || !next) return;
-      chain = next;
-      chainKey = key;
+      sicht = next;
+      sichtKey = key;
       onLoaded?.();
     } catch (err) {
       if (err.name !== "AbortError") console.error("Struktur 2.0: Kette laden fehlgeschlagen", err);
@@ -101,26 +101,26 @@ export function usePriceChartStructure2() {
     if (!chart) return;
     if (show) ensurePane(); else removePane();
     const an = tf => analysen[tf] ?? {}, eine = ANALYSE_TFS.some(tf => an(tf).on);
-    const bereit = (show || eine) && candles.length && chain && chainKey?.startsWith(`${symbol}:`);
-    if (show || eine) load(symbol, Math.ceil(asOf / 300) * 300); // live je neue M5-Kerze, im Replay bis zur Replay-Zeit
-    const markerJe = bereit ? analysePivots(chain, { analysen, barSeconds, asOf, candles }) : {};
+    const bereit = (show || eine) && candles.length && sicht && sichtKey?.startsWith(`${symbol}:`);
+    // Kette live je neue M5-Kerze, im Replay bis zur Replay-Zeit; die Sicht auf das genaue asOf (Zeilen enden dort).
+    if ((show || eine) && candles.length) load(symbol, Math.ceil(asOf / 300) * 300, asOf, candles[0].time);
+    const markerJe = bereit ? analysePivots(sicht, { analysen, barSeconds, asOf, candles }) : {};
     for (const tf of ANALYSE_TFS) {
       const e = ebenen[tf], a = an(tf);
       renderDailyPivotMarkers(candleSeries, markerJe[tf] ?? [], e.pivots, candles, PIVOT_STYLE[tf]);
-      const analyse = bereit && a.on ? { ...strukturAnalyse(chain, { tf, asOf }), bos: a.sicht.bos === false ? [] : strukturBos(chain, { tf, asOf }),
-        internBos: a.sicht.internBos ? internBos(chain, { tf, asOf }) : [] } : null;
+      const analyse = bereit && a.on ? { ...sicht.analyse[tf], bos: a.sicht.bos === false ? [] : sicht.bos[tf], internBos: a.sicht.internBos ? sicht.internBos[tf] : [] } : null;
       renderH4Analyse(candleSeries, analyse, e.state, candles, barSeconds, a.sicht);
       const zz = barSeconds <= BAR_SEC[tf] && analyse;
       renderH4Zigzag(candleSeries, zz && a.swingZigzag ? analyse.ranges : null, e.swingZigzag, candles, BAR_SEC[tf]);
-      renderH4Zigzag(candleSeries, zz && a.internZigzag ? internRanges(chain, { tf, asOf }) : null, e.internZigzag, candles, BAR_SEC[tf], { intern: true });
+      renderH4Zigzag(candleSeries, zz && a.internZigzag ? sicht.internRanges[tf] : null, e.internZigzag, candles, BAR_SEC[tf], { intern: true });
     }
     if (!show) return;
     // Suchrichtung der M5 Analyse als Text an der M5-Zeile (Merkmal zum Beobachten, kein Filter).
-    const suche = bereit && an("M5").on ? m5Suchrichtung(chain, { asOf }) : null, ind = suche?.inducement;
+    const suche = bereit && an("M5").on ? sicht.suche : null, ind = suche?.inducement;
     const m5Label = suche && `M5 · Suche ${suche.richtungen.map(r => (r === "long" ? "Long" : "Short")).join(" + ")}${ind ? ` (${ind.tf} Major Inducement ${formatDatedTime(ind.zeit)})` : ""}`;
     primitive.setData(bereit ? {
       candles, barSeconds,
-      rows: buildPaneRows(chain, { asOf, from: candles[0].time }).map(row => ({ ...row, ...(row.tf === "M5" && m5Label && { label: m5Label }), live: { zeit: candles.at(-1).time, preis: candles.at(-1).close } })),
+      rows: sicht.rows.map(row => ({ ...row, ...(row.tf === "M5" && m5Label && { label: m5Label }), live: { zeit: candles.at(-1).time, preis: candles.at(-1).close } })),
     } : null);
   }
 

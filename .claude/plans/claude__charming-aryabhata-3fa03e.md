@@ -5,6 +5,7 @@ Die Lib-Analyse (`src/chartTechnik/**`) bleibt unberührt, weil `dob-in-m5-analy
 
 Freigabe: 2026-12-16 Mainchat — Plan c1821c85 ok; (1) fester Start auch für den Lauf ok (GBP/EUR ohne TS3-Lauf); (2) dobStructure2Chain behält PANE_LOAD, Folge-Task anlegen. Auflage: Ladezeit im Browser kalt und beim Wechsel auf den nächsten Stand, live und Replay 13.12.; Öffnen > ~2 s mehr oder Replay-Schritt > ~300 ms → mit Zahlen melden, kein eigenes Begrenzungsfenster.
 Freigabe Nachtrag: 2026-12-16 Mainchat — Pane lädt bis jetzt, baut den Verlauf einmal, liest je Stand zu(Stand); Test „kein Blick nach vorn“ Pflicht und bleibt im Repo.
+Freigabe: 2026-12-17 Mainchat — (a): der Worker schickt nur, was das Pane braucht, und baut die Pane-Daten selbst; live öffnete das Pane +3 s langsamer (Übergabe der ganzen zu-Sicht).
 
 ## Wortlaut → Verständnis → Ergänzung
 
@@ -20,6 +21,7 @@ Freigabe Nachtrag: 2026-12-16 Mainchat — Pane lädt bis jetzt, baut den Verlau
 | „Chart soll natürlich den neuesten shit bekommen“ | Live: Stand = nächste M5-Grenze wie heute. Jede neue M5-Kerze lädt den Rest nach und rechnet die Kette neu. | – |
 | „Ladezeit vorher/nachher messen; spürbar langsamer → melden, nicht still begrenzen“ | Messung im Browser (Dev-Server): Zeit von `load()`-Start bis Kette fertig, für XAU und GBP, Erstladen und Folge-Stand, vorher auf bec02d76 und nachher. Gemessen wird mit lokaler Instrumentierung, die nicht committet wird. | Ist das Erstladen spürbar langsamer (> ~1 s mehr), melde ich es mit Zahlen und begrenze nichts still. |
 | „Pinnen/TSC-Auswahl der Analyse-Objekte funktioniert weiter“ | `pinSources`/`renderH4Analyse` unverändert, sie bekommen nur die neue Kette. | Im Browser ein Analyse-Objekt anklicken bzw. die Pin-Liste prüfen. |
+| (Mainchat 17.12., Ladezeit) | `src/strukturPaneSicht.js`: der Worker rechnet die Sicht des Panes (strukturAnalyse, strukturBos, internBos, internRanges je Ebene, m5Suchrichtung, buildPaneRows ab der ersten Chartkerze, Pivots + sec je Ebene für analysePivots/chartPivots) mit dem genauen asOf des Refreshs, ~0,5 MB statt der ganzen zu-Sicht. Der Lader merkt sich zu(toSec); der Worker rechnet nur für die neueste Anfrage. | Gerundetes asOf geht nicht: Pin-Schlüssel und Range-Enden tragen asOf. Test: Sicht nach structuredClone = die Lib-Aufrufe auf der Lauf-Kette mit asOf mitten in der Kerze. |
 
 ## Wiederverwendet
 

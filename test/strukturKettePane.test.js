@@ -16,6 +16,8 @@ vi.mock('../src/forexCandles.js', () => ({
 const { strukturKetteLader } = await import('../src/strukturKetteLaden.js');
 const { tradeSetup3Suche } = await import('../src/tradeSetup3.js');
 const { berlinOffsetMinutes } = await import('../src/berlinTime.js');
+const { strukturPaneSicht } = await import('../src/strukturPaneSicht.js');
+const { analysePivots } = await import('../src/composables/usePriceChartStructure2.js');
 
 const OHNE = new Set(['candles', 'child', 'levels', 'parent']);
 const json = x => JSON.stringify(x, (k, v) => (OHNE.has(k) ? undefined : v));
@@ -43,6 +45,23 @@ describe('Struktur-2.0-Pane: dieselbe Kette wie der Lauf', () => {
       // Die Sicht geht per postMessage aus dem Worker (strukturKette.worker.js): geklont muss sie dasselbe ergeben.
       expect(bild(structuredClone(pane), T)).toBe(bild(pane, T));
       if (T === STÄNDE[2]) expect(abrufe.length).toBe(vorher);
+    }
+  }, 120000);
+
+  it('Pane-Sicht aus dem Worker = was das Pane vorher aus der Lauf-Kette las (asOf mitten in der Kerze, nach postMessage)', async () => {
+    const lader = strukturKetteLader({ jetzt: () => ENDE });
+    const analysen = Object.fromEntries(TFS.map(tf => [tf, { on: true, pivots: true }]));
+    for (const T of STÄNDE.slice(0, 3)) {
+      const asOf = T - 120, from = T - 3 * 86400, ch = lauf.kette(T);
+      const candles = roh['5m'].filter(c => c.time >= from && c.time + 300 <= asOf);
+      const pane = await lader.kette(instrument, T, []);
+      const s = structuredClone(strukturPaneSicht(pane, { asOf, from }));
+      const je = f => Object.fromEntries(TFS.map(tf => [tf, f(tf)]));
+      expect(json(s.analyse), new Date(T * 1000).toISOString()).toBe(json(je(tf => strukturAnalyse(ch, { tf, asOf }))));
+      expect(json([s.bos, s.internBos, s.internRanges, s.suche])).toBe(json([je(tf => strukturBos(ch, { tf, asOf })), je(tf => internBos(ch, { tf, asOf })),
+        je(tf => internRanges(ch, { tf, asOf })), m5Suchrichtung(ch, { asOf })]));
+      expect(json(s.rows)).toBe(json(buildPaneRows(ch, { asOf, from })));
+      expect(json(analysePivots(s, { analysen, barSeconds: 300, asOf, candles }))).toBe(json(analysePivots(ch, { analysen, barSeconds: 300, asOf, candles })));
     }
   }, 120000);
 
