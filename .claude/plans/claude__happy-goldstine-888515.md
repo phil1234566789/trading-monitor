@@ -1,0 +1,47 @@
+# Plan: M5 Analyse zeigt DOBs, Chart liest DOB-Ereignisse aus kettenVerlauf
+
+Task: `chart-liest-dob-ereignisse-aus-kettenverlauf` · Branch `claude/happy-goldstine-888515`
+
+## Wortlaut → Verständnis → Ergänzung
+
+| Wortlaut | Bau | Ergänzung |
+|---|---|---|
+| „Im Menü „M5 Analyse“ fehlt ein Eintrag für DOBs“ | Neuer Schalter „DOBs“ in den Unter-Toggles der M5 Analyse (`Chart.vue`, `STRUKTUR_ANALYSEN`), localStorage `showM5Dobs`, Default aus. | Wirkt wie die anderen Unter-Toggles nur, wenn „M5 Analyse“ an ist. |
+| „aus demselben kettenVerlauf (dobEreignisse bzw. dob(asOf)), im Replay kausal nach erkanntBei“ | Der Ketten-Worker (`strukturKette.worker.js`) liest die DOBs aus `kettenVerlauf(...).dobStand(asOf)`: alle DOB-Ereignisse mit `erkanntBei ≤ asOf`, je DOB der letzte Stand bis asOf. | Neue Lib-Methode `dobStand(bis)` neben `dobEreignisse` (siehe „Neu gebaut“): Das Paar aus `dobEreignisse` ist der Stand der ersten Sichtung; ohne den späteren Stand fehlen Loss-Farbe und „+d“-Label, die der Indikator zeigt. |
+| „Dafür bekommt der Pane-Verlauf M1-Kerzen“ | `strukturKetteLaden.js` lädt `1m` über denselben IndexedDB-Cache (`fetchCandleRangeCached`), nur wenn DOBs angefragt sind. Fenster: ab Start der 2500. letzten M5 vor asOf (wie der Indikator, `TRADE_SETUP_M5_CANDLE_COUNT`) minus `DOB_LIVE_LOOKBACK_SEC`. | Fenster wächst nur nach hinten (Replay-Sprung zurück lädt nach und baut den Verlauf neu). Gezeigt werden DOBs mit `recognizedAt` ≥ Fensterstart, wie im Indikator-Ausschnitt. |
+| „Zeichenweg des bestehenden DOB-Indikators wird wiederverwendet … kein neuer Renderer“ | Der „DOBs“-Schalter schaltet den bestehenden `useDoubleOrderBlockChart` ein (enabled = DOB-Indikator ODER M5-Analyse-DOBs). Zeichnen, Hover, Pin, TSC laufen damit unverändert über `renderDoubleOrderBlocks`/`collectDoubleOrderBlockPins`/`double_order_block`. | Beide Schalter zeigen dieselben Boxen, keine doppelte Zeichnung. |
+| „Danach liest auch der bestehende DOB-Chart-Indikator aus diesem Verlauf statt detectDoubleOrderBlocks … nur umhängen“ | `useDoubleOrderBlockChart.load` holt die Paare aus der Ketten-Sicht (`usePriceChartStructure2` → `dobs`) statt `runDoubleOrderBlockWorker`. Die Kette lädt auch, wenn nur der DOB-Indikator an ist. | `useDobTradePair`, Journal-Entry-Finder, Chart-Debugger bleiben bei `detectDoubleOrderBlocks` (nicht im Auftrag). `doubleOrderBlockChartWorker.js` bleibt, solange `useDobTradePair` ihn nutzt. |
+| „Für XAU … dieselben DOBs … Beispiel Gold Short 14.12., DOB 14:33“ | Abnahme im Browser: XAU 14.12. live + Replay 14:40 alt (Commit vor Umbau) gegen neu, Liste der Paar-IDs. | Kleine Abweichungen am Fensteranfang (Live-Fenster vs. 2500er-Fenster) werden beziffert gemeldet. |
+| „Ladezeit … vorher und nachher für Gold, live und Replay“ | Messung im Browser-Pane (Worker-Antwortzeit, `beginActivity`), XAU live und Replay. | Erwartung: +~5 s beim ersten Aufbau (≈2500 M5-Schlüsse × ~2 ms, gemessen am Fixture 14.12.: 280 Schlüsse 0,56 s). Live baut der Verlauf je neue M5 neu → DOB-Teil ~5 s im Worker; ist das zu träge, melde ich es mit Zahl. |
+
+## Wiederverwendet
+
+- `kettenVerlauf` (`src/chartTechnik/structure2/kettenVerlauf.js`), `dobVerlauf` (`src/chartTechnik/dob/dobVerlauf.js`), `dobGridInputAt`/`dobLiveWindowInput`/`DOB_LIVE_LOOKBACK_SEC` (`dob/dobLiveWindow.js`)
+- `strukturKette` (`src/strukturKette.js`), `strukturKetteLader` (`src/strukturKetteLaden.js`), `strukturPaneSicht` (`src/strukturPaneSicht.js`), `createChartStructureWorker` (`src/chartStructureWorkerClient.js`)
+- `fetchCandleRangeCached` (`src/candleCache.js`), `fetchArchivedRange`/`fetchInitialCandles` (`src/forexCandles.js`)
+- `useDoubleOrderBlockChart` (`src/composables/useDoubleOrderBlockChart.js`), `renderDoubleOrderBlocks`/`doubleOrderBlockDetails`/`hitDoubleOrderBlock` (`src/doubleOrderBlockRendering.js`), `collectDoubleOrderBlockPins` + Registry-Typ `double_order_block` (`src/doubleOrderBlockPin.js`), `doubleOrderBlockDisplay` (Lib)
+- `TRADE_SETUP_M5_CANDLE_COUNT` (`src/priceChartConstants.js`), `closedReplayEvaluationTime` (Aufruf in `PriceChart.vue`)
+
+## Neu gebaut
+
+- Lib `dobVerlauf`: `dobStand(bis)` – Ereignisse mit `erkanntBei ≤ bis`, je DOB das Paar der letzten Sichtung ≤ bis (Sichtungen je Schlüssel werden beim Durchlauf mitgeschrieben). Durchgereicht in `kettenVerlauf`. Gibt es nicht: `dob(asOf)` kennt nur die laufende Session, `dobEreignisse` nur die erste Sichtung.
+- Lib `dobVerlauf`: Durchlauf beginnt beim ersten M5-Schluss nach der ersten M1 (vorher gibt es kein Live-Fenster mit M1, Ergebnis gleich; spart ~80k leere Erkennungen ab Kettenstart 01.10.2025).
+- Ketten-Worker/Lader: optionaler M1-Abruf + `dobs` in der Pane-Sicht (nur bei Anfrage `dob: true`).
+- `Chart.vue`: Unter-Toggle „DOBs“ (M5). `PriceChart.vue`: Verdrahtung Ketten-DOBs → `useDoubleOrderBlockChart`.
+
+## Handbuch-Regeln
+
+- Kein Blick in die Zukunft (`trading/chart-daten.md` › Wichtige Auswertungsregeln): Replay zeigt nur DOBs mit `erkanntBei ≤ asOf`, Paar-Stand ≤ asOf.
+- DOB-Definition/Live-Fenster bleibt unverändert in der Lib (`dob/dobLiveWindow.js`, `trading/dob-setup.md`); keine Regel wird geändert.
+
+## Abnahme
+
+Tests vor dem Code (Fixture `test/fixtures/structure2/xauusd-2026-lq-dob-first.json`, 14.12.), neue Datei `test/dobStand.test.js`; `test/dobVerlauf.test.js` bleibt unverändert grün:
+- Positiv: `dobStand(bis)` an jedem Schluss = für jedes Ereignis mit `erkanntBei ≤ bis` das Paar aus dem letzten `dob(at)` mit `at ≤ bis`, das es enthielt; Gold Short DOB 14:33 ist ab 14:35 drin.
+- Negativ (kausal): `dobStand(14:30)` enthält den Short von 14:33 nicht; kein Paar mit `recognizedAt > bis`; ein früherer Abruf nach einem späteren liefert dasselbe wie ein frischer Verlauf.
+- Lader-Test (`test/strukturKetteLaden*.test.js`, bestehend erweitern): mit `dob: true` wird `1m` ab Fensterstart geladen, ohne nicht.
+- Browser: Schalter „DOBs“ in M5 Analyse an → Boxen für XAU, GBP, EUR; anpinnen; im TSC auswählbar. XAU 14.12. live + Replay: Paar-IDs alt = neu. Ladezeit vorher/nachher.
+
+## Laufzeit
+
+Kein Messlauf. Tests nur einzeln (`npx vitest run test/<datei>`), volle Suite erst nach Ende der Jahresläufe von m5-kein-trend-ab-anker bzw. über CI.
