@@ -54,3 +54,23 @@ Tests vor dem Code; bestehende Spec-Tests bleiben unverändert grün (bricht ein
 - Tests/Bau: wenige Minuten.
 - Messung: 3 Varianten × (v10 Sep–Dez ~15 min, v6 Suche Sep–Dez ~20 min) ≈ 1,5–2 h bei 2 parallel. Deutlich länger → abbrechen und melden.
 - Fill-Läufe nach Push: v10 Jahr ~45 min, v6 Suche Jahr (2 Hälften parallel) + Fill ~60 min.
+
+## Nachtrag 2: OB-Kanten zählen nicht mehr als LQ-Level
+
+| Wortlaut | Verständnis | Ergänzung |
+|---|---|---|
+| „ja weg mit der Regel, dass OB-Kanten auch Sweeps sind“ | M5-OB-Kanten sind kein LQ-Level/LS der M5 Analyse mehr; nur Pivot, HTF- und Session-Level zählen. | Gilt für die Struktur-2.0-M5-Analyse (`strukturAnalyse` M5 = LQ-Sweep-DOB, M5-LS-Zählung im HTF-Bias). Alt-Pfade siehe unten. |
+
+**Lib-Stelle (einzige Quelle der OB-Kanten-LS in Struktur 2.0):** `src/chartTechnik/structure2/h4Analyse.js` › `obKantenLs` und der `kante`-Zweig von `lsEintrag` werden gelöscht; `ersetzt` verliert `!l.obKante`. `lqLevelGueltig.js`: Kopfkommentar ohne OB-Kante (Logik unverändert, sie kennt nur `zeit/preis`). `tradeSetup3LqSweep.js` R7-Kommentar ohne „M5-OB-Kante“.
+
+**Nicht angefasst (Alt-Pfade, kein Aufrufer der v10/v11- und v6-Läufe):** `detectOrderBlockLiquidityLevels` selbst bleibt, weil sie noch speist: TS1.x (`tradeSetup.js`, `tradeSetupSweepSources.js`, `setup1Detection.js`, Edge `poi-watcher`/MCP), TS2.0 (`liquiditySweepSelection.js` + `liquiditySourceOwnership.js` mit `sourceKind:'orderBlock'`) und die Chart-Ebene „OB Sweeps“ (`liquidity.js`). TS2.0/TS1.x sind deprecated (nur v4+/Struktur 2.0 wird gemessen). **Frage an den Mainchat:** Soll die Regel auch dort fallen (dann `detectOrderBlockLiquidityLevels` und Chart-Ebene „OB Sweeps“ entfernen, eigener Commit, Wirkung auf Alarme/MCP)? Default ohne Antwort: nur Struktur 2.0.
+
+**Tests:** `test/lqLevelGueltigPins.test.js` Pin 632 pinnt das alte Verhalten → wird „4004.92 ist kein LQ-Level“ (im Bericht genannt). Neuer Spec-Fall Gold 22.10.: LS des Short ist das Pivot-Hoch 4118.07 (Sweep 04:25), nicht 4121.12. Bricht mehr (z. B. Mustertrades), Rückfrage.
+
+**Handbuch:** `trading/dob-setup.md` › „OB-Kante als LQ-Level“ wird ersetzt (nicht daneben geschrieben): Quellen = M5-Pivot, HTF- und Session-Level; M15-Satz bleibt für 1H-Drehungen; OB-Kanten-Regel/Pin-632-Zitat fallen weg; R7-Zeile ohne OB-Kante. Vorher `handbuch-check`.
+
+**Messung:** Gold LQ-Sweep Jun–Dez vorher (Stand nach Docht-LS) / nachher, WR, Max-DD, Trades zuerst, ΣR daneben. HTF-OB v6 entfällt: `tradeSetup3.js` liest aus der M5 Analyse nur `trend` und den internen Schenkel, nie `ls`.
+
+**Fill:** danach EIN Lauf `dob-lq-sweep-v11`, Label nennt beide Regeln; Ansage, dann SQL-Zählung.
+
+**Laufzeit:** Code/Tests 15 min; Messung 2 × ~25 min; Fill ~45 min.
