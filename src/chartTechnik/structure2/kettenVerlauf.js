@@ -37,9 +37,8 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
   function zu(asOf) {
     const w1 = wurzel('1H', basis.levels, bars, asOf), w5 = wurzel('M5', basis.levels, bars, asOf);
     const ch = kette(w5, asOf);
-    // M5 liest immer ab seiner Wurzel (WURZEL_OHNE_ALTTREND), nur 1H kann davor beginnen.
-    const l1 = w1 == null ? undefined : leseAb(ch.levels['1H'], w1, asOf), l5 = w5 ?? undefined;
-    const key = `${w5}|${l1}`;
+    const l1 = w1 == null ? undefined : leseAb(ch.levels['1H'], w1, asOf), l5 = w5 == null ? undefined : leseAb(ch.levels.M5, w5, asOf);
+    const key = `${w5}|${l1}|${l5}`;
     const v = ansichten.get(key);
     if (v?.ch === ch) return merke(ansichten, key, v).sicht;
     const mit = (L, w) => (w == null ? L : { ...L, wurzel: w, ...(L.intern ? { intern: { ...L.intern, wurzel: w } } : {}) });

@@ -126,7 +126,8 @@ RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v9' : `dob-lq-sweep-${SYMBOL.toLowerCas
 // v6/v10: wie v5/v9 nach der Regel „M5 ohne eigenen Trend ab der 1H-Wurzel = kein Trend“ (marktstruktur.md › Top-down). v5/v9 bleiben stehen.
 RUNS[runId('v6')] = { ...RUNS[runId('v5')], label: 'v6 · Jahr · Trade-Setup 3.0 HTF-OB', sort: 6, version: 'dob-setup-v6', ts3Dir: 'ts3-v6',
   description: `${TS3['dob-setup-v4'].description}. Jahreslauf 2026; M5 ohne eigenen Trend ab der 1H-Wurzel zeigt keinen Trend` };
-RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v10' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v10`] = { ...RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v9' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v9`],
+const lqRunId = v => (SYMBOL === 'XAUUSD' ? `dob-lq-sweep-${v}` : `dob-lq-sweep-${SYMBOL.toLowerCase()}-${v}`);
+RUNS[lqRunId('v10')] = { ...RUNS[lqRunId('v9')],
   label: 'v10 · Jahr · LQ-Sweep + DOB vom DOB aus', sort: 23, version: 'dob-lq-sweep-v10',
   description: `${TS3['dob-lq-sweep-v8b'].description}. Jahreslauf 2026; M5 ohne eigenen Trend ab der 1H-Wurzel zeigt keinen Trend` };
 const RUN_ID = flag('--run') ?? runId('v0');
