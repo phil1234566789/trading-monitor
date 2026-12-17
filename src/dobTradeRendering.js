@@ -12,7 +12,7 @@ import {formatBerlinTime} from './berlinTime.js';
 import {TRADE_SETUP_OB_WIDTH_SEC,TRADE_SETUP_OB_FILL_RATIO,TRADE_SETUP_OB_BORDER_RATIO} from './priceChartConstants.js';
 
 // Ein DOB-Statistik-Trade (Zeile aus dob_trade_setups) im Chart: Entry→Exit-Marke wie Journal-Trades, SL/TP nur vom Entry bis
-// zum Exit (keine Linien über den ganzen Chart) und die R-Skala an der letzten Kerze. Offene Trades laufen bis zur letzten Kerze.
+// zum Exit (keine Linien über den ganzen Chart) und die R-Skala (am Entry oder an der letzten Kerze). Offene Trades laufen bis zur letzten Kerze.
 const OUTCOME={success:'win',loss:'loss'};
 export function dobTradePosition(row){
  return {id:row.id,direction:row.direction,entryTime:row.entry_time,entryPrice:row.entry_price,
@@ -68,7 +68,9 @@ export function addDobPosition(add,{position,stopPrice,targetPrice,targetLabel,e
    {color:muted?grey:cssColor(styleKey),lineWidth:1,label,labelSide:'end-above',forceLabel:labels,eventBarSeconds},candles));
 }
 
-export function renderDobTrade(series,row,primitives,candles,currentBar,targetLabel='TP 2R'){
+// scaleAtLastCandle: R-Skala an der letzten (Replay-)Kerze statt am Entry — nur der Statistik-Detail-Chart, der Chart-Debugger
+// (DobEntryM1Section) rahmt bis kurz nach dem Exit und bleibt beim Entry.
+export function renderDobTrade(series,row,primitives,candles,currentBar,targetLabel='TP 2R',{scaleAtLastCandle=false}={}){
  for(const p of primitives)series.detachPrimitive(p);
  primitives.length=0;
  if(!row||!candles.length)return;
@@ -78,9 +80,8 @@ export function renderDobTrade(series,row,primitives,candles,currentBar,targetLa
  addDobPosition(add,{position,stopPrice:row.stop_price,targetPrice:row.target_price,targetLabel,endTime},candles,eventBarSeconds,{labels:true});
  const spec=entryRiskSpec(entryRiskScale(row.entry_price,row.stop_price,[{label:'TP',price:row.target_price}],row.instrument,row.direction),
   'SL','rScale',row.instrument);
- // R-Skala an der letzten (Replay-)Kerze statt am Entry: dort ist Platz, am Entry lag sie mitten im Kursgeschehen.
- // side -1: Striche nach links, Labels rechts in den leeren Bereich statt über die letzten Kerzen.
- if(spec)add(new ScalePrimitive({...spec,side:-1,startTime:candles.at(-1).time},candles));
+ // An der letzten Kerze ist Platz, am Entry lag sie mitten im Kursgeschehen. side -1: Striche nach links, Labels rechts ins Leere.
+ if(spec)add(new ScalePrimitive(scaleAtLastCandle?{...spec,side:-1,startTime:candles.at(-1).time}:{...spec,startTime:row.entry_time},candles));
  if(row.poi_kind==='ts11'){if(hasLsPoi(row))addLsReactionPoi(add,row,candles,eventBarSeconds);}
  // POI (v1/v2): H1/H4-Zone golden ab Zonenstart bis Exit, dazu der Retest (Start der letzten Touch-Episode vor OB1)
  // als kurze Marke an der Kante, an der der Preis die Zone berührt. Vor dem Kerzenfenster beginnende Zonen starten am Fensterrand.

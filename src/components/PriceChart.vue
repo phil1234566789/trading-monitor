@@ -610,10 +610,11 @@ let dobTradeFramed=null;
 function renderDobTradeOverlay(){
   if(!candleSeries)return;
   const trade=props.dobTrade?.instrument===props.symbol?props.dobTrade:null;
-  renderDobTrade(candleSeries,trade,dobTradePrimitives,clipReplay(allCandles),props.currentBar);
+  const candles=clipReplay(allCandles);
+  renderDobTrade(candleSeries,trade,dobTradePrimitives,candles,props.currentBar,undefined,{scaleAtLastCandle:true});
   if(trade&&dobTradeFramed!==trade.id&&candlesReady&&loadedCandleKey===`${props.symbol}:${props.currentBar}`){
     // Rahmen bis zur letzten Kerze statt bis Exit: die R-Skala steht dort, dahinter lässt computeJumpViewport Luft für ihre Labels.
-    dobTradeFramed=trade.id;const frame=dobTradeFrame(trade);void jumpToTimeRange(frame.from,Math.max(frame.to,clipReplay(allCandles).at(-1)?.time??frame.to));
+    dobTradeFramed=trade.id;const frame=dobTradeFrame(trade);void jumpToTimeRange(frame.from,Math.max(frame.to,candles.at(-1)?.time??frame.to));
   }
 }
 const dobDetails=doubleOrderBlocks.details;

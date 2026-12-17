@@ -11,6 +11,7 @@
 | Entry/SL/WIN-Marker bleiben | `addDobPosition` unverändert. | SL-/TP-Linien vom Entry bis Exit bleiben ebenfalls. |
 | Diagonale Linie | Bleibt, wie sie ist. | Die gestrichelte Diagonale im Screenshot gehört nicht zur R-Skala (der Renderer `scaleRendering.js` zeichnet nur senkrechte Achse + waagrechte Striche); sie ist die Struktur-Zickzacklinie des Charts. Wird im Browser-Check bestätigt. |
 | Lauf-Positionen im Hauptchart / Trade-Setup-Skalen | Nicht berührt. | Wunsch betrifft nur den Detail-Chart aus der Statistik. |
+| (Review-Befund) zweiter Aufrufer `DobEntryM1Section.vue` | Neue Position ist Option `{scaleAtLastCandle:true}` von `renderDobTrade`, nur `PriceChart.vue` setzt sie. Ohne Option bleibt die Skala am Entry. | Der Chart-Debugger rahmt bis kurz nach Exit; dort läge die Skala sonst außerhalb oder an der Preisachse. |
 
 ## Wiederverwendet
 
