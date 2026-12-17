@@ -1,6 +1,8 @@
 # Plan: Chart zeigt nur DOBs in Richtung des M5-Swing-Trends
 
 Task: `chart-liest-dob-ereignisse-aus-kettenverlauf` (Folgeauftrag zur Abnahme) · Branch `claude/happy-goldstine-888515`
+
+Freigabe: 2026-12-17 Mainchat — Plan 4226ab0b (Option imTrend wählt dobStandImTrend oder dobStand; DOB-Indikator bleibt bei dobStand; sind beide an, zeigt ein Renderer alle DOBs).
 Vorgänger-Plan (DOBs aus kettenVerlauf, released 61b67094) steht in Git.
 
 ## Wortlaut → Verständnis → Ergänzung

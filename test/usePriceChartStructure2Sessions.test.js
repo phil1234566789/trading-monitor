@@ -36,7 +36,7 @@ it('live: der Refresh nach der Worker-Antwort (neues asOf = jetzt) fordert keine
   await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(2));
 });
 
-it('DOBs: zweite Anfrage nach der Pane-Sicht; Fehler lässt die Analyse stehen und nur die DOBs werden neu angefragt; fremdes Symbol liefert keine DOBs', async () => {
+it('DOBs: zweite Anfrage nach der Pane-Sicht; Fehler oder Moduswechsel fragt nur die DOBs neu an; fremdes Symbol liefert keine DOBs', async () => {
   run.mockReset();
   const sicht = { levels: {}, analyse: {}, bos: {}, internBos: {}, internRanges: {}, rows: [] };
   run.mockImplementation(async (d) => {
@@ -55,6 +55,13 @@ it('DOBs: zweite Anfrage nach der Pane-Sicht; Fehler lässt die Analyse stehen u
   await vi.waitFor(() => expect(pane.dobs()?.pairs).toEqual([{ id: 'p' }]));
   // Nur die DOBs neu, keine zweite Pane-Anfrage.
   expect(run.mock.calls.map(([x]) => !!x.nurDobs)).toEqual([false, true, true]);
+  // Wechsel DOB-Indikator → nur Menüpunkt DOBs (imTrend): nur die DOBs neu, mit dem Modus an den Worker; gleicher Modus fragt nicht erneut.
+  pane.refresh({ ...args(), dob: 'imTrend' });
+  await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(4));
+  expect(run.mock.calls.at(-1)[0]).toMatchObject({ nurDobs: true, dob: 'imTrend' });
+  await vi.waitFor(() => expect(pane.dobs()?.pairs).toEqual([{ id: 'p' }]));
+  pane.refresh({ ...args(), dob: 'imTrend' });
+  expect(run).toHaveBeenCalledTimes(4);
   pane.refresh({ ...args('GBPUSD'), dob: false });
   expect(pane.dobs()).toBeNull();
 });

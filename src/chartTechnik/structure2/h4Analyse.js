@@ -297,13 +297,17 @@ export function h4Analyse(chain, opts) {
   return { ...a, ob4H: obRetest, ob1H: obKind };
 }
 
+// Swing-Trend einer Ebene mit Stand asOf (up | down | null): der Wert, den strukturAnalyse als trend liefert (Setups: m5Swing), ohne deren
+// LS-Auswertung (kettenVerlauf.dobStandImTrend fragt ihn je DOB ab).
+export const strukturTrend = (chain, { tf = '4H', asOf }) => phaseAt(imFenster(chain.levels[tf], tf, asOf), asOf, { asOf }).richtung;
+
 // retestPivotBruch ('docht' | 'schluss', Standard aus): OB-Retests, deren M5-Pivot überboten wurde, sind tot (retestPivotTod.js). Als Option,
 // bis die Wirkung auf H1 Analyse und dobSetup gemessen und entschieden ist.
 // messung (nur analysis/m5-ls-reaktion): 'vorher' = M5-LS wie vor der LS-Reaktion, 'kandidaten' = alle gültigen M5-Kandidaten ungefiltert.
 export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip, retestPivotBruch = null, messung = null }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: strukturAnalyse braucht asOf (Sekunden)');
   const L = imFenster(chain.levels[tf], tf, asOf);
-  const trend = phaseAt(L, asOf, { asOf }).richtung;
+  const trend = strukturTrend(chain, { tf, asOf });
   const prot = protectedVerlauf(L, asOf);
   const ranges = trendRanges(L, asOf);
   const c4 = geschlossen(L, asOf);

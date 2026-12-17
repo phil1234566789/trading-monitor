@@ -76,11 +76,11 @@ export function usePriceChartStructure2() {
   async function load(symbol, toSec, asOf, from, dob) {
     const eigene = sessions.filter((s) => s.instrument === symbol);
     // Sessions im Schlüssel: geänderte Sessions bauen die Kette neu (Markierung der Kerzen), auch beim selben Stand.
-    const key = `${symbol}:${toSec}:${asOf}:${from}:${dob}:${JSON.stringify(eigene)}`;
-    // Nach einer gescheiterten DOB-Anfrage fragt der nächste Refresh nur die DOBs neu an; die Pane-Sicht bleibt stehen.
-    const nurDobs = key === sichtKey && dob && dobSicht?.fehler != null;
-    if ((key === sichtKey && !nurDobs) || loading?.key === key) return;
-    const job = { key };
+    const key = `${symbol}:${toSec}:${asOf}:${from}:${!!dob}:${JSON.stringify(eigene)}`;
+    // Nach einer gescheiterten DOB-Anfrage oder einem Wechsel alle/imTrend fragt der nächste Refresh nur die DOBs neu an; die Pane-Sicht bleibt.
+    const nurDobs = key === sichtKey && dob && (dobSicht?.fehler != null || dobSicht?.modus !== dob);
+    if ((key === sichtKey && !nurDobs) || loading?.key === `${key}:${dob}`) return;
+    const job = { key: `${key}:${dob}` };
     loading = job;
     try {
       if (!nurDobs) {
@@ -99,11 +99,11 @@ export function usePriceChartStructure2() {
       let d;
       try { d = await worker.run({ symbol, toSec, asOf, from, sessions: eigene, dob, nurDobs: true }); } catch (err) {
         if (err.name === "AbortError" || loading !== job) return;
-        dobSicht = { symbol, fehler: err.message || "DOB-Auswertung fehlgeschlagen" }; // im DOB-Status sichtbar
+        dobSicht = { symbol, modus: dob, fehler: err.message || "DOB-Auswertung fehlgeschlagen" }; // im DOB-Status sichtbar
         d = null;
       }
       if (loading !== job) return;
-      if (d) dobSicht = { symbol, dobs: d.dobs };
+      if (d) dobSicht = { symbol, modus: dob, dobs: d.dobs };
       nachAntwort = true;
       try { onLoaded?.(); } finally { nachAntwort = false; }
     } catch (err) {
@@ -115,7 +115,8 @@ export function usePriceChartStructure2() {
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
   // show = Phasen-Pane; analysen = { '4H'|'1H'|'M5': { on, pivots, swingZigzag, internZigzag, sicht } } (H4/H1/M5 Analyse mit ihren Unter-Toggles);
-  // alle teilen dieselbe geladene Kette. dob: DOBs der M5-Analyse mitladen (DOB-Indikator oder Schalter DOBs der M5 Analyse, dobs()).
+  // alle teilen dieselbe geladene Kette. dob: DOBs der M5-Analyse mitladen (dobs()): false, 'alle' (dobStand, DOB-Indikator) oder 'imTrend'
+  // (dobStandImTrend, nur Schalter DOBs der M5 Analyse).
   function refresh({ show, analysen = {}, symbol, candles, barSeconds, asOf, dob = false }) {
     if (!chart) return;
     if (show) ensurePane(); else removePane();

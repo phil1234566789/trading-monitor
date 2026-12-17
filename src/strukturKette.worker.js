@@ -15,7 +15,8 @@ self.onmessage = async ({ data }) => {
     // wartenden Nachrichten einsortieren (setTimeout), sonst rechnet bei fertiger Kette jede überholte Anfrage ihre Sicht.
     await new Promise((r) => setTimeout(r, 0));
     if (key !== neuste) return;
-    // dobs: DOBs der M5-Analyse für DOB-Indikator und M5-Analyse-Schalter (useDoubleOrderBlockChart).
-    self.postMessage({ key, result: chain && (data.nurDobs ? { dobs: lader.dobs(data.asOf) } : strukturPaneSicht(chain, { asOf: data.asOf, from: data.from })) });
+    // dobs: DOBs der M5-Analyse für DOB-Indikator (dob 'alle') und M5-Analyse-Schalter (dob 'imTrend') (useDoubleOrderBlockChart).
+    self.postMessage({ key, result: chain && (data.nurDobs ? { dobs: lader.dobs(data.asOf, { imTrend: data.dob === "imTrend" }) }
+      : strukturPaneSicht(chain, { asOf: data.asOf, from: data.from })) });
   } catch (error) { self.postMessage({ key, error: error.message }); }
 };

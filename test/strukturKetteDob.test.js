@@ -35,6 +35,11 @@ describe('Pane-Lader: DOBs der M5-Analyse', () => {
     expect(live.pairs).toEqual(ref.dobStand(ENDE).map(e => e.pair));
     expect(live.pairs.some(p => p.direction === 'short' && p.recognizedAt === B('14:33'))).toBe(true);
     expect(live.coverage.m1.count).toBeGreaterThan(0);
+    // Menüpunkt DOBs der M5 Analyse: dobStandImTrend im selben Ausschnitt (14.12. M5 down: nur Shorts, der Short von 14:33 bleibt).
+    const imTrend = lader.dobs(ENDE, { imTrend: true });
+    expect(imTrend.pairs).toEqual(ref.dobStandImTrend(ENDE).map(e => e.pair));
+    expect(imTrend.pairs.length).toBeLessThan(live.pairs.length);
+    expect(imTrend.pairs.some(p => p.direction === 'short' && p.recognizedAt === B('14:33'))).toBe(true);
     // Replay vor der Erkennung: der Short von 14:33 fehlt, nichts mit recognizedAt nach dem Stand.
     await lader.kette('XAUUSD', B('14:30'), fix.sessions, { asOf: B('14:30'), laden: true });
     const frueh = lader.dobs(B('14:30'));

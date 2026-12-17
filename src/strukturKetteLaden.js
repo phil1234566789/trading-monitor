@@ -85,14 +85,15 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
   }
 
   // DOBs der M5-Analyse zum Stand asOf (dobStand, kausal), im Ausschnitt der letzten 2500 M5; coverage wie im DOB-Pin.
-  function dobs(asOf) {
+  // imTrend: dobStandImTrend (Menüpunkt DOBs der M5 Analyse) statt dobStand (DOB-Indikator).
+  function dobs(asOf, { imTrend = false } = {}) {
     const m = mem;
     if (!m?.verlauf?.dobStand) return null;
     // Vor M1-Start + Vorlauf fehlt dem Live-Fenster ein Teil seiner M1.
     const von = Math.max(dobFensterStart(m.rows["5m"], asOf), m.m1.von + DOB_LIVE_LOOKBACK_SEC);
     const bounds = (rows, dauer) => { const r = rows.filter((c) => c.time >= von && c.time + dauer <= asOf);
       return { from: r[0]?.time ?? null, through: r.length ? r.at(-1).time + dauer : null, count: r.length }; };
-    return { asOf, pairs: m.verlauf.dobStand(asOf).map((e) => e.pair).filter((p) => p.recognizedAt >= von),
+    return { asOf, pairs: (imTrend ? m.verlauf.dobStandImTrend : m.verlauf.dobStand)(asOf).map((e) => e.pair).filter((p) => p.recognizedAt >= von),
       coverage: { source: "native-fxcm-bid", m5: bounds(m.rows["5m"], 300), m1: bounds(m.rows["1m"], 60) } };
   }
   return { kette, dobs };

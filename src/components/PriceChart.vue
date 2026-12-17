@@ -597,7 +597,9 @@ let invalidationLinePrimitives = [];
 // annotationPrimitives/-PriceLines leben seit Phase 6d in usePriceChartDrawings.js.
 let allCandles = [];
 // DOB-Indikator und Schalter „DOBs“ der M5 Analyse zeigen dieselben Paare aus der Struktur-2.0-Kette (usePriceChartStructure2.dobs).
-const dobsAn=()=>props.showDoubleOrderBlocks||!!(props.strukturAnalysen?.M5?.on&&props.strukturAnalysen.M5.sicht?.dobs);
+// DOB-Indikator: alle DOBs (dobStand); nur der Menüpunkt DOBs der M5 Analyse: nur DOBs im M5-Trend (dobStandImTrend). Beide an → alle.
+const dobModus=()=>props.showDoubleOrderBlocks?'alle':props.strukturAnalysen?.M5?.on&&props.strukturAnalysen.M5.sicht?.dobs?'imTrend':false;
+const dobsAn=()=>!!dobModus();
 const doubleOrderBlocks=useDoubleOrderBlockChart(()=>({series:candleSeries,candles:clipReplay(allCandles),
   enabled:dobsAn(),symbol:props.symbol,kettenDobs:priceChartStructure2.dobs(),
   currentBar:props.currentBar,pinnedSnapshots:props.pinnedDoubleOrderBlocks,hoveredPin:props.hoveredDoubleOrderBlockPin,
@@ -1849,7 +1851,7 @@ function refreshStructure2Internal() {
   const asOf = closedReplayEvaluationTime(props.replayUntil, now, allCandles, props.currentBar) ?? props.replayUntil;
   priceChartStructure2.refresh({
     show: props.showStructure2, analysen: props.strukturAnalysen, symbol: props.symbol, candles: clipReplay(allCandles),
-    barSeconds: barSecondsFor(props.currentBar), asOf, dob: dobsAn(),
+    barSeconds: barSecondsFor(props.currentBar), asOf, dob: dobModus(),
   });
   doubleOrderBlocks.refresh(); // DOBs kommen mit der Ketten-Sicht
   refreshPinnedChartObjects(); // neue Primitives der H4/H1/M5 Analyse

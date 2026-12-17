@@ -5,6 +5,7 @@ import { analyzeChain, wurzel, leseAb, WURZEL_VORLAUF_SEC } from './chain.js';
 import { markIgnoredCandles, htfObCandles } from '../sessionOccurrences.js';
 import { firstAfter } from './pivots.js';
 import { dobVerlauf } from '../dob/dobVerlauf.js';
+import { strukturTrend } from './h4Analyse.js';
 
 // M5 wird je Wurzel einmal gebaut, bis Stand + Puffer; danach neu (kostet wie ein Aufbau, der Puffer spart nur Wiederholungen).
 const PUFFER_SEC = 3 * 86400;
@@ -48,6 +49,11 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
   // DOB-Verlauf erst bei Bedarf: Aufrufer, die nur die Kette lesen, markieren die M1 nicht.
   let dobs;
   const d = () => (dobs ??= dobVerlauf({ instrument, m5: M5, m1: m1Markiert ?? markIgnoredCandles(candles['1m'], sessions, offset), vorher: dobVorher }));
+  // Menüpunkt DOBs der M5 Analyse (Philip, 17.12.: nur DOBs, die zum M5-Swing-Trend gehören): Trend beim Erkennen wie m5Swing der Setups,
+  // „kein Trend“ fällt weg. Der Trend je Erkennungszeit ändert sich nicht (kausal), darum gemerkt. dobStand bleibt ungefiltert (Läufe, Indikator).
+  const trendBei = new Map();
+  const imTrend = e => (trendBei.has(e.erkanntBei) ? trendBei : trendBei.set(e.erkanntBei, strukturTrend(zu(e.erkanntBei), { tf: 'M5', asOf: e.erkanntBei })))
+    .get(e.erkanntBei) === (e.pair.direction === 'long' ? 'up' : 'down');
   return { zu, ...(candles['1m'] ? { dob: asOf => d().dob(asOf), dobEreignisse: bis => d().dobEreignisse(bis), dobStand: bis => d().dobStand(bis),
-    dobFortsetzung: () => dobs } : {}) };
+    dobStandImTrend: bis => d().dobStand(bis).filter(imTrend), dobFortsetzung: () => dobs } : {}) };
 }
