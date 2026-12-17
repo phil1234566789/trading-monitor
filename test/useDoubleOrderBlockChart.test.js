@@ -46,3 +46,8 @@ it('der eingefrorene Pin und sein Stand schlagen ein gleichnamiges Live-Paar mit
   const original=JSON.stringify(c.hoveredPin),a=useDoubleOrderBlockChart(()=>c);a.refresh();
   const call=renderDoubleOrderBlocks.mock.calls.at(-1);expect(call[1]).toEqual([frozen]);expect(call[4].pairEvaluatedAt.get('same')).toBe(900);expect(JSON.stringify(c.hoveredPin)).toBe(original);a.dispose();
 });
+
+it('Fehler der DOB-Anfrage steht im Status, nichts gezeichnet', () => {
+  const c=context();c.kettenDobs={fehler:'offline'};const a=useDoubleOrderBlockChart(()=>c);a.refresh();
+  expect(a.status.value).toContain('offline');expect(renderDoubleOrderBlocks.mock.calls.at(-1)[1]).toEqual([]);a.dispose();
+});

@@ -92,9 +92,16 @@ export function usePriceChartStructure2() {
       try { onLoaded?.(); } finally { nachAntwort = false; }
       // DOBs als zweite Antwort: die Analyse wartet nicht auf M1-Abruf und DOB-Erkennung (erster Aufbau einige Sekunden).
       if (!dob) return;
-      const d = await worker.run({ symbol, toSec, asOf, from, sessions: eigene, dob, nurDobs: true });
-      if (loading !== job || !d) return;
-      dobSicht = { symbol, dobs: d.dobs };
+      let d;
+      try { d = await worker.run({ symbol, toSec, asOf, from, sessions: eigene, dob, nurDobs: true }); } catch (err) {
+        if (err.name === "AbortError" || loading !== job) return;
+        // Sichtbar im DOB-Status; ohne neuen Schlüssel fragte der nächste Refresh sonst nie wieder an.
+        dobSicht = { symbol, fehler: err.message || "DOB-Auswertung fehlgeschlagen" };
+        sichtKey = null;
+        d = null;
+      }
+      if (loading !== job) return;
+      if (d) dobSicht = { symbol, dobs: d.dobs };
       nachAntwort = true;
       try { onLoaded?.(); } finally { nachAntwort = false; }
     } catch (err) {
@@ -136,6 +143,7 @@ export function usePriceChartStructure2() {
   }
 
   // DOBs der zuletzt geladenen DOB-Antwort ({ asOf, pairs, coverage }) für das Symbol des letzten refresh, sonst null.
-  const dobs = () => (dobSicht?.symbol === aktuellesSymbol ? dobSicht.dobs : null);
+  // { fehler } statt der DOBs, wenn die DOB-Anfrage scheiterte.
+  const dobs = () => (dobSicht?.symbol === aktuellesSymbol ? (dobSicht.fehler ? { fehler: dobSicht.fehler } : dobSicht.dobs) : null);
   return { create, dispose, refresh, dobs, pinSources: ANALYSE_TFS.flatMap(tf => h4PinQuellen(ebenen[tf].state.pins)) };
 }

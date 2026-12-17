@@ -17,6 +17,13 @@ Freigabe Nachtrag: 2026-12-17 Mainchat — (1) die 8 Gold-Paare mit a „ungült
 | „Für XAU … dieselben DOBs … Beispiel Gold Short 14.12., DOB 14:33“ | Abnahme im Browser: XAU 14.12. live + Replay 14:40 alt (Commit vor Umbau) gegen neu, Liste der Paar-IDs. | Kleine Abweichungen am Fensteranfang (Live-Fenster vs. 2500er-Fenster) werden beziffert gemeldet. |
 | „Ladezeit … vorher und nachher für Gold, live und Replay“ | Messung im Browser-Pane (Worker-Antwortzeit, `beginActivity`), XAU live und Replay. | Erwartung: +~5 s beim ersten Aufbau (≈2500 M5-Schlüsse × ~2 ms, gemessen am Fixture 14.12.: 280 Schlüsse 0,56 s). Live baut der Verlauf je neue M5 neu → DOB-Teil ~5 s im Worker; ist das zu träge, melde ich es mit Zahl. |
 
+## Nach Review c8534633
+
+- M1 laufen live parallel zu den übrigen Ebenen mit (kein Extra-Roundtrip vor der Pane-Sicht); im Replay nur bis Stand + 3 Tage statt bis jetzt.
+- Scheitert die DOB-Anfrage, steht der Fehler im DOB-Status und der nächste Refresh fragt neu an.
+- Kommentar `doubleOrderBlockData.js`: Journal-Entry c) und DOB-Checkliste bleiben bei `detectDoubleOrderBlocks` (Mainchat-Scope), der Chart liest `dobStand`; a/b-Routen nach Marktschluss können dort verschieden stehen.
+- Bewusst so: M1-Wechsel baut die ganze Kette neu (DOB-Teil hängt an `kettenVerlauf`); live erscheinen DOB-Ereignisse am M5-Schluss (Lib-Definition), nicht mehr minütlich.
+
 ## Wiederverwendet
 
 - `kettenVerlauf` (`src/chartTechnik/structure2/kettenVerlauf.js`), `dobVerlauf` (`src/chartTechnik/dob/dobVerlauf.js`), `dobGridInputAt`/`dobLiveWindowInput`/`DOB_LIVE_LOOKBACK_SEC` (`dob/dobLiveWindow.js`)

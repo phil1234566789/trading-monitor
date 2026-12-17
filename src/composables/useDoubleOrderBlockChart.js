@@ -26,6 +26,7 @@ export function useDoubleOrderBlockChart(context) {
     if(disposed)return;
     if(!c.series||!c.candles.length||!Number.isFinite(c.evaluatedAt)){pairs=[];coverage=null;clear();status.value='';return;}
     if(!c.enabled){pairs=[];draw();status.value=c.pinnedSnapshots?.length?'DOB: eingefrorene Pin-Snapshots.':'';return;}
+    if(c.kettenDobs?.fehler){pairs=[];status.value=`DOB: ${c.kettenDobs.fehler}`;draw();return;}
     const d=c.kettenDobs,passt=d&&d.asOf<=c.evaluatedAt;
     pairs=passt?d.pairs:[];
     if(passt){

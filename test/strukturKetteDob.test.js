@@ -10,7 +10,7 @@ const roh = { ...fix.tage['2026-12-14'], '1h': htf['1h'], '4h': htf['4h'] };
 const abrufe = [];
 vi.stubGlobal('indexedDB', fakeIndexedDb());
 vi.mock('../src/forexCandles.js', () => ({
-  fetchArchivedRange: async (sym, bar, von, bis) => { abrufe.push([bar, von]); return (roh[bar] ?? []).filter(c => c.time >= von && c.time <= bis); },
+  fetchArchivedRange: async (sym, bar, von, bis) => { abrufe.push([bar, von, bis]); return (roh[bar] ?? []).filter(c => c.time >= von && c.time <= bis); },
   fetchInitialCandles: async (sym, bar, count, toMs) => (roh[bar] ?? []).filter(c => c.time <= toMs / 1000).slice(-count),
 }));
 const { strukturKetteLader } = await import('../src/strukturKetteLaden.js');
@@ -28,7 +28,8 @@ describe('Pane-Lader: DOBs der M5-Analyse', () => {
   it('mit DOBs: dobs(asOf) = dobStand des Verlaufs auf denselben Kerzen, kausal im Replay', async () => {
     const lader = strukturKetteLader({ jetzt: () => ENDE });
     await lader.kette('XAUUSD', ENDE, fix.sessions, { asOf: ENDE, laden: true });
-    expect(abrufe.some(([bar]) => bar === '1m')).toBe(true);
+    // M1 ab Ausschnitt (hier alle 2000 M5 < 2500) minus zwei Tage Live-Vorlauf.
+    expect(abrufe.some(([bar, von]) => bar === '1m' && von === roh['5m'][0].time - 2 * 86400)).toBe(true);
     const ref = strukturKette({ symbol: 'XAUUSD', candles: roh, sessions: fix.sessions });
     const live = lader.dobs(ENDE);
     expect(live.pairs).toEqual(ref.dobStand(ENDE).map(e => e.pair));
@@ -50,5 +51,17 @@ describe('Pane-Lader: DOBs der M5-Analyse', () => {
     expect(lader.dobs(ENDE).pairs.length).toBeGreaterThan(0);
     await lader.kette('XAUUSD', ENDE, fix.sessions, null);
     expect(lader.dobs(ENDE)).toBeNull();
+  }, 60000);
+
+  it('Replay weit vor jetzt: M1 nur bis Stand + 3 Tage, nicht bis jetzt', async () => {
+    const T = Date.parse('2026-12-08T12:00:00+01:00') / 1000;
+    const lader = strukturKetteLader({ jetzt: () => ENDE });
+    abrufe.length = 0;
+    // Eigenes Symbol: der IndexedDB-Cache der Tests oben hat die XAUUSD-M1 schon und riefe nichts ab.
+    await lader.kette('XAUUSD-REPLAY', T, fix.sessions, { asOf: T, laden: true });
+    const m1 = abrufe.filter(([bar]) => bar === '1m');
+    expect(m1.length).toBeGreaterThan(0);
+    expect(m1.every(([, , bis]) => bis <= T + 3 * 86400)).toBe(true);
+    expect(lader.dobs(T).pairs.every(p => p.recognizedAt <= T)).toBe(true);
   }, 60000);
 });

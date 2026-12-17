@@ -4,8 +4,9 @@ import {TRADE_SETUP_M5_CANDLE_COUNT} from './priceChartConstants.js';
 import {closedChecklistCandles} from './chartTechnik/index.ts';
 import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
 
-// Chart und Journal-Entry c) laden denselben Vorlauf, sonst sähe der Vorschlag andere Paare als der Chart.
-// H4/D1-Chartvorlauf darf nicht Jahre an M1-Daten anfordern.
+// Vorlauf für Journal-Entry c) und die DOB-Checkliste (useDobTradePair): 2500 M5 vor dem Stand. Der Chart liest seine DOBs dagegen aus
+// kettenVerlauf.dobStand (strukturKetteLaden.js, Live-Fenster der Lib); a/b-Routen, die erst nach dem Marktschluss entschieden werden, können
+// hier und dort verschieden stehen. H4/D1-Chartvorlauf darf nicht Jahre an M1-Daten anfordern.
 export async function loadDoubleOrderBlockCandles(symbol,evaluatedAt) {
   const m5=closedChecklistCandles(await fetchCandlesCached(fetchInitialCandles,symbol,'5m',TRADE_SETUP_M5_CANDLE_COUNT,evaluatedAt*1000),'5m',evaluatedAt);
   if(!m5.length)return {m5,m1:[]};
@@ -14,8 +15,8 @@ export async function loadDoubleOrderBlockCandles(symbol,evaluatedAt) {
 }
 
 // Die Erkennung läuft abseits des UI-Threads, auch bei langem M1-Vorlauf. Callbacks statt Promise:
-// der Chart setzt seinen Status im selben Tick wie die Worker-Antwort.
-// options (optional): DOB-Optionen des Aufrufers, z. B. engulfingRoute nur für den Chart-Indikator.
+// der Aufrufer setzt seinen Status im selben Tick wie die Worker-Antwort.
+// options (optional): DOB-Optionen des Aufrufers, z. B. engulfingRoute für Route d.
 export function runDoubleOrderBlockWorker({m5,m1,symbol,evaluatedAt,options},{onResult,onError}) {
   const worker=new Worker(new URL('./doubleOrderBlockChartWorker.js',import.meta.url),{type:'module'});
   worker.onmessage=({data})=>{worker.terminate();data.error?onError(data.error):onResult(data.result);};

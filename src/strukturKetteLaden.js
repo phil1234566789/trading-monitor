@@ -26,7 +26,7 @@ async function lade(symbol, bar, vonSec, bisSec) {
 
 // jetzt(): Sekunden, im Test fest.
 export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000) } = {}) {
-  let mem = null; // { symbol, bis, rows: { bar: [...] }, laden, verlauf, zu, sessionsKey, m1Von }
+  let mem = null; // { symbol, bis, rows: { bar: [...] }, laden, verlauf, zu, sessionsKey, m1: { von, bis } | null }
 
   // Lädt bis max(toSec, jetzt); ein laufender Abruf wird geteilt (Replay-Klicks während des Erstladens starten keinen zweiten).
   async function bisStand(m, symbol, toSec) {
@@ -35,9 +35,12 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
         // Im Replay auch über toSec hinaus (zu liest nur Bekanntes); der Cache holt nur, was ihm fehlt (auch die zuletzt offene Kerze).
         const bis = Math.max(toSec, jetzt());
         try {
-          const neu = await Promise.all(BARS.map((bar) => fetchCandleRangeCached(lade, symbol, bar, kettenStartSec(bar), bis, jetzt())));
+          // M1 nur weiterziehen, wenn sie bis zum bisherigen Ende reichen (live); parallel, damit die Pane-Sicht nicht auf sie wartet.
+          const m1 = m.m1 && m.m1.bis >= m.bis ? m.m1 : null;
+          const neu = await Promise.all([...BARS.map((bar) => fetchCandleRangeCached(lade, symbol, bar, kettenStartSec(bar), bis, jetzt())),
+            ...(m1 ? [fetchCandleRangeCached(lade, symbol, "1m", m1.von, bis, jetzt())] : [])]);
           BARS.forEach((bar, i) => { m.rows[bar] = neu[i]; });
-          if (m.m1Von != null) m.rows["1m"] = await fetchCandleRangeCached(lade, symbol, "1m", m.m1Von, bis, jetzt());
+          if (m1) { m.rows["1m"] = neu[BARS.length]; m1.bis = bis; }
           m.bis = Math.max(m.bis, bis);
           m.neu = true; // nur Kerzen am Ende dazu: der DOB-Verlauf darf fortgeschrieben werden
         } finally { m.laden = null; }
@@ -46,25 +49,27 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
     }
   }
 
-  // M1 erst, wenn DOBs gefragt sind (Pane ohne DOBs lädt keine), und nur nach hinten erweitert; neue M1 bauen den Verlauf neu (XAU ~5 s).
-  // Ein Replay-Rücksprung bis zu einem Tag lädt nicht nach, der Ausschnitt beginnt dann so viel später (dobs). ponytail: fest 1 Tag.
+  // M1 erst, wenn DOBs gefragt sind (Pane ohne DOBs lädt keine): ab Ausschnitt minus Live-Vorlauf bis Stand + 3 Tage (live bis jetzt), damit ein
+  // Replay weit zurück nicht Monate an M1 holt. Neue M1 bauen den Verlauf neu (XAU ~5 s). Ein Rücksprung bis zu einem Tag lädt nicht nach,
+  // der Ausschnitt beginnt dann so viel später (dobs). ponytail: Toleranz 1 Tag, Puffer 3 Tage fest.
   async function m1Ab(m, symbol, asOf) {
     const von = dobFensterStart(m.rows["5m"], asOf) - DOB_LIVE_LOOKBACK_SEC;
-    if (m.m1Von != null && m.m1Von <= von + 86400) return;
-    m.m1Von = von;
-    m.rows["1m"] = await fetchCandleRangeCached(lade, symbol, "1m", von, m.bis, jetzt());
-    m.verlauf = null; // anderer M1-Start: DOB-Verlauf von vorn
+    if (m.m1 && m.m1.von <= von + 86400 && m.m1.bis >= asOf) return;
+    const bis = Math.min(m.bis, asOf + 3 * 86400);
+    m.rows["1m"] = await fetchCandleRangeCached(lade, symbol, "1m", von, bis, jetzt());
+    m.m1 = { von, bis };
+    m.verlauf = null; // andere M1: DOB-Verlauf von vorn
   }
 
   // sessions: die Sessions des Instruments (wie markIgnored im Chart). Liefert die Kette zum Stand toSec, wie tradeSetup3Suche().kette(toSec).
   // dob: null = DOB-Schalter aus, vorhandene M1 fallen weg (kein M1-Abruf mehr); { asOf, laden } = an, laden: M1 für dobs(asOf) holen,
   // sonst nur behalten (die Pane-Sicht wartet nicht auf den M1-Abruf).
   async function kette(symbol, toSec, sessions, dob = null) {
-    if (mem?.symbol !== symbol) mem = { symbol, bis: -Infinity, rows: {}, laden: null, verlauf: null, sessionsKey: null, m1Von: null };
+    if (mem?.symbol !== symbol) mem = { symbol, bis: -Infinity, rows: {}, laden: null, verlauf: null, sessionsKey: null, m1: null };
     const m = mem;
     await bisStand(m, symbol, toSec);
     if (dob?.laden) await m1Ab(m, symbol, dob.asOf);
-    else if (!dob && m.m1Von != null) { m.m1Von = null; delete m.rows["1m"]; m.verlauf = null; }
+    else if (!dob && m.m1) { m.m1 = null; delete m.rows["1m"]; m.verlauf = null; }
     if (mem !== m) return null; // Symbol inzwischen gewechselt
     // Sessions geändert (Sessions-Modal, Sync aus der DB): neu markieren wie vorher je Stand.
     const sessionsKey = JSON.stringify(sessions);
@@ -83,8 +88,8 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
   function dobs(asOf) {
     const m = mem;
     if (!m?.verlauf?.dobStand) return null;
-    // Vor m1Von + Vorlauf fehlt dem Live-Fenster ein Teil seiner M1.
-    const von = Math.max(dobFensterStart(m.rows["5m"], asOf), m.m1Von + DOB_LIVE_LOOKBACK_SEC);
+    // Vor M1-Start + Vorlauf fehlt dem Live-Fenster ein Teil seiner M1.
+    const von = Math.max(dobFensterStart(m.rows["5m"], asOf), m.m1.von + DOB_LIVE_LOOKBACK_SEC);
     const bounds = (rows, dauer) => { const r = rows.filter((c) => c.time >= von && c.time + dauer <= asOf);
       return { from: r[0]?.time ?? null, through: r.length ? r.at(-1).time + dauer : null, count: r.length }; };
     return { asOf, pairs: m.verlauf.dobStand(asOf).map((e) => e.pair).filter((p) => p.recognizedAt >= von),
