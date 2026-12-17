@@ -1,5 +1,5 @@
-// dobStandImTrend(bis): der Chart zeigt nur DOBs in Richtung des M5-Swing-Trends bei ihrer Erkennung (Philip, 17.12.: „ich will nur DOBs,
-// die zum Trend gehören … der M5 swing schenkel Trend“). Trend = derselbe Wert wie m5Swing der Setups (strukturAnalyse(...).trend).
+// dobStandImTrend(bis): der Menüpunkt DOBs der M5 Analyse zeigt nur DOBs in Richtung des M5-Swing-Trends bei ihrer Erkennung.
+// Trend = derselbe Wert wie m5Swing der Setups (strukturAnalyse(...).trend).
 // Kerzen: XAUUSD 14.12.2026 wie dobStand.test.js; M5 ist dort den ganzen Tag im Abwärtstrend.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';

@@ -42,7 +42,7 @@ export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
   // Je Ebene eigene Zeichnung, Pivots, beide Zickzacks und Pin-Listen.
   const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], swingZigzag: [], internZigzag: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
-  let sichtKey = null, sicht = null, loading = null, onLoaded = null, nachAntwort = false, aktuellesSymbol = null, dobSicht = null;
+  let sichtKey = null, sicht = null, loading = null, onLoaded = null, nachAntwort = false, aktuellesSymbol = null, dobSicht = null, dobModus = false;
   // Kette im Worker (strukturKette.worker.js): Laden und Bau blockieren den Chart nicht.
   const worker = createChartStructureWorker({ stateful: true, createWorker: () => new Worker(new URL("../strukturKette.worker.js", import.meta.url), { type: "module" }) });
 
@@ -78,7 +78,7 @@ export function usePriceChartStructure2() {
     // Sessions im Schlüssel: geänderte Sessions bauen die Kette neu (Markierung der Kerzen), auch beim selben Stand.
     const key = `${symbol}:${toSec}:${asOf}:${from}:${!!dob}:${JSON.stringify(eigene)}`;
     // Nach einer gescheiterten DOB-Anfrage oder einem Wechsel alle/imTrend fragt der nächste Refresh nur die DOBs neu an; die Pane-Sicht bleibt.
-    const nurDobs = key === sichtKey && dob && (dobSicht?.fehler != null || dobSicht?.modus !== dob);
+    const nurDobs = key === sichtKey && dob && dobSicht != null && (dobSicht.fehler != null || dobSicht.modus !== dob);
     if ((key === sichtKey && !nurDobs) || loading?.key === `${key}:${dob}`) return;
     const job = { key: `${key}:${dob}` };
     loading = job;
@@ -123,6 +123,7 @@ export function usePriceChartStructure2() {
     const an = tf => analysen[tf] ?? {}, eine = ANALYSE_TFS.some(tf => an(tf).on);
     const bereit = (show || eine) && candles.length && sicht && sichtKey?.startsWith(`${symbol}:`);
     aktuellesSymbol = symbol;
+    dobModus = dob;
     // Kette live je neue M5-Kerze, im Replay bis zur Replay-Zeit; die Sicht auf das genaue asOf (Zeilen enden dort).
     if ((show || eine || dob) && candles.length && !nachAntwort) load(symbol, Math.ceil(asOf / 300) * 300, asOf, candles[0].time, dob);
     const markerJe = bereit ? analysePivots(sicht, { analysen, barSeconds, asOf, candles }) : {};
@@ -147,6 +148,7 @@ export function usePriceChartStructure2() {
 
   // DOBs der zuletzt geladenen DOB-Antwort ({ asOf, pairs, coverage }) für das Symbol des letzten refresh, sonst null.
   // { fehler } statt der DOBs, wenn die DOB-Anfrage scheiterte.
-  const dobs = () => (dobSicht?.symbol === aktuellesSymbol ? (dobSicht.fehler ? { fehler: dobSicht.fehler } : dobSicht.dobs) : null);
+  // Nach einem Wechsel alle/imTrend gilt die alte Liste nicht mehr (null = lädt), bis die DOBs des neuen Modus da sind.
+  const dobs = () => (dobSicht?.symbol === aktuellesSymbol && dobSicht.modus === dobModus ? (dobSicht.fehler ? { fehler: dobSicht.fehler } : dobSicht.dobs) : null);
   return { create, dispose, refresh, dobs, pinSources: ANALYSE_TFS.flatMap(tf => h4PinQuellen(ebenen[tf].state.pins)) };
 }

@@ -49,7 +49,7 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
   // DOB-Verlauf erst bei Bedarf: Aufrufer, die nur die Kette lesen, markieren die M1 nicht.
   let dobs;
   const d = () => (dobs ??= dobVerlauf({ instrument, m5: M5, m1: m1Markiert ?? markIgnoredCandles(candles['1m'], sessions, offset), vorher: dobVorher }));
-  // Menüpunkt DOBs der M5 Analyse (Philip, 17.12.: nur DOBs, die zum M5-Swing-Trend gehören): Trend beim Erkennen wie m5Swing der Setups,
+  // Menüpunkt DOBs der M5 Analyse: nur DOBs, die zum M5-Swing-Trend gehören, Trend beim Erkennen wie m5Swing der Setups,
   // „kein Trend“ fällt weg. Der Trend je Erkennungszeit ändert sich nicht (kausal), darum gemerkt. dobStand bleibt ungefiltert (Läufe, Indikator).
   const trendBei = new Map();
   const imTrend = e => (trendBei.has(e.erkanntBei) ? trendBei : trendBei.set(e.erkanntBei, strukturTrend(zu(e.erkanntBei), { tf: 'M5', asOf: e.erkanntBei })))

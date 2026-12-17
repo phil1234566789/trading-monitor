@@ -57,6 +57,7 @@ it('DOBs: zweite Anfrage nach der Pane-Sicht; Fehler oder Moduswechsel fragt nur
   expect(run.mock.calls.map(([x]) => !!x.nurDobs)).toEqual([false, true, true]);
   // Wechsel DOB-Indikator → nur Menüpunkt DOBs (imTrend): nur die DOBs neu, mit dem Modus an den Worker; gleicher Modus fragt nicht erneut.
   pane.refresh({ ...args(), dob: 'imTrend' });
+  expect(pane.dobs()).toBeNull(); // die Liste des alten Modus gilt nicht mehr
   await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(4));
   expect(run.mock.calls.at(-1)[0]).toMatchObject({ nurDobs: true, dob: 'imTrend' });
   await vi.waitFor(() => expect(pane.dobs()?.pairs).toEqual([{ id: 'p' }]));
