@@ -29,7 +29,7 @@ describe('LQ-Level-Gültigkeit auf Struktur 2.0: Philips Pins', () => {
     expect(k.find(l => l.preis === 3722.88)).toMatchObject({ sweepZeit: B('2026-11-19T03:55+01:00'), regel: 'trend' });
   });
 
-  // OB-Kanten sind kein LQ-Level (Philip 17.12.2026: „ja weg mit der Regel, dass OB-Kanten auch Sweeps sind“); ersetzt das Urteil zu Pin 632.
+  // OB-Kanten sind kein LQ-Level (dob-setup.md › LQ-Quellen); ersetzt das Urteil zu Pin 632.
   it('Pin 632 (XAU Short 30.10.): OB-Kante 4.004,92 (OB 03:45) ist kein LQ-Level', () => {
     const c = kopplung.find(x => x.key === 'pin632');
     expect(kandidaten(c.m5, c.ob1 + 600, 'high').some(l => l.preis === 4004.92)).toBe(false);
