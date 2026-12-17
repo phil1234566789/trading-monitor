@@ -62,7 +62,7 @@ function imFenster(L, tf, asOf) {
   if (L.wurzel != null) {
     const w = L.wurzel, alt = WURZEL_OHNE_ALTTREND.includes(tf) && !eigenerTrend(L, w, asOf);
     return memo(fenster, L, `${w}|${alt}`, () => ({ ...L, candles: L.candles.filter(c => c.time >= w), pivots: L.pivots.filter(p => p.zeit >= w),
-      segments: L.segments.filter(r => r.von >= w && !(alt && r.trendVon < w)), events: L.events.filter(e => e.zeit >= w && !(alt && e.von < w)) }));
+      segments: L.segments.filter(r => r.von >= w && !(alt && r.trendVon != null && r.trendVon < w)), events: L.events.filter(e => e.zeit >= w && !(alt && e.von != null && e.von < w)) }));
   }
   // Ab dem Segment, das am Fensteranfang lief, samt dessen Trendstart: ein länger laufender Trend bleibt ganz drin.
   const r = L.segments.findLast(x => x.von <= asOf - FENSTER_SEC[tf]);

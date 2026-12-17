@@ -35,7 +35,8 @@ export const STRUKTUR_START = {
 // M5 ab dem ersten M5-Pivot des neuesten 1H-Swing-Schenkels = dem Extrem in dessen Startkerze (ab der 1H-Kerze selbst kippt M5). M5
 // rechnet nur den Vorlauf davor mit, damit die Struktur an der Wurzel steht (2 Tage = wie 45 Tage, analysis/top-down-wurzel).
 // Beginnt ab der Wurzel kein eigener Trend der Ebene, bleibt auf 1H der dort laufende Trend ganz drin (leseAb). M5 zeigt dann keinen Trend,
-// bis ab der Wurzel ein eigener bestätigt ist (Philip, 17.12., marktstruktur.md › Top-down); imFenster (h4Analyse.js) blendet den alten aus.
+// bis ab der Wurzel ein eigener bestätigt ist (marktstruktur.md › Top-down); imFenster (h4Analyse.js) blendet den alten aus. Der intern-Zickzack
+// liest dieselbe Regel auf seinen eigenen Trends, bleibt also eigenständig (DOB-Kraftquelle).
 export const WURZEL_VORLAUF_SEC = { M5: 2 * 86400 };
 export const WURZEL_OHNE_ALTTREND = ['M5'];
 const letztes = (L, stand, pred) => L?.segments.findLast(r => r.knownAt <= stand && pred(r));
