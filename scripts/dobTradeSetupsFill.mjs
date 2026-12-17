@@ -130,6 +130,9 @@ const lqRunId = v => (SYMBOL === 'XAUUSD' ? `dob-lq-sweep-${v}` : `dob-lq-sweep-
 RUNS[lqRunId('v10')] = { ...RUNS[lqRunId('v9')],
   label: 'v10 · Jahr · LQ-Sweep + DOB vom DOB aus', sort: 23, version: 'dob-lq-sweep-v10',
   description: `${TS3['dob-lq-sweep-v8b'].description}. Jahreslauf 2026; M5 ohne eigenen Trend ab der 1H-Wurzel zeigt keinen Trend` };
+// v11: wie v10, innere Struktur mit „Docht-Bruch als LS startet Gegenschenkel“ (internerZickzack.js, dob-setup.md › Korrektur bestätigt).
+RUNS[lqRunId('v11')] = { ...RUNS[lqRunId('v10')], label: 'v11 · Jahr · LQ-Sweep + DOB · Docht-Bruch als LS startet Gegenschenkel', sort: 24, version: 'dob-lq-sweep-v11',
+  description: `${RUNS[lqRunId('v10')].description}; ein Docht-Bruch des inneren Schenkels, der ein LS ist, startet ab IN einen Gegenschenkel` };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
