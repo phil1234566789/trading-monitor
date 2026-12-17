@@ -77,27 +77,29 @@ export function usePriceChartStructure2() {
     const eigene = sessions.filter((s) => s.instrument === symbol);
     // Sessions im Schlüssel: geänderte Sessions bauen die Kette neu (Markierung der Kerzen), auch beim selben Stand.
     const key = `${symbol}:${toSec}:${asOf}:${from}:${dob}:${JSON.stringify(eigene)}`;
-    if (key === sichtKey || loading?.key === key) return;
+    // Nach einer gescheiterten DOB-Anfrage fragt der nächste Refresh nur die DOBs neu an; die Pane-Sicht bleibt stehen.
+    const nurDobs = key === sichtKey && dob && dobSicht?.fehler != null;
+    if ((key === sichtKey && !nurDobs) || loading?.key === key) return;
     const job = { key };
     loading = job;
     try {
-      // Dieselbe Kette wie der Lauf (strukturKette): Kerzen ab festem Start, Stand = toSec.
-      const next = await worker.run({ symbol, toSec, asOf, from, sessions: eigene, dob });
-      if (loading !== job || !next) return;
-      sicht = next;
-      sichtKey = key;
-      // Der Refresh nach der Antwort fordert keine neue Sicht an: live hätte er ein neues asOf (jetzt), und Antwort → Refresh → Anfrage
-      // liefe endlos. Neue Sichten kommen nur aus den Refreshs des Charts, wie vorher die Rechnung im Hauptthread.
-      nachAntwort = true;
-      try { onLoaded?.(); } finally { nachAntwort = false; }
+      if (!nurDobs) {
+        // Dieselbe Kette wie der Lauf (strukturKette): Kerzen ab festem Start, Stand = toSec.
+        const next = await worker.run({ symbol, toSec, asOf, from, sessions: eigene, dob });
+        if (loading !== job || !next) return;
+        sicht = next;
+        sichtKey = key;
+        // Der Refresh nach der Antwort fordert keine neue Sicht an: live hätte er ein neues asOf (jetzt), und Antwort → Refresh → Anfrage
+        // liefe endlos. Neue Sichten kommen nur aus den Refreshs des Charts, wie vorher die Rechnung im Hauptthread.
+        nachAntwort = true;
+        try { onLoaded?.(); } finally { nachAntwort = false; }
+      }
       // DOBs als zweite Antwort: die Analyse wartet nicht auf M1-Abruf und DOB-Erkennung (erster Aufbau einige Sekunden).
       if (!dob) return;
       let d;
       try { d = await worker.run({ symbol, toSec, asOf, from, sessions: eigene, dob, nurDobs: true }); } catch (err) {
         if (err.name === "AbortError" || loading !== job) return;
-        // Sichtbar im DOB-Status; ohne neuen Schlüssel fragte der nächste Refresh sonst nie wieder an.
-        dobSicht = { symbol, fehler: err.message || "DOB-Auswertung fehlgeschlagen" };
-        sichtKey = null;
+        dobSicht = { symbol, fehler: err.message || "DOB-Auswertung fehlgeschlagen" }; // im DOB-Status sichtbar
         d = null;
       }
       if (loading !== job) return;

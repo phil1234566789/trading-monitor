@@ -35,3 +35,26 @@ it('live: der Refresh nach der Worker-Antwort (neues asOf = jetzt) fordert keine
   asOf += 5; pane.refresh(args()); // nächster Refresh des Charts holt die neue Sicht
   await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(2));
 });
+
+it('DOBs: zweite Anfrage nach der Pane-Sicht; Fehler lässt die Analyse stehen und nur die DOBs werden neu angefragt; fremdes Symbol liefert keine DOBs', async () => {
+  run.mockReset();
+  const sicht = { levels: {}, analyse: {}, bos: {}, internBos: {}, internRanges: {}, rows: [] };
+  run.mockImplementation(async (d) => {
+    if (!d.nurDobs) return sicht;
+    if (run.mock.calls.filter(([x]) => x.nurDobs).length === 1) throw new Error('offline');
+    return { dobs: { asOf: d.asOf, pairs: [{ id: 'p' }] } };
+  });
+  const pane = usePriceChartStructure2();
+  const geladen = vi.fn();
+  pane.create({}, geladen, {});
+  const args = (symbol = 'XAUUSD') => ({ show: false, analysen: { M5: { on: true, sicht: {} } }, symbol, candles: [{ time: 1_797_000_000, open: 1, high: 1, low: 1, close: 1 }], barSeconds: 300, asOf: 1_797_400_000, dob: true });
+  pane.refresh(args());
+  await vi.waitFor(() => expect(pane.dobs()).toEqual({ fehler: 'offline' }));
+  expect(run.mock.calls.map(([x]) => !!x.nurDobs)).toEqual([false, true]);
+  pane.refresh(args());
+  await vi.waitFor(() => expect(pane.dobs()?.pairs).toEqual([{ id: 'p' }]));
+  // Nur die DOBs neu, keine zweite Pane-Anfrage.
+  expect(run.mock.calls.map(([x]) => !!x.nurDobs)).toEqual([false, true, true]);
+  pane.refresh({ ...args('GBPUSD'), dob: false });
+  expect(pane.dobs()).toBeNull();
+});
