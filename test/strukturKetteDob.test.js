@@ -1,0 +1,54 @@
+// Pane-Lader mit DOBs: M1 nur, wenn DOBs gefragt sind, ab dem Ausschnitt der letzten 2500 M5 minus Live-Vorlauf; dobs(asOf) = dobStand
+// desselben kettenVerlauf auf diesen Kerzen. Gold 14.12.2026 (DOB 14:33).
+import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fakeIndexedDb } from './helpers/fakeIndexedDb.js';
+
+const htf = JSON.parse(readFileSync(new URL('./fixtures/structure2/xauusd-2026-12-14-lq.json', import.meta.url), 'utf8'));
+const fix = JSON.parse(readFileSync(new URL('./fixtures/structure2/xauusd-2026-lq-dob-first.json', import.meta.url), 'utf8'));
+const roh = { ...fix.tage['2026-12-14'], '1h': htf['1h'], '4h': htf['4h'] };
+const abrufe = [];
+vi.stubGlobal('indexedDB', fakeIndexedDb());
+vi.mock('../src/forexCandles.js', () => ({
+  fetchArchivedRange: async (sym, bar, von, bis) => { abrufe.push([bar, von]); return (roh[bar] ?? []).filter(c => c.time >= von && c.time <= bis); },
+  fetchInitialCandles: async (sym, bar, count, toMs) => (roh[bar] ?? []).filter(c => c.time <= toMs / 1000).slice(-count),
+}));
+const { strukturKetteLader } = await import('../src/strukturKetteLaden.js');
+const { strukturKette } = await import('../src/strukturKette.js');
+const ENDE = roh['5m'].at(-1).time + 300, B = hhmm => Date.parse(`2026-12-14T${hhmm}:00+01:00`) / 1000;
+
+describe('Pane-Lader: DOBs der M5-Analyse', () => {
+  it('ohne DOBs kein M1-Abruf und keine dobs', async () => {
+    const lader = strukturKetteLader({ jetzt: () => ENDE });
+    await lader.kette('XAUUSD', ENDE, fix.sessions);
+    expect(abrufe.some(([bar]) => bar === '1m')).toBe(false);
+    expect(lader.dobs(ENDE)).toBeNull();
+  });
+
+  it('mit DOBs: dobs(asOf) = dobStand des Verlaufs auf denselben Kerzen, kausal im Replay', async () => {
+    const lader = strukturKetteLader({ jetzt: () => ENDE });
+    await lader.kette('XAUUSD', ENDE, fix.sessions, { asOf: ENDE, laden: true });
+    expect(abrufe.some(([bar]) => bar === '1m')).toBe(true);
+    const ref = strukturKette({ symbol: 'XAUUSD', candles: roh, sessions: fix.sessions });
+    const live = lader.dobs(ENDE);
+    expect(live.pairs).toEqual(ref.dobStand(ENDE).map(e => e.pair));
+    expect(live.pairs.some(p => p.direction === 'short' && p.recognizedAt === B('14:33'))).toBe(true);
+    expect(live.coverage.m1.count).toBeGreaterThan(0);
+    // Replay vor der Erkennung: der Short von 14:33 fehlt, nichts mit recognizedAt nach dem Stand.
+    await lader.kette('XAUUSD', B('14:30'), fix.sessions, { asOf: B('14:30'), laden: true });
+    const frueh = lader.dobs(B('14:30'));
+    expect(frueh.pairs.every(p => p.recognizedAt <= B('14:30'))).toBe(true);
+    expect(frueh.pairs.some(p => p.recognizedAt === B('14:33'))).toBe(false);
+  }, 60000);
+
+  it('Pane-Sicht bei DOB an wartet nicht auf M1 (behält nur), DOB aus lässt die M1 fallen', async () => {
+    const lader = strukturKetteLader({ jetzt: () => ENDE });
+    abrufe.length = 0;
+    await lader.kette('XAUUSD', ENDE, fix.sessions, { asOf: ENDE, laden: false });
+    expect(abrufe.some(([bar]) => bar === '1m')).toBe(false);
+    await lader.kette('XAUUSD', ENDE, fix.sessions, { asOf: ENDE, laden: true });
+    expect(lader.dobs(ENDE).pairs.length).toBeGreaterThan(0);
+    await lader.kette('XAUUSD', ENDE, fix.sessions, null);
+    expect(lader.dobs(ENDE)).toBeNull();
+  }, 60000);
+});

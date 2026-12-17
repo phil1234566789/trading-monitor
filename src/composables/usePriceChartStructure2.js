@@ -42,7 +42,7 @@ export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
   // Je Ebene eigene Zeichnung, Pivots, beide Zickzacks und Pin-Listen.
   const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], swingZigzag: [], internZigzag: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
-  let sichtKey = null, sicht = null, loading = null, onLoaded = null, nachAntwort = false;
+  let sichtKey = null, sicht = null, loading = null, onLoaded = null, nachAntwort = false, aktuellesSymbol = null, dobSicht = null;
   // Kette im Worker (strukturKette.worker.js): Laden und Bau blockieren den Chart nicht.
   const worker = createChartStructureWorker({ stateful: true, createWorker: () => new Worker(new URL("../strukturKette.worker.js", import.meta.url), { type: "module" }) });
 
@@ -73,21 +73,28 @@ export function usePriceChartStructure2() {
     series.attachPrimitive(primitive);
   }
 
-  async function load(symbol, toSec, asOf, from) {
+  async function load(symbol, toSec, asOf, from, dob) {
     const eigene = sessions.filter((s) => s.instrument === symbol);
     // Sessions im Schlüssel: geänderte Sessions bauen die Kette neu (Markierung der Kerzen), auch beim selben Stand.
-    const key = `${symbol}:${toSec}:${asOf}:${from}:${JSON.stringify(eigene)}`;
+    const key = `${symbol}:${toSec}:${asOf}:${from}:${dob}:${JSON.stringify(eigene)}`;
     if (key === sichtKey || loading?.key === key) return;
     const job = { key };
     loading = job;
     try {
       // Dieselbe Kette wie der Lauf (strukturKette): Kerzen ab festem Start, Stand = toSec.
-      const next = await worker.run({ symbol, toSec, asOf, from, sessions: eigene });
+      const next = await worker.run({ symbol, toSec, asOf, from, sessions: eigene, dob });
       if (loading !== job || !next) return;
       sicht = next;
       sichtKey = key;
       // Der Refresh nach der Antwort fordert keine neue Sicht an: live hätte er ein neues asOf (jetzt), und Antwort → Refresh → Anfrage
       // liefe endlos. Neue Sichten kommen nur aus den Refreshs des Charts, wie vorher die Rechnung im Hauptthread.
+      nachAntwort = true;
+      try { onLoaded?.(); } finally { nachAntwort = false; }
+      // DOBs als zweite Antwort: die Analyse wartet nicht auf M1-Abruf und DOB-Erkennung (erster Aufbau einige Sekunden).
+      if (!dob) return;
+      const d = await worker.run({ symbol, toSec, asOf, from, sessions: eigene, dob, nurDobs: true });
+      if (loading !== job || !d) return;
+      dobSicht = { symbol, dobs: d.dobs };
       nachAntwort = true;
       try { onLoaded?.(); } finally { nachAntwort = false; }
     } catch (err) {
@@ -99,14 +106,15 @@ export function usePriceChartStructure2() {
 
   // candles: angezeigte (clipReplay-gefilterte) Chartkerzen; asOf: Replay-Zeit oder jetzt.
   // show = Phasen-Pane; analysen = { '4H'|'1H'|'M5': { on, pivots, swingZigzag, internZigzag, sicht } } (H4/H1/M5 Analyse mit ihren Unter-Toggles);
-  // alle teilen dieselbe geladene Kette.
-  function refresh({ show, analysen = {}, symbol, candles, barSeconds, asOf }) {
+  // alle teilen dieselbe geladene Kette. dob: DOBs der M5-Analyse mitladen (DOB-Indikator oder Schalter DOBs der M5 Analyse, dobs()).
+  function refresh({ show, analysen = {}, symbol, candles, barSeconds, asOf, dob = false }) {
     if (!chart) return;
     if (show) ensurePane(); else removePane();
     const an = tf => analysen[tf] ?? {}, eine = ANALYSE_TFS.some(tf => an(tf).on);
     const bereit = (show || eine) && candles.length && sicht && sichtKey?.startsWith(`${symbol}:`);
+    aktuellesSymbol = symbol;
     // Kette live je neue M5-Kerze, im Replay bis zur Replay-Zeit; die Sicht auf das genaue asOf (Zeilen enden dort).
-    if ((show || eine) && candles.length && !nachAntwort) load(symbol, Math.ceil(asOf / 300) * 300, asOf, candles[0].time);
+    if ((show || eine || dob) && candles.length && !nachAntwort) load(symbol, Math.ceil(asOf / 300) * 300, asOf, candles[0].time, dob);
     const markerJe = bereit ? analysePivots(sicht, { analysen, barSeconds, asOf, candles }) : {};
     for (const tf of ANALYSE_TFS) {
       const e = ebenen[tf], a = an(tf);
@@ -127,5 +135,7 @@ export function usePriceChartStructure2() {
     } : null);
   }
 
-  return { create, dispose, refresh, pinSources: ANALYSE_TFS.flatMap(tf => h4PinQuellen(ebenen[tf].state.pins)) };
+  // DOBs der zuletzt geladenen DOB-Antwort ({ asOf, pairs, coverage }) für das Symbol des letzten refresh, sonst null.
+  const dobs = () => (dobSicht?.symbol === aktuellesSymbol ? dobSicht.dobs : null);
+  return { create, dispose, refresh, dobs, pinSources: ANALYSE_TFS.flatMap(tf => h4PinQuellen(ebenen[tf].state.pins)) };
 }

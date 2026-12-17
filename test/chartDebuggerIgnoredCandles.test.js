@@ -45,6 +45,6 @@ it('der Vorfilter auf geschlossene Kerzen ändert die Paare nicht, auch mit lauf
 it('die Chart-Seite baut ihre Worker-Eingabe über dieselbe Funktion',()=>{
  const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
  expect(read('../src/doubleOrderBlockData.js')).toContain('postMessage(doubleOrderBlockInput(');
- for(const user of ['../src/composables/useDoubleOrderBlockChart.js','../src/composables/useJournalDobEntryFinder.js'])
+ for(const user of ['../src/composables/useJournalDobEntryFinder.js'])
   expect(read(user)).toContain('runDoubleOrderBlockWorker(');
 });

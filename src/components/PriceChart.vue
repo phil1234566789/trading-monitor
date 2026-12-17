@@ -596,8 +596,10 @@ let invalidationLinePrimitives = [];
 // tradeSetupPrimitives lebt seit Phase 6h in usePriceChartTradeSetupDrawing.js.
 // annotationPrimitives/-PriceLines leben seit Phase 6d in usePriceChartDrawings.js.
 let allCandles = [];
+// DOB-Indikator und Schalter „DOBs“ der M5 Analyse zeigen dieselben Paare aus der Struktur-2.0-Kette (usePriceChartStructure2.dobs).
+const dobsAn=()=>props.showDoubleOrderBlocks||!!(props.strukturAnalysen?.M5?.on&&props.strukturAnalysen.M5.sicht?.dobs);
 const doubleOrderBlocks=useDoubleOrderBlockChart(()=>({series:candleSeries,candles:clipReplay(allCandles),
-  enabled:props.showDoubleOrderBlocks,symbol:props.symbol,
+  enabled:dobsAn(),symbol:props.symbol,kettenDobs:priceChartStructure2.dobs(),
   currentBar:props.currentBar,pinnedSnapshots:props.pinnedDoubleOrderBlocks,hoveredPin:props.hoveredDoubleOrderBlockPin,
   visibleRange:chart?.timeScale().getVisibleRange(),
   replayUntil:props.replayUntil,
@@ -1847,8 +1849,9 @@ function refreshStructure2Internal() {
   const asOf = closedReplayEvaluationTime(props.replayUntil, now, allCandles, props.currentBar) ?? props.replayUntil;
   priceChartStructure2.refresh({
     show: props.showStructure2, analysen: props.strukturAnalysen, symbol: props.symbol, candles: clipReplay(allCandles),
-    barSeconds: barSecondsFor(props.currentBar), asOf,
+    barSeconds: barSecondsFor(props.currentBar), asOf, dob: dobsAn(),
   });
+  doubleOrderBlocks.refresh(); // DOBs kommen mit der Ketten-Sicht
   refreshPinnedChartObjects(); // neue Primitives der H4/H1/M5 Analyse
   updateLowerPanesPx();
 }
@@ -2437,7 +2440,7 @@ watch(() => props.showObs15m, refreshPoiZonesInternal);
 watch(() => props.showObs4h, refreshPoiZonesInternal);
 watch(() => props.showObsM1, refreshPoiZonesInternal);
 watch(() => props.showObsM5, refreshPoiZonesInternal);
-watch(()=>props.showDoubleOrderBlocks,()=>doubleOrderBlocks.refresh());
+watch(()=>props.showDoubleOrderBlocks,()=>refreshStructure2Internal());
 watch(()=>props.dobTrade,renderDobTradeOverlay);
 watch(()=>[props.dobPositions,props.showTradeSetups],dobPositions.refresh,{deep:true});
 watch(() => props.dbObZones, refreshPoiZonesInternal);
@@ -2772,7 +2775,7 @@ defineExpose({
     <M5CandleClock v-if="m5ClockEnabled()" :state="m5Clock" @retry="retryM5Clock" />
     <ChartIndicatorStatusStack :lower-panes-px="lowerPanesPx">
       <M1StructureStatus v-if="showM1Structure" :status="m1StructureStatus" />
-      <DoubleOrderBlockStatus v-if="(showDoubleOrderBlocks || pinnedDoubleOrderBlocks.length) && dobStatus" :status="dobStatus" :details="dobDetails" />
+      <DoubleOrderBlockStatus v-if="(dobsAn() || pinnedDoubleOrderBlocks.length) && dobStatus" :status="dobStatus" :details="dobDetails" />
       <DoubleOrderBlockStatus v-if="dobPositionsStatus" :status="dobPositionsStatus" />
       <LsReactionStatus v-if="showTradeSetups && (showTradeSetupsLong || showTradeSetupsShort)" :status="lsReactionStatus" :details="lsReactionDetails" />
     </ChartIndicatorStatusStack>

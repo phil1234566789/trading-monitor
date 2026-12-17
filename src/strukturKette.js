@@ -11,7 +11,8 @@ const offset = (sec) => berlinOffsetMinutes(sec * 1000);
 
 // candles: { '4h', '1h', '15m', '5m' } roh, aufsteigend, optional '1m' (DOB-Ereignisse, ungeschnitten; m1Markiert wie kettenVerlauf);
 // sessions des Instruments.
-export function strukturKette({ symbol, candles, sessions, m1Markiert }) {
+// dobVorher: wie kettenVerlauf (live nur die neuen DOB-Schlüsse rechnen).
+export function strukturKette({ symbol, candles, sessions, m1Markiert, dobVorher }) {
   const ab = { ...candles, ...Object.fromEntries(Object.keys(KETTEN_VON).map((bar) => [bar, (candles[bar] ?? []).filter((c) => c.time >= kettenStartSec(bar))])) };
-  return kettenVerlauf({ instrument: symbol, candles: ab, sessions, offset, internEbenen: ["4H", "1H", "M5"], m1Markiert });
+  return kettenVerlauf({ instrument: symbol, candles: ab, sessions, offset, internEbenen: ["4H", "1H", "M5"], m1Markiert, dobVorher });
 }

@@ -9,11 +9,13 @@ self.onmessage = async ({ data }) => {
   const key = JSON.stringify(data);
   neuste = key;
   try {
-    const chain = await lader.kette(data.symbol, data.toSec, data.sessions);
+    // nurDobs: zweite Anfrage des Panes, damit die Analyse nicht auf M1-Abruf und DOB-Erkennung wartet (usePriceChartStructure2.load).
+    const chain = await lader.kette(data.symbol, data.toSec, data.sessions, data.dob ? { asOf: data.asOf, laden: !!data.nurDobs } : null);
     // Beim Chartstart kommen viele Refreshes, während der Verlauf noch gebaut wird; der Client wartet nur auf den neuesten. Erst die
     // wartenden Nachrichten einsortieren (setTimeout), sonst rechnet bei fertiger Kette jede überholte Anfrage ihre Sicht.
     await new Promise((r) => setTimeout(r, 0));
     if (key !== neuste) return;
-    self.postMessage({ key, result: chain && strukturPaneSicht(chain, { asOf: data.asOf, from: data.from }) });
+    // dobs: DOBs der M5-Analyse für DOB-Indikator und M5-Analyse-Schalter (useDoubleOrderBlockChart).
+    self.postMessage({ key, result: chain && (data.nurDobs ? { dobs: lader.dobs(data.asOf) } : strukturPaneSicht(chain, { asOf: data.asOf, from: data.from })) });
   } catch (error) { self.postMessage({ key, error: error.message }); }
 };

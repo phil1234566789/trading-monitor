@@ -2,6 +2,8 @@
 
 Task: `chart-liest-dob-ereignisse-aus-kettenverlauf` · Branch `claude/happy-goldstine-888515`
 
+Freigabe: 2026-12-17 Mainchat — Auflagen: (1) live den DOB-Verlauf fortschreiben, nur neue M5-Schlüsse rechnen; kostet eine neue M5 live trotzdem > 1 s im Worker, Zahl vor dem Push melden. (2) Weicht beim Vergleich alt/neu für XAU ein DOB in der Mitte des Fensters ab: Stopp, erst melden.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Wortlaut | Bau | Ergänzung |
@@ -26,6 +28,7 @@ Task: `chart-liest-dob-ereignisse-aus-kettenverlauf` · Branch `claude/happy-gol
 
 - Lib `dobVerlauf`: `dobStand(bis)` – Ereignisse mit `erkanntBei ≤ bis`, je DOB das Paar der letzten Sichtung ≤ bis (Sichtungen je Schlüssel werden beim Durchlauf mitgeschrieben). Durchgereicht in `kettenVerlauf`. Gibt es nicht: `dob(asOf)` kennt nur die laufende Session, `dobEreignisse` nur die erste Sichtung.
 - Lib `dobVerlauf`: Durchlauf beginnt beim ersten M5-Schluss nach der ersten M1 (vorher gibt es kein Live-Fenster mit M1, Ergebnis gleich; spart ~80k leere Erkennungen ab Kettenstart 01.10.2025).
+- Lib `dobVerlauf` (Auflage 1): Option `vorher` (voriger DOB-Verlauf) übernimmt Ereignisse und Sichtungen bis zum Schluss, an dem die alten Kerzen vollständig waren (letzte M1/M5), und rechnet nur die Schlüsse danach. `kettenVerlauf` reicht sie als `dobVorher` durch; der Lader gibt sie nur bei gleichem Symbol, gleichen Sessions und gleichem M1-Start weiter.
 - Ketten-Worker/Lader: optionaler M1-Abruf + `dobs` in der Pane-Sicht (nur bei Anfrage `dob: true`).
 - `Chart.vue`: Unter-Toggle „DOBs“ (M5). `PriceChart.vue`: Verdrahtung Ketten-DOBs → `useDoubleOrderBlockChart`.
 
