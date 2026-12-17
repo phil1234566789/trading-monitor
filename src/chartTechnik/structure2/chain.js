@@ -52,6 +52,8 @@ export function wurzel(tf, levels, bars, stand) {
   return k.reduce((a, c) => (!a || (r.richtung === 'up' ? c.low < a.low : c.high > a.high) ? c : a), null)?.time ?? null;
 }
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
+// OB-Label je Ebene für detectZones (M5 wie m5Zonen).
+const ZONE_LABEL = { ...Object.fromEntries(ZONE_TFS), M5: '5m' };
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
 // Geometrie und Star-/Session-Kante wie beim Chart-OB; die Kante trägt ihren Gültigkeitsbeginn (kante.knownAt), jeder Verbraucher
@@ -152,6 +154,7 @@ const INTERN_EBENEN = ['1H', 'M5'];
 export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument, internEbenen = INTERN_EBENEN, stand = null } = {}) {
   const levels = {};
   const start = STRUKTUR_START[instrument];
+  let m5Obs;
   for (const tf of chain) {
     const periode = { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2;
     let candles = bars[BAR_KEY[tf]] ?? [];
@@ -159,10 +162,15 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
     const wM5 = stand != null && tf === 'M5' ? wurzel(tf, levels, bars, stand) : null;
     if (wM5 != null) candles = candles.filter(c => c.time >= wM5 - WURZEL_VORLAUF_SEC.M5);
+    // OBs der Ebene für die LS-Prüfung der Docht-Drehung im internen Zickzack (internerZickzack.js); Schenkel-Wende und level.intern
+    // lesen dieselben Schenkel.
+    const mitIntern = internEbenen.includes(tf) || SCHENKEL_EBENEN.includes(tf);
+    const obs = mitIntern && instrument ? detectZones({ [BAR_KEY[tf]]: candles }, instrument, [[tf, ZONE_LABEL[tf]]]) : null;
+    if (tf === 'M5' && obs) m5Obs = obs;
     const ebene = rows => analyzeLevel(rows, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
-      protectedSchenkel: HTF_EBENEN.includes(tf), internerSchenkel: SCHENKEL_EBENEN.includes(tf) });
+      protectedSchenkel: HTF_EBENEN.includes(tf), internerSchenkel: SCHENKEL_EBENEN.includes(tf), obs });
     levels[tf] = ebene(candles);
-    if (internEbenen.includes(tf)) levels[tf].intern = internerZickzack(levels[tf]);
+    if (internEbenen.includes(tf)) levels[tf].intern = internerZickzack(levels[tf], { obs });
     levels[tf].htf = HTF_EBENEN.includes(tf);
     if (start && tf === chain[0]) levels[tf].start = start;
     const w = wM5 ?? (stand != null && tf === '1H' ? wurzel(tf, levels, bars, stand) : null);
@@ -177,7 +185,7 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     levels[tf].drehungen = findDrehungen(levels[tf], parent, z);
   });
   // M15 ist keine Ebene, liefert aber Zonen und den Kind-Retest der H1 Analyse (h4Analyse.js); dafür bleiben die Kerzen hier.
-  return { kette: [...chain], levels, zones: z, instrument, kerzen: { M15: bars[BAR_KEY.M15] ?? [] } };
+  return { kette: [...chain], levels, zones: z, instrument, kerzen: { M15: bars[BAR_KEY.M15] ?? [] }, ...(m5Obs ? { _m5Zonen: m5Obs } : {}) };
 }
 
 // Richtung der Kind-Ebene für die Eltern: eigener Trend, nach einer Drehung deren Richtung,

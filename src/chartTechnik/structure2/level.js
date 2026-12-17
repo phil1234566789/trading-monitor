@@ -14,7 +14,7 @@ export const DIR = { up: 1, down: -1 };
 const beyond = (price, level, d) => (d > 0 ? price > level : price < level);
 const typOf = d => (d > 0 ? 'high' : 'low');
 
-export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true, protectedSchenkel = false, internerSchenkel = false } = {}) {
+export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsolidierung = true, protectedSchenkel = false, internerSchenkel = false, obs = null } = {}) {
   const sec = BAR_SEC[tf];
   if (!sec) throw new Error(`structure2: unbekannte Zeitebene ${tf}`);
   const atr = wilderAtrValues(candles);
@@ -26,7 +26,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   const swept = new Set();
   let T = 0;
   // Interne Schenkel (internerZickzack) für die Schenkel-Wende; je Richtung der jüngste bis T bekannte.
-  const intern = internerSchenkel ? internerZickzack({ tf, sec, candles, pivots }) : null;
+  const intern = internerSchenkel ? internerZickzack({ tf, sec, candles, pivots }, { obs }) : null;
   const internLegs = intern ? intern.segments.filter(x => x.start) : [];
   const internBos = intern ? intern.bos : [];
   const legs = { 1: null, [-1]: null };
