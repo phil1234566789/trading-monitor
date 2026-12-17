@@ -22,6 +22,7 @@ Freigabe: 2026-12-17 Mainchat — (a): der Worker schickt nur, was das Pane brau
 | „Ladezeit vorher/nachher messen; spürbar langsamer → melden, nicht still begrenzen“ | Messung im Browser (Dev-Server): Zeit von `load()`-Start bis Kette fertig, für XAU und GBP, Erstladen und Folge-Stand, vorher auf bec02d76 und nachher. Gemessen wird mit lokaler Instrumentierung, die nicht committet wird. | Ist das Erstladen spürbar langsamer (> ~1 s mehr), melde ich es mit Zahlen und begrenze nichts still. |
 | „Pinnen/TSC-Auswahl der Analyse-Objekte funktioniert weiter“ | `pinSources`/`renderH4Analyse` unverändert, sie bekommen nur die neue Kette. | Im Browser ein Analyse-Objekt anklicken bzw. die Pin-Liste prüfen. |
 | (Mainchat 17.12., Ladezeit) | `src/strukturPaneSicht.js`: der Worker rechnet die Sicht des Panes (strukturAnalyse, strukturBos, internBos, internRanges je Ebene, m5Suchrichtung, buildPaneRows ab der ersten Chartkerze, Pivots + sec je Ebene für analysePivots/chartPivots) mit dem genauen asOf des Refreshs, ~0,5 MB statt der ganzen zu-Sicht. Der Lader merkt sich zu(toSec); der Worker rechnet nur für die neueste Anfrage. | Gerundetes asOf geht nicht: Pin-Schlüssel und Range-Enden tragen asOf. Test: Sicht nach structuredClone = die Lib-Aufrufe auf der Lauf-Kette mit asOf mitten in der Kerze. |
+| (Review 2ce343b6) | Der Refresh, den eine Worker-Antwort auslöst, fordert keine neue Sicht an (sonst live Antwort → Refresh mit asOf = jetzt → Anfrage, endlos; Test in `usePriceChartStructure2Sessions`, ohne Fix läuft er in die Schleife). Der Worker gibt vor der Prüfung auf die neueste Anfrage die Ereignisschleife frei, damit überholte Anfragen auch bei fertiger Kette keine Sicht rechnen. | Bis die neue Sicht da ist, zeichnet das Pane Analyse/Zeilen mit dem asOf des letzten Refreshs, Pivots und Live-Spitze schon mit dem aktuellen (ein Worker-Lauf, ~0,1–0,7 s). |
 
 ## Wiederverwendet
 
@@ -50,6 +51,7 @@ Freigabe: 2026-12-17 Mainchat — (a): der Worker schickt nur, was das Pane brau
 - Unverändert grün: `test/kettenVerlauf.test.js`, `test/dobStructure2Features.test.js`, `test/chartTechnikSnapshot.test.js`, Guards. Volle Suite + typecheck + build einmal vor dem Push.
 - Browser: Replay Gold 03.03.2026 10:05 Berlin (`replay=1772528700`). Die Pane-Objekte H4/H1/M5 (Trend, LS, Targets) im Seitenkontext serialisiert müssen gleich der Lauf-Kette sein, die Node an diesem Stand aus dem Lauf-Cache `.debug/dob-setup` baut. Dazu ein Screenshot. Pin-Liste der Analyse-Objekte gefüllt.
 - Ladezeit vorher/nachher wie oben, Zahlen in der Fertig-Meldung.
+- Browser-Abnahme nach 2ce343b6 (17.12., Browser-Bereich als Hintergrundseite, alt und neu gleich gemessen): Gold live warm neu 3,0/3,8/4,1 s gegen alt 1,4/1,5 s; GBP erstes Öffnen neu 3,2 s gegen alt 0,3 s; Replay-Schritt 35–56 ms. Replay Gold 03.03.2026 10:05: SHA-256 über Trend/LS/Targets 4H/1H/M5 aus der Pane-Sicht = Node-Lauf-Kette (85023ff9…). H4 Analyse zeichnet, Pin-Liste geht, Screenshot geprüft. Mainchat 17.12.: +1,5–2,6 s beim Öffnen hingenommen, Folge-Task struktur-2-0-pane-live-schneller-ffnen-kette-und-m5-analyse-fortschreiben.
 
 ## Laufzeit
 

@@ -21,3 +21,17 @@ it('Sessions-Wechsel beim selben Stand lädt neu, gleicher Stand ohne Wechsel ni
   expect(run.mock.calls[1][0].sessions.some(s => s.id === 'test')).toBe(true);
   sessions.pop();
 });
+
+it('live: der Refresh nach der Worker-Antwort (neues asOf = jetzt) fordert keine neue Sicht an', async () => {
+  run.mockClear();
+  const pane = usePriceChartStructure2();
+  let asOf = 1_797_300_000;
+  const args = () => ({ show: false, analysen: { M5: { on: true, sicht: {} } }, symbol: 'XAUUSD', candles: [{ time: 1_797_000_000, open: 1, high: 1, low: 1, close: 1 }], barSeconds: 300, asOf });
+  pane.create({}, () => { asOf += 1; pane.refresh(args()); }, {}); // wie refreshStructure2Internal: asOf live = jetzt
+  pane.refresh(args());
+  await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+  await new Promise((r) => setTimeout(r, 20));
+  expect(run).toHaveBeenCalledTimes(1);
+  asOf += 5; pane.refresh(args()); // nächster Refresh des Charts holt die neue Sicht
+  await vi.waitFor(() => expect(run).toHaveBeenCalledTimes(2));
+});

@@ -42,7 +42,7 @@ export function usePriceChartStructure2() {
   let chart = null, candleSeries = null, series = null, primitive = null;
   // Je Ebene eigene Zeichnung, Pivots, beide Zickzacks und Pin-Listen.
   const ebenen = Object.fromEntries(ANALYSE_TFS.map(tf => [tf, { pivots: [], swingZigzag: [], internZigzag: [], state: { tf, primitives: [], pins: createH4PinListen(tf) } }]));
-  let sichtKey = null, sicht = null, loading = null, onLoaded = null;
+  let sichtKey = null, sicht = null, loading = null, onLoaded = null, nachAntwort = false;
   // Kette im Worker (strukturKette.worker.js): Laden und Bau blockieren den Chart nicht.
   const worker = createChartStructureWorker({ stateful: true, createWorker: () => new Worker(new URL("../strukturKette.worker.js", import.meta.url), { type: "module" }) });
 
@@ -86,7 +86,10 @@ export function usePriceChartStructure2() {
       if (loading !== job || !next) return;
       sicht = next;
       sichtKey = key;
-      onLoaded?.();
+      // Der Refresh nach der Antwort fordert keine neue Sicht an: live hätte er ein neues asOf (jetzt), und Antwort → Refresh → Anfrage
+      // liefe endlos. Neue Sichten kommen nur aus den Refreshs des Charts, wie vorher die Rechnung im Hauptthread.
+      nachAntwort = true;
+      try { onLoaded?.(); } finally { nachAntwort = false; }
     } catch (err) {
       if (err.name !== "AbortError") console.error("Struktur 2.0: Kette laden fehlgeschlagen", err);
     } finally {
@@ -103,7 +106,7 @@ export function usePriceChartStructure2() {
     const an = tf => analysen[tf] ?? {}, eine = ANALYSE_TFS.some(tf => an(tf).on);
     const bereit = (show || eine) && candles.length && sicht && sichtKey?.startsWith(`${symbol}:`);
     // Kette live je neue M5-Kerze, im Replay bis zur Replay-Zeit; die Sicht auf das genaue asOf (Zeilen enden dort).
-    if ((show || eine) && candles.length) load(symbol, Math.ceil(asOf / 300) * 300, asOf, candles[0].time);
+    if ((show || eine) && candles.length && !nachAntwort) load(symbol, Math.ceil(asOf / 300) * 300, asOf, candles[0].time);
     const markerJe = bereit ? analysePivots(sicht, { analysen, barSeconds, asOf, candles }) : {};
     for (const tf of ANALYSE_TFS) {
       const e = ebenen[tf], a = an(tf);
