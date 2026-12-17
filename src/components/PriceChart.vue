@@ -612,7 +612,8 @@ function renderDobTradeOverlay(){
   const trade=props.dobTrade?.instrument===props.symbol?props.dobTrade:null;
   renderDobTrade(candleSeries,trade,dobTradePrimitives,clipReplay(allCandles),props.currentBar);
   if(trade&&dobTradeFramed!==trade.id&&candlesReady&&loadedCandleKey===`${props.symbol}:${props.currentBar}`){
-    dobTradeFramed=trade.id;const frame=dobTradeFrame(trade);void jumpToTimeRange(frame.from,frame.to);
+    // Rahmen bis zur letzten Kerze statt bis Exit: die R-Skala steht dort, dahinter lässt computeJumpViewport Luft für ihre Labels.
+    dobTradeFramed=trade.id;const frame=dobTradeFrame(trade);void jumpToTimeRange(frame.from,Math.max(frame.to,clipReplay(allCandles).at(-1)?.time??frame.to));
   }
 }
 const dobDetails=doubleOrderBlocks.details;
