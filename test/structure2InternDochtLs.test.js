@@ -44,3 +44,16 @@ describe('Gold 1H: knownAt des neuen Schenkels', () => {
     expect(ch.levels['1H'].intern.segments.find(s => s.richtung === 'down' && s.start?.zeit === B(21, '22:00')).knownAt).toBe(B(22, '02:00'));
   });
 });
+
+// Bestätigt ein interner BOS die Docht-Drehung vor dem IN, bleibt sie: Spec structure2JederBruch1711 („intern-zickzack: Richtungswechsel
+// nur durch BOS“). EUR M5 13.11. (MEZ, +01:00): Docht 15:20 unter das Schenkel-Tief 1.10438, BOS-1 abwärts 15:25, LS-Reaktion IN erst 15:50.
+describe('EUR M5 13.11.: BOS 15:25 vor dem IN beendet die LS-Prüfung der Docht-Drehung 15:20', () => {
+  const e = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/eurusd-2026-11-17.json', import.meta.url)));
+  const M = s => Date.parse(`2026-11-13T${s}+01:00`) / 1000, asOf = Date.parse('2026-11-17T01:40+01:00') / 1000;
+  const ranges = internRanges(analyzeChain(e), { tf: 'M5', asOf });
+
+  it('kein Aufwärtsschenkel ab dem Sweep-Extrem 15:20; der BOS 15:25 liegt im Abwärtsschenkel ab 14:30', () => {
+    expect(ranges.some(r => r.richtung === 'up' && r.start.zeit === M('15:20'))).toBe(false);
+    expect(ranges.findLast(r => r.start.zeit <= M('15:25'))).toMatchObject({ richtung: 'down', start: { zeit: M('14:30') } });
+  });
+});
