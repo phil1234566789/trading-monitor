@@ -5,7 +5,7 @@ export { analyzeChain, phaseAt, m5Zonen, DEFAULT_CHAIN, DEFAULT_PERIODEN, WURZEL
 export { kettenVerlauf, kettenKerzen } from './kettenVerlauf.js';
 export { structureContext, zielErreicht, messFelder } from './context.js';
 export { lqLevelGueltig } from './lqLevelGueltig.js';
-export { h4Analyse, m5Suchrichtung, strukturAnalyse, strukturTrend, strukturBos, internRanges, swingRanges, internBos, KIND_TF, FENSTER_SEC, lsGueltig, trendLiefWeiter } from './h4Analyse.js';
+export { h4Analyse, m5Suchrichtung, strukturAnalyse, strukturBos, internRanges, swingRanges, internBos, KIND_TF, FENSTER_SEC, lsGueltig, trendLiefWeiter } from './h4Analyse.js';
 export { BAR_SEC } from './pivots.js';
 export { buildPaneRows, chartPivots, phaseIntervals, zigzag, PANE_LOAD, PANE_ROWS } from './timeline.js';
 export { h4Targets } from './h4Targets.js';
