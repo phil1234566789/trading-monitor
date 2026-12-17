@@ -5,7 +5,7 @@ Branch `claude/interesting-curran-f65724`, Basis `origin/main` (0cba4c14). Brain
 
 Freigabe: 2026-12-17 Mainchat — Plan ok, alle drei Punkte so. (1) nur der Zustand „noch kein eigener Trend“ blendet aus; (2) 1H-Kind-Folge hinnehmen, beziffern wie oft sich eine 1H-Phase ändert, 1–2 Beispiele mit Chart-Link; (3) --allow-missing-model nur für die 3 bekannten Gold-Shorts, sonst Stopp. Spec-Fall Gold 20.01.2026 06:00–06:30.
 Freigabe Nachtrag: 2026-12-17 Mainchat — Jahresläufe nur XAU (HTF-OB v6 XAU, LQ-Sweep v10 XAU), GBP/EUR-Läufe entfallen (Philip: „da reicht doch ein asset. spart tokens“); 1H-Vergleich GBP/EUR bleibt im Bericht.
-Nachtrag nach Review (offen): Der intern-Zickzack (`internRanges`/`internBos`, DOB-Kraftquelle) läuft durch dasselbe `imFenster`; `alt` wird dort an seinen eigenen Trends gemessen, er bleibt also eigenständig. Am Spec-Stand Gold 20.01.2026 06:15: M5 ohne Trend, intern weiter 21 Ranges/35 BOS (intern-Trend up seit 20.01. 01:25 Berlin). Lauf-Einträge v6/v10 kommen mit in diesen Push.
+Freigabe Nachtrag 2: 2026-12-17 Mainchat — intern-Zickzack bleibt eigenständig (Entry-BOS laut dob-setup.md hängt daran): Der intern-Zickzack (`internRanges`/`internBos`, DOB-Kraftquelle) läuft durch dasselbe `imFenster`; `alt` wird dort an seinen eigenen Trends gemessen, er bleibt also eigenständig. Am Spec-Stand Gold 20.01.2026 06:15: M5 ohne Trend, intern weiter 21 Ranges/35 BOS (intern-Trend up seit 20.01. 01:25 Berlin). Lauf-Einträge v6/v10 kommen mit in diesen Push.
 
 ## Wortlaut → Verständnis → Ergänzung
 
