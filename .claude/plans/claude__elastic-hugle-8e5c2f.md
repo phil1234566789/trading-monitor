@@ -1,0 +1,52 @@
+# Plan · Docht-Drehung als LS → neuer innerer Schenkel in alte Richtung
+
+Branch `claude/elastic-hugle-8e5c2f`, Basis `origin/main` (e7c307d8). Fall: Gold 21./22.10.2026, 1H intern.
+
+## Wortlaut → Verständnis → Ergänzung
+
+| Philip (wörtlich) | Was gebaut wird | Was ich ergänze |
+|---|---|---|
+| Docht-Regel vom 07.12. „BLEIBT“ (dob-setup.md › Korrektur bestätigt) | Die Docht-Drehung in `internerZickzack` (`src/chartTechnik/structure2/internerZickzack.js`) bleibt unverändert: Docht über/unter den Ursprung des laufenden Schenkels dreht, neuer Schenkel ab dem Extrem des alten. | – |
+| „dass der schenkel hoch geht ist ok, aber dann muss ab 22:00 ein neuer schenkel nach unten gehen“ | Nach jeder Docht-Drehung prüft dieselbe Funktion, ob der Docht-Bruch ein LS ist. Wenn ja, beginnt am **Sweep-Extrem** ein neuer innerer Schenkel in die **alte** Richtung (neues Segment `status: 'rueckwirkend'`, `start` = Sweep-Extrem, BOS-Zählung wieder ab 1). | LQ-Level des LS = Ursprungs-Extrem des alten Schenkels (`start.preis`), Touch = Kerze der Docht-Drehung. Keine weiteren LQ-Gültigkeitsfilter (Range-Extrem, R6 usw.), weil das Level per Definition der Ursprung des Schenkels ist. |
+| „also a“ / „es entsteht ja dann eine 1H OB, daher LS Reaktion gültig“ | Der neue Schenkel steht fest (`knownAt`), sobald die LS-Reaktion **IN** ist, gerechnet mit der vorhandenen Lib-Funktion `evaluateLiquiditySweepReaction` (`src/chartTechnik/liquiditySweepReaction.js`) auf **derselben Ebene** (1H-Kerzen und 1H-OBs für 1H intern, M5 für M5 intern), kausal: nur Kerzen, OBs und P2-Pivots, die bis zum jeweiligen Kerzenschluss bekannt sind. OUT (Gegen-FVG/Gegen-OB zuerst oder Extrem überboten) → kein neuer Schenkel. | Solange die Reaktion `pending` ist, wird je Kerze neu geprüft. Dreht die innere Struktur vorher auf anderem Weg (Gegen-BOS, nächste Docht-Drehung), verfällt die offene Prüfung. Sweep-Extrem = erster P2-Pivot ab der Touch-Kerze, wie in der LS-Reaktion. Spread-Hour-Kerzen (`ignored`) raus wie in `lsReaktionM5`. |
+| „Gilt für alle TFs mit innerer Struktur“ | Gilt in `internerZickzack`, also für `levels.1H.intern` und `levels.M5.intern` (`chain.js`, `INTERN_EBENEN`) **und** für die internen Schenkel, die `analyzeLevel` (`level.js`) für die 1H-Swing-Schenkel-Wende liest – eine Funktion, ein Wert. | Folge, die ich beziffere: Die 1H-Swing-Schenkel-Wende (marktstruktur.md › Interner Schenkel) sieht damit die neuen Startpunkte; Swing-Trends können sich verschieben. Zeigt sich das in den Läufen, melde ich es mit Zahlen. |
+| „Erwartung: h1Intern am 22.10. 05:23 = abwärts … ob das bis 05:00 erkannt ist: belege den knownAt“ | Spec-Test Gold 21./22.10. 1H: Aufwärtsschenkel 21:00 (4104.85) → 22:00 bleibt, danach Abwärtsschenkel ab Hoch 22:00 (4142.14) mit `knownAt` = Erkennung des 1H-Umkehr-OB; `internerSchenkel(chain,'1H',05:23)` = `down`. knownAt wird im Test festgehalten und gemeldet. | Fixture aus dem Kerzen-Cache `.debug/dob-setup` (1H/4H/M5, 15.–22.10.), Zuschnitt wie bestehende Fixtures. |
+| Messung „nur candle closes zählen lassen, kein docht“ (nur messen) | Drei Varianten ohne Auslieferung: heute / neue LS-Regel / nur Schluss dreht (Docht-Drehung aus). Gold LQ-Sweep v10 und HTF-OB v6, Sep–Dez 2026, `--dry`. Tabelle WR, Max-DD, Trades zuerst, ΣR daneben. | Variante „nur Schluss“ als lokaler, nicht committeter Patch; v6 braucht dafür je Variante `analysis/ts3-jahressuche/ts3Suche.mjs --von 2026-09 --bis 2026-12` in eigenen `.debug`-Ordner. Max. 2 Jobs parallel. |
+| Push, Fill-Läufe, Abnahme | Nach grünem CI `git push origin HEAD:main`, `gh run watch`; danach Schreibläufe `dobTradeSetupsFill.mjs --run dob-lq-sweep-v10` und `--run dob-setup-v6` (vorher je eine Zeile Ansage), per SQL nachzählen, vorher/nachher melden. | v6 braucht vorher die Rohdateien `.debug/ts3-v6` neu (`ts3Suche.mjs --out ts3-v6`, beide Hälften). Ändern sich Mustertrades, bricht der Lauf ab; dann melde ich statt `--allow-*`. |
+
+## Wiederverwendet
+
+- `internerZickzack` (`src/chartTechnik/structure2/internerZickzack.js`) – Ort der Regel, Docht-Drehung bleibt.
+- `evaluateLiquiditySweepReaction`, `LS_REACTION_EXTREME_PERIOD` (`src/chartTechnik/liquiditySweepReaction.js`) – einzige LS-Reaktion.
+- `detectLiquidityLevels` (`src/chartTechnik/liquidityDetection.js`) – P2-Pivots für das Sweep-Extrem, wie `lsReaktionM5` in `h4Analyse.js`.
+- `detectZones` / `m5Zonen` (`src/chartTechnik/structure2/chain.js`) mit `detectOrderBlocksWithEdge` + `obMinimum` – OBs der Ebene samt `knownAt`.
+- `internerSchenkel` (`structure2/tradeSetup3.js`), `analyzeChain`, `kettenVerlauf` – unverändert, lesen die neuen Segmente.
+- `scripts/dobTradeSetupsFill.mjs` (`--dry`, `--from`, `--run`), `analysis/ts3-jahressuche/ts3Suche.mjs` – Messung und Läufe.
+
+## Neu gebaut
+
+- `internerZickzack(level, { obs })`: neuer optionaler Parameter `obs` (OBs der Ebene mit `dir/startTime/knownAt`). Ohne `obs` keine LS-Prüfung (Bestandsaufrufe in Tests). Nach der Docht-Drehung ein offener LS-Kandidat; je Kerze kausale Prüfung mit `evaluateLiquiditySweepReaction`; bei IN neues Segment in alte Richtung.
+- `chain.js`: übergibt `obs` aus `detectZones` für die Ebene (1H: Label `1H`, M5: wie `m5Zonen`) an `internerZickzack`; `level.js`/`analyzeLevel` bekommt dieselben `obs` über eine Option, damit die Schenkel-Wende dieselben Segmente sieht. Dafür braucht `analyzeLevel` das Instrument bzw. die OBs von `analyzeChain`.
+- Spec-Test `test/structure2InternDochtLs.test.js` mit Fixture Gold 15.–22.10.
+
+## Handbuch-Regeln
+
+- `trading/dob-setup.md` › „Korrektur bestätigt“, Punkt Docht-Drehung („Sie dreht auch, sobald ein Docht das Ursprungs-Extrem … bricht“) – bleibt; neuer Satz dahinter: Ist der Docht-Bruch ein LS (LS-Reaktion IN, `#ls-reaktion--welcher-sweep-hat-den-dob-ausgelöst`), beginnt am Sweep-Extrem ein neuer innerer Schenkel in die alte Richtung, fest ab LS-Reaktion IN; gilt für 1H und M5 intern. Vorher Skill `handbuch-check`, Commit direkt auf trading `main`.
+- `trading/dob-setup.md` › „LS-Reaktion — welcher Sweep hat den DOB ausgelöst“ (IN/OUT, Sweep-Extrem) – unverändert genutzt.
+- `trading/marktstruktur.md` › „Interner Schenkel (nur 1H)“ – Schenkel-Wende liest die Segmente; Regel unverändert.
+
+## Abnahme
+
+Tests vor dem Code; bestehende Spec-Tests bleiben unverändert grün (bricht einer, Rückfrage statt Änderung).
+
+1. **Positiv** Gold 1H 21./22.10.: `internRanges(ch,{tf:'1H',asOf:22.10. 05:23})` enthält up 21:00 (4104.85) → 22:00 (4142.14) und danach down ab 22:00 (4142.14); `internerSchenkel(..,'1H',05:23).richtung === 'down'`; `knownAt` des neuen Segments ≤ 22.10. 05:00 (Wert im Test fest).
+2. **Negativ (Stand vor IN):** mit Stand vor der Umkehr-OB-Erkennung steht 1H intern noch `up` (kein Lookahead).
+3. **Negativ (OUT):** Spec-Test `structure2InternExtremBruch.test.js` (EUR M5 30.11.) bleibt grün; dort darf kein zusätzlicher Schenkel entstehen, falls die Reaktion OUT ist – Ergebnis wird im Bericht genannt.
+4. Abnahme im Chart: [Gold 22.10. 05:23, 1H](https://phil1234566789.github.io/trading-monitor/#/?dob=dob%3AXAUUSD%3A-1%3A1792627800%3A1792636800&instrument=XAUUSD&bar=1h&replay=1792639380) zeigt 1H intern abwärts; Kandidat 05:23 (Paar OB1 02:10/OB2 04:40) mit der Lib nachgerechnet: Treffer oder erste fehlende Bedingung.
+5. Volle Suite + typecheck vor dem Push, plan-reviewer-Vermerk.
+
+## Laufzeit
+
+- Tests/Bau: wenige Minuten.
+- Messung: 3 Varianten × (v10 Sep–Dez ~15 min, v6 Suche Sep–Dez ~20 min) ≈ 1,5–2 h bei 2 parallel. Deutlich länger → abbrechen und melden.
+- Fill-Läufe nach Push: v10 Jahr ~45 min, v6 Suche Jahr (2 Hälften parallel) + Fill ~60 min.
