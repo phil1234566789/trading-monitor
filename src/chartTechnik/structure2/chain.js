@@ -52,8 +52,6 @@ export function wurzel(tf, levels, bars, stand) {
   return k.reduce((a, c) => (!a || (r.richtung === 'up' ? c.low < a.low : c.high > a.high) ? c : a), null)?.time ?? null;
 }
 const ZONE_TFS = [['4H', '4H'], ['1H', '1H'], ['M15', '15M']];
-// OB-Label je Ebene für detectZones (M5 wie m5Zonen).
-const ZONE_LABEL = { ...Object.fromEntries(ZONE_TFS), M5: '5m' };
 
 // HTF-OBs als POI- und Ziel-Kandidaten, bekannt ab Schluss der FVG-Kerze nach C2.
 // Geometrie und Star-/Session-Kante wie beim Chart-OB; die Kante trägt ihren Gültigkeitsbeginn (kante.knownAt), jeder Verbraucher
@@ -154,6 +152,9 @@ const INTERN_EBENEN = ['1H', 'M5'];
 export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_PERIODEN, zones, instrument = bars.instrument, internEbenen = INTERN_EBENEN, stand = null } = {}) {
   const levels = {};
   const start = STRUKTUR_START[instrument];
+  // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
+  // fiele XAU still auf die Forex-Pip-Schwelle zurück.
+  const z = zones ? zones.map(normZone) : instrument ? detectZones(bars, instrument) : [];
   let m5Obs;
   for (const tf of chain) {
     const periode = { ...DEFAULT_PERIODEN, ...perioden }[tf] ?? 2;
@@ -162,11 +163,11 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     if (start && tf === chain[0]) candles = candles.filter(c => c.time >= start - periode * BAR_SEC[tf]);
     const wM5 = stand != null && tf === 'M5' ? wurzel(tf, levels, bars, stand) : null;
     if (wM5 != null) candles = candles.filter(c => c.time >= wM5 - WURZEL_VORLAUF_SEC.M5);
-    // OBs der Ebene für die LS-Prüfung der Docht-Drehung im internen Zickzack (internerZickzack.js); Schenkel-Wende und level.intern
-    // lesen dieselben Schenkel.
+    // OBs der Ebene für die LS-Prüfung der Docht-Drehung im internen Zickzack (internerZickzack.js), aus denselben Zonen wie die
+    // Drehungen; M5 wie m5Zonen. Schenkel-Wende und level.intern lesen dieselben Schenkel.
     const mitIntern = internEbenen.includes(tf) || SCHENKEL_EBENEN.includes(tf);
-    const obs = mitIntern && instrument ? detectZones({ [BAR_KEY[tf]]: candles }, instrument, [[tf, ZONE_LABEL[tf]]]) : null;
-    if (tf === 'M5' && obs) m5Obs = obs;
+    const obs = !mitIntern ? null : tf === 'M5' ? (instrument ? (m5Obs = detectZones({ [BAR_KEY.M5]: candles }, instrument, [['M5', '5m']])) : null)
+      : z.filter(o => o.tf === tf);
     const ebene = rows => analyzeLevel(rows, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
       protectedSchenkel: HTF_EBENEN.includes(tf), internerSchenkel: SCHENKEL_EBENEN.includes(tf), obs });
     levels[tf] = ebene(candles);
@@ -176,9 +177,6 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     const w = wM5 ?? (stand != null && tf === '1H' ? wurzel(tf, levels, bars, stand) : null);
     if (w != null) { levels[tf].wurzel = leseAb(levels[tf], w, stand); if (levels[tf].intern) levels[tf].intern.wurzel = levels[tf].wurzel; }
   }
-  // Vorgegebene Zonen (z. B. ob_zones) wie erkannte behandeln; ohne Instrument keine Erkennung, sonst
-  // fiele XAU still auf die Forex-Pip-Schwelle zurück.
-  const z = zones ? zones.map(normZone) : instrument ? detectZones(bars, instrument) : [];
   chain.forEach((tf, i) => {
     const parent = levels[chain[i - 1]] ?? null;
     levels[tf].child = levels[chain[i + 1]] ?? null;

@@ -16,6 +16,7 @@ import { pivotBeforeRangeOrigin } from '../rangeOrigin.js';
 import { evaluateLiquiditySweepReaction, LS_REACTION_EXTREME_PERIOD } from '../liquiditySweepReaction.js';
 import { detectLiquidityLevels, detectOrderBlockLiquidityLevels, lsInducementTier } from '../liquidityDetection.js';
 import { lqLevelGueltig } from './lqLevelGueltig.js';
+import { lsReaktionStand } from './lsReaktionStand.js';
 
 const geschlossen = (L, asOf) => L.candles.slice(0, firstAfter(L.candles, asOf - L.sec));
 
@@ -47,8 +48,7 @@ const fenster = new WeakMap(), trends = new WeakMap(), kontexte = new WeakMap(),
 function lsReaktionM5(chain, L, c4, asOf) {
   const clean = c4.some(c => c.ignored) ? c4.filter(c => !c.ignored) : c4, obs = zonenDer(chain, 'M5').filter(z => z.knownAt <= asOf);
   const alle = memo(p2Pivots, L, 0, () => detectLiquidityLevels(L.candles, LS_REACTION_EXTREME_PERIOD));
-  const bis = clean.at(-1 - LS_REACTION_EXTREME_PERIOD)?.time ?? -Infinity, bekannt = rows => rows.slice(0, firstAfter(rows.map(p => ({ time: p.pivotTime })), bis));
-  const m5 = { obs, candles: clean, pivots: { highs: bekannt(alle.highs), lows: bekannt(alle.lows) } };
+  const m5 = lsReaktionStand(clean, obs, alle);
   return l => {
     const r = evaluateLiquiditySweepReaction({ dir: l.typ === 'high' ? 1 : -1, ls: { price: l.preis, touchedTime: l.sweepZeit } }, m5);
     return { status: r.status, grund: r.reason ?? null, umkehrOb: r.reactionOb?.startTime ?? null, umkehrObBekannt: r.reactionOb?.knownAt ?? null, extrem: r.extreme ? { zeit: r.extreme.time, preis: r.extreme.price } : null, extremGebrochen: r.extremeBrokenAt ?? null };

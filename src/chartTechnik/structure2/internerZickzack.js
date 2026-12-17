@@ -9,18 +9,16 @@
 // ohne obs keine LS-Prüfung.
 import { NAME } from './level.js';
 import { evaluateLiquiditySweepReaction, LS_REACTION_EXTREME_PERIOD } from '../liquiditySweepReaction.js';
+import { lsReaktionStand } from './lsReaktionStand.js';
 import { detectLiquidityLevels } from '../liquidityDetection.js';
 
 export function internerZickzack(level, { obs = null } = {}) {
   const { candles, pivots, sec } = level;
   const lsPivots = obs && detectLiquidityLevels(candles, LS_REACTION_EXTREME_PERIOD), clean = [];
   let offen = null;
-  // LS-Reaktion des offenen Docht-Bruchs mit Stand T: nur bis dahin bekannte OBs, Kerzen (ohne Spread Hour) und P2-Pivots.
-  const lsReaktion = T => {
-    const bis = clean.at(-1 - LS_REACTION_EXTREME_PERIOD)?.time ?? -Infinity, bekannt = rows => rows.filter(p => p.pivotTime <= bis);
-    return evaluateLiquiditySweepReaction({ dir: offen.dir, ls: { price: offen.preis, touchedTime: offen.zeit } },
-      { obs: obs.filter(o => o.knownAt <= T), candles: clean, pivots: { highs: bekannt(lsPivots.highs), lows: bekannt(lsPivots.lows) } });
-  };
+  // LS-Reaktion des offenen Docht-Bruchs mit Stand T (nur bis dahin Bekanntes).
+  const lsReaktion = T => evaluateLiquiditySweepReaction({ dir: offen.dir, ls: { price: offen.preis, touchedTime: offen.zeit } },
+    lsReaktionStand(clean, obs.filter(o => o.knownAt <= T), lsPivots));
   const queue = pivots.filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit);
   const letztes = { high: null, low: null }, gebrochen = new Set();
   const bos = [], segments = [];
@@ -66,7 +64,7 @@ export function internerZickzack(level, { obs = null } = {}) {
     }
     if (start && c.time > start.zeit && (trend > 0 ? c.low < start.preis : c.high > start.preis)) {
       const origin = extrem(trend, start.zeit, c.time);
-      offen = obs && { dir: -trend, preis: start.preis, zeit: c.time, trend: -trend };
+      offen = obs && { dir: -trend, preis: start.preis, zeit: c.time };
       trend = -trend; nr = 0; start = origin; seit = c.time;
       segments.push({ von: origin.zeit, phase: NAME[trend], richtung: NAME[trend], status: 'rueckwirkend', knownAt: T, protected: null, choch: null, trendVon: origin.zeit, start: origin });
     }
