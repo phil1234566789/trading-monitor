@@ -1,9 +1,9 @@
-// Gültigkeit eines M5-LQ-Levels (Pivot oder OB-Kante) für die LQ-Sweeps der M5 Analyse: die Regeln von TS2.0 (trading/dob-setup.md
+// Gültigkeit eines M5-LQ-Levels (Pivot) für die LQ-Sweeps der M5 Analyse: die Regeln von TS2.0 (trading/dob-setup.md
 // „LQ-Kandidaten und Gültigkeit“, Vorlage src/liquiditySourceOwnership.js), gerechnet auf den Swing-Ranges der Struktur 2.0 statt auf der
 // verschachtelten Kette der Struktur 1.0. Short (Hoch wird geholt) beschrieben, Long gespiegelt.
 //  ranges: Trend-Ranges der Ebene mit Stand am Schluss der Sweep-Kerze ({ richtung, start, ende }), die letzte = aktuelle Range.
 //  protectedPivots: Protected-Verlauf der Ebene zum selben Stand ({ typ, zeit, preis }).
-//  level: { typ: 'high'|'low', zeit, preis }; bei einer OB-Kante ist zeit die Startzeit des OB (OB-Kanten-Regel, Pin 632).
+//  level: { typ: 'high'|'low', zeit, preis }.
 //  liefWeiter(): der Trend lief nach dem Level und vor dem Sweep weiter (trendLiefWeiter). Das Range-Extrem der Struktur 2.0 ist das
 //  letzte bestätigte Pivot und hinkt dem Kurs nach; ohne diesen Zusatz fiele der M5-LS XAU 17.11. 10:45 weg (m5GegenKraftBeiLs.test.js).
 // Rückgabe { gueltig, regel }: 'trend' | 'wurzel' | 'zugehoerigkeit', sonst der Grund der Ablehnung.

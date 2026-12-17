@@ -27,13 +27,14 @@ const um = (t) => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', 
 const GRUND = { offen: 'Der Umkehr-OB ist noch nicht bekannt, die LS-Reaktion offen', tot: 'Nach dem IN schließt eine Kerze jenseits des Levels',
   sweepReactionInterrupted: 'LS-Reaktion OUT: Gegen-FVG vor dem Umkehr-OB', sweepExtremeBroken: 'LS-Reaktion OUT: Sweep-Extrem vor dem Umkehr-OB überboten' };
 // m15: Beispiel einer M15-OB-Kante; die Kette bekommt dann auch die bis zum Stand geschlossenen M15-Kerzen. M15-Kanten sind vorerst
-// ausgesetzt (Philip, 16.12.: „lass M15 zeug erst mal weg“): die früheren Ja-Fälle erwarten keinen LS.
+// ausgesetzt (Philip, 16.12.: „lass M15 zeug erst mal weg“): die früheren Ja-Fälle erwarten keinen LS. M5-OB-Kanten ebenso
+// (dob-setup.md › LQ-Quellen): die früheren Ja-Fälle mit kante erwarten keinen LS.
 const beispiel = (b, m15 = false) => {
   const level = { typ: b.typ, zeit: b.zeit, preis: b.preis, sweepZeit: b.sweepZeit }, wo = `${b.s.slice(0, 3)} ${m15 ? 'M15-OB-Kante' : b.kante ? 'OB-Kante' : 'Pivot'} ${b.typ === 'high' ? 'Hoch' : 'Tief'} ${um(b.zeit)}`;
-  const da = b.da && !m15;
+  const da = b.da && !m15 && !b.kante;
   return { fn: 'strukturAnalyse', source: { asset: b.s, tf: 'M5' }, candles: candlesKnownAt(reihe[b.s], b.stand, 300, Infinity), chart: { barSpacing: 3 }, expected: da ? [level] : [],
     name: `M5-LS ${da ? 'ja' : 'nein'} · ${wo}, Replay ${um(b.stand)}`,
-    description: m15 ? `Sweep ${um(b.sweepZeit)}. M15-OB-Kanten zählen vorerst nicht als LQ-Level: kein M5-LS.`
+    description: m15 || b.kante ? `Sweep ${um(b.sweepZeit)}. ${m15 ? 'M15-OB-Kanten zählen vorerst' : 'OB-Kanten zählen'} nicht als LQ-Level: kein M5-LS.`
       : b.da ? `Sweep ${um(b.sweepZeit)}, Umkehr-OB ${um(b.umkehrOb)} bekannt: LS-Reaktion IN, kein Schluss jenseits des Levels.` : `Sweep ${um(b.sweepZeit)}. ${GRUND[b.grund]}: kein M5-LS.`,
     run: (c) => strukturAnalyse(analyzeChain({ instrument: b.s, '5m': c, ...(m15 && { '15m': candlesKnownAt(reiheM15[b.s], c.at(-1).time + 300, 900, Infinity) }) }), { tf: 'M5', asOf: c.at(-1).time + 300 }).ls
       .filter((l) => l.typ === b.typ && l.zeit === b.zeit && l.sweepZeit === b.sweepZeit).map(({ typ, zeit, preis, sweepZeit }) => ({ typ, zeit, preis, sweepZeit })),
@@ -44,7 +45,7 @@ const beispiel = (b, m15 = false) => {
 export default {
   docs: {
     strukturAnalyse: {
-      text: 'H4/H1/M5 Analyse einer Ebene von Struktur 2.0, Stand asOf. Ein LS lebt nur, solange das Level hält: Schließt eine Kerze nach dem Sweep wieder jenseits des Levels, ist der LS tot, außer ein Gegen-OB (Umkehr) nach dem Sweep war da schon bekannt und ist noch nicht gebrochen. Ein toter LS kommt nicht zurück. M5 ist strenger: Ein LS entsteht erst, wenn seine LS-Reaktion IN ist (evaluateLiquiditySweepReaction, Umkehr-OB bekannt; offen oder OUT = kein LS), und lebt bis zum ersten Schluss jenseits des Sweep-Levels. LQ-Level sind dort Zickzack-Pivots und OB-Kanten (ferne Kante eines M5-Gegen-OB).',
+      text: 'H4/H1/M5 Analyse einer Ebene von Struktur 2.0, Stand asOf. Ein LS lebt nur, solange das Level hält: Schließt eine Kerze nach dem Sweep wieder jenseits des Levels, ist der LS tot, außer ein Gegen-OB (Umkehr) nach dem Sweep war da schon bekannt und ist noch nicht gebrochen. Ein toter LS kommt nicht zurück. M5 ist strenger: Ein LS entsteht erst, wenn seine LS-Reaktion IN ist (evaluateLiquiditySweepReaction, Umkehr-OB bekannt; offen oder OUT = kein LS), und lebt bis zum ersten Schluss jenseits des Sweep-Levels. LQ-Level sind dort Zickzack-Pivots; OB-Kanten zählen nicht.',
     },
   },
   cases: [

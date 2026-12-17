@@ -41,8 +41,7 @@ function bosNachExtrem(chain, { r, extrem, asOf }) {
 // der Extrem-Kerze liegen; ohne Umkehr-OB (pending) gibt es noch kein Extrem.
 // M5-LS im laufenden Trend (Short: ein Hoch wird geholt); ein LS aus einem früheren Schenkel zählt nicht. Der jüngste Sweep gewinnt, bei
 // gleicher Touch-Kerze das älteste Level (dob-setup.md, Reihenfolge der Kandidaten).
-// Ein Sweep-Level liegt nie innerhalb von OB1 des DOB, egal aus welcher Quelle (Pivot oder M5-OB-Kante): sonst zählt der OB1-Retest
-// selbst als Sweep (R7, dob-setup.md). Kanten eingeschlossen.
+// Ein Sweep-Level liegt nie innerhalb von OB1 des DOB: sonst zählt der OB1-Retest selbst als Sweep (R7, dob-setup.md). Kanten eingeschlossen.
 function kraftquelleAus(m5, { direction, pair }) {
   const r = direction === 'long' ? 'up' : 'down', d = direction === 'long' ? 1 : -1;
   if (!Number.isFinite(pair.ob1?.top) || !Number.isFinite(pair.ob1?.bottom)) throw new Error('structure2: tradeSetup3LqSweep braucht pair.ob1 { top, bottom }');

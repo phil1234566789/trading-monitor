@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { analyzeChain, strukturAnalyse, lqLevelGueltig } from '../src/chartTechnik/index.ts';
+import { replayDaten } from './helpers/replay.js';
 
 const load = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const kerzen = rows => rows.map(r => (Array.isArray(r) ? { time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] } : r));
@@ -11,6 +12,7 @@ const B = s => Date.parse(s) / 1000;
 // Gültige Level der M5 Analyse (samt LS-Reaktion) mit Stand asOf, ungefiltert.
 const kandidaten = (m5, asOf, typ) => strukturAnalyse(analyzeChain({ instrument: 'XAUUSD', '5m': kerzen(m5).filter(c => c.time + 300 <= asOf) }),
   { tf: 'M5', asOf, messung: 'kandidaten' }).ls.filter(l => l.typ === typ);
+const gold = load('./fixtures/structure2/xauusd-2026-10-22.json');
 const kopplung = load('./fixtures/ls-sweep-selection/ls-dob-coupling.json').cases, pins = load('./fixtures/ls-sweep-selection/xau-pins-634-641.json').cases;
 
 describe('LQ-Level-Gültigkeit auf Struktur 2.0: Philips Pins', () => {
@@ -27,10 +29,18 @@ describe('LQ-Level-Gültigkeit auf Struktur 2.0: Philips Pins', () => {
     expect(k.find(l => l.preis === 3722.88)).toMatchObject({ sweepZeit: B('2026-11-19T03:55+01:00'), regel: 'trend' });
   });
 
-  it('Pin 632 (XAU Short 30.10.): OB-Kante 4.004,92 (OB 03:45, vor dem Range-Low 05:05) ist gültig, Sweep 06:25', () => {
+  // OB-Kanten sind kein LQ-Level (Philip 17.12.2026: „ja weg mit der Regel, dass OB-Kanten auch Sweeps sind“); ersetzt das Urteil zu Pin 632.
+  it('Pin 632 (XAU Short 30.10.): OB-Kante 4.004,92 (OB 03:45) ist kein LQ-Level', () => {
     const c = kopplung.find(x => x.key === 'pin632');
-    expect(kandidaten(c.m5, c.ob1 + 600, 'high').find(l => l.preis === 4004.92))
-      .toMatchObject({ obKante: true, zeit: B('2026-10-30T03:45+01:00'), sweepZeit: B('2026-10-30T06:25+01:00'), regel: 'trend', reaktion: { status: 'in' } });
+    expect(kandidaten(c.m5, c.ob1 + 600, 'high').some(l => l.preis === 4004.92)).toBe(false);
+  });
+
+  it('Gold Short 22.10.: LS ist das Pivot-Hoch 4.118,07 (Sweep 04:25), nicht die OB-Kante 4.121,12 (Sweep 04:30)', () => {
+    const asOf = B('2026-10-22T05:23+02:00');
+    const k = strukturAnalyse(analyzeChain(replayDaten(gold, asOf)), { tf: 'M5', asOf, messung: 'kandidaten' }).ls
+      .filter(l => l.typ === 'high' && l.sweepZeit >= B('2026-10-22T00:00+02:00'));
+    expect(k.some(l => l.preis === 4121.12)).toBe(false);
+    expect(k.at(-1)).toMatchObject({ preis: 4118.07, zeit: B('2026-10-22T03:30+02:00'), sweepZeit: B('2026-10-22T04:25+02:00'), reaktion: { status: 'in' } });
   });
 
   it('Pin 557 (XAU Short 18.11.): Hoch 07:45 vor dem Range-Low 09:20 ist gültig, Hoch 10:40 aus der Gegenbewegung nicht', () => {

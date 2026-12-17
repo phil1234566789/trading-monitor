@@ -14,7 +14,7 @@ import { retestPivotTod } from './retestPivotTod.js';
 import { instrumentConfig } from '../../instrumentConfig.js';
 import { pivotBeforeRangeOrigin } from '../rangeOrigin.js';
 import { evaluateLiquiditySweepReaction, LS_REACTION_EXTREME_PERIOD } from '../liquiditySweepReaction.js';
-import { detectLiquidityLevels, detectOrderBlockLiquidityLevels, lsInducementTier } from '../liquidityDetection.js';
+import { detectLiquidityLevels, lsInducementTier } from '../liquidityDetection.js';
 import { lqLevelGueltig } from './lqLevelGueltig.js';
 import { lsReaktionStand } from './lsReaktionStand.js';
 
@@ -189,29 +189,13 @@ function alleLs(L, candles, asOf) {
   return out;
 }
 
-// OB-Kanten als LQ-Level der M5 Analyse (dob-setup.md „OB-Kante als LQ-Level“): ferne Kante eines M5-Gegen-OB, gültig nach der
-// OB-Kanten-Regel (OB vor dem Range-Extrem, gleiche Schenkel-Prüfung wie beim Pivot mit der OB-Zeit).
-// Nur M5-OBs: M15-OB-Kanten sind vorerst ausgesetzt (Philip, 16.12.: „lass M15 zeug erst mal weg“; dob-setup.md). M15-Zonen bleiben
-// für Drehungen und den H1-Kind-Retest.
-function obKantenLs(chain, L, asOf, pivotLs) {
-  const schon = new Set(pivotLs.map(l => `${l.typ}:${l.preis}:${l.sweepZeit}`));
-  const level = dir => detectOrderBlockLiquidityLevels(zonenDer(chain, 'M5'), L.candles, dir, asOf);
-  return [1, -1].flatMap(level).flatMap(q => {
-    const key = `${q.dir === 1 ? 'high' : 'low'}:${q.price}:${q.touchedTime}`;
-    if (schon.has(key)) return []; // die OB-Kante ist das Pivot selbst bzw. die Kante eines schon gezählten OB
-    schon.add(key);
-    const e = lsEintrag(L, { typ: q.dir === 1 ? 'high' : 'low', zeit: q.pivotTime, preis: q.price, knownAt: q.sourceKnownAt }, { time: q.touchedTime }, true);
-    return e ? [{ ...e, obKante: true }] : [];
-  });
-}
-
-// LS-Eintrag des Pivots p mit Sweep-Kerze k, Stand am Schluss von k; null = kein gültiger LS. kante: p ist eine OB-Kante, kein Pivot.
-function lsEintrag(L, p, k, kante = false) {
+// LS-Eintrag des Pivots p mit Sweep-Kerze k, Stand am Schluss von k; null = kein gültiger LS. OB-Kanten sind kein LQ-Level (dob-setup.md).
+function lsEintrag(L, p, k) {
   const schluss = k.time + L.sec;
   if (p.knownAt > schluss) return null;
   // Eigene Phase statt phaseAt: 4H liest die Richtung nicht vom Kind, und phaseAt je Pivot kostete mit 1H-Kind rund 1 s.
   const trend = ownPhaseAt(L, schluss, schluss).richtung;
-  if (!kante && !zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit)) return null;
+  if (!zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit)) return null;
   // M5: Gültigkeit nach den TS2.0-Regeln auf Struktur 2.0 (lqLevelGueltig.js); gegen die aktuelle Range = frueherSchenkel.
   if (L.tf === 'M5') {
     const g = lqLevelGueltig(p, trendRanges(L, schluss, k.time), protectedVerlauf(L, schluss), () => trendLiefWeiter(zigzag(L, { asOf: schluss }), p, p.typ === 'high' ? -1 : 1, k.time));
@@ -335,10 +319,10 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const reaktion = tf === 'M5' && messung !== 'vorher' ? lsReaktionM5(chain, L, c4, asOf) : null;
   const pivotLs = alleLs(L, c4, asOf);
   // TS2.0 (evaluateSweepConfirmation): ein später entstandenes, extremeres Pivot derselben Seite, das selbst geholt wird, ersetzt den Sweep
-  // (höherer Docht derselben Bewegung ist kein zweiter LS). OB-Kanten ersetzt nichts.
-  const ersetzt = l => !l.obKante && L.pivots.some(p => p.typ === l.typ && p.zeit > l.sweepZeit && p.knownAt <= asOf
+  // (höherer Docht derselben Bewegung ist kein zweiter LS).
+  const ersetzt = l => L.pivots.some(p => p.typ === l.typ && p.zeit > l.sweepZeit && p.knownAt <= asOf
     && (l.typ === 'high' ? p.preis > l.preis : p.preis < l.preis) && !ungetroffen(p, c4));
-  const ls = !reaktion ? pivotLs.filter(gehalten) : [...pivotLs, ...obKantenLs(chain, L, asOf, pivotLs)]
+  const ls = !reaktion ? pivotLs.filter(gehalten) : pivotLs
     .map(l => ({ ...l, reaktion: reaktion(l) })).sort((a, b) => a.zeit - b.zeit)
     .filter(l => messung === 'kandidaten' || l.reaktion.status === 'in' && schlussZurueck(c4, l.reaktion.umkehrObBekannt, l.preis, l.typ === 'high' ? -1 : 1) == null && !ersetzt(l));
   if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };

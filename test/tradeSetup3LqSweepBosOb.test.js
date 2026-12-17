@@ -15,11 +15,13 @@ describe('LQ-Sweep + DOB: BOS-OB nur als Entscheider', () => {
     expect(r).toMatchObject({ bosOb: null, bosVorDob: true, entryObArt: 'ob2', treffer: true });
   });
 
-  it('Gold-Short 11.06. 01:32: die BOS-Kerze 01:10 ist kein OB → Entry an OB2, Trade', () => {
+  // Früher: BOS-Kerze 01:10 ist kein OB → Entry an OB2, Trade. Der LS war die OB-Kante 4.063,15 (OB 00:15, Sweep 00:35); OB-Kanten sind
+  // kein LQ-Level mehr (dob-setup.md › LQ-Quellen, Philips Beispiel „komischer sweep“), damit fehlt der OB1-Retest.
+  it('Gold-Short 11.06. 01:32: BOS-Kerze 01:10 ist kein OB; kein Trade, ob1Retest fehlt, weil die OB-Kante kein LQ-Level ist', () => {
     const r = lqSweepFall('xau-2026-06-11', S('06-11T01:32'), 'short', 4058.06, { startTime: S('06-11T00:50'), istOb2: true },
       { ob1: { top: 4072.35, bottom: 4069 }, ob1RetestZeit: 1781131200, ob2StartTime: S('06-11T00:50'), ob2RecognizedAt: S('06-11T01:00'), recognizedAt: S('06-11T01:32') });
-    expect(r.bos).toMatchObject({ zeit: S('06-11T01:10') });
-    expect(r).toMatchObject({ bosOb: null, bosVorDob: true, entryObArt: 'ob2', treffer: true });
+    expect(r.ok).toMatchObject({ sweep: true, ob1Retest: false });
+    expect(r).toMatchObject({ ls: null, treffer: false });
   });
 
   describe('Gold-Long 21.01.: OB2 16:30 und BOS-OB 16:50 kommen beide in Frage, es gilt der BOS-OB', () => {

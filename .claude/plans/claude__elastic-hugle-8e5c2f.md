@@ -73,4 +73,6 @@ Tests vor dem Code; bestehende Spec-Tests bleiben unverändert grün (bricht ein
 
 **Fill:** danach EIN Lauf `dob-lq-sweep-v11`, Label nennt beide Regeln; Ansage, dann SQL-Zählung.
 
+Freigabe: 2026-12-17 Mainchat (DOB TRades), Nachtrag 2 mit Default nur Struktur 2.0; Alt-Pfade, detectOrderBlockLiquidityLevels und Chart-Ebene „OB Sweeps“ bleiben.
+
 **Laufzeit:** Code/Tests 15 min; Messung 2 × ~25 min; Fill ~45 min.
