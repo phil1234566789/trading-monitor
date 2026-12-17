@@ -38,3 +38,5 @@ Browser: je ein v9-Trade XAU/GBP/EUR + ein HTF-OB-Trade, Screenshot.
 ## Laufzeit
 
 entfällt (kein Lauf, keine Messung).
+
+Freigabe: 2026-12-17 Mainchat

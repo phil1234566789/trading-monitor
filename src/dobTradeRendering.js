@@ -35,7 +35,7 @@ class DobTradeAutoscale {
 export function dobTradeFrame(row){
  const retest=Number.isFinite(row.poi_retest_age_seconds)?row.first_ob_start-row.poi_retest_age_seconds:Infinity;
  // LQ-Sweep: ab dem gesweepten Level des LS-Reaktion, damit Pivot und Sweep im Bild sind.
- const lsPivot=row.lsReaction?Math.min(...dobLsReactionLevels(row).map(l=>l.pivotTime).filter(Number.isFinite),Infinity):Infinity;
+ const lsPivot=hasLsPoi(row)?Math.min(...dobLsReactionLevels(row).map(l=>l.pivotTime).filter(Number.isFinite),Infinity):Infinity;
  return {from:Math.min(row.entry_time,retest,Number.isFinite(lsPivot)?lsPivot:Infinity),to:row.exit_time??row.entry_time};
 }
 
@@ -43,6 +43,8 @@ export function dobTradeFrame(row){
 // Primär-LS der trade_setups-Zeile (row.lsReaction).
 // Kausale LS-Auswahl (Lauf v2, poi_ls_source): alle LS der Sweep-Kerze; 'none' = kein kausaler Sweep, dann keine LS-Linie statt der
 // Primär-LS der Zeile.
+// TS3-Läufe (v7+) haben keine trade_setups-Zeile, der LS steht nur in features.
+const hasLsPoi=row=>row.lsReaction!=null||Number.isFinite(row.features?.poi_ls_price);
 function dobLsReactionLevels(row){
  const f=row.features??{};
  if(f.poi_ls_source==='none')return [];
@@ -77,7 +79,7 @@ export function renderDobTrade(series,row,primitives,candles,currentBar,targetLa
  const spec=entryRiskSpec(entryRiskScale(row.entry_price,row.stop_price,[{label:'TP',price:row.target_price}],row.instrument,row.direction),
   'SL','rScale',row.instrument);
  if(spec)add(new ScalePrimitive({...spec,startTime:row.entry_time},candles));
- if(row.poi_kind==='ts11'){if(row.lsReaction)addLsReactionPoi(add,row,candles,eventBarSeconds);}
+ if(row.poi_kind==='ts11'){if(hasLsPoi(row))addLsReactionPoi(add,row,candles,eventBarSeconds);}
  // POI (v1/v2): H1/H4-Zone golden ab Zonenstart bis Exit, dazu der Retest (Start der letzten Touch-Episode vor OB1)
  // als kurze Marke an der Kante, an der der Preis die Zone berührt. Vor dem Kerzenfenster beginnende Zonen starten am Fensterrand.
  else if([row.poi_zone_top,row.poi_zone_bottom,row.poi_zone_start].every(Number.isFinite)){
@@ -96,10 +98,10 @@ export function renderDobTrade(series,row,primitives,candles,currentBar,targetLa
 
 // LQ-Sweep-POI (Philip: der goldene „POI … Überlappung“-Kasten sagt nichts): stattdessen das LS-Reaktion-Setup wie im Chart sonst,
 // gesweepte LS-Linie vom Pivot bis zum Sweep plus kurze Sweep-Marke und die LS-Reaktion-OB-Box, Farben/Breiten wie
-// usePriceChartTradeSetupDrawing (tradeSetupShort/-Long). lsReaction = trade_setups-Zeile, geladen in useDobChartRoute.
+// usePriceChartTradeSetupDrawing (tradeSetupShort/-Long). lsReaction = trade_setups-Zeile, geladen in useDobChartRoute; ohne sie keine Box.
 function addLsReactionPoi(add,row,candles,eventBarSeconds){
  const ts=row.lsReaction,f=row.features??{},key=row.direction==='short'?'tradeSetupShort':'tradeSetupLong',sec=t=>Date.parse(t)/1000;
- const box={top:Number(ts.ob_top),bottom:Number(ts.ob_bottom),start:sec(ts.ob_start_time)};
+ const box=ts?{top:Number(ts.ob_top),bottom:Number(ts.ob_bottom),start:sec(ts.ob_start_time)}:{};
  const price=v=>fmtPrice(Number(v),pricePrecisionForInstrument(row.instrument)),levels=dobLsReactionLevels(row),swept=levels[0]?.touchedTime;
  for(const {price:lsPrice,pivotTime:lsPivot} of levels)if([lsPivot,swept].every(Number.isFinite)&&lsPrice!=null)
   add(new LiquidityLinePrimitive({price:Number(lsPrice),pivotTime:Math.max(lsPivot,candles[0].time),endTime:swept},

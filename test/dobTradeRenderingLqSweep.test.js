@@ -47,6 +47,22 @@ describe('DOB-Detail LQ-Sweep',()=>{
   const htf={...row,poi_kind:'ob_h1',lsReaction:undefined,features:{}};
   expect(draw(htf).filter(p=>p instanceof OrderBlockPrimitive).map(p=>p._options.label)[0]).toMatch(/^POI H1-OB/);
  });
+ // TS3-Läufe (v7–v9): keine trade_setups-Verknüpfung, LS nur in features → LS-Linie und Sweep-Marke, keine Box, kein goldener POI.
+ const ts3={...row,lsReaction:undefined,features:{poi_trade_setup_id:null,poi_match:'causal',poi_ls_source:'causal',poi_ls_levels:null,
+  poi_ls_count:1,poi_ls_price:3878.45,poi_ls_pivot_time:1794896400,poi_ls_touched_time:1794899700}};
+ it('TS3 ohne lsReaction zeichnet den LS aus features',()=>{
+  const drawn=draw(ts3);
+  expect(drawn.filter(p=>p instanceof LiquidityLinePrimitive).map(p=>p._options.label))
+   .toEqual(expect.arrayContaining(['LS 3.878,45',expect.stringMatching(/^Sweep \d\d:\d\d$/)]));
+  expect(drawn.filter(p=>p instanceof OrderBlockPrimitive)).toEqual([]);
+  expect(dobTradeFrame(ts3).from).toBe(1794896400);
+ });
+ it('TS3 ohne LS-Preis zeichnet keinen LS',()=>{
+  const bare={...ts3,features:{...ts3.features,poi_ls_price:null}};
+  const drawn=draw(bare);
+  expect(drawn.filter(p=>p instanceof LiquidityLinePrimitive).map(p=>p._options.label).filter(l=>/^(LS|Sweep)/.test(l))).toEqual([]);
+  expect(drawn.filter(p=>p instanceof OrderBlockPrimitive)).toEqual([]);
+ });
  it('Ausschnitt beginnt am LS-Pivot',()=>{
   expect(dobTradeFrame(row).from).toBe(Date.parse(lsReaction.ls_pivot_time)/1000);
  });
