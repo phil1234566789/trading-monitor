@@ -29,6 +29,17 @@ Erwartung des Mainchats nach dem Rebase (Probe der Nachbar-Session, hier noch ni
 - Gold 17.11. 13:15, 13:20, 14:30: gleich. Gold 19.11. 04:30: abwärts.
 - `lsVerbraucht`: alle Lib-Beispiele grün.
 
+**GBP 01.09. vor 16:10: hier ändern sich auch Ergebnisse (M5, main → dieser Branch).** M5 bleibt überall abwärts. Grund: Der Abwärts-Schenkel ab 31.08. 16:50 läuft bis 01.09. 15:05 weiter. Das Tief 10:10 liegt jetzt in seiner Gegenbewegung, sein Sweep 15:00 zählt nicht mehr als LS für Long.
+
+| Stand | Short-Target | Long-Target |
+|---|---|---|
+| 15:10 | 1,35287 → 1,35284, weiter neutral | gleich |
+| 15:35 | 1,35278 unwahrscheinlich → neutral | gleich |
+| 15:40, 15:45, 15:50, 16:05 | 1,35294 unwahrscheinlich → neutral | gleich |
+| 15:55, 16:00 | 1,35294 unwahrscheinlich → neutral | 1,35453 wahrscheinlich → neutral |
+
+Freigabe: 2026-12-18 Mainchat (DOB TRades) für diese acht Stände. Das ist die Entscheidung des Mainchats, nicht Philips Wort: Wirkung der abgenommenen Schenkel-Regel, kein Spec-Test und kein Urteil von Philip zu diesen Ständen, der Mustertrade Short 17:37 bleibt gleich.
+
 **Neuer Befund, entschieden:** `tradeSetup3LqSweep`, „09.06. Entry 21:34: der LS 18:35 ist seit dem Schluss der Kerze 20:15 tot, kein Treffer“ (Gold Short). Der LS 18:35 bleibt tot, und es bleibt kein Treffer. Rot ist nur `ok.sweep`: Es zeigt jetzt true, weil ein anderer LS gilt, das Hoch 08.06. 02:25 (4353,35), geholt 09.06. 15:45. Es liegt neu im Abwärts-Schenkel 04.06. 15:45 → 08.06. 07:35. `ob1Retest` bleibt false. Philip, 18.12.2026, auf „Darf der Test zu Gold Short 09.06. 21:34 angepasst werden?“: „Ja, anpassen“. Der Test prüft jetzt `ok.ob1Retest` = false, `ls` = null und dass der LS 18:35 nicht gezeigt wird. „Kein Treffer“ bleibt.
 
 Für später, nicht in diesem Paket: Philip findet auch Gold M5 08.04. bis 13.04. komisch und schaut es nach dem Release selbst an.
@@ -146,6 +157,8 @@ Entschieden: A gelöst durch V1. B ist seit dem Rebase auf 601de143 ohne Testän
 | **E** Gold 20.01. 06:15 und 06:35, 2 Tests (`m5OhneEigenenTrend`) | 1H-Anker 16.01. 16:30 | 1H läuft ab 02.01. 19:00 weiter, der Anker ist weg; die Fixture hat dort keine M5-Kerzen | Die Regel „kein Trend ohne eigenen M5-Trend“ bleibt. Sie braucht ein neues Beispiel. |
 
 **Fall A im Detail (nur V2):** Um 16:24 steht M5 neu auf „Korrektur“ im Aufwärtstrend ab 06:00. Ein CHoCH fehlt: Seit 06:30 gab es keinen Schluss über einem neuen Hoch, also keinen BOS, deshalb ist das Protected Low der Start selbst (4667,87). Die Kerze 15:40 sticht nur per Docht darunter (4666,13, Schluss 4676,92). Der Treffer scheitert an `m5Swing` (Trend up statt down) und `sweep` (der LS 10:35 → 14:20 zählt im Aufwärtstrend nicht). `ob1Retest`, `lsReaktion`, `extremHaelt`, `m5Bos`, `entryOb` und `m5Intern` fallen nur mit, weil ohne Sweep kein Extrem da ist.
+
+**Messstand:** Alle Wirkungstabellen und der Mustertrade-Vergleich in diesem Plan, auch „V1 gegen V2“, sind vor dem Rebase auf 601de143 gemessen und nicht wiederholt.
 
 ## Wirkung von V1 (gemessen 01.01. bis 16.12.2026)
 
