@@ -3,6 +3,7 @@
 Task: `chart-liest-dob-ereignisse-aus-kettenverlauf` (Folgeauftrag) · Branch `claude/dob-ab-m5-start`, Basis origin/main 5a7d923a
 
 Freigabe: 2026-12-18 Mainchat (DOB TRades) — Plan 2ff7d7b1, gilt ab dem Moment, in dem die Schenkel-Regel (`claude/swing-start-bruch-ec99a4`) auf main ist; vorher kein Code. Ausschnitt als Grenze, M1 ab Start minus 4 Tage und das Verschwinden älterer DOBs sind bestätigt. Nach dem Rebase Stichproben: je Asset ein Stand, dazu Gold 14.12.; weicht der Start stark ab, melden.
+Freigabe: 2026-12-18 Mainchat (DOB TRades) — Nachtrag 2cc2cb37, alle drei Punkte. Auflage: Test mit verspäteter 1H-Kerze, der ohne die neue Grenze rot ist (Gold 12.10.2026, `test/dobAbM5Start.test.js`).
 
 ## Wortlaut → Verständnis → Ergänzung
 
