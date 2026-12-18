@@ -225,9 +225,8 @@ function targetKontextNeu(L, candles, t) {
   const erreicht = protectedLevel && c.find(k => k.time > protectedLevel.zeit && (d > 0 ? k.low <= protectedLevel.preis : k.high >= protectedLevel.preis));
   const korrekturTief = !erreicht ? null : L.pivots.filter(p => p.typ === gegen && p.knownAt <= t && p.zeit >= erreicht.time && ungetroffen(p, c))
     .reduce((a, p) => (!a || (p.preis - a.preis) * d < 0 ? p : a), null);
-  const schenkel = trendRanges(L, t, t).at(-1), ende = range?.ende;
-  const extremUeberschritten = !!ende && c.slice(firstAfter(c, ende.zeit)).some(k => (d > 0 ? k.high > ende.preis : k.low < ende.preis));
-  return { range, extremUeberschritten, protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
+  const schenkel = trendRanges(L, t, t).at(-1);
+  return { range, extremUeberschritten: !!range?.ende && !ungetroffen(range.ende, c), protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
     lqLevel: piv.filter(p => p.typ === gegen && !spreadHour(L, p) && ungetroffen(p, c) && lsImSchenkel(schenkel, piv, p, trend, t)) };
 }
 

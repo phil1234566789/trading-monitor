@@ -23,11 +23,11 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 
 ## Wiederverwendet
 
-`h4Targets` (`h4Targets.js`; im Kopf steht schon „Erreichte Kandidaten fallen weg“, das Extrem hielt sich nicht daran), `targetKontextNeu`, `trendRanges` (`h4Analyse.js`), `firstAfter` (`pivots.js`). Der Retest-Lebenslauf in `h4Poi.js` bleibt unverändert: Ohne Target nimmt er schon heute das nächste.
+`h4Targets` (`h4Targets.js`; im Kopf steht schon „Erreichte Kandidaten fallen weg“, das Extrem hielt sich nicht daran), `targetKontextNeu`, `trendRanges` (`h4Analyse.js`), `ungetroffen` (`h4Analyse.js`). Der Retest-Lebenslauf in `h4Poi.js` bleibt unverändert: Ohne Target nimmt er schon heute das nächste.
 
 ## Neu gebaut
 
-- `targetKontextNeu` gibt `extremUeberschritten` mit: Eine Kerze nach dem Extrem bis zum Stand lief weiter als das Extrem. Das gab es nur fürs Protected (`protectedErreicht`).
+- `targetKontextNeu` gibt `extremUeberschritten` mit: Eine Kerze nach dem Extrem bis zum Stand lief weiter als das Extrem. Geprüft mit dem vorhandenen `ungetroffen`.
 - `h4Targets` nimmt das Extrem dann nicht als Target. Zusammen rund 3 Zeilen.
 
 **Verworfen:** Prüfung nur im Retest-Lebenslauf (`h4Poi.js`). Gleiches Ergebnis bei Trades und Specs, aber die Regel stünde beim Aufrufer, und POI-Ende, Kraft und LS-Ausnahme läsen weiter das erledigte Target.
@@ -64,6 +64,10 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 - Grund: derselbe Fehler. Als Target galt beim Retest das Tief 1,33138 vom 02.03. 07:00, der Kurs war um 15:00 schon bei 1,32524. Danach zählt 1,32524, und das ist bis 06.03. 19:00 nicht erreicht.
 - Der OB 03.03. 03:00, den der Testkommentar nennt, bleibt verbraucht. Die POI-Box bleibt.
 - Die Datei trägt „Nie aufweichen“, der Test stützt sich auf ein weitergereichtes „Ja, ausliefern“ von Philip. Die Umstellung ist freigegeben (Mainchat, 18.12.2026, mit Philips „yes muss behoben werden“). Nur dieser eine Spec.
+
+**Offen, gefunden beim Bau (nichts davon ist umgestellt):**
+- **Zweiter kippender Spec:** `test/structure2H4Abnahme.test.js`, von Philip abgenommener Stand GBP 4H. Die Probe hatte die Datei nicht in der Testauswahl. 3 von 156 Ständen, überall fällt nur die Target-Linie des schon überschrittenen Extrems weg: Replay 09.01. 11:00 (Short-Target 1,34153), 18.01. 23:00 (Short-Target 1,33622), 26.01. 19:00 (Long-Target 1,36803). Retests, POI und die Gegenseite bleiben.
+- **Bedingung 6 des HTF-OB-Setups** (`tradeSetup3.js`, `h1Target`) liest das Trend-Extrem direkt, ohne `h4Targets`. Wendet man die Regel auch dort an, fällt der geflaggte Gold Short 29.04. 13:05 weg. In diesem Paket bleibt sie unverändert, bis Philip entscheidet.
 
 ## Laufzeit
 
