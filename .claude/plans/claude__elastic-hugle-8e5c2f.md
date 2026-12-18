@@ -131,11 +131,13 @@ Freigabe: 2026-12-18 Mainchat (DOB TRades), begrenzt auf genau diesen Fehler.
 
 ## Nachtrag 5 (A): Interner BOS am älteren, tieferen Pivot
 
+Freigabe: 2026-12-18 Mainchat (DOB TRades), Bau und Messung. Push gesperrt, bis Philip die Wirkung gesehen hat und der Mainchat freigibt.
+
 | Wortlaut | Verständnis | Ergänzung |
 |---|---|---|
 | Frage an Philip: „Soll der Schluss unter so einem älteren, tieferen Tief (hier 14:10) auch als interner BOS zählen, also hier als BOS-2?“ Antwort, 18.12.2026: „ja“ | Ein Schluss hinter einem älteren, noch nicht gebrochenen Pivot ist ein interner BOS, auch wenn danach ein flacheres Pivot kam. Gold M5 14.12.: Schluss 15:35 (3688,81) unter dem Tief 14:10 (3693,96) = BOS-2. Long gespiegelt. | Gilt auf jeder Ebene mit innerer Struktur (4H, 1H, M5), weil die Regel in `internerZickzack` steht. Ein Docht (15:30) bricht das Pivot nicht und macht es nicht ungültig. |
 
-**Offen, Philip hat nur den Fall oben bestätigt (je mit Vorschlag):**
+**Festlegung des Mainchats für Bau und Messung (engste Auslegung), nicht Philips Wort. Philip hat nur den Fall oben bestätigt:**
 1. **Wie weit zurück?** Nur Pivots des laufenden Schenkels (Pivot-Zeit ab Start-Extrem, im Fall 13:50). Das jüngste Pivot zählt wie bisher auch, wenn es vor dem Start liegt (Spec EUR 30.11.: BOS-1 am Tief 13:00, Start 13:05).
 2. **Eine Kerze bricht mehrere Pivots?** Ein BOS. Level ist das jüngste davon, wie heute; alle überschrittenen gelten als gebrochen.
 3. **Gegen-BOS am älteren Pivot?** Mit Vorschlag 1 nicht: Der Gegen-BOS am jüngsten Pivot dreht den Schenkel, ältere Hochs davor gehören dann zum alten Schenkel. Folge: Nach der Drehung nach oben ist der Schluss über dem alten Start-Hoch (hier 13:50) kein interner BOS-2. Der Swing-Trend wertet den Bruch des Schenkel-Starts schon getrennt (`level.js`). Soll er auch intern zählen, setzt er den Entry-BOS früher zurück; das wäre eine eigene Entscheidung.
@@ -154,6 +156,8 @@ Freigabe: 2026-12-18 Mainchat (DOB TRades), begrenzt auf genau diesen Fehler.
 **Wirkung (vor dem Push melden):** Vorher/Nachher Gold, GBP, EUR 2026 für LQ-Sweep (wie v11) und HTF-OB (wie v6; liest die innere Struktur über `m5Intern`, `m5Bos`, `h1Intern` und den Swing-Trend). Trades, WR, Max-DD zuerst, ΣR daneben, geänderte Trades namentlich, Mustertrades getroffen ja/nein. Beide Stände rechnen auf demselben Kerzenstand; die gespeicherten Läufe taugen nicht als Vorher, weil ihr Datenende abweicht.
 
 ## Nachtrag 6 (B): FVG-Mindestgröße Gold M5, nur Messung
+
+Freigabe: 2026-12-18 Mainchat (DOB TRades), nur Messung. Reihenfolge: erst alle LQ-Sweep-Varianten; HTF-OB danach nur für 0 und für Varianten, die im LQ-Sweep Gold Short 14.05. 16:24 behalten.
 
 | Wortlaut | Verständnis | Ergänzung |
 |---|---|---|

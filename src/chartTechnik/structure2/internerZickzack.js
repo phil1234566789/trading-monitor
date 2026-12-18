@@ -1,6 +1,8 @@
 // intern-zickzack (Experiment, Test-Branch): reine Anzeige neben der Swing-Linie, liest nichts zurück in Bias, POI oder Targets.
 // Interner BOS = Schluss hinter das letzte bestätigte Pivot, unabhängig vom Swing-Trend (dob-setup.md › Korrektur bestätigt:
 // „Schlusskurs hinter dem letzten Tief bzw. Hoch der inneren Struktur“). Philip: „ich möchte den internen schenkel … haben“.
+// Auch ein älteres, tieferes Tief (Hoch) des laufenden Schenkels zählt, wenn danach nur ein flacheres kam; nur in Schenkel-Richtung
+// (test/structure2InternAelteresPivot.test.js).
 // Jeder BOS gegen die interne Richtung dreht die Linie; nr zählt je Schenkel (Gegen-BOS = wieder 1), für eine spätere Entry-Freigabe.
 // Sonderregel: bricht ein Docht das Ursprungs-Extrem des laufenden Schenkels, dreht die Linie ebenfalls, ab dem Extrem des alten
 // Schenkels; ohne BOS zählt der nächste BOS wieder ab 1 (test/structure2InternExtremBruch.test.js).
@@ -20,7 +22,7 @@ export function internerZickzack(level, { obs = null } = {}) {
   const lsReaktion = T => evaluateLiquiditySweepReaction({ dir: offen.dir, ls: { price: offen.preis, touchedTime: offen.zeit } },
     lsReaktionStand(clean, obs.filter(o => o.knownAt <= T), lsPivots));
   const queue = pivots.filter(p => p.knownAt < Infinity).sort((a, b) => a.knownAt - b.knownAt || a.zeit - b.zeit);
-  const letztes = { high: null, low: null }, gebrochen = new Set();
+  const letztes = { high: null, low: null }, gebrochen = new Set(), bekannt = { high: [], low: [] };
   const bos = [], segments = [];
   let qi = 0, trend = 0, seit = null, nr = 0, start = null;
   // Kurs-Extrem in Richtung b (high bei b > 0) über die Kerzen von ab bis bis, beide eingeschlossen.
@@ -35,15 +37,25 @@ export function internerZickzack(level, { obs = null } = {}) {
   };
   for (const c of candles) {
     const T = c.time + sec;
+    // Nur offene Pivots ab dem Schenkel-Start (der rückt nie zurück): hält die Suche je Kerze kurz.
+    if (start) for (const typ of ['high', 'low']) if (bekannt[typ].length) bekannt[typ] = bekannt[typ].filter(q => q.zeit >= start.zeit && !gebrochen.has(q));
     if (!c.ignored) clean.push(c);
     for (; qi < queue.length && queue[qi].knownAt <= T; qi++) {
       const p = queue[qi];
+      bekannt[p.typ].push(p);
       if (!letztes[p.typ] || p.zeit > letztes[p.typ].zeit) letztes[p.typ] = p;
     }
     for (const [typ, b] of [['high', 1], ['low', -1]]) {
-      const p = letztes[typ];
-      if (!p || gebrochen.has(p) || p.zeit >= c.time || !(b > 0 ? c.close > p.preis : c.close < p.preis)) continue;
-      gebrochen.add(p);
+      const jung = letztes[typ];
+      // Schluss jenseits eines ungebrochenen Pivots, im laufenden Schenkel auch eines älteren.
+      const durch = q => !gebrochen.has(q) && q.zeit < c.time && (b > 0 ? c.close > q.preis : c.close < q.preis);
+      const alle = bekannt[typ].filter(durch);
+      // Das jüngste Pivot geht vor. Ein älteres zählt nur, wenn es extremer ist als das jüngste.
+      const p = !jung ? null : durch(jung) ? jung : b !== trend || !start ? null
+        : alle.filter(q => q.zeit >= start.zeit && (q.preis - jung.preis) * b > 0).reduce((a, q) => (!a || q.zeit > a.zeit ? q : a), null);
+      if (!p) continue;
+      // Eine Kerze durch mehrere Pivots ist ein BOS: alle überschrittenen sind damit verbraucht.
+      for (const q of alle) gebrochen.add(q);
       const gegen = letztes[b > 0 ? 'low' : 'high'];
       const protectedPv = gegen ? { zeit: gegen.zeit, preis: gegen.preis } : null;
       if (b !== trend) {
