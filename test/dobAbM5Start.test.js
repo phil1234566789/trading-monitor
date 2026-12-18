@@ -140,6 +140,15 @@ describe('DOBs der M5 Analyse ab dem M5-Start', () => {
     expect(ist).toEqual(bau('GBPUSD', { bis }).dobStandImTrend(bis, { von }));
   }, 60000);
 
+  it('M1 beim ersten Laden leer: Fortsetzen beginnt trotzdem an der ersten M1, nicht an der ersten M5', () => {
+    const { stand, candles } = DATEN.GBPUSD, alt = bau('GBPUSD', { candles: { ...candles, '1m': [] } });
+    alt.dobStand(stand);
+    const v = bau('GBPUSD', { dobVorher: alt.dobFortsetzung() });
+    v.dobStand(candles['1m'][0].time - 3600);
+    expect(v.dobFortsetzung().zustand().fertigBis).toBe(-Infinity); // vor der ersten M1 kein Schluss gerechnet
+    expect(v.dobStand(stand)).toEqual(bau('GBPUSD').dobStand(stand));
+  }, 60000);
+
   it('rechnet weniger: GBP ab Start deutlich weniger Schlüsse als voll', () => {
     const { stand } = DATEN.GBPUSD, abStart = bau('GBPUSD'), ganz = bau('GBPUSD');
     abStart.dobStandImTrend(stand);

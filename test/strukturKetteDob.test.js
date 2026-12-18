@@ -8,9 +8,10 @@ const htf = JSON.parse(readFileSync(new URL('./fixtures/structure2/xauusd-2026-1
 const fix = JSON.parse(readFileSync(new URL('./fixtures/structure2/xauusd-2026-lq-dob-first.json', import.meta.url), 'utf8'));
 const roh = { ...fix.tage['2026-12-14'], '1h': htf['1h'], '4h': htf['4h'] };
 const abrufe = [];
+let halte = null; // hält den nächsten M1-Abruf an (Wettlauf zweier Anfragen)
 vi.stubGlobal('indexedDB', fakeIndexedDb());
 vi.mock('../src/forexCandles.js', () => ({
-  fetchArchivedRange: async (sym, bar, von, bis) => { abrufe.push([bar, von, bis]); return (roh[bar] ?? []).filter(c => c.time >= von && c.time <= bis); },
+  fetchArchivedRange: async (sym, bar, von, bis) => { abrufe.push([bar, von, bis]); if (bar === '1m' && halte) { const h = halte; halte = null; await h; } return (roh[bar] ?? []).filter(c => c.time >= von && c.time <= bis); },
   fetchInitialCandles: async (sym, bar, count, toMs) => (roh[bar] ?? []).filter(c => c.time <= toMs / 1000).slice(-count),
 }));
 const { strukturKetteLader } = await import('../src/strukturKetteLaden.js');
@@ -68,6 +69,27 @@ describe('Pane-Lader: DOBs der M5-Analyse', () => {
     expect(m1.length).toBeGreaterThan(0);
     expect(m1.every(([, , bis]) => bis <= T + 3 * 86400)).toBe(true);
     expect(lader.dobs(T).pairs.every(p => p.recognizedAt <= T)).toBe(true);
+  }, 60000);
+
+  it('langsamer Abruf des Menüpunkts kürzt die M1 des inzwischen geladenen Indikators nicht', async () => {
+    const gbp = JSON.parse(readFileSync(new URL('./fixtures/structure2/dob-ab-m5-start.json', import.meta.url), 'utf8')).GBPUSD;
+    const vorher = { ...roh };
+    Object.assign(roh, Object.fromEntries(Object.entries(gbp.candles).map(([b, r]) => [b, r.map(([time, open, high, low, close]) => ({ time, open, high, low, close }))])));
+    const T = Date.parse('2026-10-20T15:55:00+02:00') / 1000;
+    try {
+      const lader = strukturKetteLader({ jetzt: () => T });
+      await lader.kette('GBPUSD', T, gbp.sessions, { asOf: T, laden: false, imTrend: true });
+      let weiter;
+      halte = new Promise((r) => { weiter = r; });
+      const langsam = lader.kette('GBPUSD', T, gbp.sessions, { asOf: T, laden: true, imTrend: true });
+      await vi.waitFor(() => expect(halte).toBeNull());
+      await lader.kette('GBPUSD', T, gbp.sessions, { asOf: T, laden: true });
+      const alle = lader.dobs(T);
+      weiter();
+      await langsam;
+      expect(lader.dobs(T).coverage).toEqual(alle.coverage);
+      expect(lader.dobs(T).pairs).toEqual(alle.pairs);
+    } finally { for (const b of Object.keys(roh)) delete roh[b]; Object.assign(roh, vorher); }
   }, 60000);
 
   it('nur Menüpunkt DOBs (imTrend): M1 erst ab M5-Start minus 4 Tage; Indikator dazu lädt den Ausschnitt nach und ist vollständig', async () => {

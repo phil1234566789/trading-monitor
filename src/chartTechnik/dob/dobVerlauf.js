@@ -27,7 +27,11 @@ export function dobVerlauf({ instrument, m5, m1, vorher }) {
   }
   // Je DOB (Paar + OB1-Retest) die erste Sichtung und alle Sichtungen [{ at, pair }] in Schlussreihenfolge.
   // Vor der ersten M1 gibt es kein Live-Fenster mit M1: Durchlauf ab dem ersten Schluss danach (gleiches Ergebnis, ohne leere Erkennungen).
-  let ereignisse = [], sichtungen = new Map(), fertigBis = -Infinity, beginn = null, i = 0;
+  let ereignisse = [], sichtungen = new Map(), fertigBis = -Infinity, beginn = null, i = m5.length;
+  function ersterSchluss(von) {
+    const n = m1.length ? m5.findIndex(c => c.time + 300 > m1[0].time && c.time + 300 >= von) : -1;
+    return n < 0 ? m5.length : n;
+  }
   // Rechenbeginn für DOBs ab ab: der Marktschluss davor. Ein Paar gehört zu genau einer Session (liveFrom), ab deren Beginn ist also jede
   // frühere Sichtung bekannt und ein vor ab erkanntes DOB gilt nicht als neu. Ohne Marktschluss reicht das Live-Fenster so weit wie der Vorlauf.
   function beginneBei(ab) {
@@ -35,15 +39,14 @@ export function dobVerlauf({ instrument, m5, m1, vorher }) {
     const von = Number.isFinite(schluss) ? schluss : ab - DOB_LIVE_LOOKBACK_SEC;
     if (beginn != null && von >= beginn) return;
     beginn = von; ereignisse = []; sichtungen = new Map(); fertigBis = -Infinity;
-    i = m1.length ? m5.findIndex(c => c.time + 300 > m1[0].time && c.time + 300 >= von) : m5.length;
-    if (i < 0) i = m5.length;
+    i = ersterSchluss(von);
   }
   // Vollständig sind die alten Kerzen bis zum Ende der letzten M1/M5; spätere Schlüsse sahen evtl. noch nicht alle M1 (Feed-Verzug).
   const datenBis = Math.min((m1.at(-1)?.time ?? -Infinity) + 60, (m5.at(-1)?.time ?? -Infinity) + 300);
   const z = vorher?.zustand();
   if (z && z.beginn != null) {
     const bis = Math.min(z.fertigBis, z.datenBis);
-    beginn = z.beginn;
+    beginn = z.beginn; i = ersterSchluss(beginn);
     ereignisse = z.ereignisse.filter(e => e.erkanntBei <= bis);
     for (const [k, s] of z.sichtungen) { const r = s.filter(x => x.at <= bis); if (r.length) sichtungen.set(k, r); }
     fertigBis = bis;

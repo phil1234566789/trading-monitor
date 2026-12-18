@@ -60,7 +60,10 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
     const toleranz = von > ausschnitt || m.m1?.abStart ? 0 : 86400;
     if (m.m1 && m.m1.von <= von + toleranz && m.m1.bis >= asOf) return;
     const bis = Math.min(m.bis, asOf + 3 * 86400);
-    m.rows["1m"] = await fetchCandleRangeCached(lade, symbol, "1m", von, bis, jetzt());
+    const rows = await fetchCandleRangeCached(lade, symbol, "1m", von, bis, jetzt());
+    // Eine andere Anfrage (Indikator statt Menüpunkt) hat inzwischen mehr M1 geladen: nicht kürzen.
+    if (m.m1 && m.m1.von <= von && m.m1.bis >= bis) return;
+    m.rows["1m"] = rows;
     m.m1 = { von, bis, abStart: von > ausschnitt };
     m.verlauf = null; // andere M1: DOB-Verlauf von vorn
   }
