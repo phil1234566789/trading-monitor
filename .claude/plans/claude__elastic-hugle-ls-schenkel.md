@@ -33,7 +33,8 @@ Nichts.
 - Positiv: GBP Short 01.09. 17:37 ist Treffer mit LS 03:45 (1,35493).
 - Negativ: Ein Hoch, das die M5-Analyse nicht als LS zeigt, trägt nicht.
 - Long gespiegelt, beides.
-- Tests, die genau den alten Ausschluss prüfen, dürfen umgestellt werden. Jeder andere rote Spec-Test: anhalten.
+- Umgestellt mit Freigabe des Mainchats (18.12.2026): `test/tradeSetup3LqSweep.test.js`, Gold Short 14.09. 10:08. `ok.sweep = false` galt nur wegen des alten Ausschlusses; geprüft werden jetzt `ok.ob1Retest = false` und dass 06:25 kein LS ist. `ls` null und `treffer` false bleiben.
+- Jeder andere rote Spec-Test: anhalten.
 
 ## Laufzeit
 

@@ -3,7 +3,7 @@
 // DOB-Paar und Entry-OB sind die Werte der DOB-Erkennung mit Stand am Entry (src/tradeSetup3LqSweep.js liefert sie in der Suche).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, tradeSetup3LqSweep, TRADE_SETUP_3_LQ_BEDINGUNGEN, detectOrderBlocks, orderBlockRecognitionTimes } from '../src/chartTechnik/index.ts';
+import { analyzeChain, strukturAnalyse, tradeSetup3LqSweep, TRADE_SETUP_3_LQ_BEDINGUNGEN, detectOrderBlocks, orderBlockRecognitionTimes } from '../src/chartTechnik/index.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
 import { tradeSetup3LqSweepTrades } from '../src/tradeSetup3LqSweepAuswahl.js';
 import { replayDaten } from './helpers/replay.js';
@@ -73,10 +73,13 @@ describe('Trade-Setup 3.0 LQ-Sweep + DOB: tote Sweeps und Entry-OB aus Philips D
     return tradeSetup3LqSweep(chain, { asOf: T, direction: 'short', entryPrice, pair, entryOb, obs: obsZu(m5, T, -1) });
   };
 
-  it('14.09. Entry 10:08: der LS 06:25 ist seit 07:35 tot, kein Sweep, kein Treffer', () => {
+  it('14.09. Entry 10:08: das Level 06:25 ist seit 07:35 tot, kein LS trägt, kein Treffer', () => {
     const r = fall('09-14', '10:08', 4314.52, { ob1: { top: 4348.05, bottom: 4337.99 }, ob1RetestZeit: 1789365600, ob2StartTime: 1789366200, ob2RecognizedAt: 1789366800, recognizedAt: 1789366980 }, { startTime: 1789372200, istOb2: false });
-    expect(r.ok.sweep).toBe(false);
+    // Das Hoch 10.09. 12:15 ist weiter LS, der OB1-Retest liegt aber nicht in seiner Sweep-Bewegung.
+    expect(r.ok.ob1Retest).toBe(false);
     expect(r.ls).toBeNull();
+    const T = Z('09-14T10:08'), chain = analyzeChain(replayDaten({ ...d, '5m': faelle['2026-09-14'] }, T), { internEbenen: ['4H', '1H', 'M5'] });
+    expect(strukturAnalyse(chain, { tf: 'M5', asOf: T }).ls.some(l => l.zeit === Z('09-14T06:25'))).toBe(false);
     expect(r.treffer).toBe(false);
   });
 
