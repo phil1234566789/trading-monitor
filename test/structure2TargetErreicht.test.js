@@ -28,6 +28,11 @@ for (const [name, daten, seite, dir, preis] of [['Short', d, 'short', -1, x => x
     for (const t of ['12T03:00', '12T04:00', '12T07:00']) it(`${t.slice(3)}: der Retest des OB 11.11. 18:00 lebt`, () => expect(lebt(t)).toBe(true));
     it('08:00: die Kerze 07:00 erreicht 3968,70, der Retest endet', () => expect(lebt('12T08:00')).toBe(false));
 
+    it('schließt die Kerze genau auf ihrem neuen Extrem, ist es trotzdem sofort Target', () => {
+      const x = preis(3978.11), amExtrem = { ...daten, '1h': daten['1h'].map(c => (c.time === B('12T00:00') ? { ...c, close: x } : c)) };
+      expect(target('12T01:00', amExtrem)).toBeCloseTo(x, 6);
+    });
+
     it('Gleichstand zählt nicht als überschritten: 3982,53 bleibt Target', () => {
       // Die Kerzen 00:00 und 01:00 kommen genau bis ans Extrem zurück.
       const x = preis(3982.53), innen = preis(3990), gleich = { ...daten, '1h': daten['1h'].map(c => (![B('12T00:00'), B('12T01:00')].includes(c.time) ? c

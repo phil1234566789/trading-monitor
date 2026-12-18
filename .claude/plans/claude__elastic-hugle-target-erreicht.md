@@ -15,6 +15,10 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 
 Nur das Target ändert sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalten ihre Pivot-Bestätigung.
 
+**Bewusst unverändert: das Fib.** Die Schwelle 0,382 für LQ-Level und Trend-POI misst weiter bis zum bestätigten Pivot, wie auf main. `fibonacci.md` sagt „Macht der Trend ein neues Extrem, läuft das Fib mit“; ob das jetzt auch ohne Pivot gilt, ist eine eigene Frage an Philip. Liefe es mit, änderten sich laut Review GBP 4H 9 von 156, GBP 1H 59 von 600, Gold 4H 14 von 250 und Gold 1H 32 von 250 Ständen, meist ein anderer Trend-POI.
+
+**Folge für Retests:** Ihr Ziel ist das Target bei der Berührung. Weil es jetzt das laufende Extrem ist, leben manche Retests länger und manche kürzer (GBP 1H, OB 23.01. 21:00: Ende 25.01. 21:00 statt 26.01. 15:00). Über die geflaggten Trades hinaus ist die Wirkung auf die Setups nicht beziffert; das zeigt der nächste Lauf.
+
 ## Ursache
 
 1. Der 1H-OB 11.11. 18:00 (3998,47 bis 4006,87) wird um 02:00 retestet. Als Short-Target gilt da das Trend-Tief 3982,53 vom 11.11. 21:00.

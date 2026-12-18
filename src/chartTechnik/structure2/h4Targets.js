@@ -2,7 +2,7 @@
 // Uptrend, Downtrend gespiegelt: Long-Target = hintere Kante der nächsten bärischen Verteidigung, sonst das Uptrend.high;
 // Short-POI = deren Unterkante; Short-Target = das Nächste aus bullischer Verteidigung, LQ-Level und Protected.
 // Verteidigung = ungetouchter 4H-OB, es zählt der dem Kurs nächste; die POI-Zone kommt mit Verlauf aus h4Poi.js.
-// Erreichte Kandidaten fallen weg; das Trend-Extrem läuft mit dem Kurs mit (trendExtrem, h4Analyse.js).
+// Erreichte Kandidaten fallen weg; das Trend-Extrem läuft mit dem Kurs mit (trendExtrem, h4Analyse.js), auch wenn die Kerze genau darauf schließt.
 // Nach erreichtem Protected zählt nur das bestätigte Korrektur-Tief, bis dahin ersatzweise die nächste bullische OB-Kante
 // (ersatz: noch keine bestätigte Trendumkehr, nur Korrektur).
 
@@ -28,7 +28,7 @@ export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, 
   const mit = d > 0 ? 'long' : 'short', wider = d > 0 ? 'short' : 'long';
   const out = [];
   if (gegen) out.push({ art: 'target', seite: mit, preis: zoneHinten(gegen) }, { art: 'poi', seite: wider, preis: vorne(gegen) });
-  else if (extrem && (extrem.preis - kurs) * d > 0) out.push({ art: 'target', seite: mit, preis: extrem.preis });
+  else if (extrem && (extrem.preis - kurs) * d >= 0) out.push({ art: 'target', seite: mit, preis: extrem.preis });
 
   const lq = range?.ende ? lqLevel.filter(p => fibVon(range, p.preis) >= LQ_TARGET_MIN_FIB) : [];
   const jenseits = p => Number.isFinite(p) && (kurs - p) * d > 0;

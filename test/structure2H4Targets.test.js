@@ -157,3 +157,11 @@ describe('h4Targets: Regel, Long und gespiegelt', () => {
       .toEqual(soll.map(([seite, art, p]) => [seite === 'long' ? 'short' : 'long', art, expect.closeTo(s(p), 9)])));
   }
 });
+
+// M5: Liegt das laufende Extrem in der Spread Hour, gibt es auf dieser Seite kein Extrem als Target; das alte ist schon überschritten.
+it('laufendes Extrem in der Spread Hour ist kein Target', () => {
+  const eingabe = { trend: 'down', kurs: 110, range: { start: { typ: 'high', zeit: 1, preis: 200 }, ende: { typ: 'low', zeit: 2, preis: 120 } },
+    extrem: { typ: 'low', zeit: 3, preis: 105 }, protectedLevel: null, lqLevel: [], zonen: [] };
+  const short = keinTarget => h4Targets({ ...eingabe, keinTarget }).find(x => x.seite === 'short')?.preis;
+  expect([short(() => false), short(p => p.zeit === 3)]).toEqual([105, undefined]);
+});
