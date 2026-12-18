@@ -15,7 +15,7 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 | Philip, 18.12.2026 (weitergereicht), zum Fib: „jo fib wird aufs neue tief gezogen, so mach ichs als Mensch auch“ | Fib und Target messen am selben laufenden Extrem, auf 4H, 1H und M5: Schwelle 0,382 für Trend-POI und LQ-Level als Target, gezeichnete Striche 0,5 und 0,382. | Die Linie im Swing-Zickzack endet mit am neuen Extrem, weil die Striche auf ihr sitzen. Planfreigabe für diesen Teil: Mainchat, 18.12.2026. |
 | Philip, 18.12.2026 (weitergereicht), auf „Soll das Label sofort mitwandern (samt der 34 Stände) oder bis zum Pivot stehen bleiben?“: „Ja, mitwandern“ | Die Beschriftung „Uptrend.high“ bzw. „Downtrend.low“ steht sofort am neuen Extrem, auf 4H, 1H und M5. | `strukturAnalyse().ranges` behält das bestätigte Pivot, weil LS und Protected daran messen. Gezeichnet wird mit `swingRanges`. |
 
-Nur Target und Fib ändern sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalten ihre Pivot-Bestätigung. Das CHoCH-Level (`level.js`) misst sein 0,382 schon immer an der laufenden Kerze.
+Nur Target, Fib und die Beschriftung des Trend-Extrems ändern sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalten ihre Pivot-Bestätigung. Das CHoCH-Level (`level.js`) misst sein 0,382 schon immer an der laufenden Kerze.
 
 **Folge für Retests:** Ihr Ziel ist das Target bei der Berührung. Weil es jetzt das laufende Extrem ist, leben manche Retests länger und manche kürzer (GBP 1H, OB 23.01. 21:00: Ende 25.01. 21:00 statt 26.01. 15:00). Über die geflaggten Trades hinaus ist die Wirkung auf die Setups nicht beziffert; das zeigt der nächste Lauf.
 
@@ -35,7 +35,8 @@ Nur Target und Fib ändern sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalte
 
 - `weitestesExtrem` in `h4Analyse.js`: das bestätigte Extrem des Trends oder, sobald eine Kerze weiter lief, das weiteste Kerzen-Extrem danach. Es steht als `range.ende` im Target-Kontext, einen zweiten Wert gibt es dort nicht.
 - Leser: `h4Targets` (Target-Linie, Retest-Ende, 0,382 für LQ-Level), `h4Poi.js` (0,382 für den Trend-POI), `trendExtrem` für Bedingung 6 in `tradeSetup3.js` und die Quellen-Angabe in `structure2Abnahme.js`, `swingRanges` für Beschriftung, Zickzack-Linie und Fib-Striche im Chart.
-- Durchgesehen und nicht betroffen: LS-Gültigkeit, LS-Verbrauch (`lsVerbraucht`) und Protected messen bewusst am bestätigten Pivot. `dobStructure2Features.js` und das Cockpit lesen nur Targets, Trend-POI und LS, keine Ranges. Die MCP-Tools zeigen kein Trend-Extrem. Pins übernehmen Preis und Zeit der gezeichneten Linie.
+- Durchgesehen und nicht betroffen: LS-Gültigkeit, LS-Verbrauch (`lsVerbraucht`) und Protected messen bewusst am bestätigten Pivot. Das Cockpit liest keine Ranges. `dobStructure2Features.js` liest Targets, Trend-POI und LS, dazu aus `messFelder` (`context.js`, `extremZiel`) `zielTyp`/`zielPreis`. Die MCP-Tools zeigen kein Trend-Extrem. Pins übernehmen Preis und Zeit der gezeichneten Linie.
+- `zielPreis`/`extremZiel` bleibt unverändert wie auf main (Entscheidung des Mainchats, 18.12.2026, nicht Philips Wort). Abgrenzung: Es meint das nächste unberührte bestätigte Pivot einer höheren TF jenseits des Kurses, nicht das Trend-Extrem, und ist damit kein zweiter Wert für denselben Begriff. Kein Code zeichnet oder filtert damit. Ob das Feld wegkann, ist ein eigener Folgepunkt.
 - Die Zwischenfassung dieses Branches (`extremUeberschritten`, kein Target bis zum Pivot) fällt wieder weg.
 
 ## Handbuch-Regeln
