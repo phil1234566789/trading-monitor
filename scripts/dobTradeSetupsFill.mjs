@@ -131,12 +131,15 @@ RUNS[lqRunId('v10')] = { ...RUNS[lqRunId('v9')],
 // v11: wie v10, innere Struktur mit „Docht-Bruch als LS startet Gegenschenkel“ (internerZickzack.js, dob-setup.md › Korrektur bestätigt).
 RUNS[lqRunId('v11')] = { ...RUNS[lqRunId('v10')], label: 'v11 · Jahr · LQ-Sweep + DOB · Docht-Bruch als LS startet Gegenschenkel · OB-Kanten keine LQ-Level', sort: 24, version: 'dob-lq-sweep-v11',
   description: `${RUNS[lqRunId('v10')].description}; ein Docht-Bruch des inneren Schenkels, der ein LS ist, startet ab IN einen Gegenschenkel; M5-OB-Kanten zählen nicht mehr als LQ-Level` };
-// v7/v12: wie v6/v11 auf dem Stand 18.12.2026 (Target und Fib folgen dem laufenden Trend-Extrem, Gold-M5-Regel der kleinen FVG). v6/v11 bleiben stehen.
-const STAND_V12 = 'Target und Fib folgen dem laufenden Trend-Extrem; Gold M5: eine FVG unter 5 % der ATR zählt nur mit einem OB-Kerzen-Körper ab 1 × ATR';
-RUNS[runId('v7')] = { ...RUNS[runId('v6')], label: 'v7 · Jahr · Trade-Setup 3.0 HTF-OB · kleine Gold-FVG nur mit starker Kerze', sort: 7, version: 'dob-setup-v7', ts3Dir: 'ts3-v7',
-  description: `${RUNS[runId('v6')].description}; ${STAND_V12}` };
-RUNS[lqRunId('v12')] = { ...RUNS[lqRunId('v11')], label: 'v12 · Jahr · LQ-Sweep + DOB · kleine Gold-FVG nur mit starker Kerze', sort: 25, version: 'dob-lq-sweep-v12',
-  description: `${RUNS[lqRunId('v11')].description}; ${STAND_V12}` };
+// v7 (HTF-OB) / v12 (LQ-Sweep): Konfig wie v6/v11 auf dem Regel-Stand 18.12.2026. Die Beschreibung nennt alle Regeln seit dem Vorgänger, sonst
+// schreibt man Unterschiede der falschen zu. v6/v11 bleiben stehen.
+const STAND_18_12 = 'ein Schluss jenseits eines älteren, tieferen Pivots des laufenden Schenkels ist ein interner BOS; ein Schluss jenseits des Starts beendet den Schenkel auf M5 und 1H; '
+  + `Target und Fib folgen dem laufenden Trend-Extrem${SYMBOL === 'XAUUSD' ? '; eine M5-FVG unter 5 % der ATR zählt nur mit einem OB-Kerzen-Körper ab 1 × ATR' : ''}`;
+const STAND_LABEL = SYMBOL === 'XAUUSD' ? 'kleine FVG nur mit starker Kerze · Target am laufenden Extrem' : 'Target am laufenden Extrem';
+RUNS[runId('v7')] = { ...RUNS[runId('v6')], label: `v7 · Jahr · Trade-Setup 3.0 HTF-OB · ${STAND_LABEL}`, sort: 7, version: 'dob-setup-v7', ts3Dir: 'ts3-v7',
+  description: `${RUNS[runId('v6')].description}; ein Docht-Bruch des inneren Schenkels, der ein LS ist, startet ab IN einen Gegenschenkel; ${STAND_18_12}` };
+RUNS[lqRunId('v12')] = { ...RUNS[lqRunId('v11')], label: `v12 · Jahr · LQ-Sweep + DOB · ${STAND_LABEL}`, sort: 25, version: 'dob-lq-sweep-v12',
+  description: `${RUNS[lqRunId('v11')].description}; ein LS aus einem früheren Schenkel trägt das Setup; ${STAND_18_12}` };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
