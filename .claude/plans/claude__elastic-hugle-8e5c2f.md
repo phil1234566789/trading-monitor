@@ -101,7 +101,7 @@ Freigabe: 2026-12-18 Mainchat (DOB TRades), wie geplant; keine Regel ändern, ke
 - GBP Short 01.09. 17:37 (v10, Win): fehlt in v11 an `ob1Retest`. Sein LS 1,3548 (Pivot 11:45, Touch 16:00) ist die Oberkante des M5-OB 11:45, und OB-Kanten sind keine LQ-Level mehr. Rückfrage an den Mainchat, keine Ausnahme im Code.
 - Gold Short 14.12. 15:50 (v5, Win): steht nur in v5 und fehlt in v9, v10 und v11 an `entryOb`: Der BOS-OB wurde nie abgeholt, laut Regelkommentar in `tradeSetup3LqSweep.js` „kein Trade“. Philip hat das am 15.12. vorläufig hingenommen („ah mist. hm ok, ja fahren wir erst mal so“, laut Mainchat). Mit dieser Änderung bricht trotzdem jeder weitere Gold-Lauf daran ab; keine Ausnahme im Code.
 
-**Nachgezogen nach dem Review:** v8b endet am 01.07. (`endDay`). Pins danach liegen außerhalb des gerechneten Zeitraums und werden nicht geprüft (`toSec` in `missingDobModelTrades`), sonst bräche sein Neulauf am Gold Short 14.12. ab. v6 und v7 (auch Jan–Jun) haben kein `endDay`, sind aber ohne Suchskript und Rohdateien nicht mehr neu rechenbar. Läufe ohne `endDay` prüfen unverändert alles.
+**Nachgezogen nach dem Review:** v6, v7 und v8b enden am 01.07. (`endDay`, bei v6 und v7 neu eingetragen; ihre Rohdateien reichen nur bis Juni). Pins danach liegen außerhalb des gerechneten Zeitraums und werden nicht geprüft (`toSec` in `missingDobModelTrades`), sonst bräche sein Neulauf am Gold Short 14.12. ab. Läufe ohne `endDay` prüfen unverändert alles.
 
 **Grenze:** Ein Trade hat über alle Läufe nur einen Pin, und dessen Lauf bleibt der erste (`addDobTradePin`). War ein Trade schon aus v0–v4 oder einem HTF-OB-Lauf gepinnt und wird in v11 erneut markiert, bleibt er ungeprüft. Für Gold Short 22.10. 05:23 gibt es noch keinen Pin, der Fall trifft ihn nicht.
 

@@ -96,14 +96,14 @@ TS3['dob-lq-sweep-v5'] = { label: 'v5 · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 
     + 'M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
 // v6: wie v5, nach Philips Durchsicht. Tote Sweeps tragen nichts (M5 Analyse: ein Schluss jenseits des Levels tötet den LS), und der Entry-OB
 // nach spätem BOS ist nur der OB, der den BOS auslöst (tradeSetup3LqSweep). Rohdateien .debug/ts3-lq-v6; die von v5 (.debug/ts3-lq) bleiben stehen.
-TS3['dob-lq-sweep-v6'] = { ...TS3['dob-lq-sweep-v5'], label: 'v6 · Zwischenstand Jan–Jun · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 19, version: 'dob-lq-sweep-v6', ts3Dir: 'ts3-lq-v6',
+TS3['dob-lq-sweep-v6'] = { ...TS3['dob-lq-sweep-v5'], label: 'v6 · Zwischenstand Jan–Jun · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 19, version: 'dob-lq-sweep-v6', ts3Dir: 'ts3-lq-v6', endDay: '2026-07-01',
   description: 'DOB, dessen OB1-Retest zugleich ein lebender M5-LS im Trend ist (Sweeps der M5 Analyse; ein Schluss jenseits des Levels tötet den LS) mit LS-Reaktion IN wie TS1.1/TS2.0; das Sweep-Extrem (erster M5-Pivot ab dem Touch) ist bis zum Entry nicht überboten. '
     + 'Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. Ist er beim Entstehen des DOB schon da, Entry an OB2. Sonst nur am M5-OB, der den BOS auslöst (von direkt aufeinanderfolgenden OBs der hintere); '
     + 'wird er nicht retestet, kein Trade. Entry an der M1-Engulfing (Route d), SL ferne Kante des Entry-OB, TP 2R. '
     + 'M5 Swing und intern sowie 1H intern in Trade-Richtung; der 1H-Swing ist nur Merkmal. Je Entry Struktur 2.0' };
 // v7: wie v6 auf der Top-down-Wurzel, mit M15-OB-Kanten als LQ-Level, Sweep-Level nie in OB1, Suchrichtung als Bedingung und dem BOS-OB
 // nur als Entscheider bei mehreren OBs. Rohdateien .debug/ts3-lq-v7; die von v5 und v6 bleiben stehen.
-TS3['dob-lq-sweep-v7'] = { ...TS3['dob-lq-sweep-v5'], label: 'v7 · Jan–Jun · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 20, version: 'dob-lq-sweep-v7', ts3Dir: 'ts3-lq-v7',
+TS3['dob-lq-sweep-v7'] = { ...TS3['dob-lq-sweep-v5'], label: 'v7 · Jan–Jun · Trade-Setup 3.0 LQ-Sweep + DOB', sort: 20, version: 'dob-lq-sweep-v7', ts3Dir: 'ts3-lq-v7', endDay: '2026-07-01',
   description: 'DOB, dessen OB1-Retest zugleich ein lebender M5-LS im Trend ist (LQ-Sweeps der M5 Analyse auf der Top-down-Wurzel, auch M5- und M15-OB-Kanten) mit LS-Reaktion IN; das Sweep-Level liegt nie in OB1, das Sweep-Extrem ist bis zum Entry nicht überboten. '
     + 'Suchrichtung: nur in Richtung des 1H-Trends, mit Major Inducement gegen den 1H-Trend auch die Gegenrichtung. Entry-Bestätigung: interner M5-BOS nach dem Sweep-Extrem. '
     + 'Gibt es einen M5-OB, der den BOS auslöst (und entstand er nicht vor OB2), gilt nur er; wird er nicht retestet, kein Trade. Sonst Entry an OB2 (BOS schon beim DOB da) bzw. am ersten neuen M5-OB nach dem BOS. '
@@ -155,6 +155,8 @@ try {
       '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
       '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js', '/src/dobStructure2Features.js'].map(load));
   const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades, dobModelRunIds }, { dobPositionEnds }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js', '/src/dobOnePosition.js'].map(load));
+  // Ende eines Laufs, der nicht bis heute rechnet (endDay, ausschließlich); sonst offen.
+  const RUN_END_SEC = RUNS[RUN_ID].endDay ? berlinDayRangeUtcMs(RUNS[RUN_ID].endDay).startUtcMs / 1000 : Infinity;
   const LQ = RUNS[RUN_ID].poiType === 'lq_sweep' && !RUNS[RUN_ID].ts3, COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
   // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext. v3 urteilt je
   // Kandidat selbst (liquiditySweepSelection.js lsReactionVerdict) und braucht die Zeilen nur für die TS1.1-ID.
@@ -206,7 +208,7 @@ try {
     const { tradeSetup3Suche, tradeSetup3Trades, ts3HintererOb2 } = await load('/src/tradeSetup3.js');
     const k = tradeSetup3Suche({ symbol: SYMBOL, ...await tradeSetup3Candles({ root, symbol: SYMBOL, fetchInitialCandles, supabase, berlinDayRangeUtcMs }) });
     const lq = RUNS[RUN_ID].ts3 === 'lq', lqDob = RUNS[RUN_ID].lqDob;
-    const teile = lqDob ? [{ dataEnd: k.dataEnd, rows: lqDobRows(k, RUNS[RUN_ID].endDay ? berlinDayRangeUtcMs(RUNS[RUN_ID].endDay).startUtcMs / 1000 : Infinity,
+    const teile = lqDob ? [{ dataEnd: k.dataEnd, rows: lqDobRows(k, RUN_END_SEC,
       (await load('/src/tradeSetup3LqSweep.js')).checkLqSweepDobSetup) }]
       : (dir => readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`)).map(f => JSON.parse(readFileSync(path.join(dir, f), 'utf8'))))(path.join(root, '.debug', RUNS[RUN_ID].ts3Dir ?? (lq ? 'ts3-lq' : 'ts3')));
     if (!teile.length || teile.some(t => t.dataEnd !== k.dataEnd)) throw new Error(`Jahressuche fehlt oder hat ein anderes Datenende als die Kerzen (${k.dataEnd}): ${lq ? 'Rohdateien der früheren LQ-Suche fehlen' : 'erst analysis/ts3-jahressuche/ts3Suche.mjs laufen lassen'}`);
@@ -321,8 +323,7 @@ try {
   // „LQ-Sweep + DOB“ ist ein eigenes Setup in der LQ-Sweep-Familie: die Mustertrades des LS-Reaktion-Setups (Läufe v1–v3d) gehören nicht hinein,
   // geprüft werden die Pins aller Läufe dieses Setups bis zum gerechneten (dobModelRunIds).
   const missingModels = missingDobModelTrades((await fetchDobTradePins(SYMBOL)).filter(p => (!DAYS || DAYS.includes(berlinDateStrFor(p.dobTradeContext?.entry_time)))
-    && (RUNS[RUN_ID].ts3 !== 'lq' || dobModelRunIds(RUNS, RUN_ID).includes(p.dobTradeContext?.run_id))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec,
-    toSec: RUNS[RUN_ID].endDay ? berlinDayRangeUtcMs(RUNS[RUN_ID].endDay).startUtcMs / 1000 : undefined });
+    && (RUNS[RUN_ID].ts3 !== 'lq' || dobModelRunIds(RUNS, RUN_ID).includes(p.dobTradeContext?.run_id))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec, toSec: RUN_END_SEC });
   for (const pin of missingModels) console.error(`Mustertrade fehlt: ${pin.dobTradeContext.direction} ${berlinDateStrFor(pin.dobTradeContext.entry_time)} (Pin ${pin.id}${pin.dealingRangeId ? `, DR #${pin.dealingRangeId}` : ''})`);
   if (missingModels.length && !process.argv.includes('--allow-missing-model')) { console.error('Abbruch: Mustertrade(s) fehlen im Lauf.'); process.exitCode = 1; }
   // DOB-Setup = TS1.1 + DOB (Philip): eine LQ-Sweep-Zeile der kausalen Kopplung ohne LS-Reaktion „passed“ wird nie geschrieben. Die Regel
