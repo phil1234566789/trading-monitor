@@ -12,7 +12,8 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 | Philip, 18.12.2026 (weitergereicht): „korrekt. das aktuelle 1H Short target liegt grad auf 11.11. 21:05 aber 12.11. 01:10 bildet schon tiefere extreme. daher ist 11.11. 21:05 richtig veraltet. das ist ein echter fehler“ | Das Tief 11.11. 21:00 ist ab der ersten tieferen Kerze kein Short-Target mehr. | – |
 | Philip, 18.12.2026 (weitergereicht): „alternativ warten wir auf kein pivot. tiefere 1h kerze heißt halt nun mal neues extrem. das passt auch zum M5 trading. 1H ist ne gefühlte ewigkeit im M5“ | Läuft eine Kerze über das Trend-Extrem hinaus, ist ihr Extrem sofort das Target und läuft mit jeder weiteren mit. Kein Warten auf den Pivot, keine Lücke. | Es zählt die geschlossene Kerze der jeweiligen TF. Gleichstand zählt nicht. Gilt auf 4H, 1H und M5 und für Longs gespiegelt. M5: Liegt das neue Extrem in der Spread Hour, ist es wie bisher kein Target. |
 | Philip dazu am Gold Short 29.04. 13:05: altes Tief 4554,82, neues Tief 4551,42 | Bedingung 6 des HTF-OB-Setups liest dasselbe Extrem wie das Target im Chart, ohne Ausnahme. | Das Protected als zweiter Weg in Bedingung 6 bleibt. |
-| Philip, 18.12.2026 (weitergereicht), zum Fib: „jo fib wird aufs neue tief gezogen, so mach ichs als Mensch auch“ | Fib und Target messen am selben laufenden Extrem, auf 4H, 1H und M5: Schwelle 0,382 für Trend-POI und LQ-Level als Target, gezeichnete Striche 0,5 und 0,382. | Die Linie im Swing-Zickzack endet mit am neuen Extrem, weil die Striche auf ihr sitzen. Die Beschriftung „Uptrend.high“ bzw. „Downtrend.low“ bleibt am bestätigten Pivot. Planfreigabe für diesen Teil: Mainchat, 18.12.2026. |
+| Philip, 18.12.2026 (weitergereicht), zum Fib: „jo fib wird aufs neue tief gezogen, so mach ichs als Mensch auch“ | Fib und Target messen am selben laufenden Extrem, auf 4H, 1H und M5: Schwelle 0,382 für Trend-POI und LQ-Level als Target, gezeichnete Striche 0,5 und 0,382. | Die Linie im Swing-Zickzack endet mit am neuen Extrem, weil die Striche auf ihr sitzen. Planfreigabe für diesen Teil: Mainchat, 18.12.2026. |
+| Philip, 18.12.2026 (weitergereicht), auf „Soll das Label sofort mitwandern (samt der 34 Stände) oder bis zum Pivot stehen bleiben?“: „Ja, mitwandern“ | Die Beschriftung „Uptrend.high“ bzw. „Downtrend.low“ steht sofort am neuen Extrem, auf 4H, 1H und M5. | `strukturAnalyse().ranges` behält das bestätigte Pivot, weil LS und Protected daran messen. Gezeichnet wird mit `swingRanges`. |
 
 Nur Target und Fib ändern sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalten ihre Pivot-Bestätigung. Das CHoCH-Level (`level.js`) misst sein 0,382 schon immer an der laufenden Kerze.
 
@@ -33,7 +34,8 @@ Nur Target und Fib ändern sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalte
 ## Neu gebaut
 
 - `weitestesExtrem` in `h4Analyse.js`: das bestätigte Extrem des Trends oder, sobald eine Kerze weiter lief, das weiteste Kerzen-Extrem danach. Es steht als `range.ende` im Target-Kontext, einen zweiten Wert gibt es dort nicht.
-- Leser: `h4Targets` (Target-Linie, Retest-Ende, 0,382 für LQ-Level), `h4Poi.js` (0,382 für den Trend-POI), `trendExtrem` für Bedingung 6 in `tradeSetup3.js` und die Quellen-Angabe in `structure2Abnahme.js`, `swingRanges` für Zickzack-Linie und Fib-Striche im Chart.
+- Leser: `h4Targets` (Target-Linie, Retest-Ende, 0,382 für LQ-Level), `h4Poi.js` (0,382 für den Trend-POI), `trendExtrem` für Bedingung 6 in `tradeSetup3.js` und die Quellen-Angabe in `structure2Abnahme.js`, `swingRanges` für Beschriftung, Zickzack-Linie und Fib-Striche im Chart.
+- Durchgesehen und nicht betroffen: LS-Gültigkeit, LS-Verbrauch (`lsVerbraucht`) und Protected messen bewusst am bestätigten Pivot. `dobStructure2Features.js` und das Cockpit lesen nur Targets, Trend-POI und LS, keine Ranges. Die MCP-Tools zeigen kein Trend-Extrem. Pins übernehmen Preis und Zeit der gezeichneten Linie.
 - Die Zwischenfassung dieses Branches (`extremUeberschritten`, kein Target bis zum Pivot) fällt wieder weg.
 
 ## Handbuch-Regeln
@@ -111,6 +113,45 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 | 05.02. 23:00, 06.02. 03:00 | Short | OB 04.02. 15:00 (1,36943–1,37287) | OB 05.02. 03:00 (1,36392–1,36473) |
 
 Neue Specs zum Fib: `structure2H4TrendPoi.test.js` (Replay 18.01. 19:00, Short und gespiegelt), `h4AnalyseZigzag.test.js` (Linie und Striche enden am neuen Extrem). Sonst kippt kein Spec.
+
+**Freigegeben von Philip, 18.12.2026 (weitergereicht): „Ja, mitwandern“.** 34 Stände, je nur Preis und Zeit der einen Beschriftung:
+
+| Replay | Beschriftung | bisher | neu |
+|---|---|---|---|
+| 09.01. 07:00 | Downtrend.low | 1,34153 (08.01. 11:00) | 1,34044 (09.01. 07:00) |
+| 09.01. 11:00 | Downtrend.low | 1,34153 (08.01. 11:00) | 1,33891 (09.01. 11:00) |
+| 09.01. 15:00 | Downtrend.low | 1,34153 (08.01. 11:00) | 1,33891 (09.01. 11:00) |
+| 15.01. 11:00 | Downtrend.low | 1,33891 (09.01. 11:00) | 1,33683 (15.01. 11:00) |
+| 15.01. 15:00 | Downtrend.low | 1,33891 (09.01. 11:00) | 1,33622 (15.01. 15:00) |
+| 15.01. 19:00 | Downtrend.low | 1,33891 (09.01. 11:00) | 1,33622 (15.01. 15:00) |
+| 18.01. 19:00 | Downtrend.low | 1,33622 (15.01. 15:00) | 1,33199 (18.01. 19:00) |
+| 18.01. 23:00 | Downtrend.low | 1,33622 (15.01. 15:00) | 1,33199 (18.01. 19:00) |
+| 20.01. 07:00 | Uptrend.high | 1,34348 (19.01. 15:00) | 1,34914 (20.01. 07:00) |
+| 20.01. 11:00 | Uptrend.high | 1,34348 (19.01. 15:00) | 1,34914 (20.01. 07:00) |
+| 22.01. 15:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,34987 (22.01. 15:00) |
+| 22.01. 19:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,35065 (22.01. 19:00) |
+| 22.01. 23:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,35081 (22.01. 23:00) |
+| 23.01. 03:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,35081 (22.01. 23:00) |
+| 23.01. 07:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,35344 (23.01. 07:00) |
+| 23.01. 11:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,35363 (23.01. 11:00) |
+| 23.01. 15:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,36225 (23.01. 15:00) |
+| 23.01. 19:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,36451 (23.01. 19:00) |
+| 25.01. 19:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,36677 (25.01. 19:00) |
+| 25.01. 23:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,36803 (25.01. 23:00) |
+| 26.01. 03:00 | Uptrend.high | 1,34914 (20.01. 07:00) | 1,36803 (25.01. 23:00) |
+| 26.01. 15:00 | Uptrend.high | 1,36803 (25.01. 23:00) | 1,37128 (26.01. 15:00) |
+| 26.01. 19:00 | Uptrend.high | 1,36803 (25.01. 23:00) | 1,37128 (26.01. 15:00) |
+| 27.01. 11:00 | Uptrend.high | 1,37128 (26.01. 15:00) | 1,37481 (27.01. 11:00) |
+| 27.01. 15:00 | Uptrend.high | 1,37128 (26.01. 15:00) | 1,37905 (27.01. 15:00) |
+| 27.01. 19:00 | Uptrend.high | 1,37128 (26.01. 15:00) | 1,38684 (27.01. 19:00) |
+| 27.01. 23:00 | Uptrend.high | 1,37128 (26.01. 15:00) | 1,38684 (27.01. 19:00) |
+| 05.02. 03:00 | Downtrend.low | 1,36226 (02.02. 15:00) | 1,36156 (05.02. 03:00) |
+| 05.02. 07:00 | Downtrend.low | 1,36226 (02.02. 15:00) | 1,35562 (05.02. 07:00) |
+| 05.02. 11:00 | Downtrend.low | 1,36226 (02.02. 15:00) | 1,35396 (05.02. 11:00) |
+| 05.02. 15:00 | Downtrend.low | 1,36226 (02.02. 15:00) | 1,35171 (05.02. 15:00) |
+| 05.02. 19:00 | Downtrend.low | 1,36226 (02.02. 15:00) | 1,35171 (05.02. 15:00) |
+| 05.02. 23:00 | Downtrend.low | 1,36226 (02.02. 15:00) | 1,35081 (05.02. 23:00) |
+| 06.02. 03:00 | Downtrend.low | 1,36226 (02.02. 15:00) | 1,35081 (05.02. 23:00) |
 
 **Umgestellt, beide erst auf diesem Branch entstanden:** `structure2TargetErreicht.test.js` und zwei Fälle in `structure2H4Targets.test.js` verlangten kein Target bis zur Pivot-Bestätigung, jetzt das laufende Extrem. Auf main kippt sonst kein weiterer Spec.
 

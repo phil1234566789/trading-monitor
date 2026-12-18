@@ -1,6 +1,6 @@
 // Rechenweg der eingefrorenen Stände „H4 Analyse“ GBP 05.01.–09.02.2026 ohne Dateizugriff: eine Quelle für Vitest
 // (test/h4AbnahmeStand.js lädt die Fixture per fs) und den Debugger IST/SOLL der Lib-Doku (lädt sie per import). Keine Regeln.
-import { analyzeChain, h4Analyse, trendExtrem, detectOrderBlocks, htfObCandles, markIgnoredCandles } from './chartTechnik/index.ts';
+import { analyzeChain, h4Analyse, swingRanges, trendExtrem, detectOrderBlocks, htfObCandles, markIgnoredCandles } from './chartTechnik/index.ts';
 import { renderH4Analyse } from './h4AnalyseRendering.js';
 import { obMinimum } from './instrumentConfig.js';
 import { berlinOffsetMinutes } from './berlinTime.js';
@@ -64,7 +64,8 @@ export const tupel = p => (p._level ? [p._options.label, p._level.price, p._leve
 export function standMitZeichnung(chain, kerzen4h, asOf) {
   const { a, chartObs } = analyse(chain, asOf);
   const primitives = [];
-  renderH4Analyse({ attachPrimitive: p => primitives.push(p), detachPrimitive() {} }, a, { primitives: [] }, chartKerzen(kerzen4h, asOf), SEC['4h']);
+  // Gezeichnet wird wie im Chart (usePriceChartStructure2.js) mit dem laufenden Trend-Extrem.
+  renderH4Analyse({ attachPrimitive: p => primitives.push(p), detachPrimitive() {} }, { ...a, ranges: swingRanges(chain, { asOf }) }, { primitives: [] }, chartKerzen(kerzen4h, asOf), SEC['4h']);
   const targets = a.targets.map(t => ({ art: t.art, seite: t.seite, preis: t.preis, quellen: quellen(t, a, chain, chartObs, asOf) }));
   return { stand: JSON.parse(JSON.stringify({ asOf, berlin: berlin(asOf), ...a, targets, zeichnung: primitives.map(tupel) })), primitives };
 }

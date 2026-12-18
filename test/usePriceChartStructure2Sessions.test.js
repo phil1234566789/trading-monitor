@@ -1,7 +1,7 @@
 // Struktur-2.0-Pane: geänderte Sessions beim selben Stand holen eine neu markierte Sicht aus dem Worker (Ladeschlüssel mit Sessions).
 import { expect, it, vi } from 'vitest';
 
-const run = vi.fn(async () => ({ levels: {}, analyse: {}, bos: {}, internBos: {}, internRanges: {}, rows: [] }));
+const run = vi.fn(async () => ({ levels: {}, analyse: {}, bos: {}, internBos: {}, internRanges: {}, swingRanges: {}, rows: [] }));
 vi.mock('../src/chartStructureWorkerClient.js', () => ({ createChartStructureWorker: () => ({ run, dispose: vi.fn() }) }));
 vi.mock('../src/dailyPivotMarkers.js', () => ({ renderDailyPivotMarkers: vi.fn() }));
 vi.mock('../src/h4AnalyseRendering.js', () => ({ renderH4Analyse: vi.fn() }));
@@ -38,7 +38,7 @@ it('live: der Refresh nach der Worker-Antwort (neues asOf = jetzt) fordert keine
 
 it('DOBs: zweite Anfrage nach der Pane-Sicht; Fehler oder Moduswechsel fragt nur die DOBs neu an; fremdes Symbol liefert keine DOBs', async () => {
   run.mockReset();
-  const sicht = { levels: {}, analyse: {}, bos: {}, internBos: {}, internRanges: {}, rows: [] };
+  const sicht = { levels: {}, analyse: {}, bos: {}, internBos: {}, internRanges: {}, swingRanges: {}, rows: [] };
   run.mockImplementation(async (d) => {
     if (!d.nurDobs) return sicht;
     if (run.mock.calls.filter(([x]) => x.nurDobs).length === 1) throw new Error('offline');

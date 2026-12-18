@@ -219,7 +219,7 @@ function weitestesExtrem(ende, candles) {
   let e = ende;
   for (let i = firstAfter(candles, ende.zeit); i < candles.length; i++) {
     const preis = hoch ? candles[i].high : candles[i].low;
-    if (weiter(preis, e.preis)) e = { typ: ende.typ, zeit: candles[i].time, preis };
+    if (weiter(preis, e.preis)) e = { ...ende, zeit: candles[i].time, preis };
   }
   return e;
 }
@@ -273,8 +273,8 @@ export function internBos(chain, { tf = '4H', asOf }) {
   return F ? F.bos.filter(b => b.knownAt <= asOf && b.zeit >= ab) : [];
 }
 
-// Swing-Zickzack einer Ebene für Linie und Fib-Striche, ohne die übrige Analyse (die braucht die höheren Ebenen): die laufende Range
-// endet am selben Extrem, an dem Target und Fib-Schwelle messen; analyse.ranges behält das bestätigte Pivot.
+// Swing-Zickzack einer Ebene für Linie, Fib-Striche und Beschriftung, ohne die übrige Analyse (die braucht die höheren Ebenen): die laufende Range
+// endet am selben Extrem, an dem Target und Fib-Schwelle messen; strukturAnalyse().ranges behält das bestätigte Pivot.
 export function swingRanges(chain, { tf = '4H', asOf }) {
   if (!chain.levels[tf]) return [];
   const L = imFenster(chain.levels[tf], tf, asOf), ranges = trendRanges(L, asOf), { range } = targetKontext(L, geschlossen(L, asOf), asOf);

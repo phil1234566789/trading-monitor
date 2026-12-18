@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { analyzeChain, swingRanges, h4Analyse, htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
+import { kette, ladeKerzen, stand } from './h4AbnahmeStand.js';
 import { h4ZigzagLinien } from '../src/h4AnalyseZigzag.js';
 import { FibTickPrimitive } from '../src/marketStructureRendering';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
@@ -36,6 +37,13 @@ describe('H4 Analyse: ZigZag', () => {
     const l = h4ZigzagLinien(swingRanges(chain, { tf: '4H', asOf }), { candles: rows }).at(-1);
     expect([l.extrem.pivotTime, l.extrem.price]).toEqual([B('2026-01-18T19:00'), 1.33199]);
     expect(l.fibs[1].price).toBeCloseTo(1.33199 + 0.382 * (l.start.price - 1.33199), 6);
+  });
+
+  it('Replay 18.01. 19:00: auch die Beschriftung Downtrend.low steht sofort am neuen Extrem, der Trend-Start bleibt', () => {
+    const asOf = B('2026-01-18T23:00'), kerzen = ladeKerzen();
+    const s = stand(kette(kerzen, asOf), kerzen['4h'], asOf), je = label => s.zeichnung.filter(z => z[0] === label).at(-1);
+    expect(je('Downtrend.low')).toEqual(['Downtrend.low', 1.33199, B('2026-01-18T19:00'), asOf]);
+    expect(je('Downtrend.high').slice(1, 3)).toEqual([s.ranges.at(-1).start.preis, s.ranges.at(-1).start.zeit]);
   });
 
   it('Fib-Strich sitzt bei at auf der Linie, ohne at in der Mitte', () => {
