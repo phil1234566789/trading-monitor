@@ -1,6 +1,6 @@
 import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
 import {createOrderBlockReactionContext,reactionOrSkip,internalOrderBlockFvgs} from './chartTechnik/index.ts';
-import {detectDoubleOrderBlocks,dobM5OrderBlocks,reactionOptionsFor,firstRetestHoldAnchorOf,firstRetestHoldHistory} from './chartTechnik/index.ts';
+import {detectDoubleOrderBlocks,dobLiveWindowStart,untouchedOlderOrderBlocks,dobM5OrderBlocks,reactionOptionsFor,firstRetestHoldAnchorOf,firstRetestHoldHistory} from './chartTechnik/index.ts';
 import {orderBlockRetestHoldAt} from './chartTechnik/index.ts';
 import {structuralState} from './obReactionGraph.js';
 import {formatBerlinTime} from './berlinTime.js';
@@ -110,7 +110,8 @@ export function evaluateCase(c,fixture,evaluatedAt,options={}){
  let pair=null;
  if(c.orderBlocks.length===2){
   const id=`dob:${instrument}:${c.dir}:${c.orderBlocks[0]}:${c.orderBlocks[1]}`;
-  pair=detectDoubleOrderBlocks({...input,options}).pairs.find(p=>p.id===id)??null;
+  pair=detectDoubleOrderBlocks({...input,options,
+   olderOrderBlocks:untouchedOlderOrderBlocks(input).zu(dobLiveWindowStart(m1,instrument,evaluatedAt))}).pairs.find(p=>p.id===id)??null;
  }
  const [first,second]=c.orderBlocks.length===2?orderBlocks:[];
  const hold=structuralState(first?.reaction)==='true'&&first.reaction.knownAt<=evaluatedAt
