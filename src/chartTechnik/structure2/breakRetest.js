@@ -8,7 +8,7 @@ import { analyzeChain } from './chain.js';
 import { strukturBos } from './h4Analyse.js';
 import { strategyDistance, obMinimum } from '../../instrumentConfig.js';
 import { levelToleranz, hasReactionFromLevel, levelGebrochen } from '../levelReaction.js';
-import { fvgRelevant, orderBlockState } from '../orderBlockDetection.js';
+import { fvgRelevant, minFvgAnKerze, orderBlockState } from '../orderBlockDetection.js';
 
 // Retest-Toleranz: levelToleranz (levelReaction.js). Nur für die Galerie (mitVerworfenen): bis so weit jenseits davon = knapp verfehlt.
 const KNAPP_PIPS = 1.5;
@@ -41,12 +41,12 @@ export function breakRetests(candles, { sec, instrument, asOf = Infinity, mitVer
   const chain = cs.length ? analyzeChain({ instrument, [keyTf]: cs }, { chain: [tf] }) : null;
   const swingBos = (p, t) => strukturBos(chain, { tf, asOf: t }).some(x => x.zeit === p.zeit && x.typ === p.typ);
   const maxTiefe = strategyDistance(RETEST_MAX_TIEFE_PIPS[tf] * FOREX_PIP, instrument);
-  const minGap = orderBlockState(OB_LABEL[tf], false, obMinimum(instrument, OB_LABEL[tf])).minGapAbs;
+  const minFvg = minFvgAnKerze(orderBlockState(OB_LABEL[tf], false, obMinimum(instrument, OB_LABEL[tf])).minGapAbs, cs);
   // Impulsiver Break (Philip: „muss der break schon impulsiv durch das level gehen. also minimum müsste eine FVG noch nach dem Level
   // entstehen“): eine relevante FVG in Break-Richtung (fvgRelevant, Mindestgröße wie die OB-Erkennung), Break-Kerze frühestens als c2,
   // c3 spätestens die Target-Kerze; ihre ferne Kante (c3) liegt jenseits des Levels, das Level darf in der Lücke liegen (GBP 1H 10.12. 15:00).
   const impulsiv = (b, bis, d, L) => {
-    for (let i = b + 1; i <= bis; i++) if (fvgRelevant(cs[i - 2], cs[i], d, minGap) && ((d > 0 ? cs[i].low : cs[i].high) - L) * d > eps) return true;
+    for (let i = b + 1; i <= bis; i++) if (fvgRelevant(cs[i - 2], cs[i], d, minFvg(i - 1, d)) && ((d > 0 ? cs[i].low : cs[i].high) - L) * d > eps) return true;
     return false;
   };
   const out = [];

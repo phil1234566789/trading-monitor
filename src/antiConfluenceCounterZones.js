@@ -1,4 +1,4 @@
-import {detectOrderBlocks,candleInvalidatesOrderBlock} from './chartTechnik/index.ts';
+import {detectOrderBlocks,candleInvalidatesOrderBlock,minFvgAnKerze} from './chartTechnik/index.ts';
 import {aggregateCandles,candlesInWindow} from './chartTechnik/index.ts';
 import {instrumentConfig,obMinimum,FOREX_MIN_FVG_PIPS} from './instrumentConfig.js';
 
@@ -18,10 +18,11 @@ function counterZones(m5,instrument,t){
   for(const z of detectOrderBlocks(c,tf,isForex,obMinimum(instrument,tf)))
    zones.push({kind:'OB',tf,dir:z.dir,top:z.top,bottom:z.bottom,start:z.startTime,known:z.startTime+2*dur,
     dead:Math.min(z.touchedTime!=null?z.touchedTime+dur:Infinity,z.invalidated?z.endTime+dur:Infinity)});
-  const clean=c.filter(x=>!x.ignored),min=isForex?FOREX_MIN_FVG_PIPS[tf]*conf.pip:conf.minFvg[tf]??0;
+  const clean=c.filter(x=>!x.ignored),min=minFvgAnKerze(isForex?FOREX_MIN_FVG_PIPS[tf]*conf.pip:conf.minFvg[tf]??0,c);
+  const stelle=new Map(c.map((x,i)=>[x,i])); // ATR aus der vollen Reihe wie bei den OBs, nicht aus der gefilterten
   for(let i=2;i<clean.length;i++)for(const dir of [1,-1]){
    const bottom=dir===1?clean[i-2].high:clean[i].high,top=dir===1?clean[i].low:clean[i-2].low;
-   if(top-bottom<=Math.max(min,1e-9))continue;
+   if(top-bottom<=1e-9||top-bottom<=min(stelle.get(clean[i-1]),dir))continue;
    let dead=Infinity;
    for(let j=i+1;j<clean.length&&clean[j].time+dur<=t;j++)if(candleInvalidatesOrderBlock(clean[j],{dir,top,bottom})){dead=clean[j].time+dur;break;}
    zones.push({kind:'FVG',tf,dir,top,bottom,start:clean[i-1].time,known:clean[i].time+dur,dead});

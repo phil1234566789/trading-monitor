@@ -2,7 +2,7 @@
 // typisiert. Bis 21.11.2026 eine eigene Kopie mit anderer Fraktal-Suche (nur das neueste unberührte
 // Fraktal, nur das neueste Setup) — Chart und Telegram meldeten dadurch Verschiedenes. Die komplette
 // Pipeline (H1-Struktur-Level, Parameter, M5-Fenster) steht in src/setup1Detection.js.
-import type { Candle } from "./orderBlocks.ts";
+import type { Candle, MinFvg } from "./orderBlocks.ts";
 import type { LiquidityLevel } from "./liquidityDetection.ts";
 import * as core from "../../../src/tradeSetup.js";
 import * as reaction from "../../../src/chartTechnik/index.ts";
@@ -60,7 +60,7 @@ export const TRADE_SETUP_H1_FRACTAL_PERIOD = 10;
 const { nowTime: _nowTime, ...forexDefaults } = tradeSetupParameters("GBPUSD", 0);
 export const DEFAULT_TRADE_SETUP_PARAMS: Omit<TradeSetupParams, "nowTime"> = forexDefaults;
 
-export const detectSetupObs = core.detectSetupObs as (candles: Candle[], minGapOverride?: number | null) => SetupOb[];
+export const detectSetupObs = core.detectSetupObs as (candles: Candle[], minGapOverride?: MinFvg) => SetupOb[];
 export const hasUninterruptedSweepReaction = reaction.hasUninterruptedSweepReaction as (
   setup: Pick<DetectedTradeSetup, "dir" | "ls" | "obStartTime"> & { sweeps?: SetupSweep[] }, setupObs: SetupOb[], m5Candles?: Candle[]) => boolean;
 export const strongestSetupSweeps = core.strongestSetupSweeps as (sweeps: SetupSweep[]) => SetupSweep[];

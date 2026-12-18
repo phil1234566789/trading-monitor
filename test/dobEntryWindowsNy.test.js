@@ -33,10 +33,10 @@ describe('Default-Entry-Fenster NY (HTF-OB)',()=>{
 });
 
 describe('Entry-Fenster: Chart = Alarm',()=>{
- // Fixture-Trade 12.11. 14:10 (Winter): ein Fenster darum sperrt den Alarm (Watcher-Weg) und die Chart-Position (Lauf-Zeile) gleich.
+ // Fixture-Trade 12.11. 04:07 (Winter): ein Fenster darum sperrt den Alarm (Watcher-Weg) und die Chart-Position (Lauf-Zeile) gleich.
  const fixture=load('2026-11-12');
- const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
- const c=cfg([{label:'Test',from:840,to:870,action:'block'}]);
+ const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','04:07'));
+ const c=cfg([{label:'Test',from:240,to:270,action:'block'}]);
  it('beide Wege sperren mit blockedEntryHour',()=>{
   const rejected=run(fixture,undefined,true,undefined,{guardrails:c}).rejected.find(s=>s.entryTime===done.entryTime);
   expect(rejected.reason).toBe('blockedEntryHour');
@@ -63,7 +63,7 @@ describe('Entry-Fenster mit Wochentag (XAU „Montag“)',()=>{
   expect(dobEntryRule(on,berlin(next,'00:30'))).toMatchObject({action:'tp'});
  });
  it('Chart = Alarm mit Wochentag: Donnerstag sperrt beide Wege, Mittwoch keinen',()=>{
-  const fixture=load('2026-11-12'),done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
+  const fixture=load('2026-11-12'),done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','04:07'));
   const row={id:'x',instrument:'XAUUSD',direction:done.direction,entry_time:done.entryTime,entry_price:done.entryPrice,stop_price:done.stopPrice,
    outcome:'success',exit_time:null,max_r:2,sl_hit:false,ambiguous_r:null};
   for(const [days,blocked] of [[[4],true],[[3],false]]){

@@ -5,6 +5,7 @@ import { cssColor } from '../chartColors.js';
 import { fetchGoldPreview, fetchGoldPreviewObs, goldDisplayZone } from '../goldPreview.js';
 import { OrderBlockPrimitive } from '../orderBlocks.js';
 import { GOLD_PREVIEWS, GOLD_PRICE_FORMAT } from '../goldPreviewConfig.js';
+import { minFvgText } from '../instrumentConfig.js';
 
 const container = ref(null);
 const loading = ref(true);
@@ -80,7 +81,7 @@ onUnmounted(() => { removed = true; chart?.remove(); });
       </div>
       <span>Historischer Datentest · {{ config.period }} · {{ count }} geschlossene Bid-Kerzen</span>
       <p>USD je Feinunze · Zeiten Europe/Berlin. Noch kein Live-Feed und keine Setup-Signale.</p>
-      <p>{{ obCount }} {{ config.label }}-Order-Blöcke · Testschwelle: FVG ≥ {{ config.minFvg.toLocaleString('de-DE') }} USD · einschließlich historischer Blöcke</p>
+      <p>{{ obCount }} {{ config.label }}-Order-Blöcke · Testschwelle: FVG ≥ {{ minFvgText(config.minFvg) }}{{ typeof config.minFvg === 'number' ? ' USD' : '' }} · einschließlich historischer Blöcke</p>
     </header>
     <p v-if="loading" role="status">Gold-Kerzen werden geladen…</p>
     <p v-if="error" role="alert">Gold-Testdaten konnten nicht geladen werden. <button @click="load">Erneut laden</button></p>

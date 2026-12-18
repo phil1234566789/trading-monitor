@@ -97,7 +97,7 @@ Je Ursache einzeln gegengeprüft: Kommt nur dieser OB zurück, sind die Tests gr
 | der Wert selbst | 1 | `goldM5OrderBlocks` verlangt 0 | Regel |
 
 **Gold Short 14.12. 15:50, Philips ältere und neuere Aussage.**
-- Älter, im Testkopf festgehalten (14.12.2026): „den Entry 15:50 am OB 15:25 hat Philip gestrichen (nur der BOS-OB zählt, und der wird hier nie abgeholt)“.
+- Älter, im Testkopf seit 15.12.2026: „den Entry 15:50 am OB 15:25 hat Philip gestrichen (nur der BOS-OB zählt, und der wird hier nie abgeholt)“.
 - Neuer, 18.12.2026, Pins: OB 15:15 und OB 15:30 „das hier ist kein M5 OB. FVG zu klein“, OB 15:25 „das hier ist der korrekte entry OB für den short 14.12.“ Dazu im Chat 18.12. 11:49: „die OB mit der FVG 14.12. 15:25 wird 15:45 ganz klar angetestet, das muss doch ein entry ergeben“.
 
 Es gilt die neuere. Die Lib-Regel bleibt: Gibt es einen BOS-OB, zählt nur der, sonst der erste OB nach dem BOS. `tradeSetup3LqSweepBosOb.test.js` bleibt unverändert.
@@ -105,6 +105,14 @@ Es gilt die neuere. Die Lib-Regel bleibt: Gibt es einen BOS-OB, zählt nur der, 
 **Gold Short 11.09. 17:52.** Entscheidung des Mainchats: Sein Pin sagt „richtiger sweep für den short 2026-09-11 17:52“. Sweep 15:35, LS 4400,19/4399,23 und Extrem 15:55 bleiben gleich, nur der abgeleitete Umkehr-OB rückt auf 16:25. Ändert sich Sweep, LS oder Extrem: stoppen.
 
 Die Fälle stehen im Abschnitt der Funktion `minFvgAnKerze`, damit die Regel in der Lib-Dokumentation einen eigenen Platz hat.
+
+### Beim Umstellen der Specs festgelegt
+- Das Beispiel Gold Short 12.11. 14:10 ersetzen zwei Trades desselben Tages: 04:07 (H1-OB; `dobAlarm`, `dobEntryWindowsNy`, `dobSwingStop`,
+  `dobTradeSetup`) und der von Philip geflaggte 06:08 (`doubleOrderBlockEngulfingRoute`). Neuer Negativtest: Short 12.11. 14:11 hat keinen Entry mehr.
+- `dobLqSweepCoupling`: Der LS des Beispiels Gold Short 16.10. 19:03 trägt nicht mehr. Die R3-Grenze prüft jetzt das Paar des Short 16.10.
+  14:38, künstlich 20 $ tiefer gelegt; der alte Fall bleibt als „koppelt nicht“ stehen.
+- `m5StructurePrefixChain`: Für Urteil und Laufzeit bekommt der OB 27.11. 09:30 im Test 10 Cent mehr Lücke; mit echten Kerzen ist das Urteil `unknown`.
+- `obDetectionParityGuard`: Der Ausnahme-Eintrag für `dataExport.ts` entfällt, weil der Export jetzt `obMinimum` nutzt.
 
 ## Laufzeit
 

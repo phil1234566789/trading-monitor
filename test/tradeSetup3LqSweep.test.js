@@ -1,5 +1,5 @@
-// Spezifikationstest Trade-Setup 3.0, Setup „LQ-Sweep + DOB“. Mustertrade Gold-Short 14.12.2026: Sweep, DOB und BOS bleiben Spezifikation;
-// den Entry 15:50 am OB 15:25 hat Philip gestrichen (nur der BOS-OB zählt, und der wird hier nie abgeholt). Zeiten Berlin (MEZ, +01:00). Kerzen: XAUUSD aus forex_candles, 4H/1H ab 02.01., M5 ab 09.12.
+// Spezifikationstest Trade-Setup 3.0, Setup „LQ-Sweep + DOB“. Mustertrade Gold-Short 14.12.2026, Entry 15:50 am OB 15:25: Die BOS-Kerze 15:15
+// ist kein OB (Philip: „FVG zu klein“), also zählt der erste OB nach dem BOS („das hier ist der korrekte entry OB“). Zeiten Berlin (MEZ, +01:00). Kerzen: XAUUSD aus forex_candles, 4H/1H ab 02.01., M5 ab 09.12.
 // DOB-Paar und Entry-OB sind die Werte der DOB-Erkennung mit Stand am Entry (src/tradeSetup3LqSweep.js liefert sie in der Suche).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -23,11 +23,10 @@ const stand = (t, entryOb, extra = {}) => tradeSetup3LqSweep(kette(t), { asOf: B
   entryOb, obs: obsZu(d['5m'], B(t), -1), ...extra });
 
 describe('Trade-Setup 3.0 LQ-Sweep + DOB: Bedingungen am Entry', () => {
-  it('Mustertrade Gold-Short 14.12. 15:50: Sweep, DOB und BOS stimmen, aber kein Entry am OB 15:25 (der BOS-OB 15:15 wird nie abgeholt)', () => {
+  it('Mustertrade Gold-Short 14.12. 15:50: alle Bedingungen stimmen, Entry am OB 15:25 (die BOS-Kerze 15:15 ist kein OB, FVG zu klein)', () => {
     const r = stand('14T15:50', { startTime: B('14T15:25'), istOb2: false });
-    expect(r.ok).toMatchObject(Object.fromEntries(TRADE_SETUP_3_LQ_BEDINGUNGEN.map(k => [k, k !== 'entryOb'])));
-    expect(r.bosOb).toEqual({ startTime: B('14T15:15'), gruppe: [B('14T15:15')] });
-    expect(r.treffer).toBe(false);
+    expect(r.ok).toMatchObject(Object.fromEntries(TRADE_SETUP_3_LQ_BEDINGUNGEN.map(k => [k, true])));
+    expect(r).toMatchObject({ bosOb: null, entryObArt: 'nachBos', treffer: true });
     // Kraftquelle: M5-LS Hoch 08:00 (3716,27), geholt 13:50; Sweep-Extrem 3718,09.
     expect(r.ls).toMatchObject({ typ: 'high', zeit: B('14T08:00'), preis: 3716.27, sweepZeit: B('14T13:50') });
     expect(r.extrem).toEqual({ zeit: B('14T13:50'), preis: 3718.09 });
@@ -51,8 +50,10 @@ describe('Trade-Setup 3.0 LQ-Sweep + DOB: Bedingungen am Entry', () => {
     expect(r.treffer).toBe(false);
   });
 
-  it('Entry-OB nach dem BOS: nur der OB, der den BOS auslöst (15:15); weder 15:25 noch 15:30 noch OB2', () => {
-    expect(stand('14T15:50', { startTime: B('14T15:15'), istOb2: false }).ok.entryOb).toBe(true);
+  it('Entry-OB nach dem BOS: ohne BOS-OB nur der erste danach (15:25); 15:15 und 15:30 sind keine OBs (FVG zu klein), OB2 liegt davor', () => {
+    expect(stand('14T15:50', { startTime: B('14T15:25'), istOb2: false }).ok.entryOb).toBe(true);
+    expect(obsZu(d['5m'], B('14T15:50'), -1).map(o => o.startTime).filter(t => t >= B('14T15:15'))).toEqual([B('14T15:25')]);
+    expect(stand('14T15:50', { startTime: B('14T15:15'), istOb2: false }).ok.entryOb).toBe(false);
     expect(stand('14T15:50', { startTime: B('14T15:30'), istOb2: false }).ok.entryOb).toBe(false);
     expect(stand('14T15:50', { startTime: B('14T14:00'), istOb2: true }).ok.entryOb).toBe(false);
   });

@@ -1,6 +1,6 @@
 // Live-Setup-1 für poi-watcher und get_data_snapshot: die Chart-Pipeline (src/setup1Detection.js) plus
 // der Live-Preis-Touch, den nur die Backend-Seite braucht (sie sieht nur geschlossene Kerzen).
-import type { Candle } from "./orderBlocks.ts";
+import type { Candle, MinFvg } from "./orderBlocks.ts";
 import type { LiquidityLevel } from "./liquidityDetection.ts";
 import type { DetectedTradeSetup, TradeSetupParams } from "./tradeSetup.ts";
 import { setup1Inputs, setup1H1Structure, setup1H1Levels, detectSetup1, setup1AlarmCandidates } from "../../../src/setup1Detection.js";
@@ -11,7 +11,7 @@ export interface LiveSetup1 {
   // Nur mit OB-Sweep-Quellen gefunden (LS-Reaktion-Profil des Charts), nicht in detected enthalten.
   lsReactionOnly: DetectedTradeSetup[];
   params: TradeSetupParams;
-  minGap: number | null;
+  minGap: MinFvg;
 }
 
 // m5Candles/h1Candles: markiert (ignored), älteste zuerst. currentPrice null = nur Kerzenschluss.

@@ -64,6 +64,8 @@ it.each(manifest.cases)('does not confirm pin $pin through native M5 OB detectio
  const nativeZones=detectOrderBlocks(m5Candles.filter(c=>c.time+300<=example.second.knownAt),'5m',true,obMinimum('XAUUSD','5m'));
  for(const ob of [example.first,example.second]){
   const zone=nativeZones.find(z=>z.startTime===ob.startTime);
+  // OB 09.11. 05:20 (Pin 475): FVG 2,48 % der ATR, Körper 0,17 ATR, für Gold M5 kein OB (minFvgAnKerze); das Paar fällt damit schon vorher.
+  if(ob.startTime===1794198000){expect(zone).toBeUndefined();continue;}
   expect(zone).toBeDefined();expect(zone.dir).toBe(example.direction==='long'?1:-1);
   expect(zone.top).toBe(ob.top);expect(zone.bottom).toBe(ob.bottom);
  }

@@ -28,12 +28,16 @@ describe('inkrementelle M5-Strukturkette',()=>{
   expect(checked.some(at=>full(at).chain.length>1)).toBe(true);
  },60000);
 
+ // Der OB der Zeile (27.11. 09:30) hat eine zu kleine FVG (4,05 % der ATR, minFvgAnKerze): ohne ihn gibt es kein Urteil. Für Urteil und Laufzeit
+ // bekommt er 10 Cent mehr Lücke (Kerze 09:35).
+ const groessereFvg=rows=>candles(rows).map(c=>c.time===1795768500?{...c,high:c.high-.1}:c);
  // Live-Fall: LS-Pivot 24.11., Sweep 27.11.; vorher ~10 s CPU (Edge-Limit ~2 s), Urteil unverändert unmet.
  it('#69401: LS-Reaktion-Urteil gleich, in Bruchteilen der alten Laufzeit',()=>{
+  const urteil=m5Candles=>lsReactionRowVerdicts({rows:perf.rows,instrument:'XAUUSD',m5Candles,h1Candles:candles(perf.h1),
+   d1Candles:candles(perf.d1),evaluatedAt:perf.evaluatedAt,sessionConfigs:perf.sessions}).get(69401);
   const t0=performance.now();
-  const verdicts=lsReactionRowVerdicts({rows:perf.rows,instrument:'XAUUSD',m5Candles:candles(perf.m5),h1Candles:candles(perf.h1),
-   d1Candles:candles(perf.d1),evaluatedAt:perf.evaluatedAt,sessionConfigs:perf.sessions});
-  expect(verdicts.get(69401)).toEqual({status:'unmet',reason:'sourceRangeNotAssociated'});
+  expect(urteil(groessereFvg(perf.m5))).toEqual({status:'unmet',reason:'sourceRangeNotAssociated'});
   expect(performance.now()-t0).toBeLessThan(3000);
+  expect(urteil(candles(perf.m5))).toMatchObject({status:'unknown'});
  },60000);
 });

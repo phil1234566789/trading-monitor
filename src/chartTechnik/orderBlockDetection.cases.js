@@ -1,6 +1,8 @@
 // Fälle der OB-Erkennung. Format: test/chartTechnikCases.test.js.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock, detectOrderBlocks, orderBlockLifecycle, orderBlockHinter } from './index.ts';
 import { GBPUSD_M5_2026_09_09 } from './caseCandles/gbpusdM5_2026_09_09.js';
+import { FVG_ZAEHLT, FVG_ZU_KLEIN } from './caseCandles/goldM5KleineFvg.js';
+import { obMinimum } from '../instrumentConfig.js';
 
 // Bullische FVG zwischen c1.high (1,30000) und cur.low, Größe in Pips (vorher nur test/m15OrderBlocks.test.js).
 const T0 = Date.parse('2026-01-05T10:00:00Z') / 1000;
@@ -29,8 +31,33 @@ const lifeOverlay = (r) => { const l = r.at(-1); return { zones: [{ ...ZONE, end
   markers: [l.touchedAt != null && { time: l.touchedAt, text: 'Retest' }, l.brokenAt != null && { time: l.brokenAt, text: 'gebrochen' }].filter(Boolean) }; };
 const TOUCH = [k(0, 1.3005, 1.3012, 1.2998, 1.3011), k(1, 1.3014, 1.3016, 1.3011, 1.3013), k(2, 1.3013, 1.3015, 1.3, 1.3004), k(3, 1.3004, 1.3006, 1.29995, 1.3001)];
 
+// Gold M5, kleine FVG: je Fall die OB-Erkennung auf echten Kerzen; Ergebnis ist der OB dieser einen Kerze oder nichts.
+// URTEIL: was Philip zu diesem OB gesagt hat oder woran er bei ihm hängt; die übrigen sind Beispiele rund um die Grenze.
+const URTEIL = { '12.10. 12:45': 'Philip: klar erkennbar.', '17.11. 13:10': 'Trägt einen von Philip festgelegten Fall.', '14.05. 14:40': 'Trägt den geflaggten Short 16:24.',
+  '12.05. 08:00': 'Philip: klein, aber fachlich gut.', '22.10. 02:30': 'Journal-Beleg der Shorts vom selben Morgen.', '14.12. 15:25': 'Philip: der korrekte Entry-OB.',
+  '14.12. 15:15': 'Philip: FVG zu klein.', '12.11. 12:15': 'Philip: echt mini.', '14.12. 15:30': 'Philip: FVG zu klein.' };
+const fvgFall = (zaehlt) => ({ tag, dir, startTime, top, bottom, fvg, anteil, koerper, candles }) => {
+  const klein = parseFloat(anteil.replace(',', '.')) < 5, ob = dir === 1 ? 'Long-OB' : 'Short-OB';
+  return {
+    fn: 'minFvgAnKerze', name: `${zaehlt ? 'OB' : 'kein OB'}: ${tag} ${dir === 1 ? 'Long' : 'Short'}, FVG ${anteil} %, Körper ${koerper}`,
+    source: { asset: 'XAUUSD', tf: 'M5' }, candles, chart: { barSpacing: 8 },
+    description: `${ob} ${tag}: FVG ${fvg} $, das sind ${anteil} % einer Durchschnittskerze. Körper der OB-Kerze: ${koerper} Durchschnittskerzen. `
+      + (!klein ? 'Die FVG ist groß genug, der Körper spielt keine Rolle.' : zaehlt ? 'Kleine FVG, aber starke Kerze: zählt.' : 'Kleine FVG und schwache Kerze: kein OB.')
+      + (URTEIL[tag] ? ` ${URTEIL[tag]}` : ''),
+    run: (c) => detectOrderBlocks(c, '5m', true, obMinimum('XAUUSD', '5m')).filter((z) => z.startTime === startTime).map((z) => ({ dir: z.dir, startTime: z.startTime, top: z.top, bottom: z.bottom })),
+    expected: zaehlt ? [{ dir, startTime, top, bottom }] : [],
+    overlay: (r, c) => ({ zones: r.map((z) => ({ ...z, endTime: c.at(-1).time, timeframe: '5M' })), markers: [{ time: startTime, text: r.length ? 'OB' : 'zu klein' }] }),
+  };
+};
+
 export default {
   docs: {
+    minFvgAnKerze: {
+      text: 'Mindestgröße der FVG an einer OB-Kerze. Gold M5: Eine FVG ab 5 % einer Durchschnittskerze zählt immer. Eine kleinere zählt nur, wenn der Körper der OB-Kerze '
+        + 'mindestens so groß ist wie eine Durchschnittskerze, denn dann ist Bewegung im Markt. Durchschnittskerze = M5-ATR(14) vor der OB-Kerze. '
+        + 'Alle anderen Zeitebenen und Instrumente haben eine feste Mindestgröße.',
+      link: 'orderblöcke.md#kleine-fvg-gold-m5',
+    },
     orderBlockHinter: {
       text: 'Bei mehreren OBs zählt der hintere: Short der obere, Long der untere. Hinten liegt der OB mit der ferneren fernen Kante, bei gleicher ferner Kante der mit der ferneren nahen Kante.',
     },
@@ -49,6 +76,8 @@ export default {
     },
   },
   cases: [
+    ...FVG_ZAEHLT.map(fvgFall(true)),
+    ...FVG_ZU_KLEIN.map(fvgFall(false)),
     {
       fn: 'detectOrderBlocks', name: 'M15: 0,9 Pip FVG ist zu klein', candles: bullFvg(0.9),
       description: 'Synthetisch: 15M-Mindestlücke 1 Pip.', run: (c) => brief(detectOrderBlocks(c, '15M')), expected: [], overlay: zonesOf('15M'),

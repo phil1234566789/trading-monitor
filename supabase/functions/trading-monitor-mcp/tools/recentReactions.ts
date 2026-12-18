@@ -61,6 +61,7 @@ export async function buildRecentReactions({
   const htfLiquidityLevels = liquidityLevelsRaw.filter((l) => l.timeframe === "1H" || l.timeframe === "4H");
   const m5CandlesForDetection = candlesKnownAt(m5DetectionRaw, currentTimeSec, M5_BAR_SECONDS, Math.floor(Date.now() / 1000));
   const { m5LiquidityLevels, m5ObZonesAll } = computeM5LiquidityAndObZones({
+    instrument,
     currentTimeSec,
     m5CandlesForDetection,
     htfLiquidityLevels,

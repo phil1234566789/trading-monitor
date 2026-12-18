@@ -16,6 +16,7 @@ import { PIP_SIZE } from "../pipConfig.js";
 import { applyPendingEdge, c1EdgeCandidate } from "./obSessionEdge.js";
 import { FOREX_MIN_FVG_PIPS } from "../instrumentConfig.js";
 import { candleBarSeconds } from "./sessionOccurrences.js";
+import { wilderAtrValues } from "./atr.js";
 
 export function candleTouchesOrderBlock(candle, zone) {
   return candle.low <= zone.top && candle.high >= zone.bottom;
@@ -111,6 +112,18 @@ export function fvgRelevant(c1, c3, dir, minGapAbs) {
   return minGapAbs === 0 ? gap > 0 : minGapAbs != null ? gap >= minGapAbs - GAP_EPSILON : (gap / c1.close) * 100 >= IRRELEVANT_PCT;
 }
 
+// Mindestgröße der FVG je OB-Kerze: (Index der OB-Kerze c2, Richtung) → Preisabstand. Feste Zahl (oder null) bleibt, wie sie ist.
+// { atrAnteil, koerperAtr } (Gold M5): Eine kleine FVG in ruhigem Markt ist Zufall, mit starker OB-Kerze ist sie Bewegung. Ab atrAnteil der
+// ATR vor der OB-Kerze zählt sie immer, darunter nur mit einem Körper ab koerperAtr in OB-Richtung. Ohne ATR (erste 14 Kerzen) genügt jede Lücke.
+export function minFvgAnKerze(min, candles) {
+  if (min == null || typeof min === 'number') return () => min;
+  let atr = null;
+  return (i, dir) => {
+    const a = (atr ??= wilderAtrValues(candles))[i - 1];
+    return a == null || (candles[i].close - candles[i].open) * dir >= a * min.koerperAtr - GAP_EPSILON ? 0 : a * min.atrAnteil;
+  };
+}
+
 export function orderBlockState(timeframe,isForex,minGapOverride) {
   const isLowerTf = LOWER_TF_LABELS.has(timeframe);
   const isHtfForexPip = isForex && HTF_FOREX_LABELS.has(timeframe);
@@ -128,6 +141,7 @@ export function orderBlockState(timeframe,isForex,minGapOverride) {
 
 export function advanceOrderBlocks(candles,state,from) {
   const {zones,isLowerTf,minGapAbs,active}=state;
+  const minFvg=minFvgAnKerze(minGapAbs,candles);
   let live=state.live;
   for (let i = Math.max(3,from); i < candles.length; i++) {
     const c1 = candles[i - 2];
@@ -140,8 +154,8 @@ export function advanceOrderBlocks(candles,state,from) {
     const imFenster = isLowerTf && (candles[i - 3].ignored || c1.ignored || c2.ignored);
     const bullGap = cur.low - c1.high;
     const bearGap = c1.low - cur.high;
-    const bullRelevant = fvgRelevant(c1, cur, 1, minGapAbs);
-    const bearRelevant = fvgRelevant(c1, cur, -1, minGapAbs);
+    const bullRelevant = fvgRelevant(c1, cur, 1, minFvg(i - 1, 1));
+    const bearRelevant = fvgRelevant(c1, cur, -1, minFvg(i - 1, -1));
 
     if (bullRelevant && !imFenster) {
       for (const z of active[1]) z.active = false;

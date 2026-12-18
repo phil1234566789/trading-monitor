@@ -4,16 +4,16 @@ import {load,run,berlin} from './dobFixtures.js';
 import {DOB_GUARDRAILS_DEFAULT} from '../src/dobGuardrails.js';
 
 describe('DOB-Alarme',()=>{
- // #134: Retest-Alarm ab dem OB2-Kontakt, Entry-Alarm beim Entry; mehrere OB1-Partner ergeben je einen Alarm.
+ // XAU Short 12.11. 04:07 (H1-OB): Retest-Alarm ab dem OB2-Kontakt, Entry-Alarm beim Entry; mehrere OB1-Partner ergeben je einen Alarm.
  const fixture=load('2026-11-12');
- const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
+ const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','04:07'));
  it('meldet den OB2-Retest einmal mit POI, Zonen und Chart-Link',()=>{
   const at=done.chart.secondRetestTime+60,events=dobAlarmEvents(run(fixture,at),at).filter(e=>e.phase==='ob2Retest');
   expect(events).toHaveLength(1);
   expect(events[0]).toMatchObject({id:`dob:retest:XAUUSD:short:${done.chart.secondOrderBlockStart}`,direction:'short',signalAt:at});
   expect(events[0].text).toContain('OB2-Retest');
   expect(events[0].text).toContain('H1-OB');
-  expect(events[0].text).toContain('3.954,74–3.964,91');
+  expect(events[0].text).toContain('3.998,47–4.006,87');
   expect(events[0].text).toContain('erster Touch vor');
   expect(events[0].text).toContain('#/?dob=');
   expect(events[0].text).toContain('&bar=5m&');
@@ -25,12 +25,12 @@ describe('DOB-Alarme',()=>{
   const at=done.entryTime+60,entry=dobAlarmEvents(run(fixture,at),at).find(e=>e.phase==='entry');
   // Ein Entry = ein Alarm (dobEntryKey): die ID trägt den SL nicht mehr, mehrere Paare mit demselben Entry feuern einmal.
   expect(entry.id).toBe(`dob:entry:XAUUSD:short:${done.entryTime}:${done.entryPrice}`);
-  expect(entry.text).toContain('Entry 3.929,65');
+  expect(entry.text).toContain('Entry 3.981,15');
   // POI-Zeile wie im Retest-Alarm; Zonen und Ziel stehen nicht im Entry-Alarm, das Ziel rechnet das Setup weiter.
   expect(entry.text.split('\n')[1]).toMatch(/^POI: H1-OB · /);
   for(const gone of ['TP','OB1','OB2 '])expect(entry.text).not.toContain(gone);
   expect(entry.text).toContain('&bar=5m&');
-  expect(done.targetPrice).toBeCloseTo(3893.05,2);
+  expect(done.targetPrice).toBeCloseTo(3963.95,2);
  });
  it('meldet alte Phasen nach einem Neustart nicht nach',()=>{
   const at=done.entryTime+60*60;
@@ -48,10 +48,10 @@ describe('DOB-Alarme',()=>{
 
 describe('DOB-Sperren (dob_guardrails) im Alarm',()=>{
  const fixture=load('2026-11-12');
- const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
+ const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','04:07'));
  const withGuardrails=(at,config)=>run(fixture,at,true,undefined,{guardrails:{...DOB_GUARDRAILS_DEFAULT,...config}});
- // Entry 14:10 Berlin liegt im gesperrten Fenster 14:00–15:00.
- const hour={entryWindows:[{from:840,to:900,action:'block'}]};
+ // Entry 04:07 Berlin liegt im gesperrten Fenster 04:00–05:00.
+ const hour={entryWindows:[{from:240,to:300,action:'block'}]};
  it('Entry-Stunde: Retest-Alarm geht normal raus, der Entry wird als Sperrzeit gemeldet',()=>{
   const retestAt=done.chart.secondRetestTime+60;
   expect(dobAlarmEvents(withGuardrails(retestAt,hour),retestAt).find(e=>e.phase==='ob2Retest')).toMatchObject({guardrail:null,suppressed:false});
@@ -60,7 +60,7 @@ describe('DOB-Sperren (dob_guardrails) im Alarm',()=>{
   expect(result.rejected.find(s=>s.entryTime===done.entryTime)).toMatchObject({reason:'blockedEntryHour'});
   const entry=dobAlarmEvents(result,at).find(e=>e.phase==='entry');
   expect(entry).toMatchObject({id:`dob:entry:XAUUSD:short:${done.entryTime}:${done.entryPrice}`,guardrail:'blockedEntryHour',suppressed:false});
-  expect(entry.text).toContain('Entry in Sperrzeit 14:10, kein Trade');
+  expect(entry.text).toContain('Entry in Sperrzeit 04:07, kein Trade');
  });
  it('Entry-Stunde mit blockedEntryAlarm none: nur Protokoll',()=>{
   const at=done.entryTime+60;
@@ -74,18 +74,18 @@ describe('DOB-Sperren (dob_guardrails) im Alarm',()=>{
  it('ohne Regel: Standard-TP 2R wie ohne Konfig, Alarme gleich',()=>{
   const at=done.entryTime+60,plain=dobAlarmEvents(run(fixture,at),at);
   expect(dobAlarmEvents(withGuardrails(at,{}),at)).toEqual(plain);
-  expect(withGuardrails(at,{}).setups.find(s=>s.entryTime===done.entryTime).targetPrice).toBeCloseTo(3893.05,2);
+  expect(withGuardrails(at,{}).setups.find(s=>s.entryTime===done.entryTime).targetPrice).toBeCloseTo(3963.95,2);
  });
  it('Teilprofit: Setup trägt TP1-Stufe; TP ≤ Stufe ohne Teilprofit',()=>{
   const at=done.entryTime+60,partial={partialAtR:3,partialPct:50,partialBe:true};
-  const rule=r=>withGuardrails(at,{entryWindows:[{from:840,to:900,action:'tp',tpR:r}],...partial}).setups.find(s=>s.entryTime===done.entryTime).tpRule;
+  const rule=r=>withGuardrails(at,{entryWindows:[{from:240,to:300,action:'tp',tpR:r}],...partial}).setups.find(s=>s.entryTime===done.entryTime).tpRule;
   expect(rule(4)).toMatchObject({tpR:4,partial:{atR:3,pct:50,be:true}});
   expect(rule(3)?.partial).toBeFalsy();
  });
  it('TP-Fensterregel: Ziel und Ausgang zum R des Entry-Fensters',()=>{
-  const at=done.entryTime+60,rule={entryWindows:[{from:840,to:900,action:'tp',tpR:3}]};
+  const at=done.entryTime+60,rule={entryWindows:[{from:240,to:300,action:'tp',tpR:3}]};
   const setup=withGuardrails(at,rule).setups.find(s=>s.entryTime===done.entryTime);
-  expect(setup).toMatchObject({tpRule:{tpR:3},targetPrice:expect.closeTo(3874.75,2)});
+  expect(setup).toMatchObject({tpRule:{tpR:3},targetPrice:expect.closeTo(3955.35,2)});
   // Default-TP greift außerhalb jedes Fensters.
   expect(withGuardrails(at,{defaultTpR:2.5}).setups.find(s=>s.entryTime===done.entryTime).tpRule).toMatchObject({tpR:2.5});
  });
@@ -93,9 +93,10 @@ describe('DOB-Sperren (dob_guardrails) im Alarm',()=>{
 
 describe('DOB: Gegenkerzen vor Entry im Alarm',()=>{
  const fixture=load('2026-11-12');
- const at=berlin('2026-11-12','14:11'),result=run(fixture,at),done=result.setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
- it('Setup trägt die Merkmale; im Fixture nur 0 von 3 Gegenkerzen, also auch mit 3of3 kein Sperrgrund',()=>{
-  expect(done.features).toEqual({counter_candles_3:0,counter_candles_5:2,counter_pa:{hammer:[0,0,0,0,0],star:[0,0,0,0,0]},opposing_m1_fvg:null});
+ const at=berlin('2026-11-12','04:08'),result=run(fixture,at),done=result.setups.find(s=>s.entryTime===berlin('2026-11-12','04:07'));
+ it('Setup trägt die Merkmale; im Fixture nur 2 von 3 Gegenkerzen, also auch mit 3of3 kein Sperrgrund',()=>{
+  expect(done.features).toEqual({counter_candles_3:2,counter_candles_5:3,counter_pa:{hammer:[0,0,0,0,0],star:[0,0,0,0,0]},
+   opposing_m1_fvg:expect.objectContaining({top:3980.43,bottom:3978.83,ageMin:16,openAtEntry:false})});
   const gated=run(fixture,at,true,undefined,{guardrails:{...DOB_GUARDRAILS_DEFAULT,counterCandlesMode:'3of3'}});
   expect(gated.setups.some(s=>s.entryTime===done.entryTime)).toBe(true);
  });
@@ -103,14 +104,14 @@ describe('DOB: Gegenkerzen vor Entry im Alarm',()=>{
   const blocked={setups:[],rejected:[{...done,reason:'counterCandles'}]};
   const entry=dobAlarmEvents(blocked,at).find(e=>e.phase==='entry');
   expect(entry).toMatchObject({guardrail:'counterCandles',suppressed:false});
-  expect(entry.text).toContain('3 Gegenkerzen vor Entry 14:10, kein Trade');
+  expect(entry.text).toContain('3 Gegenkerzen vor Entry 04:07, kein Trade');
   expect(dobAlarmEvents(blocked,at,{counterCandlesAlarm:'none'}).find(e=>e.phase==='entry')).toMatchObject({suppressed:true});
  });
 });
 
 describe('DOB v3: Gegen-DOB im Alarm',()=>{
  const fixture=load('2026-11-12');
- const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
+ const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','04:07'));
  // Gate-Stub (Status), das echte Gate testet dobLabFeatures.test.js an Philips Pins; Sperre/TP kommen aus der Konfig.
  const gateWith=status=>s=>s.entryTime==null?null:{count:status==='none'?0:1,liveCount:status==='live'?1:0,status};
  const counterDobGate=gateWith('live');
@@ -123,7 +124,7 @@ describe('DOB v3: Gegen-DOB im Alarm',()=>{
   expect(result.rejected.find(s=>s.entryTime===done.entryTime)).toMatchObject({reason:'counterDob'});
   const entry=dobAlarmEvents(result,at).find(e=>e.phase==='entry');
   expect(entry).toMatchObject({guardrail:'counterDob',suppressed:false});
-  expect(entry.text).toContain('Gegen-DOB seit Retest, Entry 14:10, kein Trade');
+  expect(entry.text).toContain('Gegen-DOB seit Retest, Entry 04:07, kein Trade');
   expect(dobAlarmEvents(result,at,{counterDobAlarm:'none'}).find(e=>e.phase==='entry')).toMatchObject({suppressed:true});
  });
  it('Modus aus der Konfig: tot sperrt bei block_all, gibt TP 5R bei live_block_dead_5r; off und ohne Konfig sperren nie',()=>{

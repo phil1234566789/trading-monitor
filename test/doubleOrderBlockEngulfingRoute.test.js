@@ -3,39 +3,39 @@ import {detectDoubleOrderBlocks} from '../src/chartTechnik/index.ts';
 import {load} from './dobFixtures.js';
 import {doubleOrderBlockPinSnapshot} from '../src/doubleOrderBlockPin.js';
 
-// Route d (Trade-Setup 3.0): Die M1-Engulfing am OB2 ist der Entry und bestätigt OB2. Mustertrade XAU Short 12.11.2026: Retest von
-// OB2 13:25 um 14:07, Engulfing 14:08 (Schluss 14:09 bei 3938,00); die M1-FVG, die das a/b-Paar erst entstehen lässt, ist 14:10 fertig.
+// Route d (Trade-Setup 3.0): Die M1-Engulfing am OB2 ist der Entry und bestätigt OB2. Von Philip geflaggter XAU Short 12.11.2026:
+// OB1 05:05, OB2 05:25, Engulfing 06:07 (Schluss 06:08 bei 3976,63); die M1-FVG, die das a/b-Paar erst entstehen lässt, ist 06:13 fertig.
 const at=(day,hhmm)=>Date.parse(`${day}T${hhmm}:00+01:00`)/1000;
 const detect=(day,hhmm,options)=>{
  const f=load(day);
  return detectDoubleOrderBlocks({instrument:'XAUUSD',m5Candles:f.candles.m5,m1Candles:f.candles.m1,evaluatedAt:hhmm?at(day,hhmm):f.provenance.query.to,options});
 };
-const D='2026-11-12',on={engulfingRoute:true},muster=`dob:XAUUSD:-1:${at(D,'12:15')}:${at(D,'13:25')}`;
+const D='2026-11-12',on={engulfingRoute:true},muster=`dob:XAUUSD:-1:${at(D,'05:05')}:${at(D,'05:25')}`;
 const pair=(day,hhmm,id,options=on)=>detect(day,hhmm,options).pairs.find(p=>p.id===id);
 
 describe('DOB Route d: Engulfing am OB2 (engulfingRoute)',()=>{
  it('Mustertrade: Paar entsteht am Schluss der Engulfing, ohne M1-FVG an OB2',()=>{
-  expect(pair(D,'14:08',muster)).toBeUndefined();
-  const p=pair(D,'14:09',muster);
-  expect(p.recognizedAt).toBe(at(D,'14:09'));
+  expect(pair(D,'06:07',muster)).toBeUndefined();
+  const p=pair(D,'06:08',muster);
+  expect(p.recognizedAt).toBe(at(D,'06:08'));
   expect(p.secondReaction).toBeNull();
   expect(Object.keys(p.entries)).toEqual(['d']);
-  expect(p.entries.d).toMatchObject({status:'ready',entryTime:at(D,'14:09'),entryPrice:3938,stopPrice:3948.35,confirmationCandleTime:at(D,'14:08')});
+  expect(p.entries.d).toMatchObject({status:'ready',entryTime:at(D,'06:08'),entryPrice:3976.63,stopPrice:3983.27,confirmationCandleTime:at(D,'06:07')});
   // Ohne die Route gibt es das Paar zu diesem Zeitpunkt nicht.
-  expect(pair(D,'14:09',muster,{})).toBeUndefined();
+  expect(pair(D,'06:08',muster,{})).toBeUndefined();
  });
  it('ein Paar nur mit Route d ist anpinnbar (gültiger Pin-Kontext)',()=>{
-  const t=at(D,'14:09'),bounds={from:t-3600,through:t,count:12};
-  expect(()=>doubleOrderBlockPinSnapshot(pair(D,'14:09',muster),{symbol:'XAUUSD',currentBar:'1m',replayUntil:t,evaluatedAt:t,coverage:{m5:bounds,m1:bounds}})).not.toThrow();
+  const t=at(D,'06:08'),bounds={from:t-3600,through:t,count:12};
+  expect(()=>doubleOrderBlockPinSnapshot(pair(D,'06:08',muster),{symbol:'XAUUSD',currentBar:'1m',replayUntil:t,evaluatedAt:t,coverage:{m5:bounds,m1:bounds}})).not.toThrow();
  });
  it('OB1-Hold wird bis zur Engulfing geprüft, nicht bis zur FVG von OB2',()=>{
-  expect(pair(D,'14:09',muster).firstRetestHold).toMatchObject({status:'passed',checkedThrough:at(D,'14:09')});
+  expect(pair(D,'06:08',muster).firstRetestHold).toMatchObject({status:'passed',checkedThrough:at(D,'06:08')});
  });
  it('kommt die M1-FVG später, trägt dasselbe Paar a/b und d und bleibt ab der Engulfing sichtbar',()=>{
-  const p=pair(D,'14:10',muster);
-  expect(p.recognizedAt).toBe(at(D,'14:09'));
-  expect(p.entries.a).toMatchObject({status:'ready',entryTime:at(D,'14:10'),entryPrice:3929.65});
-  expect(p.entries.d).toMatchObject({entryTime:at(D,'14:09'),entryPrice:3938,stopPrice:3948.35});
+  const p=pair(D,'06:13',muster);
+  expect(p.recognizedAt).toBe(at(D,'06:08'));
+  expect(p.entries.a).toMatchObject({status:'ready',entryTime:at(D,'06:13'),entryPrice:3974.06});
+  expect(p.entries.d).toMatchObject({entryTime:at(D,'06:08'),entryPrice:3976.63,stopPrice:3983.27});
   expect(pair(D,null,muster).entries.d.outcome.status).toBe('success');
  });
  it('XAU Short 12.11. 06:41: OB1 05:25, OB2 06:10, Entry 3974,54, SL 3979,30',()=>{

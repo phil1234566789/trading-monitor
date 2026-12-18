@@ -8,7 +8,7 @@ import {tradeSetupParameters} from './tradeSetupParameters.js';
 import {markIgnoredCandles} from './chartTechnik/index.ts';
 import {berlinOffsetMinutes,formatDatedTime} from './berlinTime.js';
 import {closedChecklistCandles} from './chartTechnik/index.ts';
-import {obMinimum,instrumentConfig} from './instrumentConfig.js';
+import {obMinimum,instrumentConfig,minFvgText} from './instrumentConfig.js';
 import {isForbiddenAt} from './sessions.js';
 import {evaluateSweepConfirmation} from './tradeSetupSweepSources.js';
 import {orderBlockRecognitionTimes} from './chartTechnik/index.ts';
@@ -74,7 +74,7 @@ export function locateLsReactionCase(kase,m5,sessions){
  let ob=null,obNote=null,level=null;
  if(kase.ob){
   ob=late.obs.find(o=>o.dir===obDir&&o.startTime===kase.ob.startTime)??null;
-  if(!ob)obNote=`Gepinnter OB ist kein Setup-OB: FVG unter Mindestgröße ${obMinimum(kase.instrument,'5m')} oder Richtung passt nicht`;
+  if(!ob)obNote=`Gepinnter OB ist kein Setup-OB: FVG unter Mindestgröße ${minFvgText(obMinimum(kase.instrument,'5m'))} oder Richtung passt nicht`;
  }else{
   level=late.own.find(l=>l.pivotTime===kase.lsPivotTime&&Math.abs(l.price-kase.lsPrice)<1e-6)
    ??late.own.find(l=>Math.abs(l.price-kase.lsPrice)<1e-6)??null;

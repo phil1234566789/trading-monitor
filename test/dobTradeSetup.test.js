@@ -13,7 +13,7 @@ const berlinMinute=sec=>((Math.floor(sec/60)+berlinOffsetMinutes(sec*1000))%1440
 // Mustertrades Journal-Konto 8 (Berliner Zeit). Erwartet ist der nächste v0-Entry gleicher Richtung, kein Soll:
 // Abweichungen sind Fachfragen an Philip, keine Regeländerung.
 const SAMPLE_TRADES=[
- {trade:'#134',day:'2026-11-12',direction:'short',at:'14:11',price:3930,v0:{entryAt:'14:10',entryPrice:3929.65,route:'a',phase:'win'}},
+ {trade:'XAU Short 12.11. 04:07',day:'2026-11-12',direction:'short',at:'04:07',price:3981.15,v0:{entryAt:'04:07',entryPrice:3981.15,route:'a',phase:'win'}},
  {trade:'#135',day:'2026-11-05',direction:'short',at:'16:14',price:4112.74,v0:{entryAt:'16:19',entryPrice:4116.3,route:'b',phase:'win'}},
  {trade:'#136',day:'2026-11-04',direction:'long',at:'04:13',price:3934.94,v0:{entryAt:'04:13',entryPrice:3934.94,route:'a',phase:'win'}},
  // #137 = Referenzpaar P8 (Pins 453/454); Philips Exit am TP1 3892,33 liegt hinter dem 2R-Ziel 3899,07.
@@ -32,6 +32,13 @@ describe('checkDobTradeSetup v0-Kern',()=>{
   expect(setup.targetPrice).toBeCloseTo(setup.entryPrice+2*(setup.entryPrice-setup.stopPrice),8);
   expect(setup.id).toBe(`${setup.pairId}:${setup.route}`);
   expect(setup.chart).toMatchObject({time:setup.entryTime,secondOrderBlockStart:Number(setup.pairId.split(':').at(-1))});
+ });
+
+ // OB1 12:15 hat 0,09 $ FVG und kaum Körper: kein OB, also kein DOB mehr (Philip: „nicht schlimm so toll ist der nicht“).
+ it('Journal-Short 12.11. 14:11 hat keinen Entry mehr, weil OB1 12:15 eine zu kleine FVG hat',()=>{
+  const setups=all(run(load('2026-11-12'))).filter(s=>s.entryTime!=null);
+  expect(setups.filter(s=>Math.abs(s.entryTime-berlin('2026-11-12','14:11'))<30*60)).toEqual([]);
+  expect(setups.some(s=>s.chart.firstOrderBlockStart===berlin('2026-11-12','12:15'))).toBe(false);
  });
 
  it('#135 meldet das Setup schon vor dem Entry mit derselben ID',()=>{
@@ -82,10 +89,10 @@ describe('checkDobTradeSetup v0-Kern',()=>{
 
 // OB-POI = alle Mustertrade-Positionen außer K05 (#137, LQ-Sweep-POI, gehört zur späteren LQ-Sweep-Version).
 // v1 = nächste aktive H1/H4-OB ≤ 1,5 ATR; v2 = dasselbe, aber die Zone muss vor OB1 retestet sein (Philip, Q17).
-// Philips eigene Zone treffen #134/#136/#140 exakt (jeweils vor OB1 berührt). #135 nimmt mit Retest die retestete H4-Zone
+// Philips eigene Zone treffen #136/#140 exakt (jeweils vor OB1 berührt). #135 nimmt mit Retest die retestete H4-Zone
 // statt der nie berührten H1-Zone. #139/#139b: die einzige nahe Zone wurde vor OB1 nie berührt (Philips POI dort: M5-OB + LQ-Sweep).
 const OB_SAMPLES=[
- ['#134','2026-11-12','14:11','short',['H1',3954.74,3964.91]],['#135','2026-11-05','16:14','short',['H1',4158.6,4167.16],['H4',4166.18,4225.24]],
+ ['XAU Short 12.11. 04:07','2026-11-12','04:07','short',['H1',3998.47,4006.87]],['#135','2026-11-05','16:14','short',['H1',4158.6,4167.16],['H4',4166.18,4225.24]],
  ['#136','2026-11-04','04:13','long',['H1',3917.39,3922.72]],['#136b','2026-11-04','06:21','long',['H1',3917.39,3922.72]],
  ['#138','2026-10-26','14:34','short',['H4',4020.03,4034.21]],['#139','2026-10-22','10:52','short',['H1',4108.4,4116.2],null],
  ['#139b','2026-10-22','11:24','short',['H1',4108.4,4116.2],null],['#140','2026-10-22','05:03','short',['H1',4122.1,4126.19]],
@@ -95,8 +102,8 @@ const poiOf=([timeframe,bottom,top])=>({kind:'htfOb',timeframe,zone:{bottom,top}
 
 describe('checkDobTradeSetup: Phase ob2Retest',()=>{
  // Alarmzeitpunkt (Q3): OB2 berührt, OB1-Reaktion und -Hold stehen, POI passt; die OB2-Reaktion fehlt noch.
- it('#134 meldet ob2Retest ab dem OB2-Kontakt und gibt dann an das Paar ab',()=>{
-  const fixture=load('2026-11-12'),done=nearestIn(run(fixture).setups,{day:'2026-11-12',at:'14:11',direction:'short'});
+ it('XAU Short 12.11. 04:07 meldet ob2Retest ab dem OB2-Kontakt und gibt dann an das Paar ab',()=>{
+  const fixture=load('2026-11-12'),done=nearestIn(run(fixture).setups,{day:'2026-11-12',at:'04:07',direction:'short'});
   const contactKnown=done.chart.secondRetestTime+60;
   expect(contactKnown).toBeLessThan(done.recognizedAt);
   const before=run(fixture,contactKnown-60);
@@ -109,8 +116,8 @@ describe('checkDobTradeSetup: Phase ob2Retest',()=>{
   expect(after.length).toBeGreaterThan(0);
  });
  // Live hängt der M1-Feed eine Minute nach: gegen die Uhrzeit gerechnet wurde der Retest zu missingHistory, der Alarm kam nie.
- it('#134 meldet ob2Retest auch mit einer Minute Feed-Verzug, wenn der Watcher zum Datenstand rechnet',()=>{
-  const fixture=load('2026-11-12'),done=nearestIn(run(fixture).setups,{day:'2026-11-12',at:'14:11',direction:'short'});
+ it('XAU Short 12.11. 04:07 meldet ob2Retest auch mit einer Minute Feed-Verzug, wenn der Watcher zum Datenstand rechnet',()=>{
+  const fixture=load('2026-11-12'),done=nearestIn(run(fixture).setups,{day:'2026-11-12',at:'04:07',direction:'short'});
   const contactKnown=done.chart.secondRetestTime+60,clock=contactKnown+63;
   const lagged={...fixture,candles:{...fixture.candles,m1:fixture.candles.m1.filter(c=>c.time+60<=contactKnown)}};
   const retestOf=result=>all(result).find(s=>s.pairId===done.pairId&&s.phase==='ob2Retest');
@@ -140,8 +147,8 @@ describe('checkDobTradeSetup: POI',()=>{
    // Art und Alter des letzten Touchs vor OB1 für spätere Guardrails (Folge-Touch, frischer Retest).
    expect(['first','followUp']).toContain(setup.poi.retestKind);
    expect(setup.poi.retestAgeSeconds).toBeGreaterThan(0);
-   // Messung (exakte M5-Episoden): #134 erster Touch, #141 zwölfter Touch.
-   if(sample.trade==='#134')expect(setup.poi.retestKind).toBe('first');
+   // Messung (exakte M5-Episoden): XAU Short 12.11. 04:07 erster Touch, #141 zwölfter Touch.
+   if(sample.trade==='XAU Short 12.11. 04:07')expect(setup.poi.retestKind).toBe('first');
    if(sample.trade==='#141')expect(setup.poi.retestKind).toBe('followUp');
    expect(setup.poi.distanceAtr).toBeLessThanOrEqual(POI_MAX_DISTANCE_ATR);
   }else{

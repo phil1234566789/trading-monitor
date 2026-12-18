@@ -35,11 +35,11 @@ describe('LQ-Sweep + DOB vom DOB aus: Musterbeispiel Gold-Short 14.12.', () => {
   it('das DOB (OB1 03:45, OB2 14:00) entsteht 14:33, dort ist kein Entry: kein interner M5-BOS', () => {
     expect(ende(r, B('2026-12-14', '14:35')).rejected.find(dob1412)).toMatchObject({ dobZeit: B('2026-12-14', '14:33'), reason: 'm5Bos' });
   });
-  it('die Suche läuft vom DOB aus weiter; der BOS 15:15 (Pivot 14:45 gebrochen) kommt, einen Entry gibt es nicht (Spec: BOS-OB 15:15 nie abgeholt)', () => {
-    expect(entries(r).filter(([d]) => d === 'short')).toEqual([]);
-    // Stand Tagesende: die Engulfing 15:50 am OB 15:25 nach dem BOS scheitert am Entry-OB (nur der BOS-OB 15:15 zählt).
-    expect(ende(r, Math.min(B('2026-12-14', '00:00') + 86400, r.k.dataEnd)).rejected.find(dob1412)?.gruende)
-      .toContainEqual({ entryTime: B('2026-12-14', '15:50'), obStart: B('2026-12-14', '15:25'), reason: 'entryOb' });
+  it('die Suche läuft vom DOB aus weiter; der BOS 15:15 (Pivot 14:45 gebrochen) kommt, Entry 15:50 am OB 15:25', () => {
+    expect(entries(r).filter(([d]) => d === 'short')).toEqual([['short', B('2026-12-14', '15:50')]]);
+    // Die BOS-Kerze 15:15 ist kein OB (FVG zu klein), also zählt der erste OB nach dem BOS.
+    expect(ende(r, Math.min(B('2026-12-14', '00:00') + 86400, r.k.dataEnd)).setups.find(dob1412))
+      .toMatchObject({ entryTime: B('2026-12-14', '15:50'), entryObArt: 'nachBos', bosOb: null, entryOb: { startTime: B('2026-12-14', '15:25') } });
     const res = tradeSetup3LqSweep(r.kette(B('2026-12-14', '15:50')), { asOf: B('2026-12-14', '15:50'), direction: 'short', entryPrice: 3693.81,
       entryOb: { startTime: B('2026-12-14', '15:25'), istOb2: false },
       pair: { ob1: { top: 3722.81, bottom: 3717.29 }, ob1RetestZeit: B('2026-12-14', '13:52'), ob2StartTime: B('2026-12-14', '14:00'), ob2RecognizedAt: B('2026-12-14', '14:10'), recognizedAt: B('2026-12-14', '14:33') } });
@@ -72,9 +72,12 @@ describe('LQ-Sweep + DOB vom DOB aus: Kraftquelle einmal je DOB', () => {
     const r = tag('2026-12-14'), asOf = [], kette = t => { asOf.push(t); return r.kette(t); };
     const res = checkLqSweepDobSetup({ ...dobLiveWindowInput(dobGridInputAt(r.grid, Math.min(B('2026-12-14', '00:00') + 86400, r.k.dataEnd), 2 * 86400)), kette, dob: r.k.dob });
     const ohne = res.rejected.filter(x => x.kandidaten === 0), beurteilt = res.rejected.flatMap(x => x.gruende.filter(g => g.reason !== 'entryObGeometrie'));
-    expect(res.setups).toEqual([]);
+    expect(res.setups.map(s => s.entryTime)).toEqual([B('2026-12-14', '15:50')]);
     expect(ohne.length).toBeGreaterThan(0);
-    expect(asOf.length).toBe(res.rejected.length + beurteilt.length);
+    // Der Treffer selbst: eine Kette beim Entstehen 14:33, dann je Kandidat 14:33 (OB2), 14:36 und 15:50.
+    expect(asOf.filter(t => t >= B('2026-12-14', '14:33') && t <= B('2026-12-14', '15:50')))
+      .toEqual(['14:33', '14:33', '14:36', '15:50'].map(u => B('2026-12-14', u)));
+    expect(asOf.length).toBe(res.rejected.length + beurteilt.length + 4);
   });
   it('Zeilen-ID je Retest-Variante des Paars (wie das Memo): das Raster überschreibt keine frühere Variante', () => {
     const r = tag('2026-12-14'), res = ende(r, Math.min(B('2026-12-14', '00:00') + 86400, r.k.dataEnd));

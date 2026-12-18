@@ -10,9 +10,10 @@ const candle=(time,low,high)=>({time,low,high,open:low,close:high});
 const rows=gap=>[candle(0,4055.06,4058.35),candle(300,4055.70,4058.84),
   candle(600,4057.40,4060.82),candle(900,4058.84+gap,4064.05)];
 const mirror=cs=>cs.map(c=>({...c,open:8200-c.open,close:8200-c.close,low:8200-c.high,high:8200-c.low}));
-it('accepts every strictly positive Gold M5 gap, including the native 6 November reference',()=>{
-  expect(obMinimum('XAUUSD','5m')).toBe(0);
-  expect(backendMinimum('XAUUSD','5m')).toBe(0);
+// Regel der kleinen Gold-FVG: test/goldM5KleineFvg.test.js. Hier ohne ATR (vier Kerzen), dort zählt weiter jede echte Lücke.
+it('accepts every strictly positive Gold M5 gap while no ATR exists, including the native 6 November reference',()=>{
+  expect(obMinimum('XAUUSD','5m')).toEqual({atrAnteil:.05,koerperAtr:1});
+  expect(backendMinimum('XAUUSD','5m')).toEqual(obMinimum('XAUUSD','5m'));
   for(const detect of [detectOrderBlocks,mcp,backend])for(const transform of [x=>x,mirror]){
     for(const gap of [0.63,0.01,1e-10])expect(detect(transform(rows(gap)),'5m',true,obMinimum('XAUUSD','5m'))).toHaveLength(1);
     for(const gap of [0,-0.01,-1e-10])expect(detect(transform(rows(gap)),'5m',true,0)).toHaveLength(0);

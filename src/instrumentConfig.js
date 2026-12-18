@@ -13,7 +13,8 @@ const FOREX_MIN_FVG = Object.fromEntries(['15M', '1H', '4H'].map(tf => [tf, FORE
 export function instrumentConfig(symbol) {
   return symbol === 'XAUUSD'
     ? { precision: 2, tick: 0.01, pip: 0.01, strategyScale: 15000,
-        minFvg: { '5m': 0, '15M': 1.5, '1H': 2.53, '4H': 6.19 }, dobMaxPositiveZoneGap: 2,
+        // M5: kleine FVG (unter 5 % der ATR) nur mit starker OB-Kerze, siehe minFvgAnKerze (orderBlockDetection.js).
+        minFvg: { '5m': { atrAnteil: 0.05, koerperAtr: 1 }, '15M': 1.5, '1H': 2.53, '4H': 6.19 }, dobMaxPositiveZoneGap: 2,
         // POI (DOB-Setup v1): max. Abstand OB1 ↔ H1/H4-Zone in H1-ATR, gemessen nur für XAU 2026 (Philip, Q16).
         dobPoiMaxAtr: 1.5 }
     : { precision: 5, tick: 0.00001, pip: FOREX_PIP, strategyScale: 1, minFvg: FOREX_MIN_FVG, dobMaxPositiveZoneGap: null,
@@ -25,8 +26,14 @@ export function strategyDistance(forexPriceDistance, symbol) {
   return forexPriceDistance * instrumentConfig(symbol).strategyScale;
 }
 
+// Zahl (Preisabstand), { atrAnteil, koerperAtr } oder null (Default der Erkennung); auflösen nur über minFvgAnKerze.
 export function obMinimum(symbol, timeframe) {
   return instrumentConfig(symbol).minFvg[timeframe] ?? null;
+}
+
+export function minFvgText(min) {
+  if (min == null || typeof min === 'number') return String(min?.toLocaleString('de-DE') ?? 'Standard');
+  return `${(min.atrAnteil * 100).toLocaleString('de-DE')} % der ATR (darunter nur mit Kerzenkörper ab ${min.koerperAtr.toLocaleString('de-DE')} × ATR)`;
 }
 
 // Forex-Paare (GBPUSD/EURUSD) brauchen 5 Nachkommastellen, BTC-USDT 2 — siehe

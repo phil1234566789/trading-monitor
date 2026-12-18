@@ -25,7 +25,6 @@ const ALLOWED = {
   'src/chartTechnik/dob/m1FvgEntrySelection.js': [1, 'M1, Schwelle kommt als Parameter'],
   'src/priceChartObZones.js': [2, 'Chart selbst: M1-Default, M5 mit m5MinGap-Parameter'],
   'src/tradeSetup.js': [1, 'detectSetupObs, Schwelle kommt als Parameter (Aufrufer nutzen obMinimum)'],
-  'supabase/functions/trading-monitor-mcp/tools/dataExport.ts': [1, 'M5-Default, Funktion kennt das Instrument nicht'],
   'src/chartTechnik/orderBlockDetection.cases.js': [3, 'Lib-Fälle prüfen die Erkennung selbst mit ihren Default-Schwellen'],
 };
 

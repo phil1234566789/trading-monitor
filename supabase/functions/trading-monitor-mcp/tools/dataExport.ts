@@ -20,6 +20,7 @@ import { detectLiquidityLevels, filterRelevantLevels, LIQUIDITY_FRACTAL_PERIOD, 
 import { markIgnored, withoutIgnored } from "../../_shared/ignoredCandles.ts";
 import { candlesKnownAt, detectOrderBlocks } from "../../../../src/chartTechnik/index.ts";
 import { PIP_SIZE } from "../../_shared/pipConfig.js";
+import { obMinimum } from "../../_shared/instrumentConfig.js";
 // Dieselbe Preis-/Zeit-Relevanzlogik wie get_near_relevant_liquidity_levels/get_near_relevant_ob_zones
 // (siehe filterRelevantObZoneRows dort) — Bug-Report Philip 2026-08-30: get_data_export gab obZones
 // bisher als ROHEN, ungefilterten getObZones-Rückgabewert weiter (216 Zonen über den gesamten
@@ -314,6 +315,8 @@ export function attachSessionContext<T extends { pivotTimeSec: number; dirNum: 1
 }
 
 export interface M5DetectionInputs {
+  // Mindestgröße der FVG je Instrument (obMinimum), sonst zeigt das MCP andere M5-OBs als der Chart.
+  instrument: string;
   currentTimeSec: number;
   m5CandlesForDetection: Candle[];
   // 1H/4H liquidity_levels-Zeilen (für coincidesWithHtf-Dedup — ein M5-Level auf demselben Preis
@@ -331,6 +334,7 @@ export interface M5DetectionInputs {
 // `m5ObZonesAll` bewusst OHNE den abschließenden Preis-Band-Filter zurück (siehe buildDataExport
 // unten) — get_recent_reactions filtert stattdessen nach Touch-Rezenz, nicht nach Preisnähe.
 export function computeM5LiquidityAndObZones({
+  instrument,
   currentTimeSec,
   m5CandlesForDetection,
   htfLiquidityLevels,
@@ -383,7 +387,7 @@ export function computeM5LiquidityAndObZones({
     m5PersistedObZoneRows.map((z) => [`${z.direction}_${Math.floor(new Date(z.start_time).getTime() / 1000)}`, z.id]),
   );
   const obZonesReferencePrice = m5CandlesForDetection[m5CandlesForDetection.length - 1]?.close ?? null;
-  const m5ObZonesAll = detectOrderBlocks(m5Kerzen, "5m", true)
+  const m5ObZonesAll = detectOrderBlocks(m5Kerzen, "5m", true, obMinimum(instrument, "5m"))
     .filter((z) => !z.invalidated)
     .map((z) => {
       const direction = z.dir === 1 ? ("long" as const) : ("short" as const);
@@ -484,6 +488,7 @@ export async function buildDataExport({ instrument, dateStr, replayUntilSec, str
     reaction: m5Derived.reaction ? { type: m5Derived.reaction.type, price: Number(m5Derived.reaction.price.toFixed(5)), at: berlinDateTimeStrFor(m5Derived.reaction.time) } : null,
   };
   const { m5LiquidityLevels, m5ObZonesAll, obZonesReferencePrice } = computeM5LiquidityAndObZones({
+    instrument,
     currentTimeSec,
     m5CandlesForDetection,
     htfLiquidityLevels: liquidityLevels,

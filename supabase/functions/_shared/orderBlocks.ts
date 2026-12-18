@@ -50,5 +50,7 @@ export interface Zone {
 }
 
 export const candleTouchesOrderBlock = core.candleTouchesOrderBlock as (candle: Candle, zone: { top: number; bottom: number }) => boolean;
-export const detectOrderBlocks = core.detectOrderBlocks as (candles: Candle[], timeframe?: string, isForex?: boolean, minGapOverride?: number | null) => Zone[];
+// Mindestgröße der FVG aus obMinimum: fester Preisabstand oder, bei Gold M5, Anteil der ATR mit Körper-Ausnahme (minFvgAnKerze).
+export type MinFvg = number | { atrAnteil: number; koerperAtr: number } | null;
+export const detectOrderBlocks = core.detectOrderBlocks as (candles: Candle[], timeframe?: string, isForex?: boolean, minGapOverride?: MinFvg) => Zone[];
 export const isBoxInvalidated = core.isBoxInvalidated as (candles: Candle[], box: { top: number; bottom: number }, dir: 1 | -1) => boolean;

@@ -70,7 +70,7 @@ describe('Grenze SL-Baustein ↔ Struktur-Algo',()=>{
 
 describe('DOB-SL-Variante (c): Chart = Alarm',()=>{
  const fixture=load('2026-11-12');
- const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
+ const done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','04:07'));
  const swingStop={hits:[{kind:'FVG',tf:'15M'}],stop:{stopPrice:done.stopPrice+5,swingPrice:done.stopPrice+4.95,swingTime:done.entryTime-3600}};
  const gate=(s,algo,poiType)=>slAlgoApplies(algo,poiType)?swingStop:null,on={...DOB_GUARDRAILS_DEFAULT,slAlgo:SL_ALGO_V1};
  it('Alarm nennt den SL hinter dem M15-P2 nur mit Schalter, TP bleibt beim DOB-Risiko',()=>{
@@ -126,7 +126,7 @@ describe('Statistik-Umschaltung (c)',()=>{
 
 describe('createDobSwingStopGate auf echten Kerzen',()=>{
  it('läuft ohne ATR durch und liefert dann keine Variante',()=>{
-  const fixture=load('2026-11-12'),done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','14:10'));
+  const fixture=load('2026-11-12'),done=run(fixture).setups.find(s=>s.entryTime===berlin('2026-11-12','04:07'));
   expect(createDobSwingStopGate({m5Candles:fixture.candles.m5,instrument:'XAUUSD',atr:[]})(done)).toBeNull();
  });
 });
