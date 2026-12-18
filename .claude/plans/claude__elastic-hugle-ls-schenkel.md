@@ -39,3 +39,44 @@ Nichts.
 ## Laufzeit
 
 Messung LQ-Sweep 2026 ohne DB (Gold, GBP, EUR): heute, C, A+C, A, also 12 Läufe zu 5 bis 12 min, zwei parallel, rund 50 min. Läuft neben dem Push.
+
+# Nachtrag 8: Ein LS aus einem früheren Schenkel ist M5-Kraft
+
+## Wortlaut → Verständnis → Ergänzung (Nachtrag 8)
+
+| Wortlaut | Verständnis | Ergänzung |
+|---|---|---|
+| Philip, 18.12.2026, auf „Zählen Sweeps aus einem früheren Schenkel auch für die Targets?“: „meinst du damit, dass der M5 Analyse indikator ein target für wahrscheinlicher anzeigt? falls ja, dann ist die Frage dumm, denn wie oft soll ich noch sagen, dass LS zu einer Kraftquelle gehört“ | Jeder LS, den die M5-Analyse zeigt, zählt als M5-Kraft und in `ls_long`/`ls_short`, egal aus welchem Schenkel. | Nur M5. 4H und 1H behalten in `ls_long`/`ls_short` ihren Filter, dazu hat Philip hier nichts gesagt. |
+
+## Änderung
+
+- `h4Analyse.js`, `zaehlen`: alle `ls` der M5-Analyse statt ohne `frueherSchenkel`.
+- `dobStructure2Features.js`, `lebend`: auf M5 ohne `frueherSchenkel`-Filter.
+- Neu gebaut: nichts. Kommentare an beiden Stellen und in `h4Analyse.js` zu `frueherSchenkel` nachziehen.
+
+## Bleibt
+
+- Filter in `h4Analyse.js` bei `ls:` für `poiStand`: andere Sache. Er bestimmt, ab welchem Sweep der POI der Trend-Seite ohne Fib 0,382 zählt, nicht die Kraft. Er gilt auch für 4H und 1H. Auf M5 ohne Wirkung: In 3000 M5-Ständen (GBP bis 01.09., Gold 06.05., 12.05., 14.05., 14.12.) ändert sich ohne ihn kein Ergebnis.
+- „LS gegen den Trend zählen noch nicht mit“ (03-htf-bias.md): offen, unverändert.
+
+## Wirkung
+
+- Trades: keine Änderung. Die Setups lesen aus der M5-Analyse LS, Trend, Protected und Retests, nicht die Wahrscheinlichkeit. Die laufenden A/C-Läufe bleiben gültig.
+- Anzeige: In denselben 3000 Ständen ändert sich nur die Wahrscheinlichkeit der Targets, in 108 Ständen (GBP 15, Gold 14.12. 93).
+- Gespeicherte Merkmale je Trade (`ls_long`, `ls_short`, `wahrscheinlich`, `m5_topdown`) können sich bei einem neuen Lauf ändern. `m5_topdown.sperre` filtert nichts.
+
+## Abnahme (Nachtrag 8)
+
+- Positiv: GBP 01.09. 16:20, M5 aufwärts, LS Tief 10:10 (1,35285) aus früherem Schenkel: Long-Target 1,35782 neutral → wahrscheinlich, Short-Target 1,35357 neutral → unwahrscheinlich.
+- Gespiegelt als Short dasselbe.
+- `ls_long` auf M5 zählt diesen LS.
+- Negativ: Gold 14.12. 12:00 ohne gezeigten LS bleibt auf beiden Seiten neutral.
+- Bestehende Spec-Tests: In der Probe mit beiden Änderungen wird keiner rot, umzustellen ist nichts.
+
+## Handbuch (Nachtrag 8)
+
+`00-trading-steps/03-htf-bias/03-htf-bias.md`, Abschnitt „M5: wahrscheinlich ist die Seite mit mehr LS“, nach dem Satz zum Target: „Aus welchem Schenkel das Level stammt, spielt keine Rolle.“ Das Zitat kommt in die Commit-Nachricht, weil Step-Dateien ohne Zitate bleiben. `handbuch-check` davor.
+
+## Laufzeit (Nachtrag 8)
+
+Kein Lauf.
