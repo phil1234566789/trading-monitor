@@ -1,7 +1,7 @@
 // Struktur 2.0: eine Ebene (4H, 1H, M15 oder M5) nach marktstruktur.md, CHoCH-Abschnitt.
 // Ergebnis ist eine Liste von Phasen-Einträgen mit knownAt: Ein rückwirkender Eintrag färbt ältere
 // Zeit um, ohne den früheren Stand zu löschen. So bleibt jede Abfrage as-of (Replay, DOB).
-import { BAR_SEC, findFractals } from './pivots.js';
+import { BAR_SEC, findFractals, firstAfter } from './pivots.js';
 import { internerZickzack } from './internerZickzack.js';
 import { wilderAtrValues } from '../atr.js';
 
@@ -76,6 +76,13 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       leg.ext.broken = true;
       schenkelBos.push({ typ: 'bos', zeit: c.time, preis: c.close, richtung: NAME[leg.d], knownAt: T, level: pv(leg.ext), von });
     }
+  }
+
+  // Neuer Trend ab Kerze von; der beendete bleibt als s.vor gemerkt (ursprungBruch setzt ihn fort).
+  function beginne(d, von) {
+    s.vor = s.trend ? { d: s.trend, von: s.trendVon, start: s.start, prots: [...s.prots], vor: s.vor } : null;
+    const k = candles[firstAfter(candles, von) - 1];
+    s.trend = d; s.trendVon = von; s.start = d > 0 ? k.low : k.high;
   }
 
   function setExt(p) {
@@ -233,12 +240,12 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       // HTF: Das CHoCH-Level steht schon auf 0,382 des Trends (chochLevel), sein Bruch ist der Trendwechsel; kein BOS danach,
       // rückwirkend ab dem Extrem (Philip 01.12.). LTF wartet weiter auf den BOS.
       event('choch', c.time, s.prot.preis, NAME[-d], { ext: pv(ext) });
-      s.trend = -d; s.prot = ext; s.ext = { zeit: c.time, preis: d > 0 ? c.low : c.high, broken: true };
+      beginne(-d, ext.zeit); s.prot = ext; s.ext = { zeit: c.time, preis: d > 0 ? c.low : c.high, broken: true };
       // Auch ohne BOS im neuen Trend zählen seine Gegen-Pivots, das jüngste ab 0,382 (von: Infinity = kein Bruchschenkel);
       // sonst klebt das Level am Trendstart (XAU 4H: HL 19.08. 03:00 statt Uptrend.low 30.06.).
       s.bruch = { von: Infinity, alt: ext, bis: c.time };
       s.runExt = null; track(c);
-      s.bosZeit = c.time; s.trendVon = ext.zeit; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
+      s.bosZeit = c.time; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
       event('bos', c.time, c.close, NAME[-d]);
       retro([[ext.zeit, NAME[-d]]], NAME[-d]);
       return;
@@ -279,7 +286,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   // Swing-BOS schon ein interner BOS gegen den Trend stehen, ohne internen BOS in Trendrichtung dazwischen. Rückwirkend ab dem
   // alten Extrem (XAU 1H: BOS-1 10.11. 10:00, BOS-2 17:00 unter 4.028,18, Abwärts ab 09.11. 21:00; EUR 1H 20.11. 14:00 ist
   // nur BOS-1, weil der bärische Intern-BOS 11:00 dazwischen liegt).
-  function schenkelWende(c, start) {
+  function schenkelWende(c, start, weiter = null) {
     const d = s.trend;
     let ext = null;
     for (const k of candles) {
@@ -287,12 +294,24 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const v = d > 0 ? k.high : k.low;
       if (!ext || beyond(v, ext.preis, d)) ext = { zeit: k.time, preis: v };
     }
-    s.trend = -d; schuetze(lastOf(typOf(d))); s.ext = { ...start, typ: typOf(-d), broken: true }; s.bosZeit = c.time;
+    if (weiter) Object.assign(s, { trend: -d, trendVon: weiter.von, start: weiter.start, vor: weiter.vor }); else beginne(-d, ext.zeit);
+    schuetze(lastOf(typOf(d))); s.ext = { ...start, typ: typOf(-d), broken: true }; s.bosZeit = c.time;
     s.runExt = null; track(c);
-    s.trendVon = ext.zeit; s.phase = NAME[-d]; s.choch = null; s.korrs = [];
-    protectedNachtragen(s.trendVon, -d);
+    s.phase = NAME[-d]; s.choch = null; s.korrs = [];
+    protectedNachtragen(weiter ? start.zeit : ext.zeit, -d);
+    if (weiter) s.prots = [...weiter.prots, ...s.prots];
     event('bos', c.time, c.close, NAME[-d], { level: pv(start), von: s.trendVon, schenkel: true });
-    retro([[ext.zeit, NAME[-d]]], NAME[-d]);
+    retro(weiter ? [[start.zeit, 'korrektur'], [ext.zeit, NAME[-d]]] : [[ext.zeit, NAME[-d]]], NAME[-d]);
+  }
+
+  // Schluss hinter dem Start des laufenden Trends: Der Trend ist vorbei (marktstruktur.md, Trendwechsel). Hält der Ursprung des Trends
+  // davor noch, war der gebrochene nur dessen Korrektur: Der alte läuft ab seinem eigenen Start weiter. Sonst beginnt ein neuer am Extrem.
+  function ursprungBruch(c) {
+    const d = s.trend, start = { zeit: s.trendVon, preis: s.start }, v = s.vor;
+    if (s.phase !== 'unbestaetigt' && s.prot && beyond(c.close, s.prot.preis, -d)) choch(c);
+    legClose(c); // sonst fehlt der BOS dieser Kerze beim Nachtragen der Protecteds
+    const haelt = v && v.d === -d && !candles.some(k => k.time > v.von && k.time <= c.time && beyond(k.close, v.start, d));
+    schenkelWende(c, start, haelt ? v : null);
   }
 
   function onClose(c) {
@@ -309,6 +328,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     for (const b of [1, -1]) if (legs[b] && legs[b].gebrochen === c.time) neu.push({ zeit: c.time, dir: -b, level: legs[b].start, leg: legs[b] });
     // Derselbe Level zählt einmal (EUR 20.11. 14:00: internes Hoch = Schenkel-Start 1,09896).
     for (const e of neu) if (!gegen.some(g => g.dir === e.dir && (ZWEI_BOS_JE_LEVEL ? g.level.preis === e.level.preis : g.zeit === e.zeit))) gegen.push(e);
+    if (!protectedSchenkel && s.trend && !s.konsol && beyond(x, s.start, -s.trend)) return ursprungBruch(c);
     if (s.bruch && s.trend && s.phase !== 'unbestaetigt' && chochLevel(c)) emit(c.time, s.phase);
     // Schluss hinter dem Gegen-Pivot einer Korrektur: sie war nicht zu Ende und läuft rückwirkend ab ihrem
     // Extrem weiter; ältere überbotene Korrekturen schlucken die jüngeren. Ein Docht allein ist ein Sweep
@@ -337,8 +357,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       konsolIntervals.push({ von: s.konsol.von, bis: start && start.zeit > s.konsol.von ? start.zeit : c.time });
       s.konsol = null;
       if (!s.trend) {
-        s.trend = b; schuetze(lastOf(typOf(-b))); s.ext = { ...(lastOf(typOf(b)) ?? {}), broken: true }; s.bosZeit = c.time;
-        s.trendVon = start ? start.zeit : c.time;
+        beginne(b, start ? start.zeit : c.time); schuetze(lastOf(typOf(-b))); s.ext = { ...(lastOf(typOf(b)) ?? {}), broken: true }; s.bosZeit = c.time;
         s.phase = NAME[b]; event('bos', c.time, x, NAME[b]); emit(c.time, NAME[b]);
       } else if (b === s.trend) {
         if (s.ext && !s.ext.broken && beyond(x, s.ext.preis, b)) bos(c, b);
@@ -355,8 +374,10 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       if (!b) return;
       // Start: Ursprung ist das extremste Gegen-Pivot davor.
       const origin = seq.filter(p => p.typ === typOf(-b)).reduce((a, p) => (beyond(a.preis, p.preis, b) ? p : a));
-      s.trend = b; schuetze(lastOf(typOf(-b))); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
-      s.trendVon = origin.zeit;
+      beginne(b, origin.zeit);
+      // Am Datenanfang ist der wahre Start unbekannt: Als gebrochen gilt er erst hinter jedem Kurs davor.
+      for (const k of candles) if (k.time <= c.time) s.start = b > 0 ? Math.min(s.start, k.low) : Math.max(s.start, k.high);
+      schuetze(lastOf(typOf(-b))); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
       event('bos', c.time, x, NAME[b], { level: pv(b > 0 ? h : l), von: s.trendVon });
       retro([[origin.zeit, NAME[b]]], NAME[b]);
       return;
@@ -369,8 +390,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
         // BOS hinter dem Extrem des CHoCH-Schenkels: Wechsel bestätigt, rückwirkend ab dem alten Extrem.
         // HTF schützt den Wendepunkt selbst (Ursprung des neuen Trends), wie beim Start; LTF das letzte Pivot davor.
         // XAU 4H Wende 12.08.: Tief 30.06. 03:00 statt 11.08. 07:00.
-        s.trend = -d; schuetze(protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d))); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
-        s.trendVon = ch.ext.zeit;
+        beginne(-d, ch.ext.zeit); schuetze(protectedSchenkel ? ch.ext : ch.rueck ?? lastOf(typOf(d))); s.ext = { ...ch.leg, broken: true }; s.bosZeit = c.time;
         s.phase = NAME[-d]; s.choch = null; s.korrs = [];
         protectedNachtragen(s.trendVon, -d);
         event('bos', c.time, x, NAME[-d], { level: pv(ch.leg), von: s.trendVon });

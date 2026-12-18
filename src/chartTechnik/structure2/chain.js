@@ -40,7 +40,7 @@ export const STRUKTUR_START = {
 export const WURZEL_VORLAUF_SEC = { M5: 2 * 86400 };
 export const WURZEL_OHNE_ALTTREND = ['M5'];
 const letztes = (L, stand, pred) => L?.segments.findLast(r => r.knownAt <= stand && pred(r));
-export const eigenerTrend = (L, w, stand) => L.segments.some(r => r.knownAt <= stand && r.trendVon >= w);
+export const eigenerTrend = (L, w, stand) => letztes(L, stand, r => r.trendVon != null)?.trendVon >= w;
 export const leseAb = (L, w, stand) => (WURZEL_OHNE_ALTTREND.includes(L.tf) || eigenerTrend(L, w, stand) ? w
   : Math.min(w, letztes(L, stand, r => r.von <= w)?.trendVon ?? w));
 export function wurzel(tf, levels, bars, stand) {

@@ -120,6 +120,8 @@ function trendRanges(L, asOf, vor = Infinity) {
   for (const r of L.segments) {
     if (r.knownAt > asOf || r.trendVon == null || (r.richtung !== 'up' && r.richtung !== 'down')) continue;
     if (out.at(-1)?.von === r.trendVon && out.at(-1).richtung === r.richtung) continue;
+    // Läuft ein älterer Trend weiter (ursprungBruch, level.js), war alles seit seinem Start nur Korrektur.
+    while (out.length && out.at(-1).von >= r.trendVon) out.pop();
     if (out.length) out.at(-1).bis = r.knownAt;
     out.push({ richtung: r.richtung, von: r.trendVon, bis: asOf });
   }
