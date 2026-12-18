@@ -101,7 +101,7 @@ Freigabe: 2026-12-18 Mainchat (DOB TRades), wie geplant; keine Regel ändern, ke
 - GBP Short 01.09. 17:37 (v10, Win): fehlt in v11 an `ob1Retest`. Sein LS 1,3548 (Pivot 11:45, Touch 16:00) ist die Oberkante des M5-OB 11:45, und OB-Kanten sind keine LQ-Level mehr. Rückfrage an den Mainchat, keine Ausnahme im Code.
 - Gold Short 14.12. 15:50 (v5, Win): steht nur in v5 und fehlt in v9, v10 und v11 an `entryOb`: Der BOS-OB wurde nie abgeholt, laut Regelkommentar in `tradeSetup3LqSweep.js` „kein Trade“. Philip hat das am 15.12. vorläufig hingenommen („ah mist. hm ok, ja fahren wir erst mal so“, laut Mainchat). Mit dieser Änderung bricht trotzdem jeder weitere Gold-Lauf daran ab; keine Ausnahme im Code.
 
-**Nachgezogen nach dem Review:** v6, v7 und v8b enden am 01.07. (`endDay`, bei v6 und v7 neu eingetragen; ihre Rohdateien reichen nur bis Juni). Pins danach liegen außerhalb des gerechneten Zeitraums und werden nicht geprüft (`toSec` in `missingDobModelTrades`), sonst bräche sein Neulauf am Gold Short 14.12. ab. Läufe ohne `endDay` prüfen unverändert alles.
+**Nachgezogen nach dem Review:** v6, v7 und v8b enden am 01.07. (`endDay`, bei v6 und v7 neu eingetragen; ihre Rohdateien reichen nur bis Juni). Pins danach liegen außerhalb des gerechneten Zeitraums und werden nicht geprüft (`toSec` in `missingDobModelTrades`), sonst bräche ihr Neulauf am Gold Short 14.12. ab. Läufe ohne `endDay` prüfen unverändert alles.
 
 **Grenze:** Ein Trade hat über alle Läufe nur einen Pin, und dessen Lauf bleibt der erste (`addDobTradePin`). War ein Trade schon aus v0–v4 oder einem HTF-OB-Lauf gepinnt und wird in v11 erneut markiert, bleibt er ungeprüft. Für Gold Short 22.10. 05:23 gibt es noch keinen Pin, der Fall trifft ihn nicht.
 
@@ -128,3 +128,59 @@ Freigabe: 2026-12-18 Mainchat (DOB TRades), begrenzt auf genau diesen Fehler.
 - Negativ: Cache beginnt nach dem neuen Start → Anzahl wie bisher; gedeckter Start → kein Abruf.
 
 **Laufzeit:** entfällt.
+
+## Nachtrag 5 (A): Interner BOS am älteren, tieferen Pivot
+
+| Wortlaut | Verständnis | Ergänzung |
+|---|---|---|
+| Frage an Philip: „Soll der Schluss unter so einem älteren, tieferen Tief (hier 14:10) auch als interner BOS zählen, also hier als BOS-2?“ Antwort, 18.12.2026: „ja“ | Ein Schluss hinter einem älteren, noch nicht gebrochenen Pivot ist ein interner BOS, auch wenn danach ein flacheres Pivot kam. Gold M5 14.12.: Schluss 15:35 (3688,81) unter dem Tief 14:10 (3693,96) = BOS-2. Long gespiegelt. | Gilt auf jeder Ebene mit innerer Struktur (4H, 1H, M5), weil die Regel in `internerZickzack` steht. Ein Docht (15:30) bricht das Pivot nicht und macht es nicht ungültig. |
+
+**Offen, Philip hat nur den Fall oben bestätigt (je mit Vorschlag):**
+1. **Wie weit zurück?** Nur Pivots des laufenden Schenkels (Pivot-Zeit ab Start-Extrem, im Fall 13:50). Das jüngste Pivot zählt wie bisher auch, wenn es vor dem Start liegt (Spec EUR 30.11.: BOS-1 am Tief 13:00, Start 13:05).
+2. **Eine Kerze bricht mehrere Pivots?** Ein BOS. Level ist das jüngste davon, wie heute; alle überschrittenen gelten als gebrochen.
+3. **Gegen-BOS am älteren Pivot?** Mit Vorschlag 1 nicht: Der Gegen-BOS am jüngsten Pivot dreht den Schenkel, ältere Hochs davor gehören dann zum alten Schenkel. Folge: Nach der Drehung nach oben ist der Schluss über dem alten Start-Hoch (hier 13:50) kein interner BOS-2. Der Swing-Trend wertet den Bruch des Schenkel-Starts schon getrennt (`level.js`). Soll er auch intern zählen, setzt er den Entry-BOS früher zurück; das wäre eine eigene Entscheidung.
+
+**Wiederverwendet:** `internerZickzack` (`src/chartTechnik/structure2/internerZickzack.js`) mit `queue`, `letztes`, `gebrochen`, `start`; Verbraucher unverändert: `level.js` (Schenkel-Wende, Zwei-BOS-Wende), `tradeSetup3LqSweep.js` (`bosNachExtrem`), `tradeSetup3.js` (`internerSchenkel`, `m5Bos`).
+
+**Neu gebaut:** In `internerZickzack` kommen neben `letztes` die bestätigten, ungebrochenen Pivots des laufenden Schenkels als Kandidaten dazu. Kein zweiter Detektor, kein Filter beim Aufrufer.
+
+**Handbuch-Regeln:** `trading/dob-setup.md` › „Korrektur bestätigt“, Punkt 1 „Schlusskurs hinter dem letzten Tief bzw. Hoch der inneren Struktur“. Neuer Wortlaut (nach `handbuch-check`, erst mit der Freigabe der Wirkung): „… hinter einem noch nicht gebrochenen Tief bzw. Hoch der inneren Struktur: dem letzten oder einem älteren des laufenden inneren Schenkels. Bricht eine Kerze mehrere, ist das ein BOS.“
+
+**Abnahme (Test vor dem Code, `test/structure2InternAelteresPivot.test.js`, Kerzen Gold M5 14.12.):**
+- Positiv: BOS-1 15:15 am Tief 14:45, BOS-2 15:35 am Tief 14:10.
+- Negativ: 15:30 (nur Docht) ist kein BOS; ein älteres Tief vor dem Schenkel-Start ergibt keinen; eine Kerze durch beide Tiefs ergibt einen BOS, nicht zwei.
+- Long gespiegelt. Bestehende Spec-Tests bleiben unverändert; wird einer rot, Meldung an den Mainchat.
+
+**Wirkung (vor dem Push melden):** Vorher/Nachher Gold, GBP, EUR 2026 für LQ-Sweep (wie v11) und HTF-OB (wie v6; liest die innere Struktur über `m5Intern`, `m5Bos`, `h1Intern` und den Swing-Trend). Trades, WR, Max-DD zuerst, ΣR daneben, geänderte Trades namentlich, Mustertrades getroffen ja/nein. Beide Stände rechnen auf demselben Kerzenstand; die gespeicherten Läufe taugen nicht als Vorher, weil ihr Datenende abweicht.
+
+## Nachtrag 6 (B): FVG-Mindestgröße Gold M5, nur Messung
+
+| Wortlaut | Verständnis | Ergänzung |
+|---|---|---|
+| Philip, Pins 18.12.2026: „das hier ist kein M5 OB. FVG zu klein“ (Gold M5 Short 14.12. 15:15 und 15:30); „das hier ist der korrekte entry OB für den short 14.12.“ (15:25) | Messen, welche Mindestgröße diese OBs entfernt und was sie sonst kostet. Keine Regeländerung. | Relative Variante: Lücke ≥ 0,04 × M5-ATR(14) (`wilderAtrValues`, Stand Kerze vor dem Impuls). |
+
+**Vorprobe (SQL, ATR als einfacher Schnitt der 14 Kerzen davor):**
+
+| M5-OB Gold Short | Lücke | Lücke / ATR |
+|---|---|---|
+| 14.12. 15:30, „zu klein“ | 0,02 | 0,004 |
+| 14.12. 15:15, „zu klein“ | 0,20 | 0,035 |
+| OB1 zu 12.05. 15:25 und 15:47 | 0,22 | 0,038 |
+| OB2 zu 14.05. 16:24, Mustertrade | 0,25 | 0,044 |
+| OB2 zu 22.10. 05:23 | 0,23 | 0,053 |
+| OB1 zu 14.05. 16:24, Mustertrade | 0,44 | 0,074 |
+| 14.12. 15:25, „korrekt“ | 1,75 | 0,32 |
+
+Zwischen „zu klein“ und Mustertrade liegen 0,05 USD. 0,30 und 0,60 nehmen dem 14.05. 16:24 und dem 22.10. 05:23 den OB2; ob der Trade dann über einen anderen OB bleibt, zeigt die Messung. 0,04 ATR trennt auch, aber ebenso knapp.
+
+**Varianten Gold 2026, je LQ-Sweep und HTF-OB:** 0 (heute), 0,21, 0,30, 0,60, 0,04 ATR; jeweils ohne A (B allein) und mit A (A+B).
+
+**Wiederverwendet:** `obMinimum`/`instrumentConfig`, `fvgRelevant`, `dobTradeSetupsFill.mjs --dry --dump`, `analysis/ts3-jahressuche/ts3Suche.mjs`.
+
+**Neu gebaut:** nichts, das bleibt. Die Schalter für A und die Mindestgröße sind ein lokaler Patch, der nie committet wird. Keine DB-Einträge, keine Pins.
+
+**Handbuch-Regeln:** keine Änderung. `orderblöcke.md` (FVG des OB) wäre erst bei einer Entscheidung betroffen.
+
+**Abnahme:** Variante 0 ohne A muss die Trades von v11 bis zu dessen Datenende genau treffen, sonst stimmt der Messaufbau nicht. Positiv: ab 0,21 fehlt der OB 15:15, der OB 15:25 bleibt. Negativ: GBP und EUR ändern sich durch B nicht.
+
+**Laufzeit (höchstens 2 Jobs parallel):** Erst A: 6 LQ-Läufe rund 25 min, 6 HTF-OB-Läufe rund 1,5 h. Dann B und A+B: 8 LQ-Läufe rund 20 min, 8 HTF-OB-Läufe rund 2 h. Die HTF-Zahl stützt sich auf „10–20 min je Asset“ aus einem früheren Plan; nach dem ersten HTF-Lauf melde ich die echte.
