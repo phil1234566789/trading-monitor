@@ -2,7 +2,7 @@
 
 Task: `chart-liest-dob-ereignisse-aus-kettenverlauf` (Folgeauftrag) · Branch `claude/dob-ab-m5-start`, Basis origin/main 601de143
 
-Freigabe: offen. Code erst, wenn zusätzlich die Schenkel-Regel (`claude/swing-start-bruch-ec99a4`) auf main ist; dann rebasen und die Messung unten wiederholen.
+Freigabe: 2026-12-18 Mainchat (DOB TRades) — Plan 2ff7d7b1, gilt ab dem Moment, in dem die Schenkel-Regel (`claude/swing-start-bruch-ec99a4`) auf main ist; vorher kein Code. Ausschnitt als Grenze, M1 ab Start minus 4 Tage und das Verschwinden älterer DOBs sind bestätigt. Nach dem Rebase Stichproben: je Asset ein Stand, dazu Gold 14.12.; weicht der Start stark ab, melden.
 
 ## Wortlaut → Verständnis → Ergänzung
 
@@ -54,7 +54,7 @@ Freigabe: offen. Code erst, wenn zusätzlich die Schenkel-Regel (`claude/swing-s
 - Gemerkte Trends wandern mit `dobFortsetzung` in den nächsten Verlauf, nur für Erkennungen bis zum letzten vollständigen Schluss (gleiche Grenze wie die DOB-Ereignisse). Geänderte Sessions oder M1 verwerfen sie wie bisher den ganzen Verlauf.
 - Lader: `kette(…, dob)` bekommt den Modus. Bei `imTrend` beginnt der M1-Abruf bei max(Start, Ausschnitt) minus 4 Tage, sonst wie heute. `coverage` nennt den tatsächlichen Beginn, die Statuszeile zeigt ihn dann von selbst.
 
-Kosten an anderer Stelle: Wer den DOB-Indikator dazuschaltet, nachdem nur der Menüpunkt an war, lädt die fehlenden M1 nach und rechnet einmal voll (heute ist der Wechsel sofort da).
+Kosten an anderer Stelle: Wer den DOB-Indikator dazuschaltet, nachdem nur der Menüpunkt an war, lädt die fehlenden M1 nach und rechnet einmal voll (heute ist der Wechsel sofort da). Der Ladezustand muss dabei sichtbar sein (Vorgabe Mainchat).
 
 ## Handbuch-Regeln
 
