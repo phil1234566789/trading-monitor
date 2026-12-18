@@ -64,7 +64,7 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 - Der OB 03.03. 03:00, den der Testkommentar nennt, bleibt verbraucht. Die POI-Box bleibt.
 - Die Datei trägt „Nie aufweichen“, der Test stützt sich auf ein weitergereichtes „Ja, ausliefern“ von Philip. Die Umstellung ist freigegeben (Mainchat, 18.12.2026, mit Philips „yes muss behoben werden“). Nur dieser eine Spec.
 
-**Freigegeben von Philip:** `test/structure2H4Abnahme.test.js`, sein abgenommener Stand GBP 4H. Auf seine Frage-Antwort „ja, übernehmen“ vom 18.12.2026 (weitergereicht) übernimmt die Fixture genau diese 27 Linien, per Skript gegen jede weitere Abweichung geprüft. An 27 von 156 Ständen ändert sich nur die Target-Linie der Trend-Seite: 3 springen auf das neue Extrem, 24 kommen dazu, wo bis zum Pivot keine war. Retests, POI, LS und die Gegenseite bleiben.
+**Freigegeben von Philip:** `test/structure2H4Abnahme.test.js`, sein abgenommener Stand GBP 4H. Nach seinem „ja, übernehmen“ vom 18.12.2026 (weitergereicht) übernimmt die Fixture genau diese 27 Linien, per Skript gegen jede weitere Abweichung geprüft. An 27 von 156 Ständen ändert sich nur die Target-Linie der Trend-Seite: 3 springen auf das neue Extrem, 24 kommen dazu, wo bis zum Pivot keine war. Retests, POI, LS und die Gegenseite bleiben.
 
 | Replay | Seite | Linie bisher | Linie neu | Kerze des neuen Extrems |
 |---|---|---|---|---|
