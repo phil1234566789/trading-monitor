@@ -32,7 +32,9 @@ function ebene(chain, tf, asOf) {
   const p = phaseAt(L, asOf, { asOf });
   const a = strukturAnalyse(chain, { tf, asOf });
   const ls = a.ls.map(l => lsJson(l, L.candles, L.sec, asOf));
-  const lebend = seite => ls.filter(l => !l.gebrochen && !l.frueherSchenkel && l.typ === (seite === 'long' ? 'low' : 'high'));
+  // M5: jeder gezeigte LS zählt, wie bei der Kraft (h4Poi.js, zaehlen). Die Analyse zeigt nur lebende, deren Leben beginnt mit dem IN;
+  // gebrochen zählt schon ab dem Sweep und strich sonst GBP 01.09. 03:45.
+  const lebend = seite => ls.filter(l => (tf === 'M5' || (!l.gebrochen && !l.frueherSchenkel)) && l.typ === (seite === 'long' ? 'low' : 'high'));
   const targets = a.targets.map(t => ({ art: t.art, seite: t.seite, preis: t.preis, ...(t.wahrscheinlichkeit ? { wahrscheinlichkeit: t.wahrscheinlichkeit } : {}) }));
   const wahrscheinlich = targets.find(t => t.art === 'target' && t.wahrscheinlichkeit === 'wahrscheinlich')?.seite ?? 'keins';
   return { phase: p.phase ?? null, richtung: p.richtung ?? null, status: p.status ?? null, quelle: p.quelle ?? null,
