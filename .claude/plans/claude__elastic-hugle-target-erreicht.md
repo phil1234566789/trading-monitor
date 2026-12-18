@@ -1,6 +1,6 @@
 # Plan: Läuft der Kurs über das Target-Extrem hinaus, zählt sofort das neue Extrem
 
-Freigabe: 2026-12-18 Mainchat (DOB TRades), auch für die Fassung „neues Extrem sofort“. Vorbehalt: neue Linien im abgenommenen H4-Stand GBP oder ein wegfallender geflaggter Trade gehen erst an Philip.
+Freigabe: 2026-12-18 Mainchat (DOB TRades), auch für die Fassung „neues Extrem sofort“. Der Vorbehalt zum abgenommenen H4-Stand GBP ist erledigt: Philip, 18.12.2026 (weitergereicht), zu den 27 Linien: „ja, übernehmen“.
 
 Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mustertrade-Schutz würde den neuen Lauf abbrechen.
 
@@ -64,7 +64,7 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 - Der OB 03.03. 03:00, den der Testkommentar nennt, bleibt verbraucht. Die POI-Box bleibt.
 - Die Datei trägt „Nie aufweichen“, der Test stützt sich auf ein weitergereichtes „Ja, ausliefern“ von Philip. Die Umstellung ist freigegeben (Mainchat, 18.12.2026, mit Philips „yes muss behoben werden“). Nur dieser eine Spec.
 
-**Offen, wartet auf Philip:** `test/structure2H4Abnahme.test.js`, sein abgenommener Stand GBP 4H. Fixture und Test sind unverändert wie auf main, die zwei Prüfungen sind rot. An 27 von 156 Ständen ändert sich nur die Target-Linie der Trend-Seite: 3 springen auf das neue Extrem, 24 kommen dazu, wo bis zum Pivot keine war. Retests, POI, LS und die Gegenseite bleiben. Sein „ja“ vom 18.12.2026 galt nur dem Verschwinden der 3.
+**Freigegeben von Philip:** `test/structure2H4Abnahme.test.js`, sein abgenommener Stand GBP 4H. Auf seine Frage-Antwort „ja, übernehmen“ vom 18.12.2026 (weitergereicht) übernimmt die Fixture genau diese 27 Linien, per Skript gegen jede weitere Abweichung geprüft. An 27 von 156 Ständen ändert sich nur die Target-Linie der Trend-Seite: 3 springen auf das neue Extrem, 24 kommen dazu, wo bis zum Pivot keine war. Retests, POI, LS und die Gegenseite bleiben.
 
 | Replay | Seite | Linie bisher | Linie neu | Kerze des neuen Extrems |
 |---|---|---|---|---|
