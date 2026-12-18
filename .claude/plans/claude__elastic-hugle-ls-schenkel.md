@@ -42,6 +42,8 @@ Messung LQ-Sweep 2026 ohne DB (Gold, GBP, EUR): heute, C, A+C, A, also 12 Läufe
 
 # Nachtrag 8: Ein LS aus einem früheren Schenkel ist M5-Kraft
 
+Freigabe: 2026-12-18 Mainchat (DOB TRades), mit der Ergänzung unten (LS gegen den Trend zählen mit).
+
 ## Wortlaut → Verständnis → Ergänzung (Nachtrag 8)
 
 | Wortlaut | Verständnis | Ergänzung |
@@ -51,27 +53,34 @@ Messung LQ-Sweep 2026 ohne DB (Gold, GBP, EUR): heute, C, A+C, A, also 12 Läufe
 ## Änderung
 
 - `h4Analyse.js`, `zaehlen`: alle `ls` der M5-Analyse statt ohne `frueherSchenkel`.
-- `dobStructure2Features.js`, `lebend`: auf M5 ohne `frueherSchenkel`-Filter.
+- `dobStructure2Features.js`, `lebend`: auf M5 zählt genau, was die Analyse zeigt. Damit entfällt dort neben `frueherSchenkel` auch `gebrochen`: Es rechnet die Lebensdauer ab dem Sweep statt ab dem IN und strich GBP 01.09. 03:45, obwohl die Analyse ihn zeigt.
 - Neu gebaut: nichts. Kommentare an beiden Stellen und in `h4Analyse.js` zu `frueherSchenkel` nachziehen.
 
 ## Bleibt
 
 - Filter in `h4Analyse.js` bei `ls:` für `poiStand`: andere Sache. Er bestimmt, ab welchem Sweep der POI der Trend-Seite ohne Fib 0,382 zählt, nicht die Kraft. Er gilt auch für 4H und 1H. Auf M5 ohne Wirkung: In 3000 M5-Ständen (GBP bis 01.09., Gold 06.05., 12.05., 14.05., 14.12.) ändert sich ohne ihn kein Ergebnis.
-- „LS gegen den Trend zählen noch nicht mit“ (03-htf-bias.md): offen, unverändert.
+
+## Ergänzung: LS gegen den M5-Trend zählen mit
+
+- Grundlage: dasselbe Zitat und 03-htf-bias.md („Auf M5 zählt jede Seite ihre LS“; ein gesweeptes Hoch ergibt bärische Kraft, „auch in einem Uptrend“). Der „Offen“-Satz beschrieb nur den Baustand. Diese Zuordnung ist die des Mainchats.
+- `h4Poi.js`, `zaehlen`: LS je Seite zählen, mehr gewinnt, gleich viele = neutral. Jeder LS zählt einzeln, auch mehrere an derselben Sweep-Kerze. Nur M5.
+- Sperre: Laufen 4H, 1H und M5 gleich und lebt ein M5-LS in diese Richtung, wird das Gegen-Target nie wahrscheinlich. Hat die Gegenseite dann mehr LS, sind beide Targets neutral. Wiederverwendet: `gegenGesperrt` (`hoehereTfMit`).
+- Commit a0f47f68 (05.12.2026) steht dem nicht entgegen: Er betraf den Retest eines Gegen-OB, nicht LS, und ist nicht mehr im Code.
+- Handbuch: „Offen: LS gegen den Trend zählen noch nicht mit“ streichen.
 
 ## Wirkung
 
 - Trades: keine Änderung. Die Setups lesen aus der M5-Analyse LS, Trend, Protected und Retests, nicht die Wahrscheinlichkeit. Die laufenden A/C-Läufe bleiben gültig.
-- Anzeige: In denselben 3000 Ständen ändert sich nur die Wahrscheinlichkeit der Targets, in 108 Ständen (GBP 15, Gold 14.12. 93).
+- Anzeige: Es ändert sich nur die Wahrscheinlichkeit der Targets.
 - Gespeicherte Merkmale je Trade (`ls_long`, `ls_short`, `wahrscheinlich`, `m5_topdown`) können sich bei einem neuen Lauf ändern. `m5_topdown.sperre` filtert nichts.
 
 ## Abnahme (Nachtrag 8)
 
-- Positiv: GBP 01.09. 16:20, M5 aufwärts, LS Tief 10:10 (1,35285) aus früherem Schenkel: Long-Target 1,35782 neutral → wahrscheinlich, Short-Target 1,35357 neutral → unwahrscheinlich.
-- Gespiegelt als Short dasselbe.
+- GBP 01.09. 16:20 (M5 aufwärts): gezählte LS je Seite und Ergebnis. 17:40 (M5 abwärts) ebenso. Beides gespiegelt.
+- Gleichstand = neutral, Sperre = Gegen-Target nicht wahrscheinlich, ohne LS in Trendrichtung greift sie nicht.
 - `ls_long` auf M5 zählt diesen LS.
 - Negativ: Gold 14.12. 12:00 ohne gezeigten LS bleibt auf beiden Seiten neutral.
-- Bestehende Spec-Tests: In der Probe mit beiden Änderungen wird keiner rot, umzustellen ist nichts.
+- Bestehende Spec-Tests, die rot werden: einzeln mit altem und neuem Wert an den Mainchat, umstellen erst nach Antwort.
 
 ## Handbuch (Nachtrag 8)
 

@@ -114,9 +114,12 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
   const retests = laeufe.filter(l => l.retestZeit != null && !l.ende)
     .map(l => ({ ...zoneZu(l.zone, candles[letzte].time), retestZeit: l.retestZeit }))
     .sort((a, b) => b.retestZeit - a.retestZeit || b.startTime - a.startTime);
-  // ponytail: Gegen-LS zählen 0 (poiStand verfolgt nur LS in Trendrichtung), also 1:0 oder Gleichstand; Trend-Gewicht und DOBs kommen später.
+  // Die Kraft eines LS kommt aus dem Level, nie aus dem Trend: auch LS gegen den Trend zählen. Trend-Richtung und DOBs sind noch kein Argument.
   // Die LQ-Sweeps sind schon LS im Sinn des Handbuchs: LS-Reaktion IN, kein Schluss jenseits des Levels (h4Analyse.js); ein erreichtes
-  // Target beendet sie nicht.
-  if (zaehlen && trendZu[letzte]) kraft = zaehlen.some(l => l.typ === (d > 0 ? 'low' : 'high')) ? mit : null;
+  // Target beendet sie nicht. Sperre (4H, 1H, M5 gleich): lebt ein LS in Trendrichtung, wird das Gegen-Target nie wahrscheinlich.
+  if (zaehlen && trendZu[letzte]) {
+    const tiefs = zaehlen.filter(l => l.typ === 'low').length, hochs = zaehlen.length - tiefs, [nMit, nWider] = d > 0 ? [tiefs, hochs] : [hochs, tiefs];
+    kraft = nMit === nWider ? null : nMit > nWider ? mit : nMit && gegenGesperrt(candles[letzte], d) ? null : wider;
+  }
   return { ...aus(gegen), kraft, trendPoi: aus(eigen), retests };
 }
