@@ -19,7 +19,8 @@ export function dobCandleCache({ outDir, symbol, refresh, defaultStartSec, start
     if (!Number.isFinite(cache?.coveredFrom) || !Array.isArray(cache?.rows) || !cache.rows.length) cache = null;
     if (cache && cache.coveredFrom <= startSec) return cache.rows;
     const toSec = cache ? cache.rows[0].time : Math.floor(Date.now() / 1000);
-    const rows = await fetchInitialCandles(symbol, bar, Math.ceil((toSec - startSec) / seconds) + window, toSec * 1000 - 1);
+    // Die Kerzen reichen wegen der Kalender-Obergrenze oft weiter zurück als coveredFrom: dann fehlt höchstens der Vorlauf (Abstand nie negativ).
+    const rows = await fetchInitialCandles(symbol, bar, Math.ceil(Math.max(0, toSec - startSec) / seconds) + window, toSec * 1000 - 1);
     cache = { coveredFrom: startSec, rows: [...rows.filter(c => c.time < toSec), ...(cache?.rows ?? [])] };
     await write(file, cache);
     return cache.rows;
