@@ -64,7 +64,7 @@ describe('Gold M5: kleine FVG braucht eine starke OB-Kerze', () => {
   });
   it('Break & Retest: jeder Gold-M5-Break läuft durch die FVG eines M5-OB', () => {
     let faelle = 0;
-    for (const tag of ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-12']) {
+    for (const tag of ['2026-10-22', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-12']) {
       const m5 = load(tag).candles.m5, obs = detectOrderBlocks(m5, '5m', true, GOLD);
       for (const r of breakRetests(m5, { sec: 300, instrument: 'XAUUSD' })) {
         faelle++;
