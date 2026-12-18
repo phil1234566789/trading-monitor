@@ -61,9 +61,9 @@ Alter des Starts jetzt (Median): XAU 1236, GBP 1256 (vorher 970), EUR 1775.
 
 - `dobVerlauf.dobStand(bis, ab)`: optionaler Beginn. Mit `ab` beginnt der Durchlauf am Marktschluss davor und liefert nur `erkanntBei >= ab`. Liegt ein späteres `ab` vor dem bisherigen Beginn (oder fehlt es), rechnet er von vorn. Der Beginn gehört zu `zustand`, damit das Fortsetzen ihn übernimmt. Gibt es noch nicht: Heute beginnt der Durchlauf immer an der ersten M1.
 - `kettenVerlauf.dobStandImTrend(bis, { von })`: nimmt `ab = max(M5-Start zum Stand bis, von)`; `von` ist der Ausschnitt des Laders. Die Regel „DOBs ab M5-Start“ steht damit in der Lib.
-- `kettenVerlauf.m5Start(asOf)`: gibt die M5-Wurzel zum Stand heraus, damit der Lader den M1-Abruf daran ausrichtet und dieselbe Quelle liest. Keine neue Definition.
-- Gemerkte Trends wandern mit `dobFortsetzung` in den nächsten Verlauf, nur für Erkennungen bis zum letzten vollständigen Schluss (gleiche Grenze wie die DOB-Ereignisse). Geänderte Sessions oder M1 verwerfen sie wie bisher den ganzen Verlauf.
-- Lader: `kette(…, dob)` bekommt den Modus. Bei `imTrend` beginnt der M1-Abruf bei max(Start, Ausschnitt) minus 4 Tage, sonst wie heute. `coverage` nennt den tatsächlichen Beginn, die Statuszeile zeigt ihn dann von selbst.
+- `kettenVerlauf.dobAb(asOf, von)`: gibt max(M5-Wurzel zum Stand, von) heraus, damit der Lader den M1-Abruf daran ausrichtet und dieselbe Quelle liest. Keine neue Definition.
+- Gemerkte Trends wandern mit `dobFortsetzung` in den nächsten Verlauf, nur für Erkennungen vor dem Schluss der ersten Kerze, die dem alten Verlauf auf 4H, 1H oder M5 fehlen kann (Beginn der letzten Kerze plus zwei Kerzendauern). Die Grenze der DOB-Ereignisse (letzte M1/M5) reicht nicht: Sie sieht eine verspätete 1H-Kerze nicht, aus der der Trend gelesen wird. Geänderte Sessions oder M1 verwerfen sie wie bisher den ganzen Verlauf.
+- Lader: `kette(…, dob)` bekommt den Modus. Bei `imTrend` beginnt der M1-Abruf bei max(Start, Ausschnitt) minus 4 Tage, sonst wie heute. Die Toleranz von einem Tag beim Rücksprung entfällt, solange die M1 am Start ausgerichtet sind, sonst fehlten DOBs ab dem Start. `coverage` nennt den tatsächlichen Beginn, die Statuszeile zeigt ihn dann von selbst.
 
 Kosten an anderer Stelle: Wer den DOB-Indikator dazuschaltet, nachdem nur der Menüpunkt an war, lädt die fehlenden M1 nach und rechnet einmal voll (heute ist der Wechsel sofort da). Der Ladezustand muss dabei sichtbar sein (Vorgabe Mainchat).
 
