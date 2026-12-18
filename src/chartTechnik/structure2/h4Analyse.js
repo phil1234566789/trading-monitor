@@ -170,7 +170,7 @@ function imFrueherenSchenkel(L, p, schluss, sweepZeit) {
 
 // Alle gültigen 4H-LS bis asOf, auch ohne OB-Retest (ein LS allein kann den Trend fortführen). Sweep = erste Kerze jenseits des Pivots;
 // Pivot, Trend und Gültigkeit mit Stand am Schluss dieser Kerze, ein gezeigter LS verschwindet später nicht.
-// frueherSchenkel: vorerst nur Anzeige, keine Bewertung (poiStand bekommt sie nicht).
+// frueherSchenkel: poiStand und die M5-Kraft zählen sie nicht; das Setup LQ-Sweep + DOB schon (tradeSetup3LqSweep.js).
 // candles: geschlossene Kerzen von L (Anfang von L.candles). Je Pivot sucht der nächste Stand die Sweep-Kerze dort weiter, wo der vorige
 // aufhörte; steht sie fest, ist der Eintrag (Stand an ihrem Schluss) fertig und wird nicht neu gerechnet.
 const lsJePivot = new WeakMap();

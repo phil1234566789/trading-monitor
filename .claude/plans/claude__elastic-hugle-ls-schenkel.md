@@ -25,7 +25,7 @@ Nichts.
 
 ## Bleibt stehen (nur benannt)
 
-- `poiStand` und die Zählung der M5-Kraft (`h4Analyse.js`) schließen frühere Schenkel weiter aus, ebenso `dobStructure2Features.js` (Merkmal).
+- `poiStand` und die Zählung der M5-Kraft (`h4Analyse.js`) schließen frühere Schenkel weiter aus, ebenso `dobStructure2Features.js` (Merkmal). Vorgabe des Mainchats (18.12.2026): unverändert lassen, nur benennen. Philip hat dazu nichts gesagt; ob ein solcher LS auch als M5-Kraft zählt, ist offen und steht im Bericht.
 
 ## Abnahme
 
