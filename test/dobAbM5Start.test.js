@@ -2,20 +2,11 @@
 // Ebene“): dobStandImTrend zeigt genau die DOBs der vollen Rechnung mit erkanntBei >= Start, samt Paar der letzten Sichtung.
 // Gold 14.12.2026 (Fixture ohne M5-Wurzel: geprüft über von), GBP 20.10.2026 (Start springt um 16:00 vom 16.10. auf den 14.10. zurück),
 // EUR 16.12.2026 (Start 15.12. 07:05, ab 10:00 vor den M1).
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
+import { kettenVerlauf, strukturAnalyse } from '../src/chartTechnik/index.ts';
+import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
-const aufwand = { erkennungen: 0, trends: 0 };
-vi.mock('../src/chartTechnik/dob/doubleOrderBlocks.js', async (orig) => {
-  const m = await orig();
-  return { ...m, detectDoubleOrderBlocks: (...a) => { aufwand.erkennungen++; return m.detectDoubleOrderBlocks(...a); } };
-});
-vi.mock('../src/chartTechnik/structure2/h4Analyse.js', async (orig) => {
-  const m = await orig();
-  return { ...m, strukturTrend: (...a) => { aufwand.trends++; return m.strukturTrend(...a); } };
-});
-const { kettenVerlauf } = await import('../src/chartTechnik/index.ts');
-const { berlinOffsetMinutes } = await import('../src/berlinTime.js');
 
 const json = (f) => JSON.parse(fs.readFileSync(new URL(`./fixtures/structure2/${f}`, import.meta.url)));
 const kompakt = json('dob-ab-m5-start.json');
@@ -43,11 +34,15 @@ function imTrend(v, e) {
   if (!trend.has(k)) trend.set(k, strukturTrendOf(v, e.erkanntBei));
   return trend.get(k) === (e.pair.direction === 'long' ? 'up' : 'down');
 }
-const { strukturAnalyse } = await import('../src/chartTechnik/index.ts');
 const strukturTrendOf = (v, at) => strukturAnalyse(v.zu(at), { tf: 'M5', asOf: at }).trend;
 const start = (v, at) => v.zu(at).levels.M5.wurzel ?? -Infinity;
 
-beforeEach(() => { aufwand.erkennungen = 0; aufwand.trends = 0; });
+// Aufwand ohne Eingriff in die Lib: gerechnete Schlüsse = Schlüsse mit Sichtungen, die nicht als Objekt aus alt übernommen sind.
+const sichtungen = (v) => [...v.dobFortsetzung().zustand().sichtungen.values()].flat();
+const gerechnet = (v, alt) => { const a = new Set(alt ? sichtungen(alt) : []); return new Set(sichtungen(v).filter((x) => !a.has(x)).map((x) => x.at)).size; };
+// Neu gelesene Trends: die übergebenen sind markiert, wer die Marke nicht trägt, wurde gelesen.
+const markiert = (alt) => { const f = alt.dobFortsetzung(); return { ...f, trendBei: new Map([...f.trendBei.keys()].map((k) => [k, 'gemerkt'])) }; };
+const neuGelesen = (v) => [...v.dobFortsetzung().trendBei.values()].filter((t) => t !== 'gemerkt').length;
 
 describe('DOBs der M5 Analyse ab dem M5-Start', () => {
   for (const [sym, { stand, von }] of Object.entries(DATEN)) {
@@ -109,36 +104,47 @@ describe('DOBs der M5 Analyse ab dem M5-Start', () => {
       const bis = stand + 300, neu = bau(sym, { bis }), frisch = neu.dobStandImTrend(bis, { von });
       const v = bau(sym, { bis, dobVorher: alt.dobFortsetzung() });
       expect(start(v, bis) < start(alt, stand), sym).toBe(stand === ende && sym !== 'XAUUSD');
-      aufwand.erkennungen = 0; aufwand.trends = 0;
       expect(v.dobStandImTrend(bis, { von }), sym).toEqual(frisch);
       if (stand === ende) continue;
-      expect(aufwand.erkennungen, sym).toBeLessThanOrEqual(2);
-      expect(aufwand.trends, sym).toBeLessThanOrEqual(1);
+      expect(gerechnet(v, alt), sym).toBeLessThanOrEqual(2);
+      expect(gerechnet(neu), sym).toBeGreaterThan(50);
+      const m = bau(sym, { bis, dobVorher: markiert(alt) });
+      m.dobStandImTrend(bis, { von });
+      expect(neuGelesen(m), sym).toBeLessThanOrEqual(1);
     }
   }, 120000);
 
-  it('hinkende 1H-Kerze: Trends nach ihrem Ende werden beim Fortsetzen neu gelesen, frühere nicht', () => {
-    const { stand, candles } = DATEN.GBPUSD, ende = stand - 55 * 60 - 24 * 3600, von = T('2026-10-16T00:00+02:00'), bis = stand - 3600;
+  it('1H-Kerze kommt verspätet (Gold 12.10.2026): ihr neuer Schenkel dreht den Trend zweier DOBs, fortgesetzt = frisch gerechnet', () => {
+    // 1H-Schluss 11:00 startet den Schenkel ab 03:05, M5 ist damit short statt long; um 11:20 entstehen zwei Short-DOBs.
+    const { sessions, candles } = kompakt.XAUUSD_spaet, c = reihen(candles), letzte = c['1h'].at(-1).time, opt = { von: letzte };
+    const lauf = (h1, dobVorher) => kettenVerlauf({ instrument: 'XAUUSD', sessions, offset: (sec) => berlinOffsetMinutes(sec * 1000), candles: { ...c, '1h': h1 }, dobVorher });
+    const bis = T('2026-10-12T11:40+02:00'), alt = lauf(c['1h'].filter((x) => x.time < letzte));
+    expect(alt.dobStandImTrend(bis, opt)).toEqual([]);
+    const frisch = lauf(c['1h']).dobStandImTrend(bis, opt);
+    expect(frisch.map((e) => [e.erkanntBei, e.pair.direction])).toEqual(Array(2).fill([T('2026-10-12T11:20+02:00'), 'short']));
+    expect(lauf(c['1h'], alt.dobFortsetzung()).dobStandImTrend(bis, opt)).toEqual(frisch);
+  }, 60000);
+
+  it('hinkende 1H-Kerze: Trends ab dem Schluss der ersten fehlenden werden beim Fortsetzen neu gelesen, frühere nicht', () => {
+    const { stand, candles } = DATEN.GBPUSD, ende = stand - 55 * 60 - 24 * 3600 /* 1H-Schluss 15:00 am Vortag */, von = T('2026-10-16T00:00+02:00'), bis = stand - 3600;
     const alt = bau('GBPUSD', { bis, candles: { ...candles, '1h': candles['1h'].filter((c) => c.time + 3600 <= ende) } });
     alt.dobStandImTrend(bis, { von });
-    const v = bau('GBPUSD', { bis, dobVorher: alt.dobFortsetzung() });
-    aufwand.trends = 0;
-    const ist = v.dobStandImTrend(bis, { von }), neuGelesen = aufwand.trends;
+    const v = bau('GBPUSD', { bis, dobVorher: alt.dobFortsetzung() }), ist = v.dobStandImTrend(bis, { von });
+    const m = bau('GBPUSD', { bis, dobVorher: markiert(alt) });
+    m.dobStandImTrend(bis, { von });
     const schluesse = new Set(v.dobStand(bis).map((e) => e.erkanntBei).filter((at) => at >= v.dobAb(bis, von)));
-    const danach = [...schluesse].filter((at) => at > ende).length;
+    const danach = [...schluesse].filter((at) => at >= ende + 3600).length;
     expect(danach).toBeGreaterThan(0);
     expect(danach).toBeLessThan(schluesse.size);
-    expect(neuGelesen).toBe(danach);
+    expect(neuGelesen(m)).toBe(danach);
     expect(ist).toEqual(bau('GBPUSD', { bis }).dobStandImTrend(bis, { von }));
   }, 60000);
 
   it('rechnet weniger: GBP ab Start deutlich weniger Schlüsse als voll', () => {
-    const { stand } = DATEN.GBPUSD;
-    bau('GBPUSD').dobStandImTrend(stand);
-    const abStart = aufwand.erkennungen;
-    aufwand.erkennungen = 0;
-    bau('GBPUSD').dobStand(stand);
-    expect(abStart).toBeLessThan(aufwand.erkennungen * 0.6);
+    const { stand } = DATEN.GBPUSD, abStart = bau('GBPUSD'), ganz = bau('GBPUSD');
+    abStart.dobStandImTrend(stand);
+    ganz.dobStand(stand);
+    expect(gerechnet(abStart)).toBeLessThan(gerechnet(ganz) * 0.6);
   }, 60000);
 
   it('keine M5-Wurzel: der übergebene Ausschnitt gilt, ohne ihn alles', () => {

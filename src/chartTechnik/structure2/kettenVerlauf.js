@@ -52,9 +52,10 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
   const d = () => (dobs ??= dobVerlauf({ instrument, m5: M5, m1: m1Markiert ?? markIgnoredCandles(candles['1m'], sessions, offset), vorher: dobVorher }));
   // Menüpunkt DOBs der M5 Analyse: nur DOBs, die zum M5-Swing-Trend gehören, Trend beim Erkennen wie m5Swing der Setups,
   // „kein Trend“ fällt weg. Der Trend je Erkennungszeit ändert sich nicht (kausal), darum gemerkt. dobStand bleibt ungefiltert (Läufe, Indikator).
-  // Aus dobVorher nur bis zum Ende aller Reihen, aus denen der Trend liest: kam die 1H-Kerze verspätet, war er ohne sie gelesen.
-  const datenEnde = Math.min(...['4H', '1H', 'M5'].map(tf => (bars[BAR_KEY[tf]].at(-1)?.time ?? -Infinity) + BAR_SEC[tf]));
-  const trendBei = new Map([...(dobVorher?.trendBei ?? [])].filter(([at]) => at <= dobVorher.datenEnde));
+  // Aus dobVorher nur, solange keiner gelesenen Reihe eine geschlossene Kerze fehlen kann (vor dem Schluss der nächsten): kam die 1H-Kerze
+  // verspätet, war der Trend ohne sie gelesen.
+  const datenEnde = Math.min(...['4H', '1H', 'M5'].map(tf => (bars[BAR_KEY[tf]].at(-1)?.time ?? -Infinity) + 2 * BAR_SEC[tf]));
+  const trendBei = new Map([...(dobVorher?.trendBei ?? [])].filter(([at]) => at < dobVorher.datenEnde));
   const imTrend = e => (trendBei.has(e.erkanntBei) ? trendBei : trendBei.set(e.erkanntBei, strukturTrend(zu(e.erkanntBei), { tf: 'M5', asOf: e.erkanntBei })))
     .get(e.erkanntBei) === (e.pair.direction === 'long' ? 'up' : 'down');
   // Beginn der DOBs der M5 Analyse: der M5-Start (Wurzel, ab der die Ebene gelesen wird), nie vor von (Ausschnitt des Charts).
