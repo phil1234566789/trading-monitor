@@ -10,7 +10,7 @@ self.onmessage = async ({ data }) => {
   neuste = key;
   try {
     // nurDobs: zweite Anfrage des Panes, damit die Analyse nicht auf M1-Abruf und DOB-Erkennung wartet (usePriceChartStructure2.load).
-    const chain = await lader.kette(data.symbol, data.toSec, data.sessions, data.dob ? { asOf: data.asOf, laden: !!data.nurDobs } : null);
+    const chain = await lader.kette(data.symbol, data.toSec, data.sessions, data.dob ? { asOf: data.asOf, laden: !!data.nurDobs, imTrend: data.dob === "imTrend" } : null);
     // Beim Chartstart kommen viele Refreshes, während der Verlauf noch gebaut wird; der Client wartet nur auf den neuesten. Erst die
     // wartenden Nachrichten einsortieren (setTimeout), sonst rechnet bei fertiger Kette jede überholte Anfrage ihre Sicht.
     await new Promise((r) => setTimeout(r, 0));

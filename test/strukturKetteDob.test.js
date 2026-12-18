@@ -69,4 +69,32 @@ describe('Pane-Lader: DOBs der M5-Analyse', () => {
     expect(m1.every(([, , bis]) => bis <= T + 3 * 86400)).toBe(true);
     expect(lader.dobs(T).pairs.every(p => p.recognizedAt <= T)).toBe(true);
   }, 60000);
+
+  it('nur Menüpunkt DOBs (imTrend): M1 erst ab M5-Start minus 4 Tage; Indikator dazu lädt den Ausschnitt nach und ist vollständig', async () => {
+    const eur = JSON.parse(readFileSync(new URL('./fixtures/structure2/dob-ab-m5-start.json', import.meta.url), 'utf8')).EURUSD;
+    const vorher = { ...roh };
+    Object.assign(roh, Object.fromEntries(Object.entries(eur.candles).map(([b, r]) => [b, r.map(([time, open, high, low, close]) => ({ time, open, high, low, close }))])));
+    const at = (t) => Date.parse(`2026-12-16T${t}:00+01:00`) / 1000, T = at('09:55'), start = Date.parse('2026-12-15T07:05:00+01:00') / 1000;
+    const m1Von = () => abrufe.filter(([bar]) => bar === '1m').map(([, von]) => von);
+    try {
+      const lader = strukturKetteLader({ jetzt: () => T });
+      const ref = strukturKette({ symbol: 'EURUSD', candles: roh, sessions: eur.sessions });
+      abrufe.length = 0;
+      await lader.kette('EURUSD', T, eur.sessions, { asOf: T, laden: true, imTrend: true });
+      expect(Math.min(...m1Von())).toBe(start - 4 * 86400);
+      const menue = lader.dobs(T, { imTrend: true });
+      expect(menue.pairs.length).toBeGreaterThan(0);
+      expect(menue.pairs).toEqual(ref.dobStandImTrend(T).map((e) => e.pair));
+      expect(menue.coverage.m5.from).toBe(start); // Statuszeile „M5 ab …“
+      // DOB-Indikator dazu: voller Ausschnitt, nichts fehlt.
+      await lader.kette('EURUSD', T, eur.sessions, { asOf: T, laden: true });
+      expect(Math.min(...m1Von())).toBe(roh['5m'][0].time - 2 * 86400);
+      expect(lader.dobs(T).pairs).toEqual(ref.dobStand(T).map((e) => e.pair));
+      // Zurück auf den Menüpunkt: vorhandene M1 reichen, kein neuer Abruf.
+      abrufe.length = 0;
+      await lader.kette('EURUSD', T, eur.sessions, { asOf: T, laden: true, imTrend: true });
+      expect(m1Von()).toEqual([]);
+      expect(lader.dobs(T, { imTrend: true }).pairs).toEqual(menue.pairs);
+    } finally { for (const b of Object.keys(roh)) delete roh[b]; Object.assign(roh, vorher); }
+  }, 60000);
 });

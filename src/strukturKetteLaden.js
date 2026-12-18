@@ -52,32 +52,43 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
   // M1 erst, wenn DOBs gefragt sind (Pane ohne DOBs lädt keine): ab Ausschnitt minus Live-Vorlauf bis Stand + 3 Tage (live bis jetzt), damit ein
   // Replay weit zurück nicht Monate an M1 holt. Neue M1 bauen den Verlauf neu (XAU ~5 s). Ein Rücksprung bis zu einem Tag lädt nicht nach,
   // der Ausschnitt beginnt dann so viel später (dobs). ponytail: Toleranz 1 Tag, Puffer 3 Tage fest.
-  async function m1Ab(m, symbol, asOf) {
-    const von = dobFensterStart(m.rows["5m"], asOf) - DOB_LIVE_LOOKBACK_SEC;
-    if (m.m1 && m.m1.von <= von + 86400 && m.m1.bis >= asOf) return;
+  // imTrend (nur Menüpunkt DOBs der M5 Analyse): liegt der M5-Start im Ausschnitt, erst ab dort minus zweimal Live-Vorlauf (Rechenbeginn bis
+  // zu einem Vorlauf vor dem Start, dessen Live-Fenster noch einen). Ohne Toleranz, sonst fehlten DOBs ab dem Start.
+  async function m1Ab(m, symbol, asOf, imTrend) {
+    const fenster = dobFensterStart(m.rows["5m"], asOf), ausschnitt = fenster - DOB_LIVE_LOOKBACK_SEC;
+    const von = imTrend ? Math.max(ausschnitt, m.verlauf.dobAb(asOf, fenster) - 2 * DOB_LIVE_LOOKBACK_SEC) : ausschnitt;
+    const toleranz = von > ausschnitt || m.m1?.abStart ? 0 : 86400;
+    if (m.m1 && m.m1.von <= von + toleranz && m.m1.bis >= asOf) return;
     const bis = Math.min(m.bis, asOf + 3 * 86400);
     m.rows["1m"] = await fetchCandleRangeCached(lade, symbol, "1m", von, bis, jetzt());
-    m.m1 = { von, bis };
+    m.m1 = { von, bis, abStart: von > ausschnitt };
     m.verlauf = null; // andere M1: DOB-Verlauf von vorn
   }
 
+  function baue(m, symbol, sessions) {
+    // Sessions geändert (Sessions-Modal, Sync aus der DB): neu markieren wie vorher je Stand.
+    const sessionsKey = JSON.stringify(sessions);
+    if (sessionsKey !== m.sessionsKey) { m.verlauf = null; m.sessionsKey = sessionsKey; }
+    if (m.verlauf && !m.neu) return;
+    // Live je neue Kerze: neuer Verlauf, der DOB-Teil übernimmt aber die fertigen Schlüsse des alten (Mainchat: nur neue M5-Schlüsse rechnen).
+    m.verlauf = strukturKette({ symbol, candles: m.rows, sessions, dobVorher: m.verlauf?.dobFortsetzung?.() });
+    m.neu = false; m.zu = null;
+  }
+
   // sessions: die Sessions des Instruments (wie markIgnored im Chart). Liefert die Kette zum Stand toSec, wie tradeSetup3Suche().kette(toSec).
-  // dob: null = DOB-Schalter aus, vorhandene M1 fallen weg (kein M1-Abruf mehr); { asOf, laden } = an, laden: M1 für dobs(asOf) holen,
-  // sonst nur behalten (die Pane-Sicht wartet nicht auf den M1-Abruf).
+  // dob: null = DOB-Schalter aus, vorhandene M1 fallen weg (kein M1-Abruf mehr); { asOf, laden, imTrend } = an, laden: M1 für
+  // dobs(asOf, { imTrend }) holen, sonst nur behalten (die Pane-Sicht wartet nicht auf den M1-Abruf).
   async function kette(symbol, toSec, sessions, dob = null) {
     if (mem?.symbol !== symbol) mem = { symbol, bis: -Infinity, rows: {}, laden: null, verlauf: null, sessionsKey: null, m1: null };
     const m = mem;
     await bisStand(m, symbol, toSec);
-    if (dob?.laden) await m1Ab(m, symbol, dob.asOf);
-    else if (!dob && m.m1) { m.m1 = null; delete m.rows["1m"]; m.verlauf = null; }
     if (mem !== m) return null; // Symbol inzwischen gewechselt
-    // Sessions geändert (Sessions-Modal, Sync aus der DB): neu markieren wie vorher je Stand.
-    const sessionsKey = JSON.stringify(sessions);
-    if (sessionsKey !== m.sessionsKey) { m.verlauf = null; m.sessionsKey = sessionsKey; }
-    // Live je neue Kerze: neuer Verlauf, der DOB-Teil übernimmt aber die fertigen Schlüsse des alten (Mainchat: nur neue M5-Schlüsse rechnen).
-    if (!m.verlauf || m.neu) {
-      m.verlauf = strukturKette({ symbol, candles: m.rows, sessions, dobVorher: m.verlauf?.dobFortsetzung?.() });
-      m.neu = false; m.zu = null;
+    if (!dob && m.m1) { m.m1 = null; delete m.rows["1m"]; m.verlauf = null; }
+    baue(m, symbol, sessions); // vor den M1: der M5-Start bestimmt ihren Abruf
+    if (dob?.laden) {
+      await m1Ab(m, symbol, dob.asOf, dob.imTrend);
+      if (mem !== m) return null;
+      baue(m, symbol, sessions);
     }
     // Live fragt jeder Refresh (asOf = jetzt) denselben Stand; zu kostet am Jahresende ~0,25 s.
     if (m.zu?.toSec !== toSec) m.zu = { toSec, sicht: m.verlauf.zu(toSec) };
@@ -85,15 +96,17 @@ export function strukturKetteLader({ jetzt = () => Math.floor(Date.now() / 1000)
   }
 
   // DOBs der M5-Analyse zum Stand asOf (dobStand, kausal), im Ausschnitt der letzten 2500 M5; coverage wie im DOB-Pin.
-  // imTrend: dobStandImTrend (Menüpunkt DOBs der M5 Analyse) statt dobStand (DOB-Indikator).
+  // imTrend: dobStandImTrend (Menüpunkt DOBs der M5 Analyse, ab dem M5-Start) statt dobStand (DOB-Indikator).
   function dobs(asOf, { imTrend = false } = {}) {
     const m = mem;
     if (!m?.verlauf?.dobStand) return null;
     // Vor M1-Start + Vorlauf fehlt dem Live-Fenster ein Teil seiner M1.
     const von = Math.max(dobFensterStart(m.rows["5m"], asOf), m.m1.von + DOB_LIVE_LOOKBACK_SEC);
-    const bounds = (rows, dauer) => { const r = rows.filter((c) => c.time >= von && c.time + dauer <= asOf);
+    const ab = imTrend ? m.verlauf.dobAb(asOf, von) : von;
+    const bounds = (rows, dauer) => { const r = rows.filter((c) => c.time >= ab && c.time + dauer <= asOf);
       return { from: r[0]?.time ?? null, through: r.length ? r.at(-1).time + dauer : null, count: r.length }; };
-    return { asOf, pairs: (imTrend ? m.verlauf.dobStandImTrend : m.verlauf.dobStand)(asOf).map((e) => e.pair).filter((p) => p.recognizedAt >= von),
+    return { asOf, pairs: imTrend ? m.verlauf.dobStandImTrend(asOf, { von }).map((e) => e.pair)
+      : m.verlauf.dobStand(asOf).map((e) => e.pair).filter((p) => p.recognizedAt >= von),
       coverage: { source: "native-fxcm-bid", m5: bounds(m.rows["5m"], 300), m1: bounds(m.rows["1m"], 60) } };
   }
   return { kette, dobs };

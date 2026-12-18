@@ -3,7 +3,7 @@
 // nur die Top-down-Wurzel hängt am Stand. Der Verlauf lebt im Speicher des Aufrufers, keine Tabelle, kein Cache auf Platte (Philip, 16.12.).
 import { analyzeChain, wurzel, leseAb, WURZEL_VORLAUF_SEC } from './chain.js';
 import { markIgnoredCandles, htfObCandles } from '../sessionOccurrences.js';
-import { firstAfter } from './pivots.js';
+import { firstAfter, BAR_SEC, BAR_KEY } from './pivots.js';
 import { dobVerlauf } from '../dob/dobVerlauf.js';
 import { strukturTrend } from './h4Analyse.js';
 
@@ -18,7 +18,8 @@ export const kettenKerzen = (bar, rows, sessions, offset) => (m => (bar === '5m'
 // candles: { '4h', '1h', '15m', '5m', '1m'? } roh, aufsteigend; sessions/offset wie markIgnoredCandles. Markiert wird einmal.
 // Mit M1 trägt der Verlauf die DOB-Ereignisse der M5-Analyse (dob, dobEreignisse; dob/dobVerlauf.js). m1Markiert: dieselben M1, vom Aufrufer
 // schon mit markIgnoredCandles markiert (spart die zweite Markierung). dobVorher: dobFortsetzung() eines Verlaufs derselben Reihen mit weniger
-// Kerzen am Ende (gleiche Sessions, gleicher M1-Start); der DOB-Verlauf rechnet dann nur die neuen Schlüsse (dobVerlauf, vorher).
+// Kerzen am Ende (gleiche Sessions, gleicher M1-Start); der DOB-Verlauf rechnet dann nur die neuen Schlüsse (dobVerlauf, vorher) und die
+// Trends der alten DOBs bleiben gemerkt.
 export function kettenVerlauf({ instrument, candles, sessions, offset, internEbenen, m1Markiert, dobVorher }) {
   const bars = { instrument };
   for (const b of ['4h', '1h', '15m', '5m']) bars[b] = kettenKerzen(b, candles[b] ?? [], sessions, offset);
@@ -51,9 +52,14 @@ export function kettenVerlauf({ instrument, candles, sessions, offset, internEbe
   const d = () => (dobs ??= dobVerlauf({ instrument, m5: M5, m1: m1Markiert ?? markIgnoredCandles(candles['1m'], sessions, offset), vorher: dobVorher }));
   // Menüpunkt DOBs der M5 Analyse: nur DOBs, die zum M5-Swing-Trend gehören, Trend beim Erkennen wie m5Swing der Setups,
   // „kein Trend“ fällt weg. Der Trend je Erkennungszeit ändert sich nicht (kausal), darum gemerkt. dobStand bleibt ungefiltert (Läufe, Indikator).
-  const trendBei = new Map();
+  // Aus dobVorher nur bis zum Ende aller Reihen, aus denen der Trend liest: kam die 1H-Kerze verspätet, war er ohne sie gelesen.
+  const datenEnde = Math.min(...['4H', '1H', 'M5'].map(tf => (bars[BAR_KEY[tf]].at(-1)?.time ?? -Infinity) + BAR_SEC[tf]));
+  const trendBei = new Map([...(dobVorher?.trendBei ?? [])].filter(([at]) => at <= dobVorher.datenEnde));
   const imTrend = e => (trendBei.has(e.erkanntBei) ? trendBei : trendBei.set(e.erkanntBei, strukturTrend(zu(e.erkanntBei), { tf: 'M5', asOf: e.erkanntBei })))
     .get(e.erkanntBei) === (e.pair.direction === 'long' ? 'up' : 'down');
-  return { zu, ...(candles['1m'] ? { dob: asOf => d().dob(asOf), dobEreignisse: bis => d().dobEreignisse(bis), dobStand: bis => d().dobStand(bis),
-    dobStandImTrend: bis => d().dobStand(bis).filter(imTrend), dobFortsetzung: () => dobs } : {}) };
+  // Beginn der DOBs der M5 Analyse: der M5-Start (Wurzel, ab der die Ebene gelesen wird), nie vor von (Ausschnitt des Charts).
+  const dobAb = (asOf, von = -Infinity) => Math.max(zu(asOf).levels.M5.wurzel ?? -Infinity, von);
+  return { zu, dobAb, ...(candles['1m'] ? { dob: asOf => d().dob(asOf), dobEreignisse: bis => d().dobEreignisse(bis), dobStand: bis => d().dobStand(bis),
+    dobStandImTrend: (bis, { von } = {}) => d().dobStand(bis, dobAb(bis, von)).filter(imTrend),
+    dobFortsetzung: () => dobs && { ...dobs, trendBei, datenEnde } } : {}) };
 }
