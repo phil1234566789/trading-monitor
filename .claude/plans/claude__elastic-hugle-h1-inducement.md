@@ -3,6 +3,8 @@
 Branch `claude/elastic-hugle-h1-inducement`, Basis `origin/main`. Der Code kommt erst nach dem Push der Vortags-OBs (Branch
 `claude/elastic-hugle-vortags-ob`), weil der Anlass-Trade dessen OB1 (16.10. 17:45) braucht; dann wird auf das neue `main` umgesetzt.
 
+Freigabe: 2026-12-18 Mainchat — Plan e229bd1b, auch der Handbuchsatz in dob-setup.md. Gebaut wird auf dem lokalen Stand der Vortags-OBs; Pushes getrennt.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Wortlaut | Verständnis (wird gebaut) | Ergänzung (Annahme) |
@@ -45,7 +47,7 @@ Der Kommentar über den Bedingungen wird angepasst. Keine neue Erkennung, keine 
 
 Tests zuerst, in einer neuen Datei `test/tradeSetup3LqSweepInducement.test.js`; bestehende Spec-Tests bleiben unberührt.
 - GBPUSD Short 19.10.2026 15:14 (Entry 1.33273, SL 1.33346): alle Bedingungen stimmen, `ok.h1Intern` ist falsch, 1H Inducement Hoch 02:00, Minor.
-- Gegenfall: ein echter Stand mit 1H-Trend in Trade-Richtung, 1H intern dagegen und ohne 1H Inducement bleibt gesperrt (Grund `h1Richtung`).
+- Gegenfall: GBPUSD Short 08.10.2026 18:14 bleibt gesperrt (1H-Trend ab, intern auf, lebende 1H Inducements, aber an anderen Pivots als der Sweep).
 - Gegenfall: ein lebendes 1H Inducement eines anderen Pivots als der Setup-Sweep hilft nicht.
 - Gegenfall: ein 1H Inducement gegen die Trade-Richtung hilft nicht.
 - Gegenfall: ein durch Schluss gebrochenes 1H Inducement hilft nicht.
