@@ -101,7 +101,7 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 | 27.01. 19:00 | Long | keine | 1,38684 | 27.01. 19:00 |
 | 27.01. 23:00 | Long | keine | 1,38684 | 27.01. 19:00 |
 
-**Offen, wartet auf Philip:** Das Fib ändert an 9 weiteren Ständen den Trend-POI samt Box. Bis zu seinem Ja bleibt die Fixture ohne sie, die zwei Prüfungen sind so lange rot.
+**Freigegeben von Philip, 18.12.2026 (weitergereicht): „Ja, übernehmen“.** Das Fib ändert an 9 weiteren Ständen den Trend-POI samt Box. Die Fixture übernimmt genau diese, per Skript gegen jede weitere Abweichung geprüft.
 
 | Replay | Seite | Trend-POI bisher | Trend-POI neu |
 |---|---|---|---|

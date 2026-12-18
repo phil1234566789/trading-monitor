@@ -39,6 +39,9 @@
 // a7d86a6e (neues Trend-Extrem zählt sofort als Target, ohne Pivot; Fixture davor in f9bbc067): von Philip am 18.12. freigegeben („ja, übernehmen“
 // zu den 27 Linien, weitergereicht), am Chart NOCH NICHT GEPRÜFT. Nur die Target-Linie der Trend-Seite: 3 springen auf das neue Extrem
 // (09.01. 11:00, 18.01. 23:00, 26.01. 19:00), 24 kommen dazu zwischen 09.01. 07:00 und 27.01. 23:00.
+// 17f111ae (Fib läuft sofort mit dem neuen Extrem mit; Fixture davor in 7e1563ae): von Philip am 18.12. freigegeben („Ja, übernehmen“ zu den
+// neun Ständen, weitergereicht), am Chart NOCH NICHT GEPRÜFT. Nur trendPoi und seine Box: Replay 18.01. 19:00 und 23:00, 23.01. 15:00 und 19:00,
+// 25.01. 19:00 und 23:00, 26.01. 03:00, 05.02. 23:00, 06.02. 03:00.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -54,7 +57,7 @@ describe('H4 Analyse GBP 05.01.–09.02.2026: abgenommener Stand', () => {
     expect(staende.map(s => s.asOf)).toEqual(zeitpunkte(kerzen));
     expect(staende.length).toBe(156);
     expect(createHash('sha256').update(fs.readFileSync(KERZEN_DATEI)).digest('hex')).toBe('e95496de74c7a55f167c1413e16f1e455d44ded90fc33a06845f44ba9f66b1bd');
-    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('e6c8a43755bb067328cd3d930466aa958ed06a9ccac4276c677390439bf43176');
+    expect(createHash('sha256').update(fs.readFileSync(STAND_DATEI)).digest('hex')).toBe('e8c7486ef15b182ed59636ca4adf1b57dd84a904e53c2b2bb84e5f01a377373c');
   });
 
   // Wie im Replay: die Kette kennt nur bis dahin geschlossene Kerzen.
