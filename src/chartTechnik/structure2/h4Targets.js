@@ -2,11 +2,11 @@
 // Uptrend, Downtrend gespiegelt: Long-Target = hintere Kante der nächsten bärischen Verteidigung, sonst das Uptrend.high;
 // Short-POI = deren Unterkante; Short-Target = das Nächste aus bullischer Verteidigung, LQ-Level und Protected.
 // Verteidigung = ungetouchter 4H-OB, es zählt der dem Kurs nächste; die POI-Zone kommt mit Verlauf aus h4Poi.js.
-// Erreichte Kandidaten fallen weg; das Trend-Extrem läuft mit dem Kurs mit (trendExtrem, h4Analyse.js), auch wenn die Kerze genau darauf schließt.
+// Erreichte Kandidaten fallen weg; das Trend-Extrem (range.ende) läuft mit dem Kurs mit (h4Analyse.js), auch wenn die Kerze genau darauf schließt.
 // Nach erreichtem Protected zählt nur das bestätigte Korrektur-Tief, bis dahin ersatzweise die nächste bullische OB-Kante
 // (ersatz: noch keine bestätigte Trendumkehr, nur Korrektur).
 
-// Ein LQ-Level ist erst ab diesem Fib (Trendstart → Extrem zum Stand asOf) ein Target: Wer eine Korrektur tradet, erwartet mindestens 0,382.
+// Ein LQ-Level ist erst ab diesem Fib (Trendstart → laufendes Extrem zum Stand asOf) ein Target: Wer eine Korrektur tradet, erwartet mindestens 0,382.
 // Gilt nicht für OBs und nicht für die LS-Gültigkeit. GBP 01.02.: das Tief 27.01. 07:00 (0,374) zählt nicht, das Protected schon.
 export const LQ_TARGET_MIN_FIB = 0.382;
 
@@ -16,12 +16,12 @@ export const fibVon = (range, preis) => (range.ende.preis - preis) / (range.ende
 
 // zonen: ungetouchte 4H-OBs; poi: POI-Zone (undefined = nächste Gegen-Zone); lqLevel: ungetroffene gültige Pivots gegen den Trend.
 // keinTarget(pivot): Pivot fällt als Target weg, das nächste dahinter zählt (M5: Spread Hour, h4Analyse.js).
-export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, poi, protectedErreicht = false, extrem: laufend = range?.ende, korrekturTief = null, keinTarget = () => false }) {
+export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, poi, protectedErreicht = false, korrekturTief = null, keinTarget = () => false }) {
   const d = trend === 'up' ? 1 : -1;
   const vorne = zoneVorne;
   const naechste = dir => zonen.filter(z => z.dir === dir && (vorne(z) - kurs) * dir < 0)
     .reduce((a, z) => (!a || (vorne(z) - vorne(a)) * dir > 0 ? z : a), null);
-  const extrem = laufend && !keinTarget(laufend) ? laufend : null;
+  const extrem = range?.ende && !keinTarget(range.ende) ? range.ende : null;
   const kt = korrekturTief && !keinTarget(korrekturTief) ? korrekturTief : null;
 
   const gegen = poi === undefined ? naechste(-d) : poi, eigene = naechste(d);

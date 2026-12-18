@@ -2,7 +2,7 @@
 // Replay T zeigt nur bis T geschlossene Kerzen (helpers/replay.js); Fälle aus dem Replay, der die Kerze T schon zeigte, stehen bei T + 4h.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { analyzeChain, h4Analyse, htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
+import { analyzeChain, swingRanges, h4Analyse, htfObCandles, markIgnoredCandles } from '../src/chartTechnik/index.ts';
 import { h4ZigzagLinien } from '../src/h4AnalyseZigzag.js';
 import { FibTickPrimitive } from '../src/marketStructureRendering';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
@@ -27,6 +27,15 @@ describe('H4 Analyse: ZigZag', () => {
       ['down', B('2026-01-27T19:00'), B('2026-02-05T23:00')],
     ]);
     expect(l[2].fibs).toEqual([{ f: 0.5, price: nahe(1.368825) }, { f: 0.382, price: nahe(1.35081 + 0.382 * (1.38684 - 1.35081)) }]);
+  });
+
+  // Das Fib wird sofort bis zum neuen Extrem gezogen, ohne auf den Pivot zu warten (trading fibonacci.md › Fibonacci zeichnen).
+  it('Replay 18.01. 19:00: die Kerze lief unter das Tief 15.01. 15:00 (1,33622), Linie und Fib enden sofort bei 1,33199', () => {
+    const asOf = B('2026-01-18T23:00'), rows = replayKerzen(g, asOf, '4h'), chain = analyzeChain({ instrument: 'GBPUSD', '4h': markiert(rows) }, { chain: ['4H'] });
+    expect(h4Analyse(chain, { asOf }).ranges.at(-1).ende).toMatchObject({ zeit: B('2026-01-15T15:00'), preis: 1.33622 });
+    const l = h4ZigzagLinien(swingRanges(chain, { tf: '4H', asOf }), { candles: rows }).at(-1);
+    expect([l.extrem.pivotTime, l.extrem.price]).toEqual([B('2026-01-18T19:00'), 1.33199]);
+    expect(l.fibs[1].price).toBeCloseTo(1.33199 + 0.382 * (l.start.price - 1.33199), 6);
   });
 
   it('Fib-Strich sitzt bei at auf der Linie, ohne at in der Mitte', () => {

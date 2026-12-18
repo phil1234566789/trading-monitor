@@ -1,4 +1,4 @@
-# Plan: Läuft der Kurs über das Target-Extrem hinaus, zählt sofort das neue Extrem
+# Plan: Läuft der Kurs über das Trend-Extrem hinaus, zählt für Target und Fib sofort das neue
 
 Freigabe: 2026-12-18 Mainchat (DOB TRades), auch für die Fassung „neues Extrem sofort“. Der Vorbehalt zum abgenommenen H4-Stand GBP ist erledigt: Philip, 18.12.2026 (weitergereicht), zu den 27 Linien: „ja, übernehmen“.
 
@@ -12,9 +12,9 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 | Philip, 18.12.2026 (weitergereicht): „korrekt. das aktuelle 1H Short target liegt grad auf 11.11. 21:05 aber 12.11. 01:10 bildet schon tiefere extreme. daher ist 11.11. 21:05 richtig veraltet. das ist ein echter fehler“ | Das Tief 11.11. 21:00 ist ab der ersten tieferen Kerze kein Short-Target mehr. | – |
 | Philip, 18.12.2026 (weitergereicht): „alternativ warten wir auf kein pivot. tiefere 1h kerze heißt halt nun mal neues extrem. das passt auch zum M5 trading. 1H ist ne gefühlte ewigkeit im M5“ | Läuft eine Kerze über das Trend-Extrem hinaus, ist ihr Extrem sofort das Target und läuft mit jeder weiteren mit. Kein Warten auf den Pivot, keine Lücke. | Es zählt die geschlossene Kerze der jeweiligen TF. Gleichstand zählt nicht. Gilt auf 4H, 1H und M5 und für Longs gespiegelt. M5: Liegt das neue Extrem in der Spread Hour, ist es wie bisher kein Target. |
 | Philip dazu am Gold Short 29.04. 13:05: altes Tief 4554,82, neues Tief 4551,42 | Bedingung 6 des HTF-OB-Setups liest dasselbe Extrem wie das Target im Chart, ohne Ausnahme. | Das Protected als zweiter Weg in Bedingung 6 bleibt. |
-| Philip, 18.12.2026 (weitergereicht), zum Fib: „jo fib wird aufs neue tief gezogen, so mach ichs als Mensch auch“ | Das Fib läuft ebenfalls sofort mit. **Nicht in diesem Paket:** eigener Plan und eigene Freigabe direkt nach diesem Release. | Reihenfolge vom Mainchat: „Eigener Schritt nach dem Target-Release, der Release wartet nicht darauf.“ Bis dahin misst die 0,382-Schwelle (`h4Targets.js`, `h4Poi.js`) wie auf main bis zum bestätigten Pivot. Grund: Die geänderten GBP-4H-Stände muss Philip erst freigeben. |
+| Philip, 18.12.2026 (weitergereicht), zum Fib: „jo fib wird aufs neue tief gezogen, so mach ichs als Mensch auch“ | Fib und Target messen am selben laufenden Extrem, auf 4H, 1H und M5: Schwelle 0,382 für Trend-POI und LQ-Level als Target, gezeichnete Striche 0,5 und 0,382. | Die Linie im Swing-Zickzack endet mit am neuen Extrem, weil die Striche auf ihr sitzen. Die Beschriftung „Uptrend.high“ bzw. „Downtrend.low“ bleibt am bestätigten Pivot. Planfreigabe für diesen Teil: Mainchat, 18.12.2026. |
 
-Nur das Target ändert sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalten ihre Pivot-Bestätigung.
+Nur Target und Fib ändern sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalten ihre Pivot-Bestätigung. Das CHoCH-Level (`level.js`) misst sein 0,382 schon immer an der laufenden Kerze.
 
 **Folge für Retests:** Ihr Ziel ist das Target bei der Berührung. Weil es jetzt das laufende Extrem ist, leben manche Retests länger und manche kürzer (GBP 1H, OB 23.01. 21:00: Ende 25.01. 21:00 statt 26.01. 15:00). Über die geflaggten Trades hinaus ist die Wirkung auf die Setups nicht beziffert; das zeigt der nächste Lauf.
 
@@ -32,13 +32,15 @@ Nur das Target ändert sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalten ih
 
 ## Neu gebaut
 
-- `trendExtrem` in `h4Analyse.js`: das bestätigte Extrem des Trends oder, sobald eine Kerze weiter lief, das weiteste Kerzen-Extrem danach.
-- Ein Wert, drei Leser: `h4Targets` (Target-Linie, Retest-Ende), Bedingung 6 in `tradeSetup3.js`, Quellen-Angabe in `structure2Abnahme.js`.
+- `weitestesExtrem` in `h4Analyse.js`: das bestätigte Extrem des Trends oder, sobald eine Kerze weiter lief, das weiteste Kerzen-Extrem danach. Es steht als `range.ende` im Target-Kontext, einen zweiten Wert gibt es dort nicht.
+- Leser: `h4Targets` (Target-Linie, Retest-Ende, 0,382 für LQ-Level), `h4Poi.js` (0,382 für den Trend-POI), `trendExtrem` für Bedingung 6 in `tradeSetup3.js` und die Quellen-Angabe in `structure2Abnahme.js`, `swingRanges` für Zickzack-Linie und Fib-Striche im Chart.
 - Die Zwischenfassung dieses Branches (`extremUeberschritten`, kein Target bis zum Pivot) fällt wieder weg.
 
 ## Handbuch-Regeln
 
 `target-findung.md` › Was als Target-Kandidat zählt: „der Kurs war schon da“ gilt für Pivot und OB, das Trend-Extrem war nicht genannt. Dort kommt ein Satz dazu: überschrittenes Trend-Extrem, das neue zählt sofort mit der geschlossenen Kerze, Gleichstand zählt nicht.
+
+`fibonacci.md` › Fibonacci zeichnen: „läuft das Fib mit“ bekommt den Zeitpunkt, sofort und ohne auf den Pivot zu warten. `target-findung.md`: ungesweeptes LQ-Level ist erst ab 0,382 ein Target. Die Regel ist alt und getestet (Philip, 02.12.2026: „wenn das 4h LS vom 19.01. 23:00 dabei ist, dann ja ok“), im Handbuch fehlte sie.
 
 ## Abnahme, Test vor dem Code
 
@@ -98,6 +100,17 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 | 27.01. 15:00 | Long | keine | 1,37905 | 27.01. 15:00 |
 | 27.01. 19:00 | Long | keine | 1,38684 | 27.01. 19:00 |
 | 27.01. 23:00 | Long | keine | 1,38684 | 27.01. 19:00 |
+
+**Offen, wartet auf Philip:** Das Fib ändert an 9 weiteren Ständen den Trend-POI samt Box. Bis zu seinem Ja bleibt die Fixture ohne sie, die zwei Prüfungen sind so lange rot.
+
+| Replay | Seite | Trend-POI bisher | Trend-POI neu |
+|---|---|---|---|
+| 18.01. 19:00 und 23:00 | Short | OB 13.01. 15:00 (1,34538–1,34942), Box „4H-OB Retest“ | OB 15.01. 11:00 (1,34231–1,34382) |
+| 23.01. 15:00 | Long | OB 22.01. 15:00 (1,34012–1,34524) | OB 23.01. 07:00 (1,34819–1,35001) |
+| 23.01. 19:00, 25.01. 19:00 und 23:00, 26.01. 03:00 | Long | OB 22.01. 15:00 (1,34012–1,34524) | OB 23.01. 15:00 (1,35139–1,35363) |
+| 05.02. 23:00, 06.02. 03:00 | Short | OB 04.02. 15:00 (1,36943–1,37287) | OB 05.02. 03:00 (1,36392–1,36473) |
+
+Neue Specs zum Fib: `structure2H4TrendPoi.test.js` (Replay 18.01. 19:00, Short und gespiegelt), `h4AnalyseZigzag.test.js` (Linie und Striche enden am neuen Extrem). Sonst kippt kein Spec.
 
 **Umgestellt, beide erst auf diesem Branch entstanden:** `structure2TargetErreicht.test.js` und zwei Fälle in `structure2H4Targets.test.js` verlangten kein Target bis zur Pivot-Bestätigung, jetzt das laufende Extrem. Auf main kippt sonst kein weiterer Spec.
 

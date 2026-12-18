@@ -126,6 +126,14 @@ describe('H4 Analyse: flache OBs der Trend-Seite sind weder POI noch Verteidigun
     expect(analyse(B('2026-01-29T11:00')).targets.find(t => t.seite === 'short' && t.art === 'target').preis).toBeCloseTo(1.37481, 6);
   });
 
+  // Das Fib läuft sofort mit dem neuen Extrem mit (trading fibonacci.md › Fibonacci zeichnen): mit 1,33199 statt 1,33622 erreicht auch der
+  // nähere OB 15.01. 11:00 (Oberkante 1,34382) die 0,382.
+  for (const [name, rows, seite, preis] of [['Short-POI', g, 'short', x => x], ['gespiegelt Long-POI', gespiegelt, 'long', x => 2 - x]])
+    it(`Replay 18.01. 19:00, neues Tief vor seinem Pivot: ${name} ist der OB 15.01. 11:00`, () => {
+      const p = analyse(B('2026-01-18T23:00'), rows).trendPoi;
+      expect([p.seite, p.ob.startTime, p.preis]).toEqual([seite, B('2026-01-15T11:00'), nahe(preis(1.34231))]);
+    });
+
   it('genau 0,382 an der hinteren Kante zählt, knapp darüber nicht; nach erreichtem Target rückt der nächste dahinter nach', () => {
     const sec = 10, kontext = () => ({ range: { start: { preis: 0 }, ende: { preis: 300 } }, protectedLevel: { preis: 50 }, lqLevel: [] });
     const ob = (bottom, top) => ({ dir: 1, bottom, top, knownAt: 5, startTime: 1 });

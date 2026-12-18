@@ -136,7 +136,7 @@ describe('h4Targets: Regel, Long und gespiegelt', () => {
   const spiegelOb = z => ob(-z.dir, s(z.top), s(z.bottom), z.startTime);
   const spiegel = i => ({ ...i, trend: 'down', range: { start: { preis: s(i.range.start.preis) }, ende: { preis: s(i.range.ende.preis) } },
     protectedLevel: { preis: s(i.protectedLevel.preis) }, lqLevel: i.lqLevel.map(p => ({ preis: s(p.preis) })),
-    zonen: i.zonen.map(spiegelOb), ...(i.extrem && { extrem: { preis: s(i.extrem.preis) } }) });
+    zonen: i.zonen.map(spiegelOb) });
   const key = ts => ts.map(t => [t.seite, t.art, t.preis]);
   for (const [name, input, soll] of [
     ['ohne Verteidigung: Trend-Extrem und Protected', {}, [['long', 'target', 120], ['short', 'target', 85]]],
@@ -146,9 +146,6 @@ describe('h4Targets: Regel, Long und gespiegelt', () => {
       [['long', 'target', 109], ['short', 'poi', 104], ['short', 'target', 85]]],
     ['LQ-Level ab Fib 0,382 (97,08) ist näher als das Protected', { lqLevel: [{ preis: 97 }] }, [['long', 'target', 120], ['short', 'target', 97]]],
     ['LQ-Level unter Fib 0,382 zählt nicht', { lqLevel: [{ preis: 97.2 }] }, [['long', 'target', 120], ['short', 'target', 85]]],
-    ['Kurs lief über das Trend-Extrem hinaus: das laufende Extrem ist Target, die Gegenseite bleibt', { extrem: { preis: 125 } }, [['long', 'target', 125], ['short', 'target', 85]]],
-    ['laufendes Extrem, aber Verteidigung davor: die Verteidigung bleibt Target', { extrem: { preis: 125 }, zonen: [ob(-1, 104, 109)] },
-      [['long', 'target', 109], ['short', 'poi', 104], ['short', 'target', 85]]],
     ['schwache Verteidigung (Fib unter 0,382) bleibt Target', { zonen: [ob(1, 97.5, 98.5)] }, [['long', 'target', 120], ['short', 'target', 98.5]]],
   ]) {
     const lang = { ...basis, ...input };
@@ -158,10 +155,10 @@ describe('h4Targets: Regel, Long und gespiegelt', () => {
   }
 });
 
-// M5: Liegt das laufende Extrem in der Spread Hour, gibt es auf dieser Seite kein Extrem als Target; das alte ist schon überschritten.
+// M5: Liegt das laufende Extrem in der Spread Hour, gibt es auf dieser Seite kein Extrem als Target; das alte ist schon überschritten (range.ende ist das laufende, h4Analyse.js).
 it('laufendes Extrem in der Spread Hour ist kein Target', () => {
-  const eingabe = { trend: 'down', kurs: 110, range: { start: { typ: 'high', zeit: 1, preis: 200 }, ende: { typ: 'low', zeit: 2, preis: 120 } },
-    extrem: { typ: 'low', zeit: 3, preis: 105 }, protectedLevel: null, lqLevel: [], zonen: [] };
+  const eingabe = { trend: 'down', kurs: 110, range: { start: { typ: 'high', zeit: 1, preis: 200 }, ende: { typ: 'low', zeit: 3, preis: 105 } },
+    protectedLevel: null, lqLevel: [], zonen: [] };
   const short = keinTarget => h4Targets({ ...eingabe, keinTarget }).find(x => x.seite === 'short')?.preis;
   expect([short(() => false), short(p => p.zeit === 3)]).toEqual([105, undefined]);
 });

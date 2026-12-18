@@ -212,10 +212,9 @@ function lsEintrag(L, p, k) {
 // geliehen) entscheidet phaseAt.
 const trendZu = (L, t) => memo(trends, L, t, () => ownPhaseAt(L, t, t).richtung ?? phaseAt(L, t, { asOf: t }).richtung);
 
-// Target-Extrem des Trends: läuft eine geschlossene Kerze über range.ende hinaus, zählt ihr Extrem sofort, nicht erst als bestätigtes Pivot.
+// Trend-Extrem für Target und Fib: läuft eine geschlossene Kerze über das bestätigte Pivot hinaus, zählt ihr Extrem sofort.
 // Sonst „erreicht“ der Kurs ein altes Extrem ein zweites Mal und beendet damit einen laufenden Retest (h4Poi.js). Gleichstand zählt nicht.
 function weitestesExtrem(ende, candles) {
-  if (!ende) return null;
   const hoch = ende.typ === 'high', weiter = (preis, als) => (hoch ? preis > als : preis < als);
   let e = ende;
   for (let i = firstAfter(candles, ende.zeit); i < candles.length; i++) {
@@ -225,27 +224,27 @@ function weitestesExtrem(ende, candles) {
   return e;
 }
 
-// Alles, was die Targets zum Stand t brauchen. Protected erreicht = eine Kerze nach dem Pivot hat seinen Preis berührt;
+// Alles, was Targets, POI und Fib zum Stand t brauchen; range.ende = laufendes Trend-Extrem. Protected erreicht = eine Kerze nach dem Pivot hat seinen Preis berührt;
 // Korrektur-Tief = tiefstes danach bestätigtes, ungetroffenes Pivot (Downtrend gespiegelt).
 // candles: geschlossene Kerzen der Ebene L bis mindestens t; gelesen wird nur bis t, daher einmal je (L, t).
 const targetKontext = (L, candles, t) => memo(kontexte, L, t, () => targetKontextNeu(L, candles, t));
 function targetKontextNeu(L, candles, t) {
   const c = candles.slice(0, firstAfter(candles, t - L.sec));
   const trend = trendZu(L, t), d = trend === 'up' ? 1 : -1, gegen = d > 0 ? 'low' : 'high';
-  const r = trendRanges(L, t).at(-1), range = r?.richtung === trend ? r : null, piv = zigzag(L, { asOf: t });
+  const r = trendRanges(L, t).at(-1), range = r?.richtung === trend ? { ...r, ende: r.ende && weitestesExtrem(r.ende, c) } : null, piv = zigzag(L, { asOf: t });
   const protectedLevel = protectedVerlauf(L, t).at(-1);
   const erreicht = protectedLevel && c.find(k => k.time > protectedLevel.zeit && (d > 0 ? k.low <= protectedLevel.preis : k.high >= protectedLevel.preis));
   const korrekturTief = !erreicht ? null : L.pivots.filter(p => p.typ === gegen && p.knownAt <= t && p.zeit >= erreicht.time && ungetroffen(p, c))
     .reduce((a, p) => (!a || (p.preis - a.preis) * d < 0 ? p : a), null);
   const schenkel = trendRanges(L, t, t).at(-1);
-  return { range, extrem: weitestesExtrem(range?.ende, c), protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
+  return { range, protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
     lqLevel: piv.filter(p => p.typ === gegen && !spreadHour(L, p) && ungetroffen(p, c) && lsImSchenkel(schenkel, piv, p, trend, t)) };
 }
 
 // Dasselbe Extrem, das h4Targets als Trend-Target nimmt, für Leser außerhalb der Targets (Trade-Setup 3.0, Bedingung 6). null = keins.
 export function trendExtrem(chain, { tf = '4H', asOf }) {
-  const L = imFenster(chain.levels[tf], tf, asOf), { extrem, keinTarget } = targetKontext(L, geschlossen(L, asOf), asOf);
-  return extrem && !keinTarget(extrem) ? extrem : null;
+  const L = imFenster(chain.levels[tf], tf, asOf), { range, keinTarget } = targetKontext(L, geschlossen(L, asOf), asOf);
+  return range?.ende && !keinTarget(range.ende) ? range.ende : null;
 }
 
 // Wahrscheinlich ist die Seite der letzten Kraft, auf M5 die mit mehr LS (h4Poi.js, zaehlen); der Ersatz nach erreichtem Protected
@@ -274,12 +273,15 @@ export function internBos(chain, { tf = '4H', asOf }) {
   return F ? F.bos.filter(b => b.knownAt <= asOf && b.zeit >= ab) : [];
 }
 
-// Trend-Ranges des intern-zickzacks (chain.js, level.intern), im selben Fenster wie die Analyse; ohne intern-zickzack leer.
-// Swing-Zickzack einer Ebene ohne die übrige Analyse (die braucht die höheren Ebenen); für Fallbilder mit nur M5.
+// Swing-Zickzack einer Ebene für Linie und Fib-Striche, ohne die übrige Analyse (die braucht die höheren Ebenen): die laufende Range
+// endet am selben Extrem, an dem Target und Fib-Schwelle messen; analyse.ranges behält das bestätigte Pivot.
 export function swingRanges(chain, { tf = '4H', asOf }) {
-  return chain.levels[tf] ? trendRanges(imFenster(chain.levels[tf], tf, asOf), asOf) : [];
+  if (!chain.levels[tf]) return [];
+  const L = imFenster(chain.levels[tf], tf, asOf), ranges = trendRanges(L, asOf), { range } = targetKontext(L, geschlossen(L, asOf), asOf);
+  return range ? [...ranges.slice(0, -1), range] : ranges;
 }
 
+// Trend-Ranges des intern-zickzacks (chain.js, level.intern), im selben Fenster wie die Analyse; ohne intern-zickzack leer.
 export function internRanges(chain, { tf = '4H', asOf }) {
   const F = chain.levels[tf]?.intern;
   return F ? trendRanges(imFenster(F, tf, asOf), asOf) : [];

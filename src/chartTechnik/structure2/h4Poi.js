@@ -15,7 +15,7 @@ import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneHinten, zoneVorne } from './h
 // exakt. M5 übergibt 0: dort machte 1 Pip eine Kerze 0,9 Pips unter der Box zum Retest (EUR 02.11. 15:05, test/m5PoiRetestExakt.test.js).
 export const POI_RETEST_TOLERANZ_PIPS = 1;
 
-// kontext(t): { trend, range, protectedLevel, lqLevel, korrekturTief, protectedErreicht, extrem } mit Stand t; candles: geschlossene 4H-Kerzen.
+// kontext(t): { trend, range, protectedLevel, lqLevel, korrekturTief, protectedErreicht } mit Stand t; candles: geschlossene 4H-Kerzen.
 // ls: gültige 4H-LS { typ, preis, sweepZeit }; zonen: 4H-OBs; pip: Pip-Größe. Ergebnis null, wenn es keinen Trend gibt; poi/gold/retestZeit =
 // Gegenseite, trendPoi dasselbe für die Trend-Seite. retestZonen: OBs, deren Retest-Lebenslauf mitläuft (retests = die lebenden, je OB für
 // sich): er beginnt mit der ersten Berührung nach Entstehung und endet mit dem Bruch oder sobald das Target erreicht ist, das beim Retest in
