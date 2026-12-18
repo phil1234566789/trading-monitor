@@ -1,6 +1,6 @@
 # Plan: Ein Extrem, das der Kurs schon unterschritten hat, ist kein Target mehr
 
-Freigabe: offen
+Freigabe: 2026-12-18 Mainchat (DOB TRades)
 
 Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mustertrade-Schutz würde den neuen Lauf abbrechen.
 
@@ -10,6 +10,8 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 |---|---|---|
 | Philip: „die mustertrades, die gesichert werden sollen habe ich ja geflagged“ | Gold Short 12.11. 06:08 muss wieder Treffer sein. | Er kommt über eine Regelkorrektur zurück, nicht über eine Ausnahme. |
 | Mainchat, 18.12.2026: „Ein Target, das der Kurs schon vor dem Retest unterschritten hatte …, kann danach nicht mehr als erreicht zählen.“ | Ist das Trend-Extrem schon überschritten, fällt es als Target weg, bis das neue Extrem als Pivot bestätigt ist. | Gilt auf 4H, 1H und M5 und für beide Richtungen. Jenseits heißt weiter als das Extrem, Gleichstand zählt nicht. |
+| Philip, 18.12.2026 (weitergereicht): „korrekt. das aktuelle 1H Short target liegt grad auf 11.11. 21:05 aber 12.11. 01:10 bildet schon tiefere extreme. daher ist 11.11. 21:05 richtig veraltet. das ist ein echter fehler“ | Das Tief 11.11. 21:00 ist ab der ersten tieferen Kerze kein Short-Target mehr. | – |
+| Philip zum Satz „Dann gilt erst das neue, tiefere Tief. Für Longs gilt es umgekehrt mit Hochs.“: „ganz genau“, „yes muss behoben werden“ | Danach zählt das neue Extrem, Long gespiegelt. | Ab seiner Bestätigung als Pivot; dazwischen hat die Seite kein Extrem als Target (Mainchat). |
 
 ## Ursache
 
@@ -25,7 +27,7 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 
 ## Neu gebaut
 
-- `targetKontextNeu` gibt `extremErreicht` mit: Eine Kerze nach dem Extrem bis zum Stand lief weiter als das Extrem. Das gab es nur fürs Protected (`protectedErreicht`).
+- `targetKontextNeu` gibt `extremUeberschritten` mit: Eine Kerze nach dem Extrem bis zum Stand lief weiter als das Extrem. Das gab es nur fürs Protected (`protectedErreicht`).
 - `h4Targets` nimmt das Extrem dann nicht als Target. Zusammen rund 3 Zeilen.
 
 **Verworfen:** Prüfung nur im Retest-Lebenslauf (`h4Poi.js`). Gleiches Ergebnis bei Trades und Specs, aber die Regel stünde beim Aufrufer, und POI-Ende, Kraft und LS-Ausnahme läsen weiter das erledigte Target.
@@ -34,7 +36,7 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 
 ## Handbuch-Regeln
 
-Keine Fundstelle zum Ende eines OB-Retests am Target (Regelsuche). Die Regel steht nur im Kopf von `h4Poi.js` und `h4Targets.js`. Kein Handbuch-Edit in diesem Paket.
+`target-findung.md` › Was als Target-Kandidat zählt: „der Kurs war schon da“ gilt für Pivot und OB, das Trend-Extrem war nicht genannt. Dort kommt ein Satz dazu: überschrittenes Trend-Extrem, neues ab Bestätigung, Gleichstand zählt nicht.
 
 ## Abnahme, Test vor dem Code
 
@@ -55,13 +57,13 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 
 - Positiv: 1H-Stand 12.11. 03:00 ohne Short-Target 3982,53; um 04:00 und 06:08 lebt der Retest des OB 11.11. 18:00. Kurse gespiegelt ebenso.
 - Negativ: Ein nicht unterschrittenes Extrem bleibt Target. Gleichstand bleibt Target. Ein bestätigtes neues Extrem (3968,70) ist wieder Target, und wird es nach dem Retest erreicht, endet der Retest wie bisher.
-- `tradeSetup3`: Gold Short 12.11. 06:08 als Treffer.
+- `tradeSetup3`: Gold Short 12.11. 06:08 als Treffer. Die Kette braucht `stand` (1H ab dem 4H-Trendstart) wie Chart und Lauf; der bestehende Test in `tradeSetup3.test.js` baut sie ohne und war deshalb immer grün.
 
 **Kippende Specs (62 betroffene Dateien, 817 Tests, auf 5a7d923a): genau einer.** `test/structure2H4TrendPoi.test.js`, „Replay 06.03. 19:00: keine Retest-Box mehr, die POI-Box 01.03. 19:00 bleibt“, GBP 4H.
 - Alt: keine Box „4H-OB Retest“. Neu: eine Box, der 4H-OB 03.03. 07:00 (1,33601 bis 1,34119), Retest 03.03. 19:00.
 - Grund: derselbe Fehler. Als Target galt beim Retest das Tief 1,33138 vom 02.03. 07:00, der Kurs war um 15:00 schon bei 1,32524. Danach zählt 1,32524, und das ist bis 06.03. 19:00 nicht erreicht.
 - Der OB 03.03. 03:00, den der Testkommentar nennt, bleibt verbraucht. Die POI-Box bleibt.
-- Die Datei trägt „Nie aufweichen“, der Test stützt sich auf ein weitergereichtes „Ja, ausliefern“ von Philip. Die Umstellung braucht deshalb eine ausdrückliche Freigabe.
+- Die Datei trägt „Nie aufweichen“, der Test stützt sich auf ein weitergereichtes „Ja, ausliefern“ von Philip. Die Umstellung ist freigegeben (Mainchat, 18.12.2026, mit Philips „yes muss behoben werden“). Nur dieser eine Spec.
 
 ## Laufzeit
 

@@ -71,10 +71,11 @@ describe('H4 Analyse: Zeichnung des POI auf der Trend-Seite', () => {
     });
   }
 
-  // Seit dem Retest-Lebenslauf je OB (Philip „Ja, ausliefern“, weitergereicht) ist 03.03. 03:00 hier verbraucht (Retest 04.03. 11:00).
-  it('Replay 06.03. 19:00: keine Retest-Box mehr, die POI-Box 01.03. 19:00 bleibt', () => {
+  // Der OB 03.03. 03:00 ist hier verbraucht (Retest 04.03. 11:00). Der OB 03.03. 07:00 lebt: sein Retest 03.03. 19:00 lief, als das Tief
+  // 02.03. 07:00 (1,33138) schon unterschritten war; Target ist das neue Tief 1,32524, bis hier nicht erreicht.
+  it('Replay 06.03. 19:00: Retest-Box des OB 03.03. 07:00, die POI-Box 01.03. 19:00 bleibt', () => {
     const asOf = B('2026-03-06T19:00'), out = zeichne(analyse(asOf), asOf);
-    expect(boxen(out, '4H-OB Retest').map(p => p._zone.startTime)).toEqual([]);
+    expect(boxen(out, '4H-OB Retest').map(p => p._zone.startTime)).toEqual([B('2026-03-03T07:00')]);
     expect(boxen(out, 'Short-POI').map(p => p._zone.startTime)).toEqual([B('2026-03-01T19:00')]);
   });
 

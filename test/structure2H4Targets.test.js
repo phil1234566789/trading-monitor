@@ -146,6 +146,9 @@ describe('h4Targets: Regel, Long und gespiegelt', () => {
       [['long', 'target', 109], ['short', 'poi', 104], ['short', 'target', 85]]],
     ['LQ-Level ab Fib 0,382 (97,08) ist näher als das Protected', { lqLevel: [{ preis: 97 }] }, [['long', 'target', 120], ['short', 'target', 97]]],
     ['LQ-Level unter Fib 0,382 zählt nicht', { lqLevel: [{ preis: 97.2 }] }, [['long', 'target', 120], ['short', 'target', 85]]],
+    ['überschrittenes Trend-Extrem ist kein Target, die Gegenseite bleibt', { extremUeberschritten: true }, [['short', 'target', 85]]],
+    ['überschrittenes Trend-Extrem, aber Verteidigung davor: die Verteidigung bleibt Target', { extremUeberschritten: true, zonen: [ob(-1, 104, 109)] },
+      [['long', 'target', 109], ['short', 'poi', 104], ['short', 'target', 85]]],
     ['schwache Verteidigung (Fib unter 0,382) bleibt Target', { zonen: [ob(1, 97.5, 98.5)] }, [['long', 'target', 120], ['short', 'target', 98.5]]],
   ]) {
     const lang = { ...basis, ...input };
