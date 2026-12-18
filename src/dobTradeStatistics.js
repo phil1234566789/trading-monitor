@@ -109,6 +109,9 @@ export function missingDobModelTrades(pins,rows,{poiType,fromSec=0}){
  return pins.filter(p=>p.pinType==='model'&&p.dobTradeContext&&dobRunPoiType(p.dobTradeContext.run_id)===poiType
   &&p.dobTradeContext.entry_time>=fromSec&&!matched.has(p));
 }
+// Läufe, deren Mustertrades ein Lauf des Trade-Setups 3.0 LQ-Sweep treffen muss: er selbst und alle früheren der Familie (ts3 'lq', sort).
+// Abgeleitet statt gelistet, damit ein neuer Lauf den Schutz nicht vergessen kann.
+export const dobModelRunIds=(runs,runId)=>Object.keys(runs).filter(id=>runs[id].ts3==='lq'&&runs[id].sort<=runs[runId].sort);
 // Nachfüllen darf gespeicherte Trades nicht ändern: geänderte Trades = Algo-Änderung, die einen neuen Lauf braucht (eingefrorene
 // Vergleichsstände). Erlaubt sind nur neue Trades nach dataEnd und offene Trades, die sich inzwischen entschieden haben.
 export function changedDobRunTrades(stored,rows,{dataEnd=-Infinity}={}){

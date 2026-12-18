@@ -120,8 +120,6 @@ RUNS[runId('v5')] = { ...TS3['dob-setup-v4'], label: 'v5 · Jahr · Trade-Setup 
   description: `${TS3['dob-setup-v4'].description}. Jahreslauf 2026 wie v4 auf dem Code-Stand mit fortgeschriebener Kette` };
 RUNS[SYMBOL === 'XAUUSD' ? 'dob-lq-sweep-v9' : `dob-lq-sweep-${SYMBOL.toLowerCase()}-v9`] = { ...TS3['dob-lq-sweep-v8b'], endDay: undefined,
   label: 'v9 · Jahr · LQ-Sweep + DOB vom DOB aus', sort: 22, version: 'dob-lq-sweep-v9',
-  // Mustertrades von v8b muss der Jahreslauf ebenfalls treffen (LQ-Läufe prüfen sonst nur eigene Pins).
-  modelRuns: ['dob-lq-sweep-v8b'],
   description: `${TS3['dob-lq-sweep-v8b'].description}. Jahreslauf 2026 (v8b endete Juni)` };
 // v6/v10: wie v5/v9 nach der Regel „M5 ohne eigenen Trend ab der 1H-Wurzel = kein Trend“ (marktstruktur.md › Top-down). v5/v9 bleiben stehen.
 RUNS[runId('v6')] = { ...RUNS[runId('v5')], label: 'v6 · Jahr · Trade-Setup 3.0 HTF-OB', sort: 6, version: 'dob-setup-v6', ts3Dir: 'ts3-v6',
@@ -156,7 +154,7 @@ try {
     { createLiquiditySweepSelector }, { createDobCounterImpulseGate }, { dobCounterLs }, { dobStructure2Chain, dobStructure2Features }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
       '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
       '/src/dobLqSweepPoi.js', '/src/dbReadPaging.js', '/src/lsReactionRows.js', '/src/dobSwingStop.js', '/src/slAlgo.js', '/src/dobIntraday.js', '/src/liquiditySweepSelection.js', '/src/dobCounterImpulse.js', '/src/dobCounterLs.js', '/src/dobStructure2Features.js'].map(load));
-  const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades }, { dobPositionEnds }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js', '/src/dobOnePosition.js'].map(load));
+  const [{ fetchDobTradePins }, { missingDobModelTrades, changedDobRunTrades, dobModelRunIds }, { dobPositionEnds }] = await Promise.all(['/src/pinContext.js', '/src/dobTradeStatistics.js', '/src/dobOnePosition.js'].map(load));
   const LQ = RUNS[RUN_ID].poiType === 'lq_sweep' && !RUNS[RUN_ID].ts3, COUPLED = RUNS[RUN_ID].poiOptions?.coupling === 'causal';
   // trade_setups-Zeilen (alle Detektorversionen) nur für LQ-Sweep-Läufe; LS-Reaktion daraus erst unten mit dem Trendkontext. v3 urteilt je
   // Kandidat selbst (liquiditySweepSelection.js lsReactionVerdict) und braucht die Zeilen nur für die TS1.1-ID.
@@ -321,9 +319,9 @@ try {
   if (flag('--dump')) (await import('node:fs')).writeFileSync(flag('--dump'), JSON.stringify(rows));
   // Mustertrades: fällt einer aus dem Lauf, wird nichts geschrieben (Philip: „darf nicht rausfliegen“). --allow-missing-model nur bewusst.
   // „LQ-Sweep + DOB“ ist ein eigenes Setup in der LQ-Sweep-Familie: die Mustertrades des LS-Reaktion-Setups (Läufe v1–v3d) gehören nicht hinein,
-  // geprüft werden nur Pins dieses Laufs.
+  // geprüft werden die Pins aller Läufe dieses Setups bis zum gerechneten (dobModelRunIds).
   const missingModels = missingDobModelTrades((await fetchDobTradePins(SYMBOL)).filter(p => (!DAYS || DAYS.includes(berlinDateStrFor(p.dobTradeContext?.entry_time)))
-    && (RUNS[RUN_ID].ts3 !== 'lq' || [RUN_ID, ...(RUNS[RUN_ID].modelRuns ?? [])].includes(p.dobTradeContext?.run_id))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
+    && (RUNS[RUN_ID].ts3 !== 'lq' || dobModelRunIds(RUNS, RUN_ID).includes(p.dobTradeContext?.run_id))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
   for (const pin of missingModels) console.error(`Mustertrade fehlt: ${pin.dobTradeContext.direction} ${berlinDateStrFor(pin.dobTradeContext.entry_time)} (Pin ${pin.id}${pin.dealingRangeId ? `, DR #${pin.dealingRangeId}` : ''})`);
   if (missingModels.length && !process.argv.includes('--allow-missing-model')) { console.error('Abbruch: Mustertrade(s) fehlen im Lauf.'); process.exitCode = 1; }
   // DOB-Setup = TS1.1 + DOB (Philip): eine LQ-Sweep-Zeile der kausalen Kopplung ohne LS-Reaktion „passed“ wird nie geschrieben. Die Regel
