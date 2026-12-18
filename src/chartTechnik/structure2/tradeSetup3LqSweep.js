@@ -5,8 +5,8 @@ import { strukturAnalyse, m5Suchrichtung } from './h4Analyse.js';
 import { orderBlockHinter } from '../orderBlockDetection.js';
 import { internerSchenkel } from './tradeSetup3.js';
 
-// Setup: sweep (lebender M5-LS im Trend), ob1Retest (der OB1-Retest liegt in der Sweep-Bewegung), lsReaktion (LS-Reaktion des Sweeps = IN,
-// aus der M5 Analyse), extremHaelt (R1: das Sweep-Extrem ist bis zum Entry nicht überboten).
+// Setup: sweep (lebender M5-LS, M5-Trend in Trade-Richtung), ob1Retest (der OB1-Retest liegt in der Sweep-Bewegung),
+// lsReaktion (LS-Reaktion des Sweeps = IN, aus der M5 Analyse), extremHaelt (R1: das Sweep-Extrem ist bis zum Entry nicht überboten).
 // Entry: m5Bos (interner M5-BOS nach dem Sweep-Extrem), entryOb: Der BOS-OB entscheidet nur, wenn mehrere OBs in Frage kommen. Gibt es
 // ihn (und entstand er nicht vor OB2), gilt nur er; wird er nicht retestet, gibt es keinen Trade. Gibt es keinen, gilt der OB, der da ist:
 // BOS schon beim DOB da → OB2, BOS später → der erste neue M5-OB nach dem BOS.
@@ -39,8 +39,9 @@ function bosNachExtrem(chain, { r, extrem, asOf }) {
 
 // Kraftquelle (sweep, ob1Retest, lsReaktion) aus der M5 Analyse m5 mit ihrem Stand. Der OB1-Retest muss zwischen Touch-Kerze und Schluss
 // der Extrem-Kerze liegen; ohne Umkehr-OB (pending) gibt es noch kein Extrem.
-// M5-LS im laufenden Trend (Short: ein Hoch wird geholt); ein LS aus einem früheren Schenkel zählt nicht. Der jüngste Sweep gewinnt, bei
-// gleicher Touch-Kerze das älteste Level (dob-setup.md, Reihenfolge der Kandidaten).
+// Welcher LS gültig ist, entscheidet allein die M5 Analyse (lqLevelGueltig): was sie zeigt, zählt, auch aus einem früheren Schenkel
+// (frueherSchenkel). Short: ein Hoch wird geholt, der M5-Trend zeigt abwärts. Der jüngste Sweep gewinnt, bei gleicher
+// Touch-Kerze das älteste Level (dob-setup.md, Reihenfolge der Kandidaten).
 // Ein Sweep-Level liegt nie innerhalb von OB1 des DOB: sonst zählt der OB1-Retest selbst als Sweep (R7, dob-setup.md). Kanten eingeschlossen.
 function kraftquelleAus(m5, { direction, pair }) {
   const r = direction === 'long' ? 'up' : 'down', d = direction === 'long' ? 1 : -1;
@@ -50,7 +51,7 @@ function kraftquelleAus(m5, { direction, pair }) {
     return k && { ls: l, rk, extrem: k, retestDrin: pair.ob1RetestZeit >= l.sweepZeit && pair.ob1RetestZeit < k.zeit + 300 };
   };
   const inOb1 = l => l.preis >= pair.ob1.bottom && l.preis <= pair.ob1.top;
-  const sweeps = m5.ls.filter(l => l.typ === (d < 0 ? 'high' : 'low') && !l.frueherSchenkel && l.sweepZeit <= pair.ob1RetestZeit && !inOb1(l)).map(stand).filter(Boolean)
+  const sweeps = m5.ls.filter(l => l.typ === (d < 0 ? 'high' : 'low') && l.sweepZeit <= pair.ob1RetestZeit && !inOb1(l)).map(stand).filter(Boolean)
     .sort((a, b) => a.ls.sweepZeit - b.ls.sweepZeit || b.ls.zeit - a.ls.zeit);
   // Ein Sweep mit Reaktion IN geht vor; sonst bleibt der jüngste zum Messen (Bericht: Wirkung der LS-Reaktion).
   const s = sweeps.findLast(x => x.retestDrin && x.rk.status === 'in') ?? sweeps.findLast(x => x.retestDrin) ?? null;

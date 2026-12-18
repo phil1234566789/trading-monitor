@@ -1,0 +1,40 @@
+# Nachtrag 7 (C): Jeder Sweep der M5-Analyse trägt den LQ-Sweep-Trade
+
+Freigabe: 2026-12-18 Mainchat (DOB TRades), Umfang unten. Push auf main nach plan-reviewer und grüner Branch-CI, ohne auf die Messung zu warten; Nachtrag 5 (A) nicht im selben Stand.
+
+## Wortlaut → Verständnis → Ergänzung
+
+| Wortlaut | Verständnis | Ergänzung |
+|---|---|---|
+| Philip, 18.12.2026, zum Ausschluss früherer Schenkel: „das ist wirklich absoluter quatsch! wenn die M5 Analyse den Sweep anzeigt, dann passts“ | `kraftquelleAus` filtert nicht mehr nach `frueherSchenkel`. Was gültig ist, entscheidet allein die M5-Analyse. | Kein Ersatzfilter, keine Altersgrenze. Gilt für Short und Long und alle Instrumente. |
+| Philip, 18.12.2026, GBP Short 01.09. 17:37: „der LS des Pivots 01.09. 03:45 ist gültig, wird in der M5 Analyse angezeigt (dann passts sowieso!!)“ | Dieser Trade ist wieder Treffer. | 03:45 und 07:45 werden von derselben Kerze geholt. Laut Handbuch gilt dann das älteste Level, also 03:45; die Sortierung dafür gibt es schon. |
+
+## Wiederverwendet
+
+- `kraftquelleAus` (`src/chartTechnik/structure2/tradeSetup3LqSweep.js`): nur die Bedingung `!l.frueherSchenkel` fällt weg.
+- `strukturAnalyse().ls`, `lqLevelGueltig` (`h4Analyse.js`, `lqLevelGueltig.js`): unverändert, einzige Quelle der Gültigkeit.
+
+## Neu gebaut
+
+Nichts.
+
+## Handbuch-Regeln
+
+- `trading/dob-setup.md` › „LQ-Kandidaten und Gültigkeit“: neuer Punkt mit Zitat, dass ein LS aus einem früheren Schenkel trägt. Vorher `handbuch-check`. Eine Regel dagegen steht weder dort noch in den Spec-Tests.
+- Unverändert: Seite des Sweeps, R6, R7, LS-Reaktion IN, OB1-Retest in der Sweep-Bewegung, M5-Trend in Trade-Richtung.
+
+## Bleibt stehen (nur benannt)
+
+- `poiStand` und die Zählung der M5-Kraft (`h4Analyse.js`) schließen frühere Schenkel weiter aus, ebenso `dobStructure2Features.js` (Merkmal).
+
+## Abnahme
+
+`test/tradeSetup3LqSweepFruehererSchenkel.test.js`, vor dem Code:
+- Positiv: GBP Short 01.09. 17:37 ist Treffer mit LS 03:45 (1,35493).
+- Negativ: Ein Hoch, das die M5-Analyse nicht als LS zeigt, trägt nicht.
+- Long gespiegelt, beides.
+- Tests, die genau den alten Ausschluss prüfen, dürfen umgestellt werden. Jeder andere rote Spec-Test: anhalten.
+
+## Laufzeit
+
+Messung LQ-Sweep 2026 ohne DB (Gold, GBP, EUR): heute, C, A+C, A, also 12 Läufe zu 5 bis 12 min, zwei parallel, rund 50 min. Läuft neben dem Push.
