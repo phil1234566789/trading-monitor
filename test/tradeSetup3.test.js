@@ -33,10 +33,10 @@ describe('Trade-Setup 3.0: acht Bedingungen am Entry', () => {
     expect(r.ok).toMatchObject({ m5Swing: false, m5Intern: false, m5Bos: false, h1Swing: false, h1Intern: false, m5AusH1Box: false });
   });
 
-  it('Merkmal „OB löst einen internen M5-BOS aus“: OB 13:25 löst BOS-1 des Levels 12:50 aus, OB 05:30 keinen', () => {
+  it('Merkmal „OB löst einen internen M5-BOS aus“: OB 13:25 löst BOS-1 des Levels 12:50 aus, OB 05:30 BOS-4 am älteren Level 03:40', () => {
     expect(tradeSetup3ObBos(kette('12T14:09'), { zeit: B('12T13:25'), direction: 'short', asOf: B('12T14:09') })).toEqual({ nr: 1, levelZeit: B('12T12:50'), level: 3942.93 });
     expect(tradeSetup3ObBos(kette('12T06:41'), { zeit: B('12T05:25'), direction: 'short', asOf: B('12T06:41') })).toMatchObject({ nr: 3, levelZeit: B('12T05:10') });
-    expect(tradeSetup3ObBos(kette('12T06:41'), { zeit: B('12T05:30'), direction: 'short', asOf: B('12T06:41') })).toBeNull();
+    expect(tradeSetup3ObBos(kette('12T06:41'), { zeit: B('12T05:30'), direction: 'short', asOf: B('12T06:41') })).toEqual({ nr: 4, levelZeit: B('12T03:40'), level: 3973.87 });
   });
 });
 
