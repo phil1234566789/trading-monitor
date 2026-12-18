@@ -23,6 +23,14 @@ Auflagen: Abschnitt „Früherer Versuch“; nichts auf main, bevor Philip die V
 
 Erwartung des Mainchats nach dem Rebase (Probe der Nachbar-Session, hier noch nicht geprüft): EUR 02.11. bleibt 0:0, also Gleichstand. GBP 01.09.: ab 17:20 0:3 statt 0:2 LS, 16:10 und 16:20 0:5 statt 1:5. Diese LS-Zahlen dürfen mitziehen, die Ergebnisse nicht.
 
+**Nach dem Rebase auf 601de143 geprüft (main gegen diesen Branch):**
+- GBP 17.04., Gold 14.05. 11:00 und 16:20: wie abgenommen. EUR 02.11.: Gleichstand, Test unverändert grün.
+- GBP 01.09. 16:10 bis 17:40: nur die LS-Zahlen ändern sich wie oben erwartet (`m5KraftLsJeSeite` nachgezogen). Trend, Targets und Wahrscheinlichkeiten gleich.
+- Gold 17.11. 13:15, 13:20, 14:30: gleich. Gold 19.11. 04:30: abwärts.
+- `lsVerbraucht`: alle Lib-Beispiele grün.
+
+**Neuer Befund, offen, Test nicht geändert:** `tradeSetup3LqSweep`, „09.06. Entry 21:34: der LS 18:35 ist seit dem Schluss der Kerze 20:15 tot, kein Treffer“ (Gold Short). Der LS 18:35 bleibt tot, und es bleibt kein Treffer. Rot ist nur `ok.sweep`: Es zeigt jetzt true, weil ein anderer LS gilt, das Hoch 08.06. 02:25 (4353,35), geholt 09.06. 15:45. Es liegt neu im Abwärts-Schenkel 04.06. 15:45 → 08.06. 07:35. `ob1Retest` bleibt false. Entscheidung beim Mainchat.
+
 Für später, nicht in diesem Paket: Philip findet auch Gold M5 08.04. bis 13.04. komisch und schaut es nach dem Release selbst an.
 
 ## Wortlaut → Verständnis → Ergänzung
