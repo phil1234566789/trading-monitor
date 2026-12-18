@@ -57,7 +57,7 @@ Freigabe: 2026-12-18 Mainchat (DOB TRades), Bau und Messung. Die Push-Sperre ist
 
 **Neu gebaut:** In `internerZickzack` kommen neben `letztes` die bestätigten, ungebrochenen Pivots des laufenden Schenkels als Kandidaten dazu. Kein zweiter Detektor, kein Filter beim Aufrufer.
 
-**Handbuch-Regeln:** `trading/dob-setup.md` › „Korrektur bestätigt“, Punkt 1 „Schlusskurs hinter dem letzten Tief bzw. Hoch der inneren Struktur“. Neuer Wortlaut (nach `handbuch-check`, erst mit der Freigabe der Wirkung): „… hinter einem noch nicht gebrochenen Tief bzw. Hoch der inneren Struktur: dem letzten oder einem älteren des laufenden inneren Schenkels. Bricht eine Kerze mehrere, ist das ein BOS.“
+**Handbuch-Regeln:** `trading/dob-setup.md` › „Korrektur bestätigt“, Punkt 1 „Schlusskurs hinter dem letzten Tief bzw. Hoch der inneren Struktur“. Neuer Wortlaut (nach `handbuch-check`, erst mit der Freigabe der Wirkung): „… hinter einem noch nicht gebrochenen Tief bzw. Hoch der inneren Struktur: dem letzten oder einem älteren des laufenden inneren Schenkels. Bricht eine Kerze mehrere, ist das ein BOS.“ Nach dem Review ergänzt und freigegeben (18.12.2026, Mainchat): Das ältere Pivot muss in Schenkel-Richtung extremer sein als das letzte. Der Code war schon so.
 
 **Abnahme (Test vor dem Code, `test/structure2InternAelteresPivot.test.js`, Kerzen Gold M5 14.12.):**
 - Positiv: BOS-1 15:15 am Tief 14:45, BOS-2 15:35 am Tief 14:10.
@@ -176,6 +176,12 @@ Auflagen: Die Spec „OB 12.11. 05:30“ → BOS-4 ist als Folge von A freigegeb
 - Aus den Teilen davor umgestellt: `tradeSetup3LqSweep`, Gold Short 14.09. 10:08 (Nachtrag 7, freigegeben) und `tradeSetup3`, Merkmal „OB 12.11. 05:30 löst einen internen BOS aus“: keinen → BOS-4 am Tief 03:40 (A).
 
 **Lib-Galerie** (CLAUDE.md „Neue Lib-Erkennung“): `lsVerbraucht.cases.js`, 20 verbrauchte und 10 noch zählende LS aus den vorhandenen Kerzen der M5-LS-Beispiele, davon 8 Docht-Fälle. Das Extrem ist je Fall mit einer Kette gegengerechnet, die nur die Kerzen bis zum Sweep kennt.
+
+**Ende der Sperre (4H, 1H, M5 gleich), Befund des Reviewers zu 6b4f8eef.** Freigabe: 2026-12-18 Mainchat (DOB TRades), Variante A. Das ist die Entscheidung des Mainchats, nicht Philips Wort; widerspricht er, kommt ein Folgeauftrag.
+- Eine Lebensdauer je LS: Die Sperre liest dasselbe Feld wie die Zählung. Im Handbuch wird aus „nicht gebrochen, Target nicht erreicht“ dann „nicht gebrochen, Kraft nicht verbraucht“. Der Code bleibt.
+- Der alte Satz vom 05.12. geht auf Philip zurück: „… reicht aus um mindestens mal das nächste short-target anzulaufen. Danach muss man halt wieder gucken“. Jünger sind sein „Ja, (a) + main“ (07.12.) und „also ist die Kraft schon verbraucht“ (18.12.).
+- Verworfen (B): eigenes Ende am Target nur für die Sperre. Derselbe LS hätte zwei Lebensdauern, gegen CLAUDE.md „Jeder Fachbegriff hat in der Lib genau einen Wert“.
+- Wirkung laut Reviewer: In 4.500 M5-Ständen (je 1.500 Gold, GBP, EUR) griff die Sperre nie. Weil ein verbrauchter LS nicht mehr sperrt, gibt es bei EUR 36 Stände (ab 26.10. 11:10) mit gleichem Trend auf allen drei Ebenen und wahrscheinlichem Gegen-Target.
 
 ## Gold 17.11. 13:15: belegt, nicht geändert
 
