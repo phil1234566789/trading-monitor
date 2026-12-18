@@ -2,8 +2,7 @@
 // Uptrend, Downtrend gespiegelt: Long-Target = hintere Kante der nächsten bärischen Verteidigung, sonst das Uptrend.high;
 // Short-POI = deren Unterkante; Short-Target = das Nächste aus bullischer Verteidigung, LQ-Level und Protected.
 // Verteidigung = ungetouchter 4H-OB, es zählt der dem Kurs nächste; die POI-Zone kommt mit Verlauf aus h4Poi.js.
-// Erreichte Kandidaten fallen weg, auch das Trend-Extrem, sobald der Kurs weiter lief: das neue zählt erst als bestätigtes Pivot, sonst
-// „erreicht“ der Kurs ein altes Extrem ein zweites Mal und beendet damit einen laufenden Retest (h4Poi.js).
+// Erreichte Kandidaten fallen weg; das Trend-Extrem läuft mit dem Kurs mit (trendExtrem, h4Analyse.js).
 // Nach erreichtem Protected zählt nur das bestätigte Korrektur-Tief, bis dahin ersatzweise die nächste bullische OB-Kante
 // (ersatz: noch keine bestätigte Trendumkehr, nur Korrektur).
 
@@ -17,12 +16,12 @@ export const fibVon = (range, preis) => (range.ende.preis - preis) / (range.ende
 
 // zonen: ungetouchte 4H-OBs; poi: POI-Zone (undefined = nächste Gegen-Zone); lqLevel: ungetroffene gültige Pivots gegen den Trend.
 // keinTarget(pivot): Pivot fällt als Target weg, das nächste dahinter zählt (M5: Spread Hour, h4Analyse.js).
-export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, poi, protectedErreicht = false, extremUeberschritten = false, korrekturTief = null, keinTarget = () => false }) {
+export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, poi, protectedErreicht = false, extrem: laufend = range?.ende, korrekturTief = null, keinTarget = () => false }) {
   const d = trend === 'up' ? 1 : -1;
   const vorne = zoneVorne;
   const naechste = dir => zonen.filter(z => z.dir === dir && (vorne(z) - kurs) * dir < 0)
     .reduce((a, z) => (!a || (vorne(z) - vorne(a)) * dir > 0 ? z : a), null);
-  const extrem = range?.ende && !extremUeberschritten && !keinTarget(range.ende) ? range.ende : null;
+  const extrem = laufend && !keinTarget(laufend) ? laufend : null;
   const kt = korrekturTief && !keinTarget(korrekturTief) ? korrekturTief : null;
 
   const gegen = poi === undefined ? naechste(-d) : poi, eigene = naechste(d);

@@ -212,8 +212,20 @@ function lsEintrag(L, p, k) {
 // geliehen) entscheidet phaseAt.
 const trendZu = (L, t) => memo(trends, L, t, () => ownPhaseAt(L, t, t).richtung ?? phaseAt(L, t, { asOf: t }).richtung);
 
+// Target-Extrem des Trends: läuft eine geschlossene Kerze über range.ende hinaus, zählt ihr Extrem sofort, nicht erst als bestätigtes Pivot.
+// Sonst „erreicht“ der Kurs ein altes Extrem ein zweites Mal und beendet damit einen laufenden Retest (h4Poi.js). Gleichstand zählt nicht.
+function weitestesExtrem(ende, candles) {
+  if (!ende) return null;
+  const hoch = ende.typ === 'high', weiter = (preis, als) => (hoch ? preis > als : preis < als);
+  let e = ende;
+  for (let i = firstAfter(candles, ende.zeit); i < candles.length; i++) {
+    const preis = hoch ? candles[i].high : candles[i].low;
+    if (weiter(preis, e.preis)) e = { typ: ende.typ, zeit: candles[i].time, preis };
+  }
+  return e;
+}
+
 // Alles, was die Targets zum Stand t brauchen. Protected erreicht = eine Kerze nach dem Pivot hat seinen Preis berührt;
-// Extrem überschritten = eine Kerze danach lief weiter (Gleichstand zählt nicht), range.ende hinkt bis zur Pivot-Bestätigung nach;
 // Korrektur-Tief = tiefstes danach bestätigtes, ungetroffenes Pivot (Downtrend gespiegelt).
 // candles: geschlossene Kerzen der Ebene L bis mindestens t; gelesen wird nur bis t, daher einmal je (L, t).
 const targetKontext = (L, candles, t) => memo(kontexte, L, t, () => targetKontextNeu(L, candles, t));
@@ -226,8 +238,14 @@ function targetKontextNeu(L, candles, t) {
   const korrekturTief = !erreicht ? null : L.pivots.filter(p => p.typ === gegen && p.knownAt <= t && p.zeit >= erreicht.time && ungetroffen(p, c))
     .reduce((a, p) => (!a || (p.preis - a.preis) * d < 0 ? p : a), null);
   const schenkel = trendRanges(L, t, t).at(-1);
-  return { range, extremUeberschritten: !!range?.ende && !ungetroffen(range.ende, c), protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
+  return { range, extrem: weitestesExtrem(range?.ende, c), protectedLevel, protectedErreicht: !!erreicht, korrekturTief, keinTarget: p => spreadHour(L, p),
     lqLevel: piv.filter(p => p.typ === gegen && !spreadHour(L, p) && ungetroffen(p, c) && lsImSchenkel(schenkel, piv, p, trend, t)) };
+}
+
+// Dasselbe Extrem, das h4Targets als Trend-Target nimmt, für Leser außerhalb der Targets (Trade-Setup 3.0, Bedingung 6). null = keins.
+export function trendExtrem(chain, { tf = '4H', asOf }) {
+  const L = imFenster(chain.levels[tf], tf, asOf), { extrem, keinTarget } = targetKontext(L, geschlossen(L, asOf), asOf);
+  return extrem && !keinTarget(extrem) ? extrem : null;
 }
 
 // Wahrscheinlich ist die Seite der letzten Kraft, auf M5 die mit mehr LS (h4Poi.js, zaehlen); der Ersatz nach erreichtem Protected

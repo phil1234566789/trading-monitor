@@ -136,7 +136,7 @@ describe('h4Targets: Regel, Long und gespiegelt', () => {
   const spiegelOb = z => ob(-z.dir, s(z.top), s(z.bottom), z.startTime);
   const spiegel = i => ({ ...i, trend: 'down', range: { start: { preis: s(i.range.start.preis) }, ende: { preis: s(i.range.ende.preis) } },
     protectedLevel: { preis: s(i.protectedLevel.preis) }, lqLevel: i.lqLevel.map(p => ({ preis: s(p.preis) })),
-    zonen: i.zonen.map(spiegelOb) });
+    zonen: i.zonen.map(spiegelOb), ...(i.extrem && { extrem: { preis: s(i.extrem.preis) } }) });
   const key = ts => ts.map(t => [t.seite, t.art, t.preis]);
   for (const [name, input, soll] of [
     ['ohne Verteidigung: Trend-Extrem und Protected', {}, [['long', 'target', 120], ['short', 'target', 85]]],
@@ -146,8 +146,8 @@ describe('h4Targets: Regel, Long und gespiegelt', () => {
       [['long', 'target', 109], ['short', 'poi', 104], ['short', 'target', 85]]],
     ['LQ-Level ab Fib 0,382 (97,08) ist näher als das Protected', { lqLevel: [{ preis: 97 }] }, [['long', 'target', 120], ['short', 'target', 97]]],
     ['LQ-Level unter Fib 0,382 zählt nicht', { lqLevel: [{ preis: 97.2 }] }, [['long', 'target', 120], ['short', 'target', 85]]],
-    ['überschrittenes Trend-Extrem ist kein Target, die Gegenseite bleibt', { extremUeberschritten: true }, [['short', 'target', 85]]],
-    ['überschrittenes Trend-Extrem, aber Verteidigung davor: die Verteidigung bleibt Target', { extremUeberschritten: true, zonen: [ob(-1, 104, 109)] },
+    ['Kurs lief über das Trend-Extrem hinaus: das laufende Extrem ist Target, die Gegenseite bleibt', { extrem: { preis: 125 } }, [['long', 'target', 125], ['short', 'target', 85]]],
+    ['laufendes Extrem, aber Verteidigung davor: die Verteidigung bleibt Target', { extrem: { preis: 125 }, zonen: [ob(-1, 104, 109)] },
       [['long', 'target', 109], ['short', 'poi', 104], ['short', 'target', 85]]],
     ['schwache Verteidigung (Fib unter 0,382) bleibt Target', { zonen: [ob(1, 97.5, 98.5)] }, [['long', 'target', 120], ['short', 'target', 98.5]]],
   ]) {

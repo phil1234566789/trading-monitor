@@ -1,6 +1,6 @@
-# Plan: Ein Extrem, das der Kurs schon unterschritten hat, ist kein Target mehr
+# Plan: Läuft der Kurs über das Target-Extrem hinaus, zählt sofort das neue Extrem
 
-Freigabe: 2026-12-18 Mainchat (DOB TRades)
+Freigabe: 2026-12-18 Mainchat (DOB TRades), auch für die Fassung „neues Extrem sofort“. Vorbehalt: neue Linien im abgenommenen H4-Stand GBP oder ein wegfallender geflaggter Trade gehen erst an Philip.
 
 Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mustertrade-Schutz würde den neuen Lauf abbrechen.
 
@@ -9,9 +9,11 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 | Wortlaut | Verständnis | Ergänzung |
 |---|---|---|
 | Philip: „die mustertrades, die gesichert werden sollen habe ich ja geflagged“ | Gold Short 12.11. 06:08 muss wieder Treffer sein. | Er kommt über eine Regelkorrektur zurück, nicht über eine Ausnahme. |
-| Mainchat, 18.12.2026: „Ein Target, das der Kurs schon vor dem Retest unterschritten hatte …, kann danach nicht mehr als erreicht zählen.“ | Ist das Trend-Extrem schon überschritten, fällt es als Target weg, bis das neue Extrem als Pivot bestätigt ist. | Gilt auf 4H, 1H und M5 und für beide Richtungen. Jenseits heißt weiter als das Extrem, Gleichstand zählt nicht. |
 | Philip, 18.12.2026 (weitergereicht): „korrekt. das aktuelle 1H Short target liegt grad auf 11.11. 21:05 aber 12.11. 01:10 bildet schon tiefere extreme. daher ist 11.11. 21:05 richtig veraltet. das ist ein echter fehler“ | Das Tief 11.11. 21:00 ist ab der ersten tieferen Kerze kein Short-Target mehr. | – |
-| Philip zum Satz „Dann gilt erst das neue, tiefere Tief. Für Longs gilt es umgekehrt mit Hochs.“: „ganz genau“, „yes muss behoben werden“ | Danach zählt das neue Extrem, Long gespiegelt. | Ab seiner Bestätigung als Pivot; dazwischen hat die Seite kein Extrem als Target (Mainchat). |
+| Philip, 18.12.2026 (weitergereicht): „alternativ warten wir auf kein pivot. tiefere 1h kerze heißt halt nun mal neues extrem. das passt auch zum M5 trading. 1H ist ne gefühlte ewigkeit im M5“ | Läuft eine Kerze über das Trend-Extrem hinaus, ist ihr Extrem sofort das Target und läuft mit jeder weiteren mit. Kein Warten auf den Pivot, keine Lücke. | Es zählt die geschlossene Kerze der jeweiligen TF. Gleichstand zählt nicht. Gilt auf 4H, 1H und M5 und für Longs gespiegelt. M5: Liegt das neue Extrem in der Spread Hour, ist es wie bisher kein Target. |
+| Philip dazu am Gold Short 29.04. 13:05: altes Tief 4554,82, neues Tief 4551,42 | Bedingung 6 des HTF-OB-Setups liest dasselbe Extrem wie das Target im Chart, ohne Ausnahme. | Das Protected als zweiter Weg in Bedingung 6 bleibt. |
+
+Nur das Target ändert sich. Pivots, BOS, CHoCH, Trendwechsel und LS behalten ihre Pivot-Bestätigung.
 
 ## Ursache
 
@@ -23,20 +25,17 @@ Anlass: Gold Short 12.11.2026 06:08 (HTF-OB, Mustertrade) fehlt auf main. Der Mu
 
 ## Wiederverwendet
 
-`h4Targets` (`h4Targets.js`; im Kopf steht schon „Erreichte Kandidaten fallen weg“, das Extrem hielt sich nicht daran), `targetKontextNeu`, `trendRanges` (`h4Analyse.js`), `ungetroffen` (`h4Analyse.js`). Der Retest-Lebenslauf in `h4Poi.js` bleibt unverändert: Ohne Target nimmt er schon heute das nächste.
+`h4Targets` (`h4Targets.js`), `targetKontextNeu`, `trendRanges`, `spreadHour` (`h4Analyse.js`), `tradeSetup3`. Der Retest-Lebenslauf in `h4Poi.js` bleibt unverändert.
 
 ## Neu gebaut
 
-- `targetKontextNeu` gibt `extremUeberschritten` mit: Eine Kerze nach dem Extrem bis zum Stand lief weiter als das Extrem. Geprüft mit dem vorhandenen `ungetroffen`.
-- `h4Targets` nimmt das Extrem dann nicht als Target. Zusammen rund 3 Zeilen.
-
-**Verworfen:** Prüfung nur im Retest-Lebenslauf (`h4Poi.js`). Gleiches Ergebnis bei Trades und Specs, aber die Regel stünde beim Aufrufer, und POI-Ende, Kraft und LS-Ausnahme läsen weiter das erledigte Target.
-
-**Sichtbare Folge:** Zwischen Unterschreiten und Pivot-Bestätigung fehlt auf der Trend-Seite die Target-Linie, wenn kein Gegen-OB als Target da ist. Wie oft das vorkommt, ist nicht gezählt.
+- `trendExtrem` in `h4Analyse.js`: das bestätigte Extrem des Trends oder, sobald eine Kerze weiter lief, das weiteste Kerzen-Extrem danach.
+- Ein Wert, drei Leser: `h4Targets` (Target-Linie, Retest-Ende), Bedingung 6 in `tradeSetup3.js`, Quellen-Angabe in `structure2Abnahme.js`.
+- Die Zwischenfassung dieses Branches (`extremUeberschritten`, kein Target bis zum Pivot) fällt wieder weg.
 
 ## Handbuch-Regeln
 
-`target-findung.md` › Was als Target-Kandidat zählt: „der Kurs war schon da“ gilt für Pivot und OB, das Trend-Extrem war nicht genannt. Dort kommt ein Satz dazu: überschrittenes Trend-Extrem, neues ab Bestätigung, Gleichstand zählt nicht.
+`target-findung.md` › Was als Target-Kandidat zählt: „der Kurs war schon da“ gilt für Pivot und OB, das Trend-Extrem war nicht genannt. Dort kommt ein Satz dazu: überschrittenes Trend-Extrem, das neue zählt sofort mit der geschlossenen Kerze, Gleichstand zählt nicht.
 
 ## Abnahme, Test vor dem Code
 
@@ -55,8 +54,8 @@ Probe auf einer Wegwerfkopie von 5a7d923a (mit Schenkel-Regel), gleiches Ergebni
 
 In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf v4, als Verlust.
 
-- Positiv: 1H-Stand 12.11. 03:00 ohne Short-Target 3982,53; um 04:00 und 06:08 lebt der Retest des OB 11.11. 18:00. Kurse gespiegelt ebenso.
-- Negativ: Ein nicht unterschrittenes Extrem bleibt Target. Gleichstand bleibt Target. Ein bestätigtes neues Extrem (3968,70) ist wieder Target, und wird es nach dem Retest erreicht, endet der Retest wie bisher.
+- Positiv: 1H-Stand 12.11.: um 01:00 ist 3978,11 Short-Target, um 02:00 bis 07:00 3968,70 (als Pivot erst um 04:00 bestätigt); der Retest des OB 11.11. 18:00 lebt bis 07:00. Kurse gespiegelt ebenso.
+- Negativ: Ein nicht unterschrittenes Extrem bleibt Target, Gleichstand ebenso. Wird 3968,70 nach dem Retest erreicht, endet der Retest wie bisher. Stand 02:00 kennt keine spätere Kerze.
 - `tradeSetup3`: Gold Short 12.11. 06:08 als Treffer. Die Kette braucht `stand` (1H ab dem 4H-Trendstart) wie Chart und Lauf; der bestehende Test in `tradeSetup3.test.js` baut sie ohne und war deshalb immer grün.
 
 **Kippende Specs (62 betroffene Dateien, 817 Tests, auf 5a7d923a): genau einer.** `test/structure2H4TrendPoi.test.js`, „Replay 06.03. 19:00: keine Retest-Box mehr, die POI-Box 01.03. 19:00 bleibt“, GBP 4H.
@@ -65,12 +64,40 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 - Der OB 03.03. 03:00, den der Testkommentar nennt, bleibt verbraucht. Die POI-Box bleibt.
 - Die Datei trägt „Nie aufweichen“, der Test stützt sich auf ein weitergereichtes „Ja, ausliefern“ von Philip. Die Umstellung ist freigegeben (Mainchat, 18.12.2026, mit Philips „yes muss behoben werden“). Nur dieser eine Spec.
 
-**Beim Bau gefunden:**
-- **Zweiter kippender Spec, freigegeben:** `test/structure2H4Abnahme.test.js`, von Philip abgenommener Stand GBP 4H. Die Probe hatte die Datei nicht in der Testauswahl. An 3 von 156 Ständen fällt nur die Target-Linie des schon überschrittenen Extrems weg: Replay 09.01. 11:00 (Short 1,34153), 18.01. 23:00 (Short 1,33622), 26.01. 19:00 (Long 1,36803).
-  Freigabe: 2026-12-18, Philip „ja“ auf die Frage des Mainchats, ob genau diese drei Linien verschwinden dürfen (weitergereicht). Verglichen: An den übrigen 153 Ständen ist kein Feld anders.
-- **Offen: Bedingung 6 des HTF-OB-Setups** (`tradeSetup3.js`, `h1Target`) liest das Trend-Extrem direkt, ohne `h4Targets`, und zählt ein überschrittenes weiter. Keine Freigabe als Ausnahme (vom Mainchat zurückgezogen).
-  Wendet man die Regel auch dort an, fällt Philips geflaggter Gold Short 29.04. 13:05 weg. Zu klären mit Philip: ob nach dem Überschreiten schon das laufende neue Extrem zählt oder erst das bestätigte Pivot. Kein Push, bis das entschieden ist.
+**Offen, wartet auf Philip:** `test/structure2H4Abnahme.test.js`, sein abgenommener Stand GBP 4H. Fixture und Test sind unverändert wie auf main, die zwei Prüfungen sind rot. An 27 von 156 Ständen ändert sich nur die Target-Linie der Trend-Seite: 3 springen auf das neue Extrem, 24 kommen dazu, wo bis zum Pivot keine war. Retests, POI, LS und die Gegenseite bleiben. Sein „ja“ vom 18.12.2026 galt nur dem Verschwinden der 3.
+
+| Replay | Seite | Linie bisher | Linie neu | Kerze des neuen Extrems |
+|---|---|---|---|---|
+| 09.01. 07:00 | Short | keine | 1,34044 | 09.01. 07:00 |
+| 09.01. 11:00 | Short | 1,34153 | 1,33891 | 09.01. 11:00 |
+| 09.01. 15:00 | Short | keine | 1,33891 | 09.01. 11:00 |
+| 15.01. 11:00 | Short | keine | 1,33683 | 15.01. 11:00 |
+| 15.01. 15:00 | Short | keine | 1,33622 | 15.01. 15:00 |
+| 15.01. 19:00 | Short | keine | 1,33622 | 15.01. 15:00 |
+| 18.01. 19:00 | Short | keine | 1,33199 | 18.01. 19:00 |
+| 18.01. 23:00 | Short | 1,33622 | 1,33199 | 18.01. 19:00 |
+| 20.01. 07:00 | Long | keine | 1,34914 | 20.01. 07:00 |
+| 20.01. 11:00 | Long | keine | 1,34914 | 20.01. 07:00 |
+| 22.01. 15:00 | Long | keine | 1,34987 | 22.01. 15:00 |
+| 22.01. 19:00 | Long | keine | 1,35065 | 22.01. 19:00 |
+| 22.01. 23:00 | Long | keine | 1,35081 | 22.01. 23:00 |
+| 23.01. 03:00 | Long | keine | 1,35081 | 22.01. 23:00 |
+| 23.01. 07:00 | Long | keine | 1,35344 | 23.01. 07:00 |
+| 23.01. 11:00 | Long | keine | 1,35363 | 23.01. 11:00 |
+| 23.01. 15:00 | Long | keine | 1,36225 | 23.01. 15:00 |
+| 23.01. 19:00 | Long | keine | 1,36451 | 23.01. 19:00 |
+| 25.01. 19:00 | Long | keine | 1,36677 | 25.01. 19:00 |
+| 25.01. 23:00 | Long | keine | 1,36803 | 25.01. 23:00 |
+| 26.01. 03:00 | Long | keine | 1,36803 | 25.01. 23:00 |
+| 26.01. 15:00 | Long | keine | 1,37128 | 26.01. 15:00 |
+| 26.01. 19:00 | Long | 1,36803 | 1,37128 | 26.01. 15:00 |
+| 27.01. 11:00 | Long | keine | 1,37481 | 27.01. 11:00 |
+| 27.01. 15:00 | Long | keine | 1,37905 | 27.01. 15:00 |
+| 27.01. 19:00 | Long | keine | 1,38684 | 27.01. 19:00 |
+| 27.01. 23:00 | Long | keine | 1,38684 | 27.01. 19:00 |
+
+**Umgestellt, beide erst auf diesem Branch entstanden:** `structure2TargetErreicht.test.js` und zwei Fälle in `structure2H4Targets.test.js` verlangten kein Target bis zur Pivot-Bestätigung, jetzt das laufende Extrem. Auf main kippt sonst kein weiterer Spec.
 
 ## Laufzeit
 
-Tests wenige Minuten. Kein Lauf in diesem Paket.
+Tests wenige Minuten. Kein Lauf in diesem Paket. Kette und Analyse (M5 + 1H, Gold, 120 Stände): rund 36 ms je Stand, vorher und nachher gleich.

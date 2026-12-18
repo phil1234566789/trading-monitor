@@ -1,6 +1,6 @@
 // Rechenweg der eingefrorenen Stände „H4 Analyse“ GBP 05.01.–09.02.2026 ohne Dateizugriff: eine Quelle für Vitest
 // (test/h4AbnahmeStand.js lädt die Fixture per fs) und den Debugger IST/SOLL der Lib-Doku (lädt sie per import). Keine Regeln.
-import { analyzeChain, h4Analyse, detectOrderBlocks, htfObCandles, markIgnoredCandles } from './chartTechnik/index.ts';
+import { analyzeChain, h4Analyse, trendExtrem, detectOrderBlocks, htfObCandles, markIgnoredCandles } from './chartTechnik/index.ts';
 import { renderH4Analyse } from './h4AnalyseRendering.js';
 import { obMinimum } from './instrumentConfig.js';
 import { berlinOffsetMinutes } from './berlinTime.js';
@@ -38,7 +38,8 @@ function quellen(t, a, chain, chartObs, asOf) {
   chain.zones.filter(z => z.tf === '4H' && z.knownAt <= asOf).forEach(z => ob(z, '4H-OB'));
   chartObs.forEach(z => ob(z, 'Chart-OB'));
   if (a.protected.at(-1)?.preis === t.preis) out.push(['Protected', a.protected.at(-1).zeit]);
-  if (a.ranges.at(-1)?.ende?.preis === t.preis) out.push(['Trend-Extrem', a.ranges.at(-1).ende.zeit]);
+  const extrem = trendExtrem(chain, { asOf });
+  if (extrem?.preis === t.preis) out.push(['Trend-Extrem', extrem.zeit]);
   for (const p of chain.levels['4H'].pivots) if (p.knownAt <= asOf && p.preis === t.preis) out.push(['Pivot', p.zeit, p.typ]);
   return out;
 }

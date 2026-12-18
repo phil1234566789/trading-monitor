@@ -2,7 +2,7 @@
 // Struktur-2.0-Kette mit internem Zickzack auf 4H/1H/M5 (analyzeChain, internEbenen). Entry und DOB-Paar liefert der Aufrufer
 // (src/tradeSetup3.js); hier steht nur, ob die Struktur den Entry trägt. Spezifikation test/tradeSetup3.test.js.
 import { phaseAt } from './chain.js';
-import { strukturAnalyse } from './h4Analyse.js';
+import { strukturAnalyse, trendExtrem } from './h4Analyse.js';
 import { retestPivotTod, RETEST_PIVOT_BRUCH } from './retestPivotTod.js';
 
 // Reihenfolge der Bedingungen: M5-Analyse 1–4, H1-Analyse 5–8.
@@ -39,8 +39,9 @@ export function tradeSetup3(chain, { asOf, direction, entryPrice }) {
   const quelleMit = Object.fromEntries(RETEST_PIVOT_BRUCH.map(b => [b, boxen.find(z => passt(z) && lebt(z, b)) ?? null]));
   const quelle = quelleMit[TRADE_SETUP_3_PIVOT_BRUCH];
   const jenseits = p => Number.isFinite(p) && (p - entryPrice) * d > 0;
-  // Bedingung 6: Extrem des laufenden 1H-Trends oder das nächste ungebrochene, nachgerückte Protected der Gegenseite jenseits des Entrys.
-  const range = h1.ranges.at(-1), extrem = range?.richtung === r && jenseits(range.ende?.preis) ? range.ende.preis : null;
+  // Bedingung 6: Target-Extrem des laufenden 1H-Trends (trendExtrem, wie im Chart) oder das nächste ungebrochene, nachgerückte Protected
+  // der Gegenseite jenseits des Entrys.
+  const h1Ende = h1.trend === r ? trendExtrem(chain, { tf: '1H', asOf }) : null, extrem = jenseits(h1Ende?.preis) ? h1Ende.preis : null;
   const prot = h1.protected.filter(p => !p.ursprung && !p.choch && p.typ === (d > 0 ? 'high' : 'low') && jenseits(p.preis))
     .reduce((a, p) => (!a || Math.abs(p.preis - entryPrice) < Math.abs(a.preis - entryPrice) ? p : a), null);
   // Short-/Long-Target der H1 Analyse: nur Merkmal.
