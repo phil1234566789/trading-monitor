@@ -65,7 +65,15 @@ Nicht dasselbe Bild: Die Richtung stimmt am Ende überein (Philips damaliges SOL
 - `marktstruktur.md` › CHoCH › „Trendwechsel Schritt für Schritt“: Schritt 1 bis 4 bleiben. **Neu als Ausnahme für M5 und 1H:** Schließt der Kurs hinter dem Start des Schenkels, braucht es kein HL und keinen weiteren BOS mehr; dazu Regel 2 und 3.
 - `marktstruktur.md` › „Interner Schenkel (nur 1H)“: bleibt; liegt der gebrochene Punkt am Start des Swing-Schenkels, geht die neue Regel vor.
 - `marktstruktur.md` › „Wo eine Korrektur beginnt und endet“: Regel 2 ist derselbe Gedanke, kein Widerspruch. Docht = LQ-Sweep bleibt.
-- Vor dem Edit Skill `handbuch-check`; Commit zusammen mit dem Code.
+- `handbuch-check` gelaufen: richtiger Ort, kein Duplikat, kein neuer Glossar-Begriff. Commit im `trading`-Repo zusammen mit dem Code, also erst nach der Freigabe für main.
+
+**Fertiger Text**, nach Schritt 4 von „Trendwechsel Schritt für Schritt“:
+
+> **Schluss hinter dem Start des Schenkels (M5 und 1H):** Schließt der Kurs hinter dem Punkt, an dem der laufende Swing-Schenkel begonnen hat (im Downtrend sein Hoch, im Uptrend sein Tief), ist der Schenkel vorbei, auch ohne die Schritte 2–4. Ein Docht zählt nicht. Hat bis dahin kein Schluss den Start des Schenkels davor gebrochen, war der beendete Schenkel nur eine Korrektur: Der alte Trend läuft ab seinem eigenen Start weiter, und das Extrem der Korrektur ist sein HL bzw. LH. Sonst beginnt der neue Trend rückwirkend am Extrem des beendeten Schenkels.
+
+In „Interner Schenkel (nur 1H)“, vor dem letzten Satz:
+
+> Ist der gebrochene Startpunkt zugleich der Start des Swing-Schenkels, gilt der Absatz davor.
 
 ## Abnahme
 
@@ -114,3 +122,12 @@ Alle anderen 665 Fälle der 52 Struktur-Testdateien sind in der Probe grün.
 - Bau und betroffene Tests: wenige Minuten je Durchgang (Struktur-Tests 103 s). Messskript über drei Assets: rund 1 Minute.
 - Aufbauzeit der Kette in der Probe: GBP 16,4 s → 17,6 s, EUR 14,6 s → 16,9 s, Gold 8,9 s → 9,8 s (je ein Lauf, ungenau, neben fremden Läufen).
 - Keine Trade-Läufe.
+
+## Stand nach dem Bau
+
+- Gebaut wie oben. Grün: neuer Test (11 Fälle), C, D, E, Typecheck, alle Struktur-Tests bis auf A (2) und B (1).
+- **C:** Erwartung umgestellt: HL 3722,88 ist nach dem Schluss 03:55 kein LQ-Level mehr. Vorher: gültig mit Regel „trend“.
+- **D:** Gegenprobe ist jetzt die M5-Drehung 09.06. 08:55 am selben 1H-OB 4339,71–4353,35. Vorher: 09.06. 18:05.
+- **E:** neues Beispiel EUR 31.03., 1H-Anker 30.03. 17:15: 14:00 kein Trend, 14:30 aufwärts. Vorher: Gold 20.01., 06:15 und 06:35. Aussage gleich.
+- Im Chart geprüft: GBP M5, Replay 17.04. 15:15 und 20.04. 02:00.
+- Vergleichsseite (privat): https://claude.ai/artifact/Wh6XEfXHQicovPxSpWcLrV
