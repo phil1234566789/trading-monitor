@@ -1,6 +1,6 @@
 # Plan · Läufe 2026 · HTF-OB + DOB v7 und LQ-Sweep + DOB v12
 
-Branch `claude/elastic-hugle-laeufe-2026`, aufgesetzt auf die Gold-M5-Körper-Regel (`claude/elastic-hugle-gold-m5-koerper`, c1c699da).
+Branch `claude/elastic-hugle-laeufe-2026`, aufgesetzt auf die Gold-M5-Körper-Regel (`claude/elastic-hugle-gold-m5-koerper`).
 
 Freigabe: 2026-12-18 Mainchat „DOB TRades“: reine Lauf-Anlage ohne Regeländerung gilt als freigegeben; plan-reviewer und CI trotzdem vor dem Push.
 
