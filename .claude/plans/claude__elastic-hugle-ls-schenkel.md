@@ -175,6 +175,8 @@ Auflagen: Die Spec „OB 12.11. 05:30“ → BOS-4 ist als Folge von A freigegeb
 - Rot ist nur `test/m5KraftLsJeSeite.test.js`, GBP 01.09. 16:20, Original und gespiegelt: Short wahrscheinlich → neutral. Das ist mein eigener Test aus diesem Paket, nie auf `main` und nie von Philip beurteilt. Er wird neu geschrieben, der Satz „Nie aufweichen“ entfällt dort.
 - Aus den Teilen davor umgestellt: `tradeSetup3LqSweep`, Gold Short 14.09. 10:08 (Nachtrag 7, freigegeben) und `tradeSetup3`, Merkmal „OB 12.11. 05:30 löst einen internen BOS aus“: keinen → BOS-4 am Tief 03:40 (A).
 
+**Lib-Galerie** (CLAUDE.md „Neue Lib-Erkennung“): `lsVerbraucht.cases.js`, 20 verbrauchte und 10 noch zählende LS aus den vorhandenen Kerzen der M5-LS-Beispiele, davon 8 Docht-Fälle. Das Extrem ist je Fall mit einer Kette gegengerechnet, die nur die Kerzen bis zum Sweep kennt.
+
 ## Gold 17.11. 13:15: belegt, nicht geändert
 
 - 07.12.2026, `0c4fa199`: Gleichstand, nach Philips „13:15: LS nicht erkannt, aber bullische OB. ich hab doch gesagt ein OB reicht nicht mehr.“
