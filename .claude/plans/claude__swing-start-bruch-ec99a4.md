@@ -10,7 +10,9 @@ Auflagen: Abschnitt „Früherer Versuch“; nichts auf main, bevor Philip die V
 
 **Abnahme der Vergleichsseite (Philip, 18.12.2026, wörtlich):** „alle bilder schauen ziemlich schlüssig aus. einzig "Gold 14.05. 16:20: bleibt abwärts" schaut komisch aus. können wir aber danach fixen“
 
-**Offen, nicht in diesem Paket:** Gold 14.05. 16:20 sieht für Philip komisch aus. Das Verhalten dort ist dasselbe wie heute auf main. Auch die Fragen 1 und 2 der Vergleichsseite sind unbeantwortet und werden nicht gebaut.
+**Offen, nicht in diesem Paket:** Gold 14.05. 16:20 sieht für Philip komisch aus. Das Verhalten dort ist dasselbe wie heute auf main. Unbeantwortet sind auch die beiden Fragen der Vergleichsseite, sie werden nicht gebaut:
+1. Sollen Schenkel trotz Schluss hinter ihrem Start weiterlaufen, wenn der Start davor schon gebrochen ist?
+2. Soll HH, HL, HH auch dann ein einziger Schenkel werden, wenn die Korrektur dazwischen schon regulär gedreht hatte?
 
 **Bedingte Freigabe für main (Mainchat, 18.12.2026), noch nicht erfüllt:**
 1. Das LS-Paket „Kraft verbraucht“ der Nachbar-Session ist auf main, dieser Branch ist darauf rebased, und EUR 02.11. ist ohne Teständerung grün.
@@ -29,6 +31,8 @@ Auflagen: Abschnitt „Früherer Versuch“; nichts auf main, bevor Philip die V
 | „Zum Teil danach … ich sag jetzt nichts“ | Wann der bullische Schenkel nach 15:10 dreht: CHoCH/BOS unverändert. | – |
 
 **Ergänzung:** Bricht die Kerze zugleich ein Pivot des Gegenschenkels, bleibt dieser BOS samt Level erhalten (`legClose` vor der Drehung); sonst kippt Philips Struktur-Katalog.
+
+**Grenze:** Vor dem allerersten Schenkel der geladenen Kerzen gibt es keinen älteren Trend. Dort greift die Regel nicht, es dreht erst CHoCH + BOS.
 
 ## V1 gegen V2
 
@@ -86,7 +90,7 @@ Nicht dasselbe Bild: Die Richtung stimmt am Ende überein (Philips damaliges SOL
 
 - `nurKorrektur(c)` in `level.js`: prüft die Regel und ruft `schenkelWende`. Gab es nicht: Ein Schluss hinter dem Start wurde nirgends geprüft.
 - `beginne(d, von)` in `level.js`: eine Stelle, die Trendstart und Startpreis setzt und den beendeten Trend merkt. Ersetzt fünf verstreute Zuweisungen von `trendVon`.
-- `trendRanges` (`h4Analyse.js`), eine Zeile: Läuft ein Trend rückwirkend ab einem früheren Ursprung weiter, fallen die Schenkel danach aus der Zeichnung (sonst drei Linien statt einer). **Berührung:** Die Nachbarsession ändert in derselben Datei einen Kommentar; andere Stelle, bitte mit freigeben.
+- `trendRanges` (`h4Analyse.js`), eine Zeile: Läuft ein Trend rückwirkend ab einem früheren Ursprung weiter, fallen die Schenkel danach aus der Zeichnung (sonst drei Linien statt einer). Der Schenkel davor behält sein Ende. Die Funktion zeichnet auch die internen Schenkel; dort fallen dadurch vereinzelt Schenkel weg, die in derselben Kerze beginnen und enden. **Berührung:** Die Nachbarsession ändert in derselben Datei einen Kommentar; andere Stelle, bitte mit freigeben.
 - `eigenerTrend` (`chain.js`), eine Zeile: fragt den jüngsten bekannten Trend statt „irgendeinen seit der Wurzel“, weil ein Trendstart jetzt auch zurückspringen kann.
 
 ## Handbuch-Regeln
@@ -154,7 +158,7 @@ Entschieden: A gelöst durch V1. B bleibt auf diesem Branch erwartbar rot, laut 
 
 ## Stand nach dem Bau
 
-- Gebaut wie oben. Grün: neuer Test (12 Fälle), A, C, D, E, Typecheck, alle Struktur-Tests bis auf B (1).
+- Gebaut wie oben. Grün: neuer Test (13 Fälle), A, C, D, E, Typecheck, alle Struktur-Tests bis auf B (1).
 - **C:** Erwartung umgestellt: HL 3722,88 ist nach dem Schluss 03:55 kein LQ-Level mehr. Vorher: gültig mit Regel „trend“.
 - **D:** Gegenprobe ist jetzt die M5-Drehung 09.06. 08:55 am selben 1H-OB 4339,71–4353,35. Vorher: 09.06. 18:05.
 - **E:** neues Beispiel EUR 31.03., 1H-Anker 30.03. 17:15: 14:00 kein Trend, 14:30 aufwärts. Vorher: Gold 20.01., 06:15 und 06:35. Aussage gleich.

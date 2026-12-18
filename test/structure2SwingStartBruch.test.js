@@ -38,6 +38,13 @@ describe('M5-Swing-Schenkel endet am Schluss hinter seinem Start: GBP 17.04.2026
     });
   }
 
+  it('Läuft ein Schenkel weiter, endet der Schenkel davor weiter dort, wo sein Folger bekannt wurde', () => {
+    const c = analyzeChain(gbp, { stand: asOf });
+    const davor = t => swingRanges(c, { tf: 'M5', asOf: t }).find(r => r.start.zeit === B('04-16T05:05')).start.bis;
+    expect(davor(B('04-17T18:00'))).toBe(B('04-17T10:45'));
+    expect(davor(B('04-17T12:00'))).toBe(B('04-17T10:45'));
+  });
+
   it('As-of: ein früherer Stand bleibt stehen (14:25 in der Kette von 18:00 ist weiter unbestätigt, Richtung down)', () => {
     const c = analyzeChain(gbp, { stand: B('04-17T18:00') }), t = B('04-17T14:25');
     expect(phaseAt(c.levels.M5, t, { asOf: t }).richtung).not.toBe('up');
@@ -54,6 +61,7 @@ describe('M5-Swing-Schenkel endet am Schluss hinter seinem Start: GBP 17.04.2026
 // Philip, 18.12.2026, zu Gold M5 14.05. 16:20: „Abwärts“ und „was ich erwarte: * LS des pivots 13.05. 08:15 * dann ab 14.05. 09:35 wird
 // eine abwärtsbewegung erkannt“. Der Abwärts-Schenkel ab 02:15 hatte den Ursprung davor (13.05. 20:45, 4677,36) um 05:40 per Schluss
 // gebrochen: Er ist keine Korrektur, der Schluss 06:30 über seinem Start (4705,31) dreht ihn nicht.
+// Vorbehalt: In der Abnahme nennt Philip das Bild von 16:20 „komisch“ und will es später ändern. Der Swing-Teil ist der heutige Stand.
 describe('Ursprung davor schon gebrochen: Gold 14.05.2026 bleibt abwärts', () => {
   const { asOf: _, ...gold } = fixture('xau-2026-05-14');
   it.each(['05-14T11:00', '05-14T16:20'])('Stand %s: LS 13.05. 08:15 gezeigt, interner Schenkel abwärts ab 09:35, Swing abwärts ab 02:15', stand => {
