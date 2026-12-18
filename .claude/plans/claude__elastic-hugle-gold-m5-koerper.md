@@ -45,13 +45,13 @@ Grenzen: In den ersten 14 Kerzen gibt es keine ATR, dort zählt jede Lücke wie 
 
 | OB | FVG | Anteil | Körper | Philip | Regel |
 |---|---|---|---|---|---|
-| 12.10. 12:45 | 0,19 | 8,13 % | 1,04 | gut | bleibt |
+| 12.10. 12:45 | 0,19 | 8,13 % | 1,04 | „diese FVG ist klar erkennbar“ | bleibt |
 | 17.11. 13:10 | 0,18 | 5,63 % | 1,17 | gut | bleibt |
 | 14.05. 14:40 | 0,25 | 4,76 % | 1,61 | gut | bleibt |
 | 12.05. 08:00 | 0,22 | 4,15 % | 1,40 | gut | bleibt |
 | 22.10. 02:30 | 0,04 | 1,31 % | 1,17 | gut | bleibt |
 | 14.12. 15:15 | 0,20 | 3,91 % | 0,91 | zu klein | weg |
-| 12.11. 12:15 | 0,09 | 2,59 % | 0,15 | zu klein | weg |
+| 12.11. 12:15 | 0,09 | 2,59 % | 0,15 | „echt mini“ | weg |
 | 14.12. 15:30 | 0,02 | 0,39 % | 0,34 | zu klein | weg |
 
 Die Körpergrenze trennt seine Urteile überall zwischen 0,92 und 1,17. 0,92 ändert kein Ergebnis; 1,04 bringt einen Verlust dazu (Gold Long 27.07. 11:22, LQ-Sweep). Acht Fälle sind wenig: Die Zahl ist damit verträglich, nicht bewiesen.
@@ -114,6 +114,15 @@ Die Fälle stehen im Abschnitt der Funktion `minFvgAnKerze`, damit die Regel in 
 - `m5StructurePrefixChain`: Für Urteil und Laufzeit bekommt der OB 27.11. 09:30 im Test 10 Cent mehr Lücke; mit echten Kerzen ist das Urteil `unknown`.
 - `obDetectionParityGuard`: Der Ausnahme-Eintrag für `dataExport.ts` entfällt, weil der Export jetzt `obMinimum` nutzt.
 
+- `doubleOrderBlockNegativeReferences`: Das am 09.11. abgelehnte Paar (OB2 05:20) bekommt einen eigenen Test: OB2 ist kein OB mehr, das Paar
+  entsteht nicht. Den zu großen Preisabstand auf nativem Weg prüft weiter das zweite Beispiel mit diesem Grund.
+- Gegenzonen: Für Gold M5 entscheidet `fvgRelevant` (genau 5 % zählt). Feste Schwellen zählen dort wie bisher erst oberhalb der Grenze; das ist
+  ein alter Unterschied zur OB-Erkennung bei GBP, EUR und Gold M15/H1, hier nur gemeldet.
+- Schnappschuss `lqObSweepsBehaviorGuard/xauusd`: nicht nur der OB 04.11. 19:35. Weg fallen Setups an Mini-FVGs (0,02 bis 0,24 $) und LS, die an
+  der Kante eines solchen OB hingen. LS-Reaktionen je Tag: 17.11. 16 → 15, 18.11. 17 → 15, 19.11. 21 → 16, übrige Tage gleich viele.
+  Bestanden und weg: Longs 17.11. 04:50, 19.11. 00:50, 12:00, 16:10. Neu bestanden: Short 20.11. 13:20. Short 16.11. 03:00 kippt von `passed` auf
+  `unknown` (`m5AnchorHistoryMissing`: ohne den OB reicht die Kerzenreihe des Tests für den M5-Anker nicht weit genug zurück).
+
 ## Laufzeit
 
-Kein Lauf in diesem Plan. Die ATR wird je Kerzenreihe einmal gerechnet und im OB-Zustand fortgeschrieben.
+Kein Lauf in diesem Plan. Die ATR wird je Erkennungsaufruf einmal gerechnet (linear).

@@ -1,3 +1,4 @@
+import type { MinFvg } from "../../_shared/orderBlocks.ts";
 import { detectLiquidityLevels, type LiquidityLevel } from "../../_shared/liquidityDetection.ts";
 import { isWithinTradingWindows, type TradingWindows } from "../../_shared/tradingHoursGate.ts";
 import { detectSetupObs, detectTradeSetup, DEFAULT_TRADE_SETUP_PARAMS, TRADE_SETUP_M5_FRACTAL_PERIOD, TRADE_SETUP_H1_FRACTAL_PERIOD, type TradeSetupParams } from "../../_shared/tradeSetup.ts";
@@ -30,7 +31,7 @@ export function replaySetup1({ instrument, m5Alle, h1Alle, startSec, endeSec,
   configuration = DEFAULT_TRADE_SETUP_PARAMS, minimum = null, alarmFenster = null,
   recognitionDelaySec = 300, onProgress,
 }: { instrument: string; m5Alle: Candle[]; h1Alle: Candle[]; startSec: number; endeSec: number;
-  configuration?: Omit<TradeSetupParams, 'nowTime'>; minimum?: number | null; alarmFenster?: TradingWindows | null;
+  configuration?: Omit<TradeSetupParams, 'nowTime'>; minimum?: MinFvg; alarmFenster?: TradingWindows | null;
   recognitionDelaySec?: number; onProgress?: (progress: { ticks: number; setups: number; time: number }) => void }) {
   const gefunden = new Map<string, Record<string, unknown>>();
   let ticks = 0;

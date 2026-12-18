@@ -1,7 +1,9 @@
 // Spec Gold M5, kleine FVG (Regel von Philip bestätigt: „Eine kleine FVG zählt nur, wenn die OB-Kerze einen Körper von mindestens einer Durchschnittskerze hat.
 // Große FVGs zählen immer“). Die 30 Beispiele stehen in src/chartTechnik/orderBlockDetection.cases.js; hier Grenzen, Kausalität, gleiche Leser.
 import { describe, expect, it } from 'vitest';
-import { detectOrderBlocks, minFvgAnKerze, wilderAtrValues } from '../src/chartTechnik/index.ts';
+import { detectOrderBlocks, dobM5OrderBlocks, breakRetests, minFvgAnKerze, wilderAtrValues } from '../src/chartTechnik/index.ts';
+import { computeM5LiquidityAndObZones } from '../supabase/functions/trading-monitor-mcp/tools/dataExport.ts';
+import { load } from './dobFixtures.js';
 import { detectOrderBlocks as backend } from '../supabase/functions/_shared/orderBlocks.ts';
 import { obMinimum } from '../src/instrumentConfig.js';
 import { detectSetupObs } from '../src/tradeSetup.js';
@@ -54,13 +56,35 @@ describe('Gold M5: kleine FVG braucht eine starke OB-Kerze', () => {
       expect([b.name, b.run(b.candles.slice(0, bis))]).toEqual([b.name, b.expected]);
     }
   });
-  it('Backend, Setup 1 und Chart sehen dieselben M5-OBs', () => {
+  it('schrittweise: jeder frühere Stand kennt dieselben OBs wie die ganze Reihe bis dahin', () => {
+    for (const b of BEISPIELE) {
+      const starts = (cs) => detectOrderBlocks(cs, '5m', true, GOLD).map((o) => o.startTime), alle = starts(b.candles);
+      for (let n = 100; n <= b.candles.length; n++) expect(starts(b.candles.slice(0, n))).toEqual(alle.filter((t) => t <= b.candles[n - 2].time));
+    }
+  });
+  it('Break & Retest: jeder Gold-M5-Break läuft durch die FVG eines M5-OB', () => {
+    let faelle = 0;
+    for (const tag of ['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-12']) {
+      const m5 = load(tag).candles.m5, obs = detectOrderBlocks(m5, '5m', true, GOLD);
+      for (const r of breakRetests(m5, { sec: 300, instrument: 'XAUUSD' })) {
+        faelle++;
+        const dir = r.richtung === 'long' ? 1 : -1;
+        expect(obs.some((o) => o.dir === dir && o.startTime >= r.break.zeit && o.startTime < r.target.zeit), `${tag} ${r.break.zeit}`).toBe(true);
+      }
+    }
+    expect(faelle).toBeGreaterThan(0);
+  });
+  it('Backend, Setup 1, DOB, MCP-Export und Chart sehen dieselben M5-OBs', () => {
     for (const b of BEISPIELE) {
       const soll = detectOrderBlocks(b.candles, '5m', true, GOLD), zeiten = soll.map((o) => o.startTime);
       expect(backend(b.candles, '5m', true, GOLD)).toEqual(soll);
       expect(detectSetupObs(b.candles, GOLD).map((o) => o.startTime)).toEqual(zeiten);
       const chart = collectObsZones({ showObsM5: true, dbObZones: [], symbol: 'XAUUSD', price: b.candles.at(-1).close, m5Candles: b.candles });
-      for (const z of chart) expect(zeiten).toContain(z.startTime);
+      expect(chart.map((z) => z.startTime)).toEqual(zeiten);
+      expect(dobM5OrderBlocks(b.candles, 'XAUUSD').map((o) => o.startTime)).toEqual(zeiten);
+      const { m5ObZonesAll } = computeM5LiquidityAndObZones({ instrument: 'XAUUSD', currentTimeSec: b.candles.at(-1).time + 300, m5CandlesForDetection: b.candles,
+        htfLiquidityLevels: [], m5PersistedObZoneRows: [], sessionConfigs: [] });
+      expect(m5ObZonesAll.map((o) => o.startTime)).toEqual(soll.filter((o) => !o.invalidated).map((o) => o.startTime));
     }
   });
   it('Gegenzonen: die FVG einer zu kleinen OB-Kerze zählt auch dort nicht, trotz ausgelassener Kerzen davor', () => {
@@ -68,6 +92,6 @@ describe('Gold M5: kleine FVG braucht eine starke OB-Kerze', () => {
       const cs = reihe(fvg, koerper).map((c, i) => (i === 3 ? { ...c, ignored: true } : c));
       return counterZoneHits(cs, { instrument: 'XAUUSD', entryTime: 6600, entryPrice: 125, targetPrice: 90, direction: 'short', atr: 100 }).filter((z) => z.tf === '5m' && z.kind === 'FVG' && z.start === 6000).length;
     };
-    expect([treffer(0.3, 5), treffer(0.3, 12), treffer(2, 5)]).toEqual([0, 1, 1]);
+    expect([treffer(0.3, 5), treffer(0.3, 12), treffer(2, 5), treffer(0.5, 5)]).toEqual([0, 1, 1, 1]);
   });
 });

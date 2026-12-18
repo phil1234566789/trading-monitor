@@ -10,7 +10,7 @@ const all=result=>[...result.setups,...result.rejected];
 const POI_MAX_DISTANCE_ATR=poiMaxDistanceAtr('XAUUSD');
 const berlinMinute=sec=>((Math.floor(sec/60)+berlinOffsetMinutes(sec*1000))%1440+1440)%1440;
 
-// Mustertrades Journal-Konto 8 (Berliner Zeit). Erwartet ist der nächste v0-Entry gleicher Richtung, kein Soll:
+// Mustertrades Journal-Konto 8 (Berliner Zeit); der Short 12.11. 04:07 ist keiner, sondern das Beispiel für einen Entry am H1-OB mit first Touch. Erwartet ist der nächste v0-Entry gleicher Richtung, kein Soll:
 // Abweichungen sind Fachfragen an Philip, keine Regeländerung.
 const SAMPLE_TRADES=[
  {trade:'XAU Short 12.11. 04:07',day:'2026-11-12',direction:'short',at:'04:07',price:3981.15,v0:{entryAt:'04:07',entryPrice:3981.15,route:'a',phase:'win'}},
@@ -87,7 +87,7 @@ describe('checkDobTradeSetup v0-Kern',()=>{
  });
 });
 
-// OB-POI = alle Mustertrade-Positionen außer K05 (#137, LQ-Sweep-POI, gehört zur späteren LQ-Sweep-Version).
+// OB-POI = alle Mustertrade-Positionen (und das Beispiel Short 12.11. 04:07) außer K05 (#137, LQ-Sweep-POI, gehört zur späteren LQ-Sweep-Version).
 // v1 = nächste aktive H1/H4-OB ≤ 1,5 ATR; v2 = dasselbe, aber die Zone muss vor OB1 retestet sein (Philip, Q17).
 // Philips eigene Zone treffen #136/#140 exakt (jeweils vor OB1 berührt). #135 nimmt mit Retest die retestete H4-Zone
 // statt der nie berührten H1-Zone. #139/#139b: die einzige nahe Zone wurde vor OB1 nie berührt (Philips POI dort: M5-OB + LQ-Sweep).

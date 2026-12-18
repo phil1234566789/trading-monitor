@@ -59,13 +59,21 @@ it.each(['GBPUSD','EURUSD'])('keeps the price-gap policy unconfigured for %s in 
  expect(result.pairs.map(pair=>pair.id)).toContain(`dob:${instrument}:1:${example.first.startTime}:${example.second.startTime}`);
 });
 
-it.each(manifest.cases)('does not confirm pin $pin through native M5 OB detection and M1 qualification',example=>{
+// Pin 475 (09.11.): OB2 05:20 ist kein OB mehr (FVG 2,48 % der ATR, Körper 0,17 ATR, minFvgAnKerze). Das abgelehnte Paar entsteht gar nicht erst;
+// den zu großen Preisabstand auf nativem Weg prüft weiter Pin 476.
+it('drops the pair of pin 475 already at OB2, whose gap is too small',()=>{
+ const example=manifest.cases.find(c=>c.pin===475),m5Candles=nativeRows(example,'m5');
+ const starts=detectOrderBlocks(m5Candles.filter(c=>c.time+300<=example.second.knownAt),'5m',true,obMinimum('XAUUSD','5m')).map(z=>z.startTime);
+ expect(starts).toContain(example.first.startTime);expect(starts).not.toContain(example.second.startTime);
+ const result=detectDoubleOrderBlocks({instrument:'XAUUSD',m5Candles,m1Candles:nativeRows(example),evaluatedAt:example.second.knownAt});
+ expect(result.pairs.some(pair=>pair.id===example.key)).toBe(false);
+});
+
+it.each(manifest.cases.filter(c=>c.pin!==475))('does not confirm pin $pin through native M5 OB detection and M1 qualification',example=>{
  const m5Candles=nativeRows(example,'m5'),m1Candles=nativeRows(example);
  const nativeZones=detectOrderBlocks(m5Candles.filter(c=>c.time+300<=example.second.knownAt),'5m',true,obMinimum('XAUUSD','5m'));
  for(const ob of [example.first,example.second]){
   const zone=nativeZones.find(z=>z.startTime===ob.startTime);
-  // OB 09.11. 05:20 (Pin 475): FVG 2,48 % der ATR, Körper 0,17 ATR, für Gold M5 kein OB (minFvgAnKerze); das Paar fällt damit schon vorher.
-  if(ob.startTime===1794198000){expect(zone).toBeUndefined();continue;}
   expect(zone).toBeDefined();expect(zone.dir).toBe(example.direction==='long'?1:-1);
   expect(zone.top).toBe(ob.top);expect(zone.bottom).toBe(ob.bottom);
  }
