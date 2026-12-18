@@ -2,7 +2,9 @@
 
 Branch `claude/swing-start-bruch-ec99a4`, Basis `origin/main` (fbab3340). Fall: GBPUSD M5, 17.04.2026 08:55 bis 15:10 Berlin.
 
-Freigabe: offen
+Freigabe: 2026-12-18 Mainchat (DOB TRades): Bau auf dem Branch nach Plan f4b8d91a, mit Auflagen. Keine Freigabe für main.
+
+Auflagen: Abschnitt „Früherer Versuch“; nichts auf main, bevor Philip die Vergleichsseite gesehen hat; Fall A rot lassen (Mainchat fragt Philip); Fall B rot lassen (Verbrauchs-Regel kommt aus der Nachbar-Session, dieser Branch baut danach darauf auf); C und D umstellen; E neues Beispiel, Aussage bleibt; `trendRanges` und `eigenerTrend` frei; offene Fachfrage nicht bauen, zwei Beispiele auf der Seite.
 
 ## Wortlaut → Verständnis → Ergänzung
 
@@ -17,6 +19,33 @@ Freigabe: offen
 **Zwei Ergänzungen, ohne die die Probe Philips Struktur-Katalog (Fall 3 und 4) und fünf Break-&-Retest-Fälle kippte:**
 1. Der Start des allerersten Trends einer Kerzenreihe ist geraten. Für Regel 1 zählt dort das Kurs-Extrem seit Datenbeginn statt des ersten Pivots.
 2. Bricht die Kerze zugleich ein Pivot des Gegenschenkels, bleibt dieser BOS samt Level erhalten (`legClose` vor der Drehung).
+
+## Früherer Versuch (30d347d0 vom 06.12., zurückgenommen mit cfdfb422)
+
+Philip danach: „der Str 2.0 M5 algo ist jetzt leider total kaputt. die änderungen von davor kannst du eig reverten.“ Welche Stelle er sah, steht nirgends.
+
+| | Früherer Versuch | Diese Lösung |
+|---|---|---|
+| Schluss hinter dem Start | immer neuer Gegentrend ab dem Trend-Extrem | hält der Ursprung davor, läuft der alte Trend weiter (Regel 2); sonst wie früher (Regel 3) |
+| Docht hinter dem Start, Schluss davor | verschiebt den Start auf den Docht („go für 1 und 2“) | Start bleibt, wie heute |
+| Protected nach der Drehung | letztes Gegen-Pivot nach dem Extrem, `bosZeit` künstlich auf das Extrem gesetzt, der BOS ohne Level | wie bei jeder anderen Drehung (`schenkelWende`), BOS mit Level |
+| Erster Trend am Datenanfang | Start = erstes Pivot | Start = Kurs-Extrem seit Datenbeginn |
+| Gezeichnete Schenkel | es kommen welche dazu | es werden weniger (EUR M5 2026: 346 → 262) |
+
+**EUR M5 03.12., Uptrend 05:40 (1,08117) → 11:00 (1,08405):**
+
+| Stand | Heute | Früherer Versuch | Neu |
+|---|---|---|---|
+| 08:40 | aufwärts ab 05:40 | gleich | gleich |
+| 08:50 | unbestätigt, aufwärts ab 05:40 | gleich | gleich |
+| 14:40 | Korrektur, aufwärts ab 05:40 | gleich | gleich |
+| 15:40 | Korrektur, aufwärts ab 05:40 | gleich | **Korrektur, abwärts ab 01.12. 11:30** |
+| 15:45 (Schluss der Kerze 15:40) | unbestätigt, aufwärts | **abwärts ab 03.12. 11:00** | **abwärts ab 01.12. 11:30** |
+| 16:05 | unbestätigt, aufwärts | **abwärts ab 03.12. 11:00** | **unbestätigt, abwärts ab 01.12. 11:30** |
+
+Nicht dasselbe Bild: Die Richtung stimmt am Ende überein (Philips damaliges SOLL „downtrend“), aber der Anstieg 05:40 → 11:00 ist neu nur eine Korrektur im Abwärtsschenkel ab 01.12. 11:30, kein eigener Schenkel. Die neue Regel greift früher, schon am Schluss 15:05 (1,08113), weil die Dochte 09:20 und 10:10 den Start nicht verschieben.
+
+**Gemeinsames Risiko:** Auch die neue Regel dreht live öfter als heute (Drehungen M5 2026: GBP 399 → 456, EUR 346 → 378, Gold 368 → 406; früherer Versuch gegen seinen Stand davor: 478 → 528, 434 → 472, 436 → 476). Binnen 12 Kerzen zurückgedreht: GBP 15 → 24, EUR 9 → 27, Gold 8 → 11. Das gehört auf die Vergleichsseite.
 
 ## Wiederverwendet
 
@@ -58,6 +87,8 @@ Neue Datei `test/structure2SwingStartBruch.test.js`, vor dem Code, mit Zitat und
 | **C** Gold 19.11. 04:30 (`lqLevelGueltigPins`, Pin zum LS 3719,76) | Das HL 3722,88 ist gültiges LQ-Level im Aufwärtstrend | 03:55 schließt bei 3709,15 unter dem Start 3719,76: M5 abwärts, HL fällt weg | Passt zur Pin-Notiz „Long … liegt im Downtrend“. Erwartung anpassen. |
 | **D** Gold 11.06. 01:32, M5-Drehung 09.06. 18:05 (`m5DrehungOhneM15`) | CHoCH 18:05 am 1H-OB | M5 ist schon seit 16:40 abwärts, der CHoCH 18:05 entfällt | Nur Gegenprobe des Tests. Andere Drehung als Gegenprobe wählen. |
 | **E** Gold 20.01. 06:15 und 06:35, 2 Tests (`m5OhneEigenenTrend`) | 1H-Anker 16.01. 16:30 | 1H läuft ab 02.01. 19:00 weiter, der Anker ist weg; die Fixture hat dort keine M5-Kerzen | Die Regel „kein Trend ohne eigenen M5-Trend“ bleibt. Sie braucht ein neues Beispiel. |
+
+**Fall A im Detail:** Um 16:24 steht M5 neu auf „Korrektur“ im Aufwärtstrend ab 06:00. Ein CHoCH fehlt: Seit 06:30 gab es keinen Schluss über einem neuen Hoch, also keinen BOS, deshalb ist das Protected Low der Start selbst (4667,87). Die Kerze 15:40 sticht nur per Docht darunter (4666,13, Schluss 4676,92). Der Treffer scheitert an `m5Swing` (Trend up statt down) und `sweep` (der LS 10:35 → 14:20 zählt im Aufwärtstrend nicht). `ob1Retest`, `lsReaktion`, `extremHaelt`, `m5Bos`, `entryOb` und `m5Intern` fallen nur mit, weil ohne Sweep kein Extrem da ist.
 
 Alle anderen 665 Fälle der 52 Struktur-Testdateien sind in der Probe grün.
 
