@@ -321,7 +321,8 @@ try {
   // „LQ-Sweep + DOB“ ist ein eigenes Setup in der LQ-Sweep-Familie: die Mustertrades des LS-Reaktion-Setups (Läufe v1–v3d) gehören nicht hinein,
   // geprüft werden die Pins aller Läufe dieses Setups bis zum gerechneten (dobModelRunIds).
   const missingModels = missingDobModelTrades((await fetchDobTradePins(SYMBOL)).filter(p => (!DAYS || DAYS.includes(berlinDateStrFor(p.dobTradeContext?.entry_time)))
-    && (RUNS[RUN_ID].ts3 !== 'lq' || dobModelRunIds(RUNS, RUN_ID).includes(p.dobTradeContext?.run_id))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec });
+    && (RUNS[RUN_ID].ts3 !== 'lq' || dobModelRunIds(RUNS, RUN_ID).includes(p.dobTradeContext?.run_id))), rows, { poiType: RUNS[RUN_ID].poiType, fromSec: startSec,
+    toSec: RUNS[RUN_ID].endDay ? berlinDayRangeUtcMs(RUNS[RUN_ID].endDay).startUtcMs / 1000 : undefined });
   for (const pin of missingModels) console.error(`Mustertrade fehlt: ${pin.dobTradeContext.direction} ${berlinDateStrFor(pin.dobTradeContext.entry_time)} (Pin ${pin.id}${pin.dealingRangeId ? `, DR #${pin.dealingRangeId}` : ''})`);
   if (missingModels.length && !process.argv.includes('--allow-missing-model')) { console.error('Abbruch: Mustertrade(s) fehlen im Lauf.'); process.exitCode = 1; }
   // DOB-Setup = TS1.1 + DOB (Philip): eine LQ-Sweep-Zeile der kausalen Kopplung ohne LS-Reaktion „passed“ wird nie geschrieben. Die Regel

@@ -104,10 +104,10 @@ export function matchDobTradePins(pins,rows){
  return matched;
 }
 // Mustertrades (Pin-Typ model) müssen jeden Neulauf derselben POI-Art im gerechneten Zeitraum überleben; fehlende stoppen das Schreiben.
-export function missingDobModelTrades(pins,rows,{poiType,fromSec=0}){
+export function missingDobModelTrades(pins,rows,{poiType,fromSec=0,toSec=Infinity}){
  const matched=new Set(matchDobTradePins(pins,rows).values());
  return pins.filter(p=>p.pinType==='model'&&p.dobTradeContext&&dobRunPoiType(p.dobTradeContext.run_id)===poiType
-  &&p.dobTradeContext.entry_time>=fromSec&&!matched.has(p));
+  &&p.dobTradeContext.entry_time>=fromSec&&p.dobTradeContext.entry_time<toSec&&!matched.has(p));
 }
 // Läufe, deren Mustertrades ein Lauf des Trade-Setups 3.0 LQ-Sweep treffen muss: er selbst und alle früheren der Familie (ts3 'lq', sort).
 // Abgeleitet statt gelistet, damit ein neuer Lauf den Schutz nicht vergessen kann.
