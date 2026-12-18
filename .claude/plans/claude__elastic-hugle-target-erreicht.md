@@ -65,9 +65,11 @@ In derselben Gold-Session kommt Short 12.11. 06:41 dazu. Er stand schon in Lauf 
 - Der OB 03.03. 03:00, den der Testkommentar nennt, bleibt verbraucht. Die POI-Box bleibt.
 - Die Datei trägt „Nie aufweichen“, der Test stützt sich auf ein weitergereichtes „Ja, ausliefern“ von Philip. Die Umstellung ist freigegeben (Mainchat, 18.12.2026, mit Philips „yes muss behoben werden“). Nur dieser eine Spec.
 
-**Offen, gefunden beim Bau (nichts davon ist umgestellt):**
-- **Zweiter kippender Spec:** `test/structure2H4Abnahme.test.js`, von Philip abgenommener Stand GBP 4H. Die Probe hatte die Datei nicht in der Testauswahl. 3 von 156 Ständen, überall fällt nur die Target-Linie des schon überschrittenen Extrems weg: Replay 09.01. 11:00 (Short-Target 1,34153), 18.01. 23:00 (Short-Target 1,33622), 26.01. 19:00 (Long-Target 1,36803). Retests, POI und die Gegenseite bleiben.
-- **Bedingung 6 des HTF-OB-Setups** (`tradeSetup3.js`, `h1Target`) liest das Trend-Extrem direkt, ohne `h4Targets`. Wendet man die Regel auch dort an, fällt der geflaggte Gold Short 29.04. 13:05 weg. In diesem Paket bleibt sie unverändert, bis Philip entscheidet.
+**Beim Bau gefunden:**
+- **Zweiter kippender Spec, freigegeben:** `test/structure2H4Abnahme.test.js`, von Philip abgenommener Stand GBP 4H. Die Probe hatte die Datei nicht in der Testauswahl. An 3 von 156 Ständen fällt nur die Target-Linie des schon überschrittenen Extrems weg: Replay 09.01. 11:00 (Short 1,34153), 18.01. 23:00 (Short 1,33622), 26.01. 19:00 (Long 1,36803).
+  Freigabe: 2026-12-18, Philip „ja“ auf die Frage des Mainchats, ob genau diese drei Linien verschwinden dürfen (weitergereicht). Verglichen: An den übrigen 153 Ständen ist kein Feld anders.
+- **Bewusste, offene Ausnahme: Bedingung 6 des HTF-OB-Setups** (`tradeSetup3.js`, `h1Target`) liest das Trend-Extrem direkt, ohne `h4Targets`, und bleibt in diesem Paket unverändert wie live.
+  Grund: Mit der Regel auch dort fiele Philips geflaggter Gold Short 29.04. 13:05 weg, das entscheidet er selbst. Entscheidung: 2026-12-18 Mainchat, nicht Philips Wort. Offen, bis Philip entscheidet.
 
 ## Laufzeit
 
