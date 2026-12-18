@@ -16,7 +16,7 @@ Auflagen: Abschnitt „Früherer Versuch“; nichts auf main, bevor Philip die V
 
 **Fall C, Gold M5 19.11. 04:30 (Philip, 18.12.2026, weitergegeben vom Mainchat, mit Chart-Screenshot Stand rund 04:25):** auf „Mit der neuen Regel ist M5 ab da abwärts. Das höhere Tief 3.722,88 von 22:50 zählt dann nicht mehr als LS für einen Long.“ antwortet er: „sieht das für dich bullisch aus?“ Lesart des Mainchats: rhetorisch, also kein Aufwärtstrend. Das passt zur Notiz am Pin zum LS 3.719,76 („liegt im Downtrend“). Die alte Erwartung zu 3.722,88 stammt laut Mainchat aus b48b3b55, also von einer Session, nicht von Philip. Der umgestellte Test bleibt.
 
-**Bedingte Freigabe für main (Mainchat, 18.12.2026), noch nicht erfüllt:**
+**Bedingte Freigabe für main (Mainchat, 18.12.2026); 1 und 2 erfüllt, 3 folgt mit dem Vermerk für HEAD:**
 1. Das LS-Paket „Kraft verbraucht“ der Nachbar-Session ist auf main, dieser Branch ist darauf rebased, und EUR 02.11. ist ohne Teständerung grün.
 2. Nach dem Rebase neu geprüft: GBP 17.04., GBP Short 01.09. 17:37, Gold 14.05., EUR 02.11.
 3. plan-reviewer „ok“ für den finalen HEAD und Branch-CI grün.
@@ -29,7 +29,7 @@ Erwartung des Mainchats nach dem Rebase (Probe der Nachbar-Session, hier noch ni
 - Gold 17.11. 13:15, 13:20, 14:30: gleich. Gold 19.11. 04:30: abwärts.
 - `lsVerbraucht`: alle Lib-Beispiele grün.
 
-**Neuer Befund, offen, Test nicht geändert:** `tradeSetup3LqSweep`, „09.06. Entry 21:34: der LS 18:35 ist seit dem Schluss der Kerze 20:15 tot, kein Treffer“ (Gold Short). Der LS 18:35 bleibt tot, und es bleibt kein Treffer. Rot ist nur `ok.sweep`: Es zeigt jetzt true, weil ein anderer LS gilt, das Hoch 08.06. 02:25 (4353,35), geholt 09.06. 15:45. Es liegt neu im Abwärts-Schenkel 04.06. 15:45 → 08.06. 07:35. `ob1Retest` bleibt false. Entscheidung beim Mainchat.
+**Neuer Befund, entschieden:** `tradeSetup3LqSweep`, „09.06. Entry 21:34: der LS 18:35 ist seit dem Schluss der Kerze 20:15 tot, kein Treffer“ (Gold Short). Der LS 18:35 bleibt tot, und es bleibt kein Treffer. Rot ist nur `ok.sweep`: Es zeigt jetzt true, weil ein anderer LS gilt, das Hoch 08.06. 02:25 (4353,35), geholt 09.06. 15:45. Es liegt neu im Abwärts-Schenkel 04.06. 15:45 → 08.06. 07:35. `ob1Retest` bleibt false. Philip, 18.12.2026, auf „Darf der Test zu Gold Short 09.06. 21:34 angepasst werden?“: „Ja, anpassen“. Der Test prüft jetzt `ok.ob1Retest` = false, `ls` = null und dass der LS 18:35 nicht gezeigt wird. „Kein Treffer“ bleibt.
 
 Für später, nicht in diesem Paket: Philip findet auch Gold M5 08.04. bis 13.04. komisch und schaut es nach dem Release selbst an.
 
@@ -135,7 +135,7 @@ Neue Datei `test/structure2SwingStartBruch.test.js`, vor dem Code, mit Zitat und
 
 ### Bestehende Spec-Tests, die in der ersten Probe (V2) rot wurden
 
-Entschieden: A gelöst durch V1. B bleibt auf diesem Branch erwartbar rot, laut Mainchat kommt der Gleichstand mit der Verbrauchs-Regel der Nachbar-Session zurück. C, D, E umgestellt.
+Entschieden: A gelöst durch V1. B ist seit dem Rebase auf 601de143 ohne Teständerung grün (Verbrauchs-Regel der Nachbar-Session). C, D, E umgestellt.
 
 | Fall | Heute | Mit der Regel | Meine Einschätzung |
 |---|---|---|---|
@@ -172,7 +172,7 @@ Entschieden: A gelöst durch V1. B bleibt auf diesem Branch erwartbar rot, laut 
 
 ## Stand nach dem Bau
 
-- Gebaut wie oben. Grün: neuer Test (13 Fälle), A, C, D, E, Typecheck, alle Struktur-Tests bis auf B (1).
+- Gebaut wie oben. Grün: neuer Test (13 Fälle), A, C, D, E, Typecheck, alle Struktur-Tests.
 - **C:** Erwartung umgestellt: HL 3722,88 ist nach dem Schluss 03:55 kein LQ-Level mehr. Vorher: gültig mit Regel „trend“.
 - **D:** Gegenprobe ist jetzt die M5-Drehung 09.06. 08:55 am selben 1H-OB 4339,71–4353,35. Vorher: 09.06. 18:05.
 - **E:** neues Beispiel EUR 31.03., 1H-Anker 30.03. 17:15: 14:00 kein Trend, 14:30 aufwärts. Vorher: Gold 20.01., 06:15 und 06:35. Aussage gleich.

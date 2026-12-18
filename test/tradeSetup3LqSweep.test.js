@@ -83,9 +83,13 @@ describe('Trade-Setup 3.0 LQ-Sweep + DOB: tote Sweeps und Entry-OB aus Philips D
     expect(r.treffer).toBe(false);
   });
 
-  it('09.06. Entry 21:34: der LS 18:35 ist seit dem Schluss der Kerze 20:15 tot, kein Treffer', () => {
+  it('09.06. Entry 21:34: der LS 18:35 ist seit dem Schluss der Kerze 20:15 tot, kein LS trägt, kein Treffer', () => {
     const r = fall('06-09', '21:34', 4258.01, { ob1: { top: 4284.92, bottom: 4270.81 }, ob1RetestZeit: 1781029200, ob2StartTime: 1781030400, ob2RecognizedAt: 1781031000, recognizedAt: 1781031660 }, { startTime: 1781032500, istOb2: false });
-    expect(r.ok.sweep).toBe(false);
+    // Das Hoch 08.06. 02:25 (geholt 15:45) ist LS, der OB1-Retest liegt aber nicht in seiner Sweep-Bewegung.
+    expect(r.ok.ob1Retest).toBe(false);
+    expect(r.ls).toBeNull();
+    const T = Z('06-09T21:34'), chain = analyzeChain(replayDaten({ ...d, '5m': faelle['2026-06-09'] }, T), { internEbenen: ['4H', '1H', 'M5'] });
+    expect(strukturAnalyse(chain, { tf: 'M5', asOf: T }).ls.some(l => l.zeit === Z('06-09T18:35'))).toBe(false);
     expect(r.treffer).toBe(false);
   });
 
