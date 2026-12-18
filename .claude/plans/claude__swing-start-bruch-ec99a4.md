@@ -61,7 +61,7 @@ Neue Datei `test/structure2SwingStartBruch.test.js`, vor dem Code, mit Zitat und
 
 Alle anderen 665 Fälle der 52 Struktur-Testdateien sind in der Probe grün.
 
-## Wirkung (Probe an einer Kopie außerhalb des Repos, 01.01. bis 17.12.2026)
+## Wirkung (Probe an einer Kopie außerhalb des Repos, 01.01. bis 16.12.2026)
 
 | | Schenkel heute → neu | fallen weg / neu dazu | Regel 2 / Regel 3 | Start per Schluss gebrochen, heute → neu | andere Richtung (Anteil Schlüsse) |
 |---|---|---|---|---|---|
