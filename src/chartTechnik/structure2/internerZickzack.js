@@ -55,7 +55,7 @@ export function internerZickzack(level, { obs = null } = {}) {
         : alle.filter(q => q.zeit >= start.zeit && (q.preis - jung.preis) * b > 0).reduce((a, q) => (!a || q.zeit > a.zeit ? q : a), null);
       if (!p) continue;
       // Eine Kerze durch mehrere Pivots ist ein BOS: alle überschrittenen sind damit verbraucht.
-      for (const q of alle) gebrochen.add(q);
+      for (const q of [p, ...alle]) gebrochen.add(q);
       const gegen = letztes[b > 0 ? 'low' : 'high'];
       const protectedPv = gegen ? { zeit: gegen.zeit, preis: gegen.preis } : null;
       if (b !== trend) {

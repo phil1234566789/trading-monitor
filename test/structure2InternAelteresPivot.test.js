@@ -46,3 +46,10 @@ for (const [name, spiegel, r] of [['Short', false, 'down'], ['Long', true, 'up']
     });
   });
 }
+
+it('jedes Pivot wird höchstens einmal gebrochen, auch eines vor dem Schenkel-Start', () => {
+  const x = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-11-17.json', import.meta.url)));
+  const bos = analyzeChain(x, { internEbenen: ['M5'] }).levels.M5.intern.bos, level = bos.map(b => `${b.richtung}:${b.level.zeit}`);
+  expect(bos.length).toBeGreaterThan(50);
+  expect(new Set(level).size).toBe(level.length);
+});
