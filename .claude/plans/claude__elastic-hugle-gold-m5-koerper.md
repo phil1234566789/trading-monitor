@@ -1,6 +1,6 @@
 # Gold M5: kleine FVG zählt nur mit starker OB-Kerze
 
-Freigabe: offen
+Freigabe: 2026-12-18 Mainchat „DOB TRades“ (per Nachricht: 5 %, Körper ≥ 1 × ATR)
 
 Alle Zahlen auf Stand a76748d8, Gold 2026 bis 18.12., Zeiten Berlin. „OB-Kerze“ = FVG-Candle C2, nach der der OB im Chart benannt ist. Ersetzt den Plan „4,5 % für jeden OB“.
 
@@ -87,16 +87,24 @@ Je Ursache einzeln gegengeprüft: Kommt nur dieser OB zurück, sind die Tests gr
 | Ursache | Tests | Was kippt | Umstellung |
 |---|---|---|---|
 | OB 12.11. 12:15 (2,59 %/0,15) | 22 + Datei | `dobAlarm` 13, `dobEntryWindowsNy` 2, `doubleOrderBlockEngulfingRoute` 4, `dobTradeSetup` 3, `dobSwingStop`: nutzen den Gold Short 12.11. 14:09 als Beispiel | Beispiel-Trade austauschen, Aussage der Tests bleibt |
-| OB 14.12. 15:15 (3,91 %/0,91) | 4 | `tradeSetup3LqSweep` 2, `tradeSetup3LqSweepDobFirst` 2 | **erst nach Entscheidung, siehe unten** |
+| OB 14.12. 15:15 (3,91 %/0,91) | 4 | `tradeSetup3LqSweep` 2, `tradeSetup3LqSweepDobFirst` 2 | Entry am OB 15:25 ist Treffer, siehe unten |
 | OB 13.10. 07:40 (2,12 %/0,76) | 2 | `dobLqSweepCoupling`: Beispiel Gold Short 16.10. 19:03 hat keinen LS mehr | anderes Beispiel |
-| OB 11.09. 16:10 (2,37 %/0,36) | 1 | `liquiditySweepSelection`, Philips Pseudochart: LS und Extrem bleiben, Umkehr-OB 16:25 statt 16:10 | **erst nach Entscheidung** |
+| OB 11.09. 16:10 (2,37 %/0,36) | 1 | `liquiditySweepSelection`, Philips Pseudochart: LS und Extrem bleiben, Umkehr-OB 16:25 statt 16:10 | Wert 16:25; Entscheidung des Mainchats, nicht Philips Wort, siehe unten |
 | OB 07.12. 19:45 (1,33 %/0,83) | 1 | `chartTechnikCases`: Hoch 18:10 bleibt IN, Umkehr-OB 19:50 statt 19:45 | Wert |
 | OB 27.11. 09:30 (4,05 %/0,73) | 1 | `m5StructurePrefixChain`: gespeichertes LS-Urteil | Wert |
 | OB 09.11. 05:20 (2,48 %/0,17) | 1 | `doubleOrderBlockNegativeReferences`: Paar bleibt abgelehnt, der Test verlangt den OB | anderes Beispiel |
 | OB 04.11. 19:35 (4,91 %/0,95) | 1 | Schnappschuss `lqObSweepsBehaviorGuard` | neu erzeugen, Differenz nennen |
 | der Wert selbst | 1 | `goldM5OrderBlocks` verlangt 0 | Regel |
 
-**Gold Short 14.12. 15:50.** Im Testkopf steht: „den Entry 15:50 am OB 15:25 hat Philip gestrichen (nur der BOS-OB zählt, und der wird hier nie abgeholt)“. Die Lib-Regel bleibt gleich: Gibt es einen BOS-OB, zählt nur der. Gibt es keinen, zählt der erste OB nach dem BOS. Fällt 15:15 als zu klein weg, greift der zweite Satz und 15:25 wird Entry-OB. Der Trade ist zugleich als Mustertrade gepinnt.
+**Gold Short 14.12. 15:50, Philips ältere und neuere Aussage.**
+- Älter, im Testkopf festgehalten (14.12.2026): „den Entry 15:50 am OB 15:25 hat Philip gestrichen (nur der BOS-OB zählt, und der wird hier nie abgeholt)“.
+- Neuer, 18.12.2026, Pins: OB 15:15 und OB 15:30 „das hier ist kein M5 OB. FVG zu klein“, OB 15:25 „das hier ist der korrekte entry OB für den short 14.12.“ Dazu im Chat 18.12. 11:49: „die OB mit der FVG 14.12. 15:25 wird 15:45 ganz klar angetestet, das muss doch ein entry ergeben“.
+
+Es gilt die neuere. Die Lib-Regel bleibt: Gibt es einen BOS-OB, zählt nur der, sonst der erste OB nach dem BOS. `tradeSetup3LqSweepBosOb.test.js` bleibt unverändert.
+
+**Gold Short 11.09. 17:52.** Entscheidung des Mainchats: Sein Pin sagt „richtiger sweep für den short 2026-09-11 17:52“. Sweep 15:35, LS 4400,19/4399,23 und Extrem 15:55 bleiben gleich, nur der abgeleitete Umkehr-OB rückt auf 16:25. Ändert sich Sweep, LS oder Extrem: stoppen.
+
+Die Fälle stehen im Abschnitt der Funktion `minFvgAnKerze`, damit die Regel in der Lib-Dokumentation einen eigenen Platz hat.
 
 ## Laufzeit
 
