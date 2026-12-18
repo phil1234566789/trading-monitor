@@ -2,7 +2,7 @@ import {candleTouchesOrderBlock,candleInvalidatesOrderBlock} from '../orderBlock
 import {measureOrderBlockPenetration} from './orderBlockPenetration.js';
 import {m1FvgEntryCandidates} from './m1FvgEntrySelection.js';
 import {m1FvgEntrySequence,advanceM1FvgEntrySequence,m1FvgSequenceResult,m1FvgFullyFilled,priceRoundingTolerance} from './m1FvgEntrySequence.js';
-import {m1GapCovered} from './goldWeekendGap.js';
+import {m1GapCovered,isMarketClose} from './goldWeekendGap.js';
 import {reactionVerdict} from './orderBlockReactionVerdict.js';
 import {barSecondsFor} from '../../timeframes.js';
 import {berlinOffsetMinutes,formatDatedTime} from '../../berlinTime.js';
@@ -71,16 +71,17 @@ export function createOrderBlockReactionContext(m1Candles,evaluatedAt,instrument
 // Gemeinsamer Vorwärtslauf ab from: Einstieg per Binärsuche, Abbruch bei Lücke oder wenn step true liefert.
 // Ohne bridgeClosures endet der Lauf an einem XAU-Marktschluss mit status 'closed' statt 'gap'.
 function walkM1(context,from,step,{bridgeClosures=true}={}) {
- const rows=context.rows,instrument=bridgeClosures?context.instrument:null;
- const stop=(to,at)=>m1GapCovered(instrument,at,to)?null:{status:m1GapCovered(context.instrument,at,to)?'closed':'gap',at};
- let next=from;
- for(let i=firstIndex(rows,c=>c.time>=from);i<rows.length;i++){
-  const c=rows[i],gap=stop(c.time,next);
+ const rows=context.rows,instrument=context.instrument;
+ // i = letzte Kerze vor der Lücke; vor der ersten Kerze gibt es keine, dann entscheidet allein das Schließfenster.
+ const stop=(to,at,i)=>at===to?null:!m1GapCovered(instrument,at,to)?{status:'gap',at}:bridgeClosures||i>=0&&!isMarketClose(rows,i,instrument,to)?null:{status:'closed',at};
+ let next=from,i=firstIndex(rows,c=>c.time>=from);
+ for(;i<rows.length;i++){
+  const c=rows[i],gap=stop(c.time,next,i-1);
   if(gap)return gap;
   next=c.time+60;
   if(step(c,i))return {status:'stopped',at:c.time};
  }
- return stop(Math.max(next,Math.floor(context.evaluatedAt/60)*60),next)??{status:'end',at:next};
+ return stop(Math.max(next,Math.floor(context.evaluatedAt/60)*60),next,rows.length-1)??{status:'end',at:next};
 }
 
 // Erste volle Füllung; eine Lücke oder verdeckte (ignorierte) Kerze davor macht jeden späteren Zustand unbekannt.
@@ -171,7 +172,7 @@ function evaluateRoutes(context,orderBlock,contact,fvg,opponents) {
   attempts.push({fvg:entryFvg,...result});
   routes.b={...result,entryFvg};
  };
- // Philip: M5-OBs vom Vortag werden nicht getradet; der erste Marktschluss beendet auch die Entry-Suche (nur das Outcome läuft weiter).
+ // Einen Entry trägt nur ein OB der laufenden Session (OB2); der erste Marktschluss beendet auch die Entry-Suche (nur das Outcome läuft weiter).
  const walk=walkM1(context,fvg.recognizedAt,c=>{
   if(!c.ignored){
    // Auch zwischen zwei Versuchen überwachen: eine spätere FVG darf die gebrochene M5-OB nicht wiederbeleben (504).
@@ -244,6 +245,8 @@ export function exactRetestAnchor(context,orderBlock,reaction,{bridgeClosures=fa
 // Reaktion true: erste gleichgerichtete M1-FVG nach dem ersten (Near-)Touch; false: M5-Gegenkante vorher gebrochen.
 // Defaults = Produkt (reactionOptionsFor in doubleOrderBlocks.js). Ohne bridgeClosures verfällt ein OB, der bis zum ersten
 // XAU-Marktschluss nach seiner Erkennung nicht reagiert hat: false mit Grund marketClosed, auch während der Pause.
+// untouchedUntil (untouchedOlderOrderBlocks.js): bis dahin unberührter OB einer früheren Session, kann nur OB1 sein. Der Lauf beginnt dort; ohne
+// Entry-Routen, denn die brauchen M1 seit der Entstehung des OB.
 export function evaluateOrderBlockReaction(context,orderBlock,{nearTouch=false,bridgeClosures=false}={}) {
  let contact=null,contactIndex=-1,result=null;
  const unknown=reason=>({state:'unknown',reason,contact,fvg:null,knownAt:null,penetration:null,routes:null});
@@ -257,7 +260,8 @@ export function evaluateOrderBlockReaction(context,orderBlock,{nearTouch=false,b
  if(![-1,1].includes(orderBlock?.dir)||!Number.isFinite(orderBlock.recognizedAt)||!(orderBlock.top>orderBlock.bottom))
   return complete(unknown('invalidOrderBlock'));
  const rows=context.rows,direction=sideOf(orderBlock.dir);
- const walk=walkM1(context,Math.ceil(orderBlock.recognizedAt/60)*60,(c,i)=>{
+ const older=orderBlock.untouchedUntil!=null;
+ const walk=walkM1(context,Math.ceil((orderBlock.untouchedUntil??orderBlock.recognizedAt)/60)*60,(c,i)=>{
   if(c.ignored)return false;
   if(reactionBreaksOrderBlock(c,orderBlock)){
    const rejected={status:'rejected',reason:'reactionFalse',knownAt:c.time+60};
@@ -271,9 +275,9 @@ export function evaluateOrderBlockReaction(context,orderBlock,{nearTouch=false,b
   }
   const fvg=reactionFvg(context,direction,contact,c.time+60);
   if(!fvg)return false;
-  const opponents=opposingFvgs(context,orderBlock,fvg.recognizedAt,fvg.confirmationPrice);
+  const opponents=older?[]:opposingFvgs(context,orderBlock,fvg.recognizedAt,fvg.confirmationPrice);
   result={state:'true',reason:null,contact,fvg,knownAt:fvg.recognizedAt,opponentFvgs:opponents,
-   penetration:measureOrderBlockPenetration(orderBlock,direction,rows.slice(contactIndex,i+1)),routes:evaluateRoutes(context,orderBlock,contact,fvg,opponents)};
+   penetration:measureOrderBlockPenetration(orderBlock,direction,rows.slice(contactIndex,i+1)),routes:older?{}:evaluateRoutes(context,orderBlock,contact,fvg,opponents)};
   return true;
  },{bridgeClosures});
  const reaction=result??unknown(walk.status==='closed'?'marketClosed':walk.status==='gap'?'missingHistory':contact?'awaitingFvg':'noContact');

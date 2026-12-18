@@ -19,4 +19,5 @@ export * from "./orderBlockPriceGeometry.js";
 export * from "./orderBlockReaction.js";
 export * from "./orderBlockReactionVerdict.js";
 export * from "./orderBlockRetestHold.js";
+export * from "./untouchedOlderOrderBlocks.js";
 export * from "./structurePivotTime.ts";

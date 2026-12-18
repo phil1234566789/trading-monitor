@@ -2,6 +2,13 @@
 
 Branch `claude/elastic-hugle-vortags-ob`, Basis `origin/main` 76646a5b.
 
+Freigabe: 2026-12-18 Mainchat — Plan 03024c05, mit Auflagen:
+1. DOB-Indikator bekommt die neue Regel. Das ist die Auslegung des Mainchats, keine ausdrückliche Zustimmung von Philip; der Mainchat sagt es ihm.
+2. Altes DOB-Setup und Watcher ohne ältere OB1. Ändert die Marktschluss-Korrektur dort Forex-Stände mit Alarm, vor dem Push beziffern.
+3. Messung je neuem Trade mit Alter von OB1 in Handelstagen, a gegen b getrennt. Push erst nach Freigabe der Zahlen durch den Mainchat.
+4. Mustertrade verliert seinen Platz oder Spec-Test wird rot: melden, nicht anpassen.
+5. Widerspruch zu R2/R4 bleibt unangetastet und gemeldet.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Wortlaut | Verständnis (wird gebaut) | Ergänzung (meine Annahme) |
@@ -9,11 +16,11 @@ Branch `claude/elastic-hugle-vortags-ob`, Basis `origin/main` 76646a5b.
 | Frage „Am 16.11. galt ‚keine M5-OBs vom Vortag‘. Dürfen sie jetzt doch OB1 sein?“ Philip, 18.12.2026: „Nur unberührte“ | Ein M5-OB aus einer früheren Session darf OB1 sein, wenn ihn vom Erkennen bis zum Beginn der laufenden Session keine Kerze berührt hat. Seine erste Berührung in der laufenden Session ist der Retest, der den DOB trägt. | „Berührt“ = `measureReactionContact` = `touch` (2 % Toleranz), dieselbe Regel wie beim Retest. Vor der Session auf M5 geprüft, weil der Chart dort keine M1 hat. Abweichung M1 gegen M5: Gold 207 von 19143, GBP 40 von 7347, EUR 38 von 9665. |
 | „Für OB2 und das Entry-Fenster 22–02 Uhr hat er nichts geändert“ (Mainchat) | OB2 kommt weiter aus der laufenden Session. Entry-Fenster und Entry-Suche unverändert. | Ein älterer OB bekommt keine Entry-Routen, er ist nie OB2. |
 | „Ein in der laufenden Session entstandener OB1 verhält sich wie heute“ (Mainchat) | `bridgeClosures: false` bleibt. Reaktion, OB1-Hold und Retest-Tag rechnen wie heute in der laufenden Session. | Ein älterer OB1 mit späterer Reaktion kann einen heutigen OB1 im Paar ablösen („die späteste OB1-Reaktion zählt“, bestehende Regel). Solche Fälle stehen in der Messung. |
-| „Der dünne Forex-Handel am Sonntagabend darf keinen OB verfallen lassen“ (Mainchat) | Mehrere Lücken im selben Schließfenster sind ein Marktschluss: der erste. Spätere Lücken desselben Fensters lassen keinen OB verfallen. | Schließfenster = die vorhandenen Grenzen in `goldWeekendGap.js` (Forex Fr 16:50 bis So 18:00 und Mo–Do 16:50–18:00 NY; Gold Fr 16:45 bis So 18:01 und Mo–Do 17:00–18:01 NY). Keine neue Zahl. Wirkt auch auf OB2 aus diesen Minuten. |
+| „Der dünne Forex-Handel am Sonntagabend darf keinen OB verfallen lassen“ (Mainchat) | Mehrere Lücken im selben Schließfenster sind ein Marktschluss: der erste. Spätere Lücken desselben Fensters lassen keinen OB verfallen. | Schließfenster = die vorhandenen Grenzen in `goldWeekendGap.js` (Forex Fr 16:50 bis So 18:00 und Mo–Do 16:50–18:00 NY; Gold Fr 16:45 bis So 18:01 und Mo–Do 17:00–18:01 NY). Keine neue Zahl. Wirkt auch auf OB2 aus diesen Minuten. **Beim Bau eingegrenzt: nur Forex.** Gold handelt im Fenster nicht; eine verirrte Minute (05.11.2026, 23:02) hätte sonst die Pause danach überbrückt (`dobTradeSetup.test.js` wurde rot). |
 | „Altersgrenze nicht erfinden“ (Mainchat) | Keine Altersgrenze; es zählt, was in der geladenen M5-Historie liegt. | Ist a (nur vorige Session) in der Messung anders als b, lege ich Trades und WR vor. |
 | „‚1H intern‘ nicht anfassen“ (Mainchat) | Der Spec-Fall 19.10. prüft nur das DOB-Paar. | – |
 
-### Offen für den Mainchat: Wo gilt die Regel?
+### Wo gilt die Regel?
 
 Zwei Aussagen von Philip stehen gegeneinander:
 - „den alten DOB Indikator so lassen wie er ist, gell“ (Plan vom 17.12.2026, dort ging es um den Trend-Filter des Menüpunkts DOBs)
@@ -24,7 +31,7 @@ Zwei Aussagen von Philip stehen gegeneinander:
 | Trade-Setup 3.0, LQ-Sweep + DOB | `dobVerlauf` | neue Regel | Auftrag |
 | Trade-Setup 3.0, HTF-OB | `tradeSetup3Suche` | neue Regel | gleicher Begriff DOB |
 | Menüpunkt DOBs der M5 Analyse | `dobStandImTrend` | neue Regel | liest dasselbe Ereignis |
-| **DOB-Indikator** | `dobStand`, gleicher `dobVerlauf` | **neue Regel, Philip bestätigen lassen** | Seine jüngere Aussage bemängelt genau ihn. Unverändert lassen hieße, jeden Stand zweimal zu rechnen und zwei DOB-Begriffe im Chart zu haben. |
+| **DOB-Indikator** | `dobStand`, gleicher `dobVerlauf` | **neue Regel** (Auflage 1) | Seine jüngere Aussage bemängelt genau ihn. Unverändert lassen hieße, jeden Stand zweimal zu rechnen und zwei DOB-Begriffe im Chart zu haben. |
 | **Altes DOB-Setup und DOB-Watcher** | `checkDobTradeSetup` auf eigener Eingabe | **unverändert bei älteren OB1** | Alte Läufe sind deprecated; der Watcher verschickt Alarme, deren Sperren auf diesen Läufen beruhen. |
 
 Die Regel steht nur einmal in der Lib. Das alte Setup reicht keine älteren OBs herein und rechnet deshalb wie heute. Die Marktschluss-Korrektur
@@ -80,6 +87,6 @@ Tests vor dem Code, Kerzen als Fixture aus dem FXCM-Archiv:
 ## Laufzeit
 
 - Das Live-Fenster bleibt so lang wie heute. Dazu kommen nur die älteren OBs, höchstens 164 (Gold), 107 (GBP) und 162 (EUR) zugleich offen.
-- Einmal je Reihe: 12 900 OBs samt erster Berührung in 0,7 bis 0,9 s (Gold 0,95 s), gemessen über 2026.
+- Einmal je Reihe: 12 900 OBs samt erster Berührung in 0,7 bis 0,9 s (Gold 0,95 s), gemessen über 2026. Die Form eines OB steht mit der Erkennung fest (46 700 Vergleiche Gold/GBP, 0 Abweichungen), darum genügt der eine Durchlauf.
 - Grenze: höchstens 20 % mehr Zeit je Stand und höchstens 1 s mehr beim Laden des Charts; gemessen vor dem Push. Drüber: melden.
 - Jahreslauf trocken je Instrument: Erwartung 30 bis 60 min, höchstens zwei gleichzeitig.

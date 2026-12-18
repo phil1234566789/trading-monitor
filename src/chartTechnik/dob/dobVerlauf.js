@@ -1,6 +1,7 @@
 // DOB als Ereignis der fortgeschriebenen M5-Analyse (kettenVerlauf mit M1). Erkannt wird an jedem M5-Schluss auf dem Live-Fenster, weil
 // eine gröbere Erkennung (je Session) Paare zu früh zeigt oder verliert; Lauf, Chart und Watcher lesen so dasselbe Ereignis.
 import { detectDoubleOrderBlocks } from './doubleOrderBlocks.js';
+import { untouchedOlderOrderBlocks } from './untouchedOlderOrderBlocks.js';
 import { dobLiveWindowInput, dobLiveWindowStart, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './dobLiveWindow.js';
 
 // Route d (M1-Engulfing an OB2) gehört zum Ereignis: Trade-Setup 3.0 entsteht an ihr.
@@ -12,11 +13,12 @@ const keyOf = pair => `${pair.id}:${pair.firstRetest.candleTime}`;
 // wird, was bis zum letzten vollständigen Schluss der alten Kerzen feststand; nur die Schlüsse danach werden gerechnet.
 export function dobVerlauf({ instrument, m5, m1, vorher }) {
   const grid = { symbol: instrument, m5Marked: m5, m1Marked: m1 };
+  const z = vorher?.zustand(), aeltere = untouchedOlderOrderBlocks({ instrument, m5Candles: m5, bekannt: z?.aeltere });
   // Paare aus dem Vorlauf vor dem Marktschluss gehören zur Vorsession (liveFrom); das Ereignis kennt nur die der laufenden Session.
   // stats/status bleiben die der Erkennung über das ganze Fenster.
   const stand = at => {
     const live = dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC));
-    const res = detectDoubleOrderBlocks({ ...live, options: OPTIONS });
+    const res = detectDoubleOrderBlocks({ ...live, olderOrderBlocks: aeltere.zu(live.liveFrom), options: OPTIONS });
     return { live, res: { ...res, pairs: res.pairs.filter(p => p.recognizedAt >= live.liveFrom) } };
   };
   let letzter = null;
@@ -43,7 +45,6 @@ export function dobVerlauf({ instrument, m5, m1, vorher }) {
   }
   // Vollständig sind die alten Kerzen bis zum Ende der letzten M1/M5; spätere Schlüsse sahen evtl. noch nicht alle M1 (Feed-Verzug).
   const datenBis = Math.min((m1.at(-1)?.time ?? -Infinity) + 60, (m5.at(-1)?.time ?? -Infinity) + 300);
-  const z = vorher?.zustand();
   if (z && z.beginn != null) {
     const bis = Math.min(z.fertigBis, z.datenBis);
     beginn = z.beginn; i = ersterSchluss(beginn);
@@ -80,6 +81,6 @@ export function dobVerlauf({ instrument, m5, m1, vorher }) {
       return { erkanntBei: e.erkanntBei, pair: s[j].pair };
     });
   }
-  const zustand = () => ({ ereignisse, sichtungen, beginn, fertigBis, datenBis });
+  const zustand = () => ({ ereignisse, sichtungen, beginn, fertigBis, datenBis, aeltere: aeltere.bekannt });
   return { dob, dobEreignisse, dobStand, zustand };
 }

@@ -3,13 +3,13 @@ import {obMinimum,instrumentConfig} from '../../instrumentConfig.js';
 import {orderBlockRecognitionTimes} from '../orderBlockRecognitionTime.js';
 import {m5ObEngulfingEntry} from '../m5ObEngulfingEntry.js';
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
-import {createOrderBlockReactionContext,reactionOrSkip,exactRetestAnchor,NEAR_TOUCH_FRACTION,TOUCH_TOLERANCE_FRACTION,ENTRY_B_MAX_ORDER_BLOCK_DEPTH} from './orderBlockReaction.js';
+import {createOrderBlockReactionContext,reactionOrSkip,measureReactionContact,exactRetestAnchor,NEAR_TOUCH_FRACTION,TOUCH_TOLERANCE_FRACTION,ENTRY_B_MAX_ORDER_BLOCK_DEPTH} from './orderBlockReaction.js';
 import {evaluateDoubleOrderBlockOutcome} from './doubleOrderBlockOutcome.js';
 import {orderBlockRetestHoldHistory,orderBlockRetestHoldAt} from './orderBlockRetestHold.js';
 import {evaluateDoubleOrderBlockRetestDay} from './doubleOrderBlockRetestDay.js';
 import {evaluateDoubleOrderBlockPriceGap} from './doubleOrderBlockPriceGap.js';
 
-export const DOUBLE_ORDER_BLOCK_VERSION='m1-reaction-exact-session-entry-sl-hold-sameday-xau-gap2-retest-extreme-touch2-opponent-terminal-entry-v11';
+export const DOUBLE_ORDER_BLOCK_VERSION='m1-reaction-exact-session-entry-sl-hold-sameday-xau-gap2-retest-extreme-touch2-opponent-older-ob1-one-close-terminal-entry-v12';
 
 // Maßgebliche Gegen-FVG der OB2-Reaktion (src/dobOpposingM1Fvg.js); Füllzeit nur für openAt am Entry, nie als Merkmal.
 const opposingOf=({opponentFvgs})=>(x=>x?{top:x.fvg.top,bottom:x.fvg.bottom,recognizedAt:x.fvg.recognizedAt,openAtReaction:x.openAtReaction,filledAt:x.filledAt,gapAt:x.gapAt}:null)(opponentFvgs?.find(x=>x.nearest));
@@ -38,14 +38,16 @@ export function firstRetestHoldAnchorOf(context,first,secondRetestAt,bridgeClosu
 export function firstRetestHoldHistory(context,first,secondRetestAt,m1,evaluatedAt,bridgeClosures){
  const anchor=firstRetestHoldAnchorOf(context,first,secondRetestAt,bridgeClosures),key=`${anchor.kind}Hold`;
  first[key]??=orderBlockRetestHoldHistory({candles:m1,direction:first.orderBlock.dir===1?'long':'short',
-  anchorPrice:anchor.price,fromTime:anchor.fromTime,evaluatedAt,instrument:bridgeClosures?context.instrument:null});
+  anchorPrice:anchor.price,fromTime:anchor.fromTime,evaluatedAt,instrument:context.instrument,bridgeClosures});
  return first[key];
 }
 
 // nearTouch 'none': über Feb–Nov kostete der Near-Touch Route a 53 R (analysis/dob/ablation-v7.json).
 // bridgeClosures false: Ein OB, dessen Reaktion oder OB1-Hold bis zum ersten XAU-Marktschluss nach der Erkennung nicht
 // abgeschlossen ist, verfällt (Reaktion marketClosed, Hold unknown); Entry, Outcome und FVG-Füllung überbrücken weiter.
-// So gemessen: die überbrückten Paare waren in Okt/Nov 39 Zusatz-Trades mit 25,6 % Winrate.
+// Ausnahme OB1: olderOrderBlocks (untouchedOlderOrderBlocks.js) sind bis zum Session-Beginn unberührte OBs früherer Sessions; ihre erste
+// Berührung in der laufenden Session ist der OB1-Retest. OB2 stammt immer aus der laufenden Session. Ohne die Liste (altes DOB-Setup, Watcher)
+// kommt jeder OB aus der laufenden Session.
 // secondOrderBlock 'rear' (Trade-Setup 3.0): Hat ein OB1 mehrere offene OB2-Kandidaten, zählt nur der hintere (Short der obere, Long der
 // untere); der Kurs erreicht den vorderen zuerst und läuft dann oft noch in den hinteren. 'all' = bisheriges Verhalten des DOB-Setups.
 // options.competitors: Paare und Retest-Kandidaten tragen secondCompetitors (die anderen offenen OB2-Kandidaten), für Messungen.
@@ -70,7 +72,7 @@ export function dobM5OrderBlocks(m5,instrument){
  return detectOrderBlocks(m5,'5m',true,obMinimum(instrument,'5m')).map(z=>({...z,recognizedAt:recognition.get(z.startTime)}));
 }
 // Sämtliche Partner werden geprüft: benachbarte/überlappende OBs dürfen sich nicht gegenseitig verdrängen.
-export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='XAUUSD',evaluatedAt,options={}}){
+export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='XAUUSD',evaluatedAt,olderOrderBlocks=[],options={}}){
  const roles={first:reactionOptionsFor('first',options),second:reactionOptionsFor('second',options)};
  const {nearTouch,secondOrderBlock}={...DOUBLE_ORDER_BLOCK_DEFAULT_OPTIONS,...options};
  if(!SECOND_ORDER_BLOCK_MODES.includes(secondOrderBlock))throw new RangeError(`Unbekannter DOB-secondOrderBlock-Modus: ${secondOrderBlock}`);
@@ -114,6 +116,16 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
  // Unter mehreren gültigen OB1 zählen nur die mit der spätesten OB1-Reaktion (gleichzeitige bleiben getrennte Partner).
  const latestPartners=list=>{const latest=Math.max(...list.map(p=>p.a.reaction.fvg.recognizedAt));return list.filter(p=>p.a.reaction.fvg.recognizedAt===latest);};
  result.stats.orderBlocks=zones.length;
+ // Spanne der laufenden Session: die meisten älteren OBs erreicht der Kurs nicht, sie brauchen keinen Kerzenlauf.
+ if(olderOrderBlocks.length){
+  const live=m1.filter(c=>!c.ignored&&c.time>=olderOrderBlocks[0].untouchedUntil);
+  const range=live.reduce((r,c)=>({...c,low:Math.min(r.low,c.low),high:Math.max(r.high,c.high)}),live[0]);
+  if(range)for(const zone of olderOrderBlocks){
+   if(measureReactionContact(zone,range)!=='touch')continue;
+   const orderBlock={...zone,timeframe:'5M'},reaction=reactionOrSkip(context,orderBlock,roles.first);
+   if(reaction?.structuralState==='true')qualified.push({orderBlock,asFirst:{orderBlock,reaction,m5ReactionKnownAt:null},asSecond:null});
+  }
+ }
  for(const zone of zones){
   const orderBlock={...zone,timeframe:'5M'};
   // Gleiche Optionen beider Rollen teilen sich eine Auswertung.
@@ -136,6 +148,7 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
   qualified.push({orderBlock,asFirst,asSecond});
  }
  for(let second=1;second<qualified.length;second++){
+  if(qualified[second].orderBlock.untouchedUntil!=null)continue;
   const partners=[];let latestReaction=-Infinity;
   for(let first=0;first<second;first++){
   result.stats.pairChecks++;

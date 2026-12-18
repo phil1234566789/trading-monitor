@@ -1,10 +1,11 @@
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
 import {candleInvalidatesOrderBlock} from '../orderBlockDetection.js';
 import {closedCandleEnd} from './closedCandlePrefix.js';
-import {m1GapCovered} from './goldWeekendGap.js';
+import {m1GapCovered,isMarketClose} from './goldWeekendGap.js';
 
 // Ein später gehaltener M5-Rand repariert kein bereits gesweeptes erstes Retestextrem.
-export function orderBlockRetestHoldHistory({candles,direction,anchorPrice,fromTime,evaluatedAt,instrument}) {
+// bridgeClosures false: über einen Marktschluss hinweg bleibt der Hold unbekannt; dünne Lücken desselben Schließfensters nicht.
+export function orderBlockRetestHoldHistory({candles,direction,anchorPrice,fromTime,evaluatedAt,instrument,bridgeClosures=true}) {
  const history={fromTime,throughTime:fromTime,firstSweepTime:null,unavailableAt:null,reason:null};
  if(!['long','short'].includes(direction)||!Number.isFinite(anchorPrice)||!Number.isSafeInteger(fromTime)
   ||fromTime%60!==0||!Number.isFinite(evaluatedAt)||evaluatedAt<fromTime)
@@ -12,14 +13,15 @@ export function orderBlockRetestHoldHistory({candles,direction,anchorPrice,fromT
  const through=Math.floor(evaluatedAt/60)*60;
  const boundary={dir:direction==='long'?1:-1,top:anchorPrice,bottom:anchorPrice};
  const rows=closedChecklistCandles(candles,'1m',through);
+ const covered=(i,to)=>m1GapCovered(instrument,history.throughTime,to)&&(bridgeClosures||history.throughTime===to||i<0||!isMarketClose(rows,i,instrument,to));
  for(let i=closedCandleEnd(rows,1,fromTime);i<rows.length;i++) {
   const candle=rows[i];
-  if(!m1GapCovered(instrument,history.throughTime,candle.time)||candle.ignored||![candle.low,candle.high].every(Number.isFinite)||candle.low>candle.high)
+  if(!covered(i-1,candle.time)||candle.ignored||![candle.low,candle.high].every(Number.isFinite)||candle.low>candle.high)
    return {...history,unavailableAt:history.throughTime+60,reason:'missingHistory'};
   history.throughTime=candle.time+60;
   if(candleInvalidatesOrderBlock(candle,boundary))return {...history,firstSweepTime:candle.time};
  }
- if(!m1GapCovered(instrument,history.throughTime,Math.max(history.throughTime,through)))return {...history,unavailableAt:history.throughTime+60,reason:'missingHistory'};
+ if(!covered(rows.length-1,Math.max(history.throughTime,through)))return {...history,unavailableAt:history.throughTime+60,reason:'missingHistory'};
  return history;
 }
 

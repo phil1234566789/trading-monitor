@@ -3,7 +3,7 @@
 // sind, die Struktur-2.0-Kette wird fortgeschrieben und liest je Entry nur bis dahin Bekanntes. Aufrufer: der Lauf dob-setup-v4
 // (scripts/dobTradeSetup3Fill.mjs) und die Analyse-Skripte unter analysis/ts3-jahressuche/.
 import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry, detectDoubleOrderBlocks, dobM5OrderBlocks,
-  evaluateDoubleOrderBlockOutcome, m1GapCovered, dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './chartTechnik/index.ts';
+  evaluateDoubleOrderBlockOutcome, isMarketClose, untouchedOlderOrderBlocks, dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './chartTechnik/index.ts';
 import { strukturKette } from './strukturKette.js';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { ts3EinEntryEinTrade } from './tradeSetup3Auswahl.js';
@@ -29,12 +29,12 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   const pruefe = (chain, asOf, direction, entryPrice) => tradeSetup3(chain, { asOf, direction, entryPrice });
   const bosDerKerze = (chain, zeit, direction, asOf) => tradeSetup3ObBos(chain, { zeit, direction, asOf });
 
-  // Sessions = Stücke zwischen zwei Marktschlüssen (wie dobLiveWindowStart); ein OB verfällt am ersten Schluss nach seiner Erkennung.
+  // Sessions = Stücke zwischen zwei Marktschlüssen (wie dobLiveWindowStart); als OB2 verfällt ein OB am ersten Schluss nach seiner Erkennung.
   function sessionEnden(startSec) {
     const out = [], m1 = candles['1m'];
     for (let i = 1; i < m1.length; i++) {
       const end = m1[i - 1].time + 60;
-      if (end < m1[i].time && m1GapCovered(symbol, end, m1[i].time) && end > startSec) out.push(end);
+      if (end < m1[i].time && end > startSec && isMarketClose(m1, i - 1, symbol, m1[i].time)) out.push(end);
     }
     if (dataEnd > (out.at(-1) ?? 0)) out.push(dataEnd);
     return out;
@@ -70,7 +70,11 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
     }
     return { obs: new Set([...zonen.values()].map(z => `${z.dir}:${z.startTime}`)).size, liste, zonen: [...zonen.values()] };
   }
-  const standZu = E => dobLiveWindowInput(dobGridInputAt(grid, E, DOB_LIVE_LOOKBACK_SEC));
+  let aeltere;
+  const standZu = E => {
+    const live = dobLiveWindowInput(dobGridInputAt(grid, E, DOB_LIVE_LOOKBACK_SEC));
+    return { ...live, olderOrderBlocks: (aeltere ??= untouchedOlderOrderBlocks({ instrument: symbol, m5Candles: m5Marked })).zu(live.liveFrom) };
+  };
 
   function sessionEntries(at) {
     const { obs, liste } = sessionEngulfings(at), entries = [];

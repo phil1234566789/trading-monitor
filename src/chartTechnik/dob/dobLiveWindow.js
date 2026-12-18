@@ -1,7 +1,8 @@
 // Live-Fenster der DOB-Erkennung: Stand = M5-Schluss, Kerzen seit dem letzten Marktschluss (plus Vorgänger-Kerzen). Teil der
-// DOB-Definition, weil ein OB am ersten Schluss nach seiner Erkennung verfällt; Watcher, Läufe und dobVerlauf schneiden gleich.
+// DOB-Definition, weil ein OB am ersten Schluss nach seiner Erkennung verfällt; Watcher, Läufe und dobVerlauf schneiden gleich. Als OB1 überlebt
+// ein unberührter OB den Schluss (untouchedOlderOrderBlocks.js), er kommt als eigene Liste dazu, das Fenster bleibt kurz.
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
-import {m1GapCovered} from './goldWeekendGap.js';
+import {isMarketClose} from './goldWeekendGap.js';
 
 const lowerBound=(rows,t)=>{let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>1;if(rows[m].time<t)lo=m+1;else hi=m;}return lo;};
 const slice=(rows,from,to)=>rows.slice(lowerBound(rows,from),lowerBound(rows,to));
@@ -12,14 +13,14 @@ export const dobGridInputAt=({symbol,m5Marked,m1Marked},at,lookbackSec)=>({instr
  m5Candles:slice(m5Marked,at-lookbackSec,at),m1Candles:slice(m1Marked,at-lookbackSec,at)});
 
 // Erste M1-Zeit nach dem letzten XAU-Marktschluss vor evaluatedAt (evaluatedAt selbst, solange der Markt zu ist).
-// Ein OB verfällt am ersten Schluss nach seiner Erkennung und Retests müssen am selben Berliner Tag liegen,
-// deshalb ändern ältere Kerzen kein Setup, dessen Entry noch kommen kann. Ohne Schluss im Input: -Infinity.
+// Retests müssen am selben Berliner Tag liegen und OB2 stammt aus der laufenden Session, deshalb ändern ältere Kerzen kein Setup, dessen
+// Entry noch kommen kann (ältere OB1: untouchedOlderOrderBlocks.js). Ohne Schluss im Input: -Infinity.
 export function dobLiveWindowStart(m1Candles,instrument,evaluatedAt){
  const rows=closedChecklistCandles(m1Candles,'1m',evaluatedAt);
  let next=Math.floor(evaluatedAt/60)*60;
  for(let i=rows.length-1;i>=0;i--){
   const end=rows[i].time+60;
-  if(end<next&&m1GapCovered(instrument,end,next))return next;
+  if(end<next&&isMarketClose(rows,i,instrument,next))return next;
   next=rows[i].time;
  }
  return -Infinity;

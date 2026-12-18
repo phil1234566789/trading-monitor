@@ -23,7 +23,7 @@ try {
   const load = p => server.ssrLoadModule(p);
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup },
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
-    { m1GapCovered }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
+    { isMarketClose }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
     '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/chartTechnik/index.ts'].map(load));
   const { dobLiveWindowInput } = await load('/src/chartTechnik/index.ts');
 
@@ -56,7 +56,7 @@ try {
   const sessionEnds = [];
   for (let i = 1; i < m1All.length; i++) {
     const end = m1All[i - 1].time + 60;
-    if (end < m1All[i].time && m1GapCovered(SYMBOL, end, m1All[i].time) && end > startSec) sessionEnds.push(end);
+    if (end < m1All[i].time && isMarketClose(m1All, i - 1, SYMBOL, m1All[i].time) && end > startSec) sessionEnds.push(end);
   }
   if (dataEnd > (sessionEnds.at(-1) ?? 0)) sessionEnds.push(dataEnd);
 
