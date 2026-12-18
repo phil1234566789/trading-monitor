@@ -25,8 +25,9 @@ describe('LQ-Level-Gültigkeit auf Struktur 2.0: Philips Pins', () => {
   it('Pin 844 (XAU Long 19.11.): Low 3.719,76 ist das Low, an dem der Uptrend startet, und damit kein LQ-Level (R6)', () => {
     const k = kandidaten(kopplung.find(c => c.key === 'pin844').m5, B('2026-11-19T04:30+01:00'), 'low');
     expect(k.some(l => l.preis === 3719.76)).toBe(false);
-    // Das Higher Low 22:50 an derselben Sweep-Kerze 03:55 bleibt gültig.
-    expect(k.find(l => l.preis === 3722.88)).toMatchObject({ sweepZeit: B('2026-11-19T03:55+01:00'), regel: 'trend' });
+    // 03:55 schließt bei 3.709,15 unter diesem Low: Der Uptrend ist vorbei (marktstruktur.md, Trendwechsel), sein Higher Low
+    // 3.722,88 ist damit auch kein LQ-Level mehr.
+    expect(k.some(l => l.preis === 3722.88)).toBe(false);
   });
 
   // OB-Kanten sind kein LQ-Level (dob-setup.md › LQ-Quellen); ersetzt das Urteil zu Pin 632.

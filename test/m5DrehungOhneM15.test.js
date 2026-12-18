@@ -13,8 +13,8 @@ describe('M5-Drehung ohne M15-POI: Gold, Replay 11.06.2026 01:32', () => {
     expect(chain.levels.M5.drehungen.filter(d => d.poi.tf === 'M15')).toEqual([]);
   });
 
-  it('Gegenprobe: die M5-Drehung 09.06. 18:05 am 1H-OB 4339,71–4353,35 bleibt', () => {
-    expect(chain.levels.M5.drehungen.find(d => d.zeit === B('06-09T18:05'))?.poi).toEqual({ art: 'zone', tf: '1H', bottom: 4339.71, top: 4353.35 });
+  it('Gegenprobe: die M5-Drehung 09.06. 08:55 am 1H-OB 4339,71–4353,35 bleibt', () => {
+    expect(chain.levels.M5.drehungen.find(d => d.zeit === B('06-09T08:55'))?.poi).toEqual({ art: 'zone', tf: '1H', bottom: 4339.71, top: 4353.35 });
   });
 
   it('Gegenprobe: die Kette kennt die M15-Zonen weiter (1H-Drehungen, H1-Kind-Retest)', () => {
