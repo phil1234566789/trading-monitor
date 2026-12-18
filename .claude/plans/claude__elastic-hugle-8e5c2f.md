@@ -76,3 +76,28 @@ Tests vor dem Code; bestehende Spec-Tests bleiben unverändert grün (bricht ein
 Freigabe: 2026-12-17 Mainchat (DOB TRades), Nachtrag 2 mit Default nur Struktur 2.0; Alt-Pfade, detectOrderBlockLiquidityLevels und Chart-Ebene „OB Sweeps“ bleiben.
 
 **Laufzeit:** Code/Tests 15 min; Messung 2 × ~25 min; Fill ~45 min.
+
+## Nachtrag 3: Mustertrade-Schutz über alle Läufe des Trade-Setups 3.0 LQ-Sweep
+
+| Wortlaut | Verständnis | Ergänzung |
+|---|---|---|
+| Philip, 18.12.2026: „neuen lauf starten, dann markiere ich ihn als mustertrade, dann ist er abgesichert.“ | Ein Mustertrade-Pin aus einem LQ-Sweep-Lauf des Trade-Setups 3.0 wird von jedem späteren Lauf derselben Familie und desselben Assets geprüft. Fehlt er, schreibt der Lauf nichts. | „Familie“ = `ts3: 'lq'` in RUNS (v5, v6, v7, v8b, v9, v10, v11 und alles, was davon erbt). „Später“ = `sort` des Pin-Laufs ≤ `sort` des gerechneten Laufs. Pins aus v0–v4 bleiben draußen. |
+
+**Wiederverwendet:** `missingDobModelTrades` und `matchDobTradePins` (`src/dobTradeStatistics.js`), `fetchDobTradePins` (`src/pinContext.js`), die Felder `ts3` und `sort` der Lauf-Einträge.
+
+**Neu gebaut:** `dobModelRunIds(runs, runId)` in `src/dobTradeStatistics.js`: leitet die Läufe aus `ts3`/`sort` ab. Ersetzt das von Hand gepflegte `modelRuns` in `scripts/dobTradeSetupsFill.mjs`, das entfällt. Das Asset trennt schon `fetchDobTradePins(SYMBOL)`.
+
+**Handbuch-Regeln:** keine berührt (Schutz der Läufe, keine Chart-Fachregel).
+
+**Abnahme (`test/dobModelTrades.test.js`, vor dem Code):**
+- Positiv: Ein v12, das per Spread von v11 erbt, prüft Pins aus v5–v11, ohne dass eine Liste ergänzt wird.
+- Negativ: Pins aus v1–v4 werden nicht geprüft; ein v10-Neulauf prüft keinen v11-Pin.
+
+**Bestehende Pins, Wirkung (SQL 18.12.2026):**
+- Gold Short 05.02. 20:06 und Gold Short 14.05. 16:24 (v10): v11 trifft beide.
+- GBP Short 03.08. 09:03 und GBP Short 01.09. 17:37 (v10): Ergebnis des GBP-v11-Laufs, siehe Meldung zu Teil 1.
+- Gold Short 14.12. 15:50 (v5): steht nur in v5 und fehlt in v9, v10 und v11. Mit dieser Änderung bricht jeder weitere Gold-Lauf daran ab. Rückfrage an den Mainchat, keine Ausnahme im Code.
+
+**Grenze:** Ein Trade hat über alle Läufe nur einen Pin, und dessen Lauf bleibt der erste (`addDobTradePin`). War ein Trade schon aus v0–v4 gepinnt und wird in v11 erneut markiert, bleibt er ungeprüft. Für Gold Short 22.10. 05:23 gibt es noch keinen Pin, der Fall trifft ihn nicht.
+
+**Laufzeit:** Code und Tests wenige Minuten, kein Fill.
