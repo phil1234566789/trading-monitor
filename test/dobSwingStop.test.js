@@ -50,6 +50,14 @@ describe('Anti-Confluence-Baustein: counterZoneHits (breit)',()=>{
  it('findet die offene Gegen-FVG zwischen Ziel und Entry',()=>{
   expect(counterZoneHits(base,args).some(z=>z.kind==='FVG'&&z.tf==='5m'&&z.bottom===98.5&&z.top===99.5)).toBe(true);
  });
+ it('eine Grenze wie bei den OBs: genau die Mindestgröße (GBP M5 0,4 Pip) zählt, ein Zehntel Pip weniger nicht',()=>{
+  const treffer=luecke=>{
+   const flach=i=>({time:i*300,open:1.35,high:1.3501,low:1.3499,close:1.35});
+   const cs=[...Array.from({length:20},(_,i)=>flach(i)),{time:6000,open:1.35,high:1.3511,low:1.35,close:1.351},{time:6300,open:1.351,high:1.3512,low:1.3501+luecke,close:1.3511}];
+   return counterZoneHits(cs,{instrument:'GBPUSD',entryTime:6600,entryPrice:1.3511,targetPrice:1.34,direction:'short',atr:.01}).filter(z=>z.kind==='FVG'&&z.tf==='5m').length;
+  };
+  expect([treffer(.00003),treffer(.00004),treffer(.00005)]).toEqual([0,1,1]);
+ });
  it('kein Treffer ohne ATR, für die Gegenrichtung oder wenn das Ziel davor liegt',()=>{
   expect(counterZoneHits(base,{...args,atr:null})).toEqual([]);
   expect(counterZoneHits(base,{...args,targetPrice:99.6}).some(z=>z.bottom===98.5)).toBe(false);

@@ -29,7 +29,7 @@ describe('inkrementelle M5-Strukturkette',()=>{
  },60000);
 
  // Der OB der Zeile (27.11. 09:30) hat eine zu kleine FVG (4,05 % der ATR, minFvgAnKerze): ohne ihn gibt es kein Urteil. Für Urteil und Laufzeit
- // bekommt er 10 Cent mehr Lücke (Kerze 09:35).
+ // bekommt er künstlich 10 Cent mehr Lücke (Kerze 09:35).
  const groessereFvg=rows=>candles(rows).map(c=>c.time===1795768500?{...c,high:c.high-.1}:c);
  // Live-Fall: LS-Pivot 24.11., Sweep 27.11.; vorher ~10 s CPU (Edge-Limit ~2 s), Urteil unverändert unmet.
  it('#69401: LS-Reaktion-Urteil gleich, in Bruchteilen der alten Laufzeit',()=>{

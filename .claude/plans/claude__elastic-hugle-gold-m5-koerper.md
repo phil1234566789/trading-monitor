@@ -45,13 +45,13 @@ Grenzen: In den ersten 14 Kerzen gibt es keine ATR, dort zählt jede Lücke wie 
 
 | OB | FVG | Anteil | Körper | Philip | Regel |
 |---|---|---|---|---|---|
-| 12.10. 12:45 | 0,19 | 8,13 % | 1,04 | „diese FVG ist klar erkennbar“ | bleibt |
+| 12.10. 12:45 | 0,19 | 8,13 % | 1,04 | „diese FVG ist klar erkennbar“ (Philip, 18.12.) | bleibt |
 | 17.11. 13:10 | 0,18 | 5,63 % | 1,17 | gut | bleibt |
 | 14.05. 14:40 | 0,25 | 4,76 % | 1,61 | gut | bleibt |
 | 12.05. 08:00 | 0,22 | 4,15 % | 1,40 | gut | bleibt |
 | 22.10. 02:30 | 0,04 | 1,31 % | 1,17 | gut | bleibt |
 | 14.12. 15:15 | 0,20 | 3,91 % | 0,91 | zu klein | weg |
-| 12.11. 12:15 | 0,09 | 2,59 % | 0,15 | „echt mini“ | weg |
+| 12.11. 12:15 | 0,09 | 2,59 % | 0,15 | „echt mini“ (Philip, 18.12.) | weg |
 | 14.12. 15:30 | 0,02 | 0,39 % | 0,34 | zu klein | weg |
 
 Die Körpergrenze trennt seine Urteile überall zwischen 0,92 und 1,17. 0,92 ändert kein Ergebnis; 1,04 bringt einen Verlust dazu (Gold Long 27.07. 11:22, LQ-Sweep). Acht Fälle sind wenig: Die Zahl ist damit verträglich, nicht bewiesen.
@@ -116,12 +116,39 @@ Die Fälle stehen im Abschnitt der Funktion `minFvgAnKerze`, damit die Regel in 
 
 - `doubleOrderBlockNegativeReferences`: Das am 09.11. abgelehnte Paar (OB2 05:20) bekommt einen eigenen Test: OB2 ist kein OB mehr, das Paar
   entsteht nicht. Den zu großen Preisabstand auf nativem Weg prüft weiter das zweite Beispiel mit diesem Grund.
-- Gegenzonen: Für Gold M5 entscheidet `fvgRelevant` (genau 5 % zählt). Feste Schwellen zählen dort wie bisher erst oberhalb der Grenze; das ist
-  ein alter Unterschied zur OB-Erkennung bei GBP, EUR und Gold M15/H1, hier nur gemeldet.
-- Schnappschuss `lqObSweepsBehaviorGuard/xauusd`: nicht nur der OB 04.11. 19:35. Weg fallen Setups an Mini-FVGs (0,02 bis 0,24 $) und LS, die an
-  der Kante eines solchen OB hingen. LS-Reaktionen je Tag: 17.11. 16 → 15, 18.11. 17 → 15, 19.11. 21 → 16, übrige Tage gleich viele.
-  Bestanden und weg: Longs 17.11. 04:50, 19.11. 00:50, 12:00, 16:10. Neu bestanden: Short 20.11. 13:20. Short 16.11. 03:00 kippt von `passed` auf
-  `unknown` (`m5AnchorHistoryMissing`: ohne den OB reicht die Kerzenreihe des Tests für den M5-Anker nicht weit genug zurück).
+- Gegenzonen: Alle Instrumente und Zeitebenen urteilen mit `fvgRelevant`, genau die Mindestgröße zählt (vorher erst darüber). Gezählt über alle
+  gespeicherten DOB-Trades 2026 (1747 Gold, 2373 GBP, 2378 EUR): eine Gegenzone mehr bei 1 Gold-, 31 GBP- und 23 EUR-Trades. Das Urteil kippt
+  zweimal, beide in abgelösten Läufen: GBP Short 03.08. 21:18 (M15) und EUR Short 10.07. 15:47 (H1). In den aktuellen Läufen kippt nichts.
+- `dobLqSweepCoupling` und `m5StructurePrefixChain`: Paar bzw. Lücke sind künstlich, das steht im Test; die Aussage der Tests bleibt.
+
+### Schnappschuss `lqObSweepsBehaviorGuard/xauusd`
+
+Jede Differenz geht auf einen OB unter der Regel zurück (FVG in % der ATR / Körper in ATR). `dir` 1 = Short, −1 = Long.
+
+| Tag | Was sich ändert | OB, der wegfällt |
+|---|---|---|
+| 12.11. | Short 18:00: eine Kante mehr (OB 17:30) | 12.11. 17:50 (2,35 %/0,88) |
+| 13.11. | Short 17:45: eine Kante weniger | 13.11. 16:55 (2,36 %/0,17) |
+| 16.11. | Long 03:00: zwei Kanten weniger, `passed` → `unknown` | 12.11. 17:50 (2,35 %/0,88), 16.11. 00:30 (0,82 %/0,38) |
+| 16.11. | Long 17.11. 00:45: Pfad A → B | 16.11. 22:30 (2,99 %/0,63), 22:35 (3,34 %/0,82) |
+| 17.11. | Short 04:50 weg (war `passed`) | eigener OB (0,83 %/0,23) |
+| 17.11. | Short 10:05 → 10:10, beide `passed` | eigener OB (1,51 %/0,19), LS-OB 08:55 (2,26 %/0,56) |
+| 17.11. | Long 14:50 → 14:55 | eigener OB (0,39 %/0,29) |
+| 18.11. | Long 02:00, Short 07:00, Long 12:55: je eine Kante weniger | 17.11. 14:50; 18.11. 05:00 (4,40 %/0,24); 18.11. 12:25 (1,56 %/0,93) |
+| 18.11. | Short 13:20 → 13:25 | eigener OB (1,80 %/0,43) |
+| 18.11. | Short 18:05 weg | LS-OB 17:30 (1,65 %/0,90) |
+| 18.11. | Short 19.11. 00:50 weg (war `passed`) | eigener OB (4,76 %/0,41) |
+| 19.11. | Short 08:25 weg | LS-OB 07:20 (3,57 %/0,65) |
+| 19.11. | Short 12:00 weg (war `passed`) | LS-OB 10:45 (4,87 %/0,31) |
+| 19.11. | Long 12:25: eine Kante weniger | 19.11. 11:40 (2,97 %/0,32) |
+| 19.11. | Short 15:10 und 16:10 weg (16:10 war `passed`) | OB 15:10 (4,58 %/0,50), zugleich LS-OB von 16:10 |
+| 19.11. | Short 18:40 weg | eigener OB (1,05 %/0,30) |
+| 20.11. | Long 13:20 neu, `passed` | Nachbar-OB 13:15 (3,17 %/0,37) |
+| 20.11. | Long 08:40, Short 16:05: je eine Kante weniger | 20.11. 08:10 (2,12 %/0,67); 20.11. 13:00 (2,12 %/0,49) |
+| 20.11. | Short 20:05 weg | eigener OB (3,95 %/0,39) |
+
+Das `unknown` am 16.11. 03:00 liegt am Fixture: Es beginnt am 02.11., nach dem Strukturstart. Mit M5-Kerzen ab August bleibt der Long `passed`
+(`sourceRangeDirection`). Chart und dob-watcher laden M5 ab dem Strukturstart, live tritt der Fall nicht auf.
 
 ## Laufzeit
 

@@ -132,7 +132,7 @@ const tieferesPaar=(pair,s)=>{
 };
 
 describe('R3-Filter in H1-ATR',()=>{
- // tiefer: Paar um so viele $ nach unten verschoben, das vergrößert nur den Abstand zum LS.
+ // tiefer: Paar künstlich um so viele $ nach unten verschoben, das vergrößert nur den Abstand zum LS.
  const coupleR3=(key,maxR3Atr={XAUUSD:1.5},tiefer=0)=>{
   const c=fixture.cases.find(x=>x.key===key);
   const selector=createLiquiditySweepSelector({instrument:'XAUUSD',m5Candles:candles(c.m5),h1Candles:candles(c.h1),d1Candles:candles(c.d1),sessionConfigs:fixture.sessions.XAUUSD});
