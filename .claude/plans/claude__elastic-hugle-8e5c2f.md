@@ -95,8 +95,9 @@ Freigabe: 2026-12-17 Mainchat (DOB TRades), Nachtrag 2 mit Default nur Struktur 
 
 **Bestehende Pins, Wirkung (SQL 18.12.2026):**
 - Gold Short 05.02. 20:06 und Gold Short 14.05. 16:24 (v10): v11 trifft beide.
-- GBP Short 03.08. 09:03 und GBP Short 01.09. 17:37 (v10): Ergebnis des GBP-v11-Laufs, siehe Meldung zu Teil 1.
-- Gold Short 14.12. 15:50 (v5): steht nur in v5 und fehlt in v9, v10 und v11. Mit dieser Änderung bricht jeder weitere Gold-Lauf daran ab. Rückfrage an den Mainchat, keine Ausnahme im Code.
+- GBP Short 03.08. 09:03 (v10): v11 trifft ihn.
+- GBP Short 01.09. 17:37 (v10, Win): fehlt in v11 an `ob1Retest`. Sein LS 1,3548 (Pivot 11:45, Touch 16:00) ist die Oberkante des M5-OB 11:45, und OB-Kanten sind keine LQ-Level mehr. Rückfrage an den Mainchat, keine Ausnahme im Code.
+- Gold Short 14.12. 15:50 (v5, Win): steht nur in v5 und fehlt in v9, v10 und v11 an `entryOb`: Der BOS-OB wurde nie abgeholt, laut Regelkommentar in `tradeSetup3LqSweep.js` „kein Trade“. Mit dieser Änderung bricht jeder weitere Gold-Lauf daran ab. Rückfrage an den Mainchat, keine Ausnahme im Code.
 
 **Grenze:** Ein Trade hat über alle Läufe nur einen Pin, und dessen Lauf bleibt der erste (`addDobTradePin`). War ein Trade schon aus v0–v4 gepinnt und wird in v11 erneut markiert, bleibt er ungeprüft. Für Gold Short 22.10. 05:23 gibt es noch keinen Pin, der Fall trifft ihn nicht.
 
