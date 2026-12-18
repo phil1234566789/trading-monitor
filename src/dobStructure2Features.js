@@ -21,20 +21,21 @@ export function dobStructure2Chain({ instrument, candles, sessions, offset, asOf
   return analyzeChain({ instrument, ...bars }, { stand: asOf, ...(internEbenen ? { internEbenen } : {}) });
 }
 
-const lsJson = (l, closed, sec, asOf) => ({ typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit, frueherSchenkel: !!l.frueherSchenkel,
+const lsJson = (l, tf, closed, sec, asOf) => ({ typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit, frueherSchenkel: !!l.frueherSchenkel,
   // Schluss jenseits des Levels nach dem Sweep bis asOf: dann lebt der LS nicht mehr (h4Poi.js, LS-Ausnahme endet). Das Ende über
-  // „LS-Target erreicht“ steckt nur im Zustand von poiStand und fehlt hier.
-  gebrochen: closed.some(c => c.time > l.sweepZeit && c.time + sec <= asOf && (l.typ === 'low' ? c.close < l.preis : c.close > l.preis)) });
+  // „LS-Target erreicht“ steckt nur im Zustand von poiStand und fehlt hier. M5 nie: die Analyse zeigt dort nur lebende LS, deren Leben erst
+  // mit dem IN beginnt; ein Schluss davor strich sonst GBP 01.09. 03:45.
+  ...(tf === 'M5' && { verbraucht: l.verbraucht }),
+  gebrochen: tf !== 'M5' && closed.some(c => c.time > l.sweepZeit && c.time + sec <= asOf && (l.typ === 'low' ? c.close < l.preis : c.close > l.preis)) });
 
 // Eine Ebene: Phase wie im Pane (phaseAt), dazu die H4/H1/M5 Analyse (LS, Targets mit Wahrscheinlichkeit, POIs).
 function ebene(chain, tf, asOf) {
   const L = chain.levels[tf];
   const p = phaseAt(L, asOf, { asOf });
   const a = strukturAnalyse(chain, { tf, asOf });
-  const ls = a.ls.map(l => lsJson(l, L.candles, L.sec, asOf));
-  // M5: jeder gezeigte LS zählt, wie bei der Kraft (h4Poi.js, zaehlen). Die Analyse zeigt nur lebende, deren Leben beginnt mit dem IN;
-  // gebrochen zählt schon ab dem Sweep und strich sonst GBP 01.09. 03:45.
-  const lebend = seite => ls.filter(l => (tf === 'M5' || (!l.gebrochen && !l.frueherSchenkel)) && l.typ === (seite === 'long' ? 'low' : 'high'));
+  const ls = a.ls.map(l => lsJson(l, tf, L.candles, L.sec, asOf));
+  // M5: jeder gezeigte, nicht verbrauchte LS zählt, wie bei der Kraft (h4Poi.js, zaehlen).
+  const lebend = seite => ls.filter(l => (tf === 'M5' ? !l.verbraucht : !l.gebrochen && !l.frueherSchenkel) && l.typ === (seite === 'long' ? 'low' : 'high'));
   const targets = a.targets.map(t => ({ art: t.art, seite: t.seite, preis: t.preis, ...(t.wahrscheinlichkeit ? { wahrscheinlichkeit: t.wahrscheinlichkeit } : {}) }));
   const wahrscheinlich = targets.find(t => t.art === 'target' && t.wahrscheinlichkeit === 'wahrscheinlich')?.seite ?? 'keins';
   return { phase: p.phase ?? null, richtung: p.richtung ?? null, status: p.status ?? null, quelle: p.quelle ?? null,

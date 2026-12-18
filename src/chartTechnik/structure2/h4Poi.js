@@ -20,7 +20,7 @@ export const POI_RETEST_TOLERANZ_PIPS = 1;
 // Gegenseite, trendPoi dasselbe für die Trend-Seite. retestZonen: OBs, deren Retest-Lebenslauf mitläuft (retests = die lebenden, je OB für
 // sich): er beginnt mit der ersten Berührung nach Entstehung und endet mit dem Bruch oder sobald das Target erreicht ist, das beim Retest in
 // Richtung des OB galt (gab es keins, das nächste). Danach ist der OB verbraucht. gegenGesperrt(k, d): true = der Retest des Gegen-POI gibt
-// an Kerze k keine Kraft gegen den Trend, solange ein LS in Trendrichtung lebt (M5 top-down, siehe h4Analyse.js). zaehlen (M5): die lebenden LQ-Sweeps
+// an Kerze k keine Kraft gegen den Trend, solange ein LS in Trendrichtung lebt (M5 top-down, siehe h4Analyse.js). zaehlen (M5): die lebenden, nicht verbrauchten LQ-Sweeps
 // der Ebene; statt der letzten Kraft zählt jede Seite ihre LS (trading 03-htf-bias.md), mehr gewinnt, gleich viele = keine Kraft. OB-Retests
 // zählen dort nicht.
 // kerzenSerie: die ganze Kerzenserie, deren Anfang candles ist (gleiches Objekt über alle Stände), damit wegBis je Zone weiterliest.

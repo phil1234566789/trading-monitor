@@ -42,7 +42,7 @@ Messung LQ-Sweep 2026 ohne DB (Gold, GBP, EUR): heute, C, A+C, A, also 12 Läufe
 
 # Nachtrag 5 (A): Interner BOS am älteren, tieferen Pivot
 
-Freigabe: 2026-12-18 Mainchat (DOB TRades), Bau und Messung. Push gesperrt, bis Philip die Wirkung gesehen hat und der Mainchat freigibt.
+Freigabe: 2026-12-18 Mainchat (DOB TRades), Bau und Messung. Die Push-Sperre ist mit der Freigabe von Nachtrag 9 aufgehoben.
 
 | Wortlaut | Verständnis | Ergänzung |
 |---|---|---|
@@ -118,7 +118,9 @@ Kein Lauf.
 
 # Nachtrag 9: Verbrauchte Kraft, und alles in einem Paket
 
-Freigabe: offen
+Freigabe: 2026-12-18 Mainchat (DOB TRades), Nachtrag 9 als ein Paket (Nachtrag 5 = A, 7, 8, 9), Stand 2de98c20.
+
+Auflagen: Die Spec „OB 12.11. 05:30“ → BOS-4 ist als Folge von A freigegeben, solange Gold Short 12.11. 14:09 Treffer bleibt und im selben Test sonst nichts kippt. GBP 01.09. 16:20 in `m5KraftLsJeSeite` darf neu geschrieben werden. Gold 17.11. 13:15 bleibt wie auf main. Für Setup-Trades mit verbrauchtem LS ändert sich nichts.
 
 **Paket für einen Push:** Nachtrag 7 (LS aus früherem Schenkel trägt das Setup), Nachtrag 8 (er zählt als M5-Kraft, LS gegen den Trend zählen mit), Nachtrag 9 (verbrauchte Kraft) und Nachtrag 5 (A, interner BOS am älteren Pivot). A lässt sich konfliktfrei dazulegen. Die Messungen aus Nachtrag 5 bis 7 entfallen auf Philips Wort vom 18.12.2026: „brauch ma nicht messen, kannst direkt lauf starten.“
 

@@ -1,5 +1,5 @@
 // Spezifikation „M5: wahrscheinlich ist die Seite mit mehr LS“ (trading 03-htf-bias.md): Jeder LS, den die M5-Analyse zeigt, zählt für seine
-// Seite, auch aus einem früheren Schenkel und gegen den M5-Trend. Gleich viele = neutral. Nie aufweichen.
+// Seite, auch aus einem früheren Schenkel und gegen den M5-Trend, bis seine Kraft verbraucht ist (m5KraftVerbraucht.test.js). Gleich viele = neutral.
 // Kerzen: GBPUSD bis 01.09.2026 (Fixture des Mustertrades GBP-Short 17:37). Zeiten Berlin (MESZ).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -19,21 +19,31 @@ for (const spiegel of [false, true]) {
       candles: Object.fromEntries(['5m', '15m', '1h', '4h'].map(b => [b, spiegel ? fix[b].map(gespiegelt) : fix[b]])) });
     const stand = t => {
       const chain = k.zu(B(t)), a = strukturAnalyse(chain, { tf: 'M5', asOf: B(t) }), m5 = dobStructure2Features({ chain, asOf: B(t), direction: 'short' }).str2_m5;
-      const ls = { long: a.ls.filter(l => l.typ === 'low').length, short: a.ls.filter(l => l.typ === 'high').length };
-      expect({ long: m5.ls_long, short: m5.ls_short }).toEqual(ls);
-      return { trend: a.trend, long: ls[seite('long')], short: ls[seite('short')],
+      const je = liste => ({ [seite('long')]: liste.filter(l => l.typ === 'low').length, [seite('short')]: liste.filter(l => l.typ === 'high').length });
+      const lebend = a.ls.filter(l => !l.verbraucht), zaehlt = je(lebend);
+      expect({ [seite('long')]: m5.ls_long, [seite('short')]: m5.ls_short }).toEqual(zaehlt);
+      expect(m5.ls.some(l => l.gebrochen)).toBe(false);
+      return { trend: a.trend, gezeigt: je(a.ls), zaehlt, zeiten: lebend.map(l => l.zeit).sort(),
         targets: Object.fromEntries(a.targets.filter(x => x.art === 'target').map(x => [seite(x.seite), [x.preis, x.wahrscheinlichkeit]])) };
     };
 
     // Gespiegelt nur die Seite mit mehr LS, nicht die Anzahl: zwei gleich hohe Pivots (28.08. 12:45 und 13:00) ergeben als Hochs einen LS, als Tiefs zwei.
     const anzahl = n => (spiegel ? expect.any(Number) : n);
-    it('16:20, M5 im Original aufwärts: 1 LS Long (Tief 10:10, früherer Schenkel) gegen 5 LS Short (28.08.): Short wahrscheinlich', () => {
-      expect(stand('16:20')).toEqual({ trend: spiegel ? 'down' : 'up', long: 1, short: anzahl(5),
-        targets: { long: [preis(1.35782), 'unwahrscheinlich'], short: [preis(1.35357), 'wahrscheinlich'] } });
+    for (const s of ['16:10', '16:20']) it(`${s}, M5 im Original aufwärts: 1 LS Long und 5 LS Short (28.08.) gezeigt, alle verbraucht: neutral`, () => {
+      expect(stand(s)).toEqual({ trend: spiegel ? 'down' : 'up', gezeigt: { long: 1, short: anzahl(5) }, zaehlt: { long: 0, short: 0 }, zeiten: [],
+        targets: { long: [preis(1.35782), 'neutral'], short: [preis(1.35357), 'neutral'] } });
     });
-    it('17:40, M5 im Original abwärts: 0 LS Long gegen 7 LS Short (dazu 03:45 und 07:45): Short wahrscheinlich', () => {
-      expect(stand('17:40')).toEqual({ trend: spiegel ? 'up' : 'down', long: 0, short: anzahl(7),
-        targets: { long: [preis(1.35362), 'unwahrscheinlich'], short: [preis(1.35243), 'wahrscheinlich'] } });
+    it('17:20, M5 im Original noch aufwärts: die Hochs 03:45 und 07:45 zählen gegen den Trend: Short wahrscheinlich', () => {
+      expect(stand('17:20')).toEqual({ trend: spiegel ? 'down' : 'up', gezeigt: { long: 1, short: anzahl(7) }, zaehlt: { long: 0, short: 2 }, zeiten: [B('03:45'), B('07:45')],
+        targets: { long: [preis(1.35413), 'unwahrscheinlich'], short: [preis(1.35277), 'wahrscheinlich'] } });
+    });
+    // Philip zum Short 17:37: „der LS des Pivots 01.09. 03:45 ist gültig“. Der Docht der Kerze 17:25 (1,35243) liegt jenseits des Swing-Extrems
+    // beim Sweep (1,35247), kein Schluss: nicht verbraucht. Das Swing-Tief 17:00 (Schluss darunter 17:20) entstand erst nach dem Sweep.
+    for (const s of ['17:25', '17:35', '17:40']) it(`${s}, M5 im Original abwärts: 03:45 und 07:45 zählen weiter: Short`, () => {
+      const a = stand(s);
+      expect(a).toMatchObject({ trend: spiegel ? 'up' : 'down', gezeigt: { long: 0, short: anzahl(7) }, zaehlt: { long: 0, short: 2 }, zeiten: [B('03:45'), B('07:45')] });
+      expect(a.targets.long[1]).toBe('unwahrscheinlich');
+      if (s === '17:40') expect(a.targets.short).toEqual([preis(1.35243), 'wahrscheinlich']);
     });
   });
 }

@@ -285,6 +285,17 @@ export function h4Analyse(chain, opts) {
 // LS-Auswertung (kettenVerlauf.dobStandImTrend fragt ihn je DOB ab).
 export const strukturTrend = (chain, { tf = '4H', asOf }) => phaseAt(imFenster(chain.levels[tf], tf, asOf), asOf, { asOf }).richtung;
 
+// Kraft eines M5-LS verbraucht (trading 03-htf-bias.md „M5: wahrscheinlich ist die Seite mit mehr LS“): nach dem Sweep schließt eine Kerze
+// jenseits des Swing-Extrems, das beim Sweep in LS-Richtung schon stand. Ein später entstandenes Extrem zählt nicht, sonst verbraucht jede
+// kleine Gegenbewegung den LS. L ungekürzt (chain.levels.M5): im Fenster ab der Wurzel fehlt die alte Range, sobald die Wurzel weiterwandert.
+const lsExtreme = new WeakMap();
+export function lsVerbraucht(L, l, asOf) {
+  const d = l.typ === 'high' ? -1 : 1;
+  const extrem = memo(lsExtreme, L, `${l.typ}|${l.zeit}|${l.sweepZeit}`, () => trendRanges(L, l.sweepZeit, l.sweepZeit)
+    .findLast(r => r.richtung === (d > 0 ? 'up' : 'down') && r.ende)?.ende ?? null);
+  return !!extrem && schlussZurueck(geschlossen(L, asOf), l.sweepZeit + L.sec, extrem.preis, -d) != null;
+}
+
 // retestPivotBruch ('docht' | 'schluss', Standard aus): OB-Retests, deren M5-Pivot überboten wurde, sind tot (retestPivotTod.js). Als Option,
 // bis die Wirkung auf H1 Analyse und dobSetup gemessen und entschieden ist.
 // messung (nur analysis/m5-ls-reaktion): 'vorher' = M5-LS wie vor der LS-Reaktion, 'kandidaten' = alle gültigen M5-Kandidaten ungefiltert.
@@ -324,7 +335,8 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
     && (l.typ === 'high' ? p.preis > l.preis : p.preis < l.preis) && !ungetroffen(p, c4));
   const ls = !reaktion ? pivotLs.filter(gehalten) : pivotLs
     .map(l => ({ ...l, reaktion: reaktion(l) })).sort((a, b) => a.zeit - b.zeit)
-    .filter(l => messung === 'kandidaten' || l.reaktion.status === 'in' && schlussZurueck(c4, l.reaktion.umkehrObBekannt, l.preis, l.typ === 'high' ? -1 : 1) == null && !ersetzt(l));
+    .filter(l => messung === 'kandidaten' || l.reaktion.status === 'in' && schlussZurueck(c4, l.reaktion.umkehrObBekannt, l.preis, l.typ === 'high' ? -1 : 1) == null && !ersetzt(l))
+    .map(l => ({ ...l, verbraucht: lsVerbraucht(chain.levels[tf], l, asOf) }));
   if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => zonenDer(chain, tf).filter(z => z.knownAt <= asOf);
@@ -334,10 +346,10 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
-  // M5: Die Kraft zählt die gezeigten LQ-Sweeps (zaehlen). Der POI rechnet weiter mit den Pivot-Sweeps wie bisher.
+  // M5: Die Kraft zählt die gezeigten, nicht verbrauchten LQ-Sweeps (zaehlen). Der POI rechnet weiter mit den Pivot-Sweeps wie bisher.
   const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: (reaktion ? pivotLs.filter(gehalten) : ls).filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
     kontext: t => targetKontext(L, c4, t), kerzenSerie: chain.levels[tf].candles, retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
-    ...(tf === 'M5' && { toleranzPips: 0, zaehlen: ls, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
+    ...(tf === 'M5' && { toleranzPips: 0, zaehlen: ls.filter(l => !l.verbraucht), gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   if (retestPivotBruch && !chain.levels.M5?.intern) throw new Error('structure2: retestPivotBruch braucht den intern-zickzack auf M5');
   const retests = (st?.retests ?? []).filter(r => !retestPivotBruch || retestPivotTod(r, chain.levels.M5.intern, asOf, retestPivotBruch).totAb == null), ob4H = retests[0] ?? null;
