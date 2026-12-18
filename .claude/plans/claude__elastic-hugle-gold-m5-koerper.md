@@ -123,14 +123,14 @@ Die Fälle stehen im Abschnitt der Funktion `minFvgAnKerze`, damit die Regel in 
 
 ### Schnappschuss `lqObSweepsBehaviorGuard/xauusd`
 
-Jede Differenz geht auf einen OB unter der Regel zurück (FVG in % der ATR / Körper in ATR). `dir` 1 = Short, −1 = Long.
+LS-Reaktionen: Jede Differenz geht auf einen OB unter der Regel zurück (FVG in % der ATR / Körper in ATR). `dir` 1 = Short, −1 = Long.
 
 | Tag | Was sich ändert | OB, der wegfällt |
 |---|---|---|
 | 12.11. | Short 18:00: eine Kante mehr (OB 17:30) | 12.11. 17:50 (2,35 %/0,88) |
 | 13.11. | Short 17:45: eine Kante weniger | 13.11. 16:55 (2,36 %/0,17) |
 | 16.11. | Long 03:00: zwei Kanten weniger, `passed` → `unknown` | 12.11. 17:50 (2,35 %/0,88), 16.11. 00:30 (0,82 %/0,38) |
-| 16.11. | Long 17.11. 00:45: Pfad A → B | 16.11. 22:30 (2,99 %/0,63), 22:35 (3,34 %/0,82) |
+| 16.11. | Long 17.11. 00:45: Pfad A → B | 16.11. 22:35 (3,34 %/0,82) |
 | 17.11. | Short 04:50 weg (war `passed`) | eigener OB (0,83 %/0,23) |
 | 17.11. | Short 10:05 → 10:10, beide `passed` | eigener OB (1,51 %/0,19), LS-OB 08:55 (2,26 %/0,56) |
 | 17.11. | Long 14:50 → 14:55 | eigener OB (0,39 %/0,29) |
@@ -146,6 +146,17 @@ Jede Differenz geht auf einen OB unter der Regel zurück (FVG in % der ATR / Kö
 | 20.11. | Long 13:20 neu, `passed` | Nachbar-OB 13:15 (3,17 %/0,37) |
 | 20.11. | Long 08:40, Short 16:05: je eine Kante weniger | 20.11. 08:10 (2,12 %/0,67); 20.11. 13:00 (2,12 %/0,49) |
 | 20.11. | Short 20:05 weg | eigener OB (3,95 %/0,39) |
+
+Setup 1 (jedes Setup steht an mehreren Tagen; die vom 17. bis 19.11. stehen schon oben):
+
+| Setup | Was sich ändert | OB, der wegfällt |
+|---|---|---|
+| Long 02.11. 12:20 | weg | eigener OB (1,58 %/0,89) |
+| Long 04.11. 11:50 | weg | eigener OB (1,59 %/0,27) |
+| Short 04.11. 19:35 | weg | eigener OB (4,91 %/0,95) |
+| Long 10.11. 18:40 | weg | eigener OB (4,73 %/0,70) |
+| Short 05.11. 18:20 | neu | Nachbar-OB 05.11. 17:50 (2,10 %/0,52) |
+| Long 19.11. 11:35 | neu | 19.11. 10:45 (4,87 %/0,31) |
 
 Das `unknown` am 16.11. 03:00 liegt am Fixture: Es beginnt am 02.11., nach dem Strukturstart. Mit M5-Kerzen ab August bleibt der Long `passed`
 (`sourceRangeDirection`). Chart und dob-watcher laden M5 ab dem Strukturstart, live tritt der Fall nicht auf.
