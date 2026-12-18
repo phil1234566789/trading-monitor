@@ -2,7 +2,7 @@
 // eine gröbere Erkennung (je Session) Paare zu früh zeigt oder verliert; Lauf, Chart und Watcher lesen so dasselbe Ereignis.
 import { detectDoubleOrderBlocks } from './doubleOrderBlocks.js';
 import { untouchedOlderOrderBlocks } from './untouchedOlderOrderBlocks.js';
-import { dobLiveWindowInput, dobLiveWindowStart, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './dobLiveWindow.js';
+import { dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './dobLiveWindow.js';
 
 // Route d (M1-Engulfing an OB2) gehört zum Ereignis: Trade-Setup 3.0 entsteht an ihr.
 const OPTIONS = Object.freeze({ engulfingRoute: true });
@@ -37,7 +37,7 @@ export function dobVerlauf({ instrument, m5, m1, vorher }) {
   // Rechenbeginn für DOBs ab ab: der Marktschluss davor. Ein Paar gehört zu genau einer Session (liveFrom), ab deren Beginn ist also jede
   // frühere Sichtung bekannt und ein vor ab erkanntes DOB gilt nicht als neu. Ohne Marktschluss reicht das Live-Fenster so weit wie der Vorlauf.
   function beginneBei(ab) {
-    const schluss = ab === -Infinity ? ab : dobLiveWindowStart(dobGridInputAt(grid, ab, DOB_LIVE_LOOKBACK_SEC).m1Candles, instrument, ab);
+    const schluss = ab === -Infinity ? ab : dobGridInputAt(grid, ab, DOB_LIVE_LOOKBACK_SEC).liveFrom;
     const von = Number.isFinite(schluss) ? schluss : ab - DOB_LIVE_LOOKBACK_SEC;
     if (beginn != null && von >= beginn) return;
     beginn = von; ereignisse = []; sichtungen = new Map(); fertigBis = -Infinity;

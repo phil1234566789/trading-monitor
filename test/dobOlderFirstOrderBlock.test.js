@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { describe, it, expect } from 'vitest';
-import { detectDoubleOrderBlocks, dobLiveWindowInput, dobM5OrderBlocks, dobVerlauf, isMarketClose, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
+import { describe, it, expect, test } from 'vitest';
+import { detectDoubleOrderBlocks, dobGridInputAt, dobLiveWindowInput, DOB_LIVE_LOOKBACK_SEC, dobM5OrderBlocks, dobVerlauf, isMarketClose, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
 
 // OB1 aus einer früheren Session (dob-setup.md › Begriffe). Philip, 18.12.2026: „Nur unberührte“. Muster: GBPUSD Short 19.10.2026, Philip: „OB1 des
 // DOBs ist für mich: OB1 FVG mit der M5 Candle 16.10. 17:45“.
@@ -67,3 +67,13 @@ describe('mehrere Lücken im selben Schließfenster sind ein Marktschluss', () =
     expect(schluesse(['22:59', '23:02'].map(u => ({ time: T(20, u) })).concat({ time: T(21, '00:01') }), 'XAUUSD')).toEqual([T(20, '23:00'), T(20, '23:03')]);
   });
 });
+
+// Freitagsschluss bis Montagabend sind fast vier Tage: ein kürzerer Rückblick kennt montags keinen Session-Beginn und damit keine älteren OBs.
+test.each([['XAUUSD', '2026-08-21T20:45:00Z', '2026-08-23T22:01:00Z'], ['GBPUSD', '2026-08-21T20:55:00Z', '2026-08-23T21:05:00Z']])(
+  '%s: der Rückblick der Läufe reicht am ganzen Montag bis zum Freitagsschluss', (symbol, schluss, beginn) => {
+    const s = (iso) => Date.parse(iso) / 1000, m1 = [];
+    for (let t = s('2026-08-21T12:00:00Z'); t < s('2026-08-24T20:45:00Z'); t += 60)
+      if (t < s(schluss) || t >= s(beginn)) m1.push({ time: t, open: 1, high: 1, low: 1, close: 1 });
+    for (const at of ['2026-08-24T01:00:00Z', '2026-08-24T09:40:00Z', '2026-08-24T20:40:00Z'].map(s))
+      expect(dobLiveWindowInput(dobGridInputAt({ symbol, m5Marked: [], m1Marked: m1 }, at, DOB_LIVE_LOOKBACK_SEC)).liveFrom).toBe(s(beginn));
+  });

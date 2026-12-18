@@ -6,11 +6,16 @@ import {isMarketClose} from './goldWeekendGap.js';
 
 const lowerBound=(rows,t)=>{let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>1;if(rows[m].time<t)lo=m+1;else hi=m;}return lo;};
 const slice=(rows,from,to)=>rows.slice(lowerBound(rows,from),lowerBound(rows,to));
-// Kerzen vor dem Stand, aus denen das Live-Fenster schneidet; reicht über jedes Wochenende bis zum letzten Marktschluss.
+// Kerzen vor dem Stand, aus denen das Live-Fenster schneidet, mindestens aber ab dem Session-Beginn samt Vorgänger-Kerzen: montags liegt der
+// Freitagsschluss bis zu drei Tage zurück, ohne ihn fehlte jeder ältere OB1.
 export const DOB_LIVE_LOOKBACK_SEC=2*86400;
+const SESSION_START_LOOKBACK_SEC=4*86400;
 // Eingabe eines Stands at aus markierten Gesamtreihen: die letzten lookbackSec vor at (Raster der Läufe: DOB_LIVE_LOOKBACK_SEC).
-export const dobGridInputAt=({symbol,m5Marked,m1Marked},at,lookbackSec)=>({instrument:symbol,evaluatedAt:at,
- m5Candles:slice(m5Marked,at-lookbackSec,at),m1Candles:slice(m1Marked,at-lookbackSec,at)});
+export const dobGridInputAt=({symbol,m5Marked,m1Marked},at,lookbackSec)=>{
+ const liveFrom=dobLiveWindowStart(slice(m1Marked,at-SESSION_START_LOOKBACK_SEC,at),symbol,at);
+ const from=Number.isFinite(liveFrom)?Math.min(at-lookbackSec,liveFrom-LIVE_LOOKBACK_BARS.m1*60):at-lookbackSec;
+ return {instrument:symbol,evaluatedAt:at,liveFrom,m5Candles:slice(m5Marked,from,at),m1Candles:slice(m1Marked,from,at)};
+};
 
 // Erste M1-Zeit nach dem letzten XAU-Marktschluss vor evaluatedAt (evaluatedAt selbst, solange der Markt zu ist).
 // Retests müssen am selben Berliner Tag liegen und OB2 stammt aus der laufenden Session, deshalb ändern ältere Kerzen kein Setup, dessen
@@ -42,7 +47,7 @@ const fromIndex=(rows,isLive)=>{const i=rows.findIndex(isLive);return i<0?rows.l
 
 // Live-Schnitt (~290 M5 / ~1450 M1): laufende Trades von vor dem Schluss fallen heraus, ihr Ausgang braucht das volle Fenster.
 export function dobLiveWindowInput(input){
- const {evaluatedAt}=input,start=dobLiveWindowStart(input.m1Candles,input.instrument,evaluatedAt);
+ const {evaluatedAt}=input,start=input.liveFrom??dobLiveWindowStart(input.m1Candles,input.instrument,evaluatedAt);
  const m1=closedChecklistCandles(input.m1Candles,'1m',evaluatedAt),m5=closedChecklistCandles(input.m5Candles,'5m',evaluatedAt);
  if(start===Math.floor(evaluatedAt/60)*60)return {...input,liveFrom:start,m1Candles:[],m5Candles:[]};
  return {...input,liveFrom:start,m1Candles:m1.slice(Math.max(0,fromIndex(m1,c=>c.time>=start)-LIVE_LOOKBACK_BARS.m1)),

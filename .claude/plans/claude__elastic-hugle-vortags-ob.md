@@ -14,6 +14,10 @@ Nachtrag 2026-12-18 Mainchat:
 - Vier Testfälle dürfen umgestellt werden, weil sie das alte Verhalten prüfen: `dobVerlauf.test.js` (2, Vergleich mit denselben älteren OBs, dazu die drei neuen DOBs
   namentlich und „kein bisheriges Paar ändert sich“), `orderBlockReactionTerminal.test.js` (2, nur Versionskennung v11 → v12). Jeder weitere rote Test: melden.
 
+Nachtrag 2026-12-18, Umsetzer (Bugfix, gemeldet): Der Rückblick von zwei Tagen kannte montags den Freitagsschluss nicht, unberührte Freitags-OBs fielen
+deshalb in Lauf, Setup 3.0 und M5-Analyse weg. `dobGridInputAt` bestimmt jetzt den Session-Beginn (bis vier Tage zurück) und liefert Kerzen ab dort.
+Grenze: Im Chart-Ausschnitt lädt die M5-Analyse M1 nur zwei Tage vor dem Ausschnitt, dessen erster Montag kann ältere OB1 noch verpassen.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Wortlaut | Verständnis (wird gebaut) | Ergänzung (meine Annahme) |
