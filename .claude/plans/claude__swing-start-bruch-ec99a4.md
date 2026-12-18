@@ -8,6 +8,15 @@ Auflagen: Abschnitt „Früherer Versuch“; nichts auf main, bevor Philip die V
 
 **Umstellung am selben Tag (Mainchat, nach Philips Urteil zu Gold 14.05.):** „Passt V1, dann den Code (c57b26a9) und den Plan darauf umstellen, Regel 3 nicht ins Handbuch.“ V1 = Regel 3 entfällt, Regel 2 bleibt. V1 passt. Fall A ist damit kein offener Punkt mehr, beide Tests sind unverändert grün.
 
+**Abnahme der Vergleichsseite (Philip, 18.12.2026, wörtlich):** „alle bilder schauen ziemlich schlüssig aus. einzig "Gold 14.05. 16:20: bleibt abwärts" schaut komisch aus. können wir aber danach fixen“
+
+**Offen, nicht in diesem Paket:** Gold 14.05. 16:20 sieht für Philip komisch aus. Das Verhalten dort ist dasselbe wie heute auf main. Auch die Fragen 1 und 2 der Vergleichsseite sind unbeantwortet und werden nicht gebaut.
+
+**Bedingte Freigabe für main (Mainchat, 18.12.2026), noch nicht erfüllt:**
+1. Das LS-Paket „Kraft verbraucht“ der Nachbar-Session ist auf main, dieser Branch ist darauf rebased, und EUR 02.11. ist ohne Teständerung grün.
+2. Nach dem Rebase neu geprüft: GBP 17.04., GBP Short 01.09. 17:37, Gold 14.05., EUR 02.11.
+3. plan-reviewer „ok“ für den finalen HEAD und Branch-CI grün.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Philip (wörtlich, 18.12.2026) | Was gebaut wird | Was ich ergänze |
