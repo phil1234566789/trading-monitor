@@ -38,8 +38,9 @@ function firstIndex(items,predicate) {
 }
 
 export function measureReactionContact(zone,candle,threshold=NEAR_TOUCH_FRACTION) {
- const m=measureOrderBlockPenetration(zone,sideOf(zone?.dir),[candle]);
- if(![-1,1].includes(zone?.dir)||m.status!=='ready')return 'unknown';
+ // Läuft je Kerze und OB: dieselbe Eingabeprüfung wie measureOrderBlockPenetration, ohne Objekte anzulegen.
+ if(zone?.dir!==1&&zone?.dir!==-1||!Number.isFinite(zone.top)||!Number.isFinite(zone.bottom)||!Number.isFinite(candle?.low)||!Number.isFinite(candle.high)
+  ||zone.top<=zone.bottom||candle.low>candle.high||candle.ignored)return 'unknown';
  if(candleTouchesOrderBlock(candle,zone))return 'touch';
  // Abstand > 0 = Annäherung von außen; eine Kerze, die die OB überspringt, ist kein Kontakt.
  const distance=zone.dir===1?candle.low-zone.top:zone.bottom-candle.high;

@@ -133,6 +133,6 @@ for(const mirrored of [false,true])describe(`A-Entry beendet die Reaktion (${mir
   expect(pair).toBeDefined();
   expect(pair.entries.a).toMatchObject({status:'ready',entryTime:c.entryTime});
   expect(pair.entries.b).toEqual({variant:'b',status:'skipped',reason:'entryAlreadyFound',knownAt:c.entryTime});
-  expect(DOUBLE_ORDER_BLOCK_VERSION).toMatch(/terminal-entry-v11$/);
+  expect(DOUBLE_ORDER_BLOCK_VERSION).toMatch(/terminal-entry-v12$/);
  });
 });

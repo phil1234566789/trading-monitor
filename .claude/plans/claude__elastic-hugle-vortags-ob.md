@@ -9,6 +9,11 @@ Freigabe: 2026-12-18 Mainchat — Plan 03024c05, mit Auflagen:
 4. Mustertrade verliert seinen Platz oder Spec-Test wird rot: melden, nicht anpassen.
 5. Widerspruch zu R2/R4 bleibt unangetastet und gemeldet.
 
+Nachtrag 2026-12-18 Mainchat:
+- „Mehrere Lücken sind ein Marktschluss“ nur für Forex: ok.
+- Vier Testfälle dürfen umgestellt werden, weil sie das alte Verhalten prüfen: `dobVerlauf.test.js` (2, Vergleich mit denselben älteren OBs, dazu die drei neuen DOBs
+  namentlich und „kein bisheriges Paar ändert sich“), `orderBlockReactionTerminal.test.js` (2, nur Versionskennung v11 → v12). Jeder weitere rote Test: melden.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Wortlaut | Verständnis (wird gebaut) | Ergänzung (meine Annahme) |

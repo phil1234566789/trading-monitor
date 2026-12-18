@@ -7,9 +7,17 @@ const REOPEN=18*60;
 // FXCM liefert die 18:00-Minute nach einer Pause nie (Archiv 01.01.–14.11.2026: 0× 18:00, 221× 18:01).
 const M1_REOPEN=REOPEN+1;
 
+// Gemerkt, weil jeder OB-Lauf dieselben Lücken prüft (Forex sonntags Hunderte) und Intl dabei die meiste Zeit kostet.
+const clocks=new Map();
 function clock(at) {
-  const parts=Object.fromEntries(newYorkClock.formatToParts(at*1000).map(p=>[p.type,p.value]));
-  return {day:parts.weekday,minutes:Number(parts.hour)*60+Number(parts.minute)};
+  let known=clocks.get(at);
+  if (!known) {
+    const parts=Object.fromEntries(newYorkClock.formatToParts(at*1000).map(p=>[p.type,p.value]));
+    known={day:parts.weekday,minutes:Number(parts.hour)*60+Number(parts.minute)};
+    if (clocks.size>20000) clocks.clear();
+    clocks.set(at,known);
+  }
+  return known;
 }
 
 // FXCM XAU-Wochenschluss 16:45 New York bis Sonntag18:00; beide US-DST-Grenzen folgen der Zone.

@@ -3,7 +3,7 @@
 // Kerzen: XAUUSD-Tag 14.12.2026 (Musterbeispiel LQ-Sweep + DOB, DOB entsteht 14:33).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { kettenVerlauf, markIgnoredCandles, detectDoubleOrderBlocks, dobLiveWindowInput, dobGridInputAt } from '../src/chartTechnik/index.ts';
+import { kettenVerlauf, markIgnoredCandles, detectDoubleOrderBlocks, dobLiveWindowInput, dobGridInputAt, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
 import { berlinOffsetMinutes } from '../src/berlinTime.js';
 
 const htf = JSON.parse(fs.readFileSync(new URL('./fixtures/structure2/xauusd-2026-12-14-lq.json', import.meta.url)));
@@ -13,10 +13,13 @@ const candles = { ...fix.tage['2026-12-14'], '1h': htf['1h'], '4h': htf['4h'] };
 const mark = rows => markIgnoredCandles(rows, fix.sessions, offset);
 const grid = { symbol: 'XAUUSD', m5Marked: mark(candles['5m']), m1Marked: mark(candles['1m']) };
 const schluesse = grid.m5Marked.map(c => c.time + 300).filter(at => at <= grid.m1Marked.at(-1).time + 60);
-const raster = at => {
-  const live = dobLiveWindowInput(dobGridInputAt(grid, at, 2 * 86400)), res = detectDoubleOrderBlocks({ ...live, options: { engulfingRoute: true } });
+const aeltere = untouchedOlderOrderBlocks({ instrument: 'XAUUSD', m5Candles: grid.m5Marked });
+const raster = (at, olderOrderBlocks) => {
+  const live = dobLiveWindowInput(dobGridInputAt(grid, at, 2 * 86400));
+  const res = detectDoubleOrderBlocks({ ...live, olderOrderBlocks: olderOrderBlocks ?? aeltere.zu(live.liveFrom), options: { engulfingRoute: true } });
   return { ...res, pairs: res.pairs.filter(p => p.recognizedAt >= live.liveFrom) };
 };
+const uhr = t => new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(t * 1000);
 const B = hhmm => Date.parse(`2026-12-14T${hhmm}:00+01:00`) / 1000;
 
 describe('DOB als Ereignis der M5-Analyse (kettenVerlauf)', () => {
@@ -34,6 +37,22 @@ describe('DOB als Ereignis der M5-Analyse (kettenVerlauf)', () => {
     const ereignisse = v.dobEreignisse(schluesse.at(-1));
     expect(new Map(ereignisse.map(e => [`${e.pair.id}:${e.pair.firstRetest.candleTime}`, e.erkanntBei]))).toEqual(erwartet);
     expect(ereignisse.some(e => e.pair.direction === 'short' && e.erkanntBei === B('14:35'))).toBe(true);
+  });
+
+  it('OB1 aus einer früheren Session („Nur unberührte“): drei DOBs kommen dazu, kein bisheriges verschwindet oder ändert sich', () => {
+    const key = p => `${p.id}:${p.firstRetest.candleTime}`, bisher = new Map();
+    for (const at of schluesse) {
+      const mit = new Map(v.dob(at).pairs.map(p => [key(p), p]));
+      for (const p of raster(at, []).pairs) { expect(mit.get(key(p))).toEqual(p); bisher.set(key(p), p); }
+    }
+    expect(bisher.size).toBe(6);
+    const neu = v.dobEreignisse(schluesse.at(-1)).filter(e => !bisher.has(key(e.pair))).map(({ pair: p }) => ({ direction: p.direction,
+      ob1: uhr(p.firstOrderBlock.startTime), ob2: uhr(p.secondOrderBlock.startTime), retest: uhr(p.firstRetest.candleTime) }));
+    expect(neu).toEqual([
+      { direction: 'long', ob1: '11.12., 17:15', ob2: '14.12., 03:15', retest: '14.12., 03:03' },
+      { direction: 'long', ob1: '11.12., 17:15', ob2: '14.12., 03:10', retest: '14.12., 03:03' },
+      { direction: 'long', ob1: '11.12., 07:40', ob2: '14.12., 18:30', retest: '14.12., 18:16' },
+    ]);
   });
 
   it('kein Blick in die Zukunft: nichts mit recognizedAt nach dem Stand', () => {

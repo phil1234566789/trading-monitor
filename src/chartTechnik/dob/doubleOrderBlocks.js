@@ -118,8 +118,11 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
  result.stats.orderBlocks=zones.length;
  // Spanne der laufenden Session: die meisten älteren OBs erreicht der Kurs nicht, sie brauchen keinen Kerzenlauf.
  if(olderOrderBlocks.length){
-  const live=m1.filter(c=>!c.ignored&&c.time>=olderOrderBlocks[0].untouchedUntil);
-  const range=live.reduce((r,c)=>({...c,low:Math.min(r.low,c.low),high:Math.max(r.high,c.high)}),live[0]);
+  let range=null;
+  for(let i=m1.length-1;i>=0&&m1[i].time>=olderOrderBlocks[0].untouchedUntil;i--){const c=m1[i];
+   if(c.ignored)continue;
+   if(!range)range={...c};else{if(c.low<range.low)range.low=c.low;if(c.high>range.high)range.high=c.high;}
+  }
   if(range)for(const zone of olderOrderBlocks){
    if(measureReactionContact(zone,range)!=='touch')continue;
    const orderBlock={...zone,timeframe:'5M'},reaction=reactionOrSkip(context,orderBlock,roles.first);
