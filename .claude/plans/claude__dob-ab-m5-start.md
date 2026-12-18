@@ -1,6 +1,6 @@
 # Plan: Menüpunkt DOBs der M5 Analyse rechnet erst ab dem M5-Start
 
-Task: `chart-liest-dob-ereignisse-aus-kettenverlauf` (Folgeauftrag) · Branch `claude/dob-ab-m5-start`, Basis origin/main 601de143
+Task: `chart-liest-dob-ereignisse-aus-kettenverlauf` (Folgeauftrag) · Branch `claude/dob-ab-m5-start`, Basis origin/main 5a7d923a
 
 Freigabe: 2026-12-18 Mainchat (DOB TRades) — Plan 2ff7d7b1, gilt ab dem Moment, in dem die Schenkel-Regel (`claude/swing-start-bruch-ec99a4`) auf main ist; vorher kein Code. Ausschnitt als Grenze, M1 ab Start minus 4 Tage und das Verschwinden älterer DOBs sind bestätigt. Nach dem Rebase Stichproben: je Asset ein Stand, dazu Gold 14.12.; weicht der Start stark ab, melden.
 
@@ -10,13 +10,13 @@ Freigabe: 2026-12-18 Mainchat (DOB TRades) — Plan 2ff7d7b1, gilt ab dem Moment
 |---|---|---|
 | „die M5 Analyse > DOBs berechnung ist doch bissl langsam“ (Philip) | Zwei Bremsen: die DOB-Erkennung beim ersten Laden (3,5 bis 5,6 s) und die Trendprüfung je DOB, die bei jeder neuen Kerze von vorn läuft (0,1 bis 1,7 s). Beide werden kleiner. | Die zweite Bremse löst der Start allein nicht ganz. Darum wird der Trend je DOB über neue Kerzen hinweg gemerkt. |
 | „DOBs erst ab M5 trend berechnungs start berechnen“ (Philip) | Start = M5-Wurzel zum Stand = Beginn des neuesten 1H-Swing-Schenkels (marktstruktur.md, „Wurzel der unteren Ebene“), gelesen aus `zu(asOf).levels.M5.wurzel`. `wurzel('M5')` und `leseAb` liefern auf M5 denselben Wert, es gibt also nur einen Kandidaten. | Folge: Macht 1H einen neuen Swing-Schenkel, verschwinden ältere DOBs aus dem Menüpunkt, auch solche mit noch laufendem Trade. Beispiel GBP 14.12. 14:50: 135 → 52 DOBs. Der DOB-Indikator zeigt sie weiter. |
-| „Gibt es keine Wurzel, bleibt das heutige Fenster“ (Mainchat) | Ohne Wurzel gilt der heutige Ausschnitt (letzte 2500 M5). | Auch bei einem Start **vor** diesem Ausschnitt bleibt der Ausschnitt die Grenze. Sonst würde es langsamer statt schneller (EUR 25.11.: Start 04.11.). Gilt für 16 % der Stände bei XAU, 3 % GBP, 36 % EUR. |
+| „Gibt es keine Wurzel, bleibt das heutige Fenster“ (Mainchat) | Ohne Wurzel gilt der heutige Ausschnitt (letzte 2500 M5). | Auch bei einem Start **vor** diesem Ausschnitt bleibt der Ausschnitt die Grenze. Sonst würde es langsamer statt schneller (EUR 25.11.: Start 04.11.). Gilt mit der Schenkel-Regel für 16 % der Stände bei XAU, 22 % GBP (vorher 3 %), 37 % EUR. |
 | „Ein DOB, der schon vor dem Start erkannt war, darf am Start nicht als neu erscheinen“ (Mainchat) | Gerechnet wird ab dem Marktschluss vor dem Start, gezeigt wird ab `erkanntBei >= Start`. | Das ist exakt: Ein Paar gehört immer zur laufenden Session (`recognizedAt >= liveFrom`). Wer ab deren Beginn rechnet, kennt jede frühere Sichtung. Ohne Marktschluss im Vorlauf (Feiertage) beginnt die Rechnung zwei Tage vor dem Start, weil das Live-Fenster dann so weit reicht. |
 | „Auch der M1-Abruf beginnt erst ab Start minus Live-Vorlauf“ (Mainchat) | M1 ab Rechenbeginn minus Live-Vorlauf. | Der Rechenbeginn steht erst mit den M1 fest und liegt höchstens zwei Tage vor dem Start. Abgerufen wird darum ab Start minus 2 × Vorlauf (4 Tage), das kostet rund 0,2 s mehr als 2 Tage. |
 | „Der alte DOB-Indikator bleibt unverändert … Läufe, Setups und Watcher ebenso“ (Mainchat) | `dob`, `dobEreignisse`, `dobStand` ohne neue Option rechnen wie heute ab der ersten M1. | Sind Indikator und Menüpunkt an, zeigt der Chart wie heute alle DOBs aus einer einzigen Rechnung (`dobModus` 'alle'). |
-| „Wandert der Start … stimmt die Liste weiterhin und das Fortsetzen (dobVorher) bleibt erhalten“ (Mainchat) | Start wandert vor: Verlauf bleibt, nur der Schnitt ändert sich. Start wandert zurück (Replay) oder der Indikator kommt dazu: Verlauf ab dem früheren Beginn neu. | In 1402 Ständen (alle 4 h seit 01.09., drei Assets) lief der Start vorwärts nie zurück. Live rechnet also nie neu. |
+| „Wandert der Start … stimmt die Liste weiterhin und das Fortsetzen (dobVorher) bleibt erhalten“ (Mainchat) | Start wandert vor: Verlauf bleibt, nur der Schnitt ändert sich. Start wandert zurück (Replay) oder der Indikator kommt dazu: Verlauf ab dem früheren Beginn neu. | Seit der Schenkel-Regel springt der Start auch live gelegentlich zurück: in 11 von 1402 Ständen (alle 4 h seit 01.09.; XAU 2, GBP 8, EUR 1), vorher nie. Dann rechnet der Verlauf einmal ab dem früheren Beginn neu, höchstens so teuer wie heute das erste Laden, und ältere DOBs kommen zurück. Dieser Fall gehört in den Test „wandernder Start“. |
 
-## Messung (Code von 601de143, lokale Lauf-Kerzen, je Stand einmal, zwei andere Sessions rechneten parallel)
+## Messung vor der Schenkel-Regel (Code von 601de143, lokale Lauf-Kerzen, je Stand einmal, zwei andere Sessions rechneten parallel)
 
 **Erstes Laden**, Zeiten in ms. „ab Start“ = dieselbe Erkennung ab Marktschluss vor dem Start, gedeckelt auf den Ausschnitt:
 
@@ -37,6 +37,17 @@ Freigabe: 2026-12-18 Mainchat (DOB TRades) — Plan 2ff7d7b1, gilt ab dem Moment
 - **Kette**: Bau 0,5 bis 1,3 s, Stand lesen 0,1 bis 0,3 s, Pane-Sicht 0,3 bis 1,0 s. Fällt auch ohne DOBs an und ist nicht Teil dieses Auftrags.
 - **Neue M5-Kerze**: DOB-Erkennung 3 bis 7 ms (Fortsetzen wirkt), Trendprüfung 57 bis 1680 ms. Grund: Der neue Verlauf vergisst die Trends und baut je alter Wurzel die M5-Kette neu. Das ist der echte Engpass im Live-Betrieb.
 - **Replay-Schritt**: im Browser noch nicht gemessen, folgt mit der Umsetzung vorher/nachher.
+
+### Stichproben nach dem Rebase auf die Schenkel-Regel (5a7d923a)
+
+| Asset, Stand | Start | Erkennung heute → ab Start | Trendprüfung neue Kerze | DOBs im Trend heute → neu | ab Start gleich? |
+|---|---|---|---|---|---|
+| XAU 14.12. 14:50 | 25.11. (Deckel), unverändert | 3735 → 3208 | 445 | 90 → 72 | ja |
+| XAU 12.11. 15:00 | 09.11., unverändert | 3412 → 1109 | 533 | 94 → 25 | ja |
+| GBP 14.12. 14:50 | 09.12., unverändert | 3675 → 1196 | 1327 | 128 → 52 | ja |
+| EUR 14.12. 14:50 | 10.12., unverändert | 5999 → 1112 | 1724 | 122 → 41 | ja |
+
+Alter des Starts jetzt (Median): XAU 1236, GBP 1256 (vorher 970), EUR 1775.
 
 ## Wiederverwendet
 
