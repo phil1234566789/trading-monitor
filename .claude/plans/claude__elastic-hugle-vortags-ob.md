@@ -18,6 +18,16 @@ Nachtrag 2026-12-18, Umsetzer (Bugfix, gemeldet): Der Rückblick von zwei Tagen 
 deshalb in Lauf, Setup 3.0 und M5-Analyse weg. `dobGridInputAt` bestimmt jetzt den Session-Beginn (bis vier Tage zurück) und liefert Kerzen ab dort.
 Grenze: Im Chart-Ausschnitt lädt die M5-Analyse M1 nur zwei Tage vor dem Ausschnitt, dessen erster Montag kann ältere OB1 noch verpassen.
 
+Nachtrag 2026-12-18, Umsetzer (Befunde aus dem Review von 33245584, behoben):
+- Der Vorlauf vor dem Session-Beginn zählt in Kerzen, nicht in Uhrzeit. Sonst fehlte montags die Freitagskerze, wenn die Session am Sonntagabend
+  beginnt. Gegenprobe Fenster gegen sieben volle Tage, jeder Handelstag 2026: GBPUSD und EURUSD je 247 Tage ohne Abweichung; XAUUSD 245 Tage, kein Paar
+  fehlt, 4 Paare zeigt nur das Fenster (das vom 26.03. gibt es so schon auf `main`).
+- Beginnt ein Lauf erst in der Lücke, entscheidet der Laufbeginn über den Marktschluss, wie auf `main`.
+- „Entry finden“ nimmt die älteren OB1 der Session des Entrys (`sessionAt`), nicht die der Session am Tagesende.
+- Der Chart-Debugger bewertet OB1 in der Einzelansicht wie im Paar.
+- Bleibt: Schließt Gold an einem US-Feiertag vor 16:45/17:00 New York (2026: 16.02., 25.05.), erkennt die Regel keinen Marktschluss. Unverändert zu `main`.
+- Browser-Test: GBPUSD Short 19.10.2026 15:14 im Chart sichtbar, anpinnbar, im TSC auswählbar (Speichern nicht geprüft). Test-Pin gelöscht.
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Wortlaut | Verständnis (wird gebaut) | Ergänzung (meine Annahme) |
@@ -56,7 +66,7 @@ dagegen trifft jeden Aufrufer, weil sie den Begriff selbst betrifft: im alten Se
 
 ## Neu gebaut
 
-1. `src/chartTechnik/dob/olderFirstOrderBlocks.js`: einmal je Gesamtreihe alle M5-OBs mit Zeit der ersten Berührung; `zu(liveFrom)` liefert die
+1. `src/chartTechnik/dob/untouchedOlderOrderBlocks.js`: einmal je Gesamtreihe alle M5-OBs mit Zeit der ersten Berührung; `zu(liveFrom)` liefert die
    davor erkannten, bis dahin unberührten. Gibt es nicht: die Erkennung sah bisher nur die laufende Session.
 2. `detectDoubleOrderBlocks({ …, olderOrderBlocks })`: zusätzliche OBs nur in der Rolle OB1. Die Reaktion startet am Session-Beginn und wird nur
    strukturell bewertet. Ohne Entry-Routen, denn die brauchen M1 seit der OB-Entstehung und werfen sonst `internalFvgHistoryMissing` (im Probelauf gesehen).

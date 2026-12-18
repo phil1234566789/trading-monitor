@@ -40,7 +40,7 @@ export function useJournalDobEntryFinder({modal,editing,symbol,message,disarm}) 
         show(obEngulfingEntrySuggestions({m5,m1,evidence:trade.confirmations,direction:trade.direction,instrument:trade.instrument}),'Evidence-OB');
         return;
       }
-      worker=runDoubleOrderBlockWorker({m5,m1,symbol:trade.instrument,evaluatedAt},{
+      worker=runDoubleOrderBlockWorker({m5,m1,symbol:trade.instrument,evaluatedAt,sessionAt:Math.min(anchor,evaluatedAt)},{
         onResult:result=>{
           if(request!==token)return;
           worker=null;

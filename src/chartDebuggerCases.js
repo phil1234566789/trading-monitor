@@ -1,6 +1,6 @@
-import {doubleOrderBlockInput} from './doubleOrderBlockInput.js';
+import {doubleOrderBlockInput,olderOrderBlocksFor} from './doubleOrderBlockInput.js';
 import {createOrderBlockReactionContext,reactionOrSkip,internalOrderBlockFvgs} from './chartTechnik/index.ts';
-import {detectDoubleOrderBlocks,dobLiveWindowStart,untouchedOlderOrderBlocks,dobM5OrderBlocks,reactionOptionsFor,firstRetestHoldAnchorOf,firstRetestHoldHistory} from './chartTechnik/index.ts';
+import {detectDoubleOrderBlocks,dobM5OrderBlocks,reactionOptionsFor,firstRetestHoldAnchorOf,firstRetestHoldHistory} from './chartTechnik/index.ts';
 import {orderBlockRetestHoldAt} from './chartTechnik/index.ts';
 import {structuralState} from './obReactionGraph.js';
 import {formatBerlinTime} from './berlinTime.js';
@@ -97,10 +97,11 @@ export function evaluateCase(c,fixture,evaluatedAt,options={}){
  const instrument=caseInstrument(c);
  const input=doubleOrderBlockInput({m5:fixture.candles.m5,m1:fixture.candles.m1,symbol:instrument,evaluatedAt}),m5=input.m5Candles,m1=input.m1Candles;
  const zones=dobM5OrderBlocks(m5,instrument);
- const context=createOrderBlockReactionContext(m1,evaluatedAt,instrument);
+ const context=createOrderBlockReactionContext(m1,evaluatedAt,instrument),older=olderOrderBlocksFor(input);
  const orderBlocks=c.orderBlocks.map((startTime,index)=>{
   // Ein Einzel-OB wird wie OB2 bewertet: nur dort trägt die Reaktion Entry-Routen (Pins 500/502 = OB2 von P14/P16).
-  const role=c.orderBlocks.length===1||index===1?'second':'first',zone=zones.find(z=>z.startTime===startTime&&z.dir===c.dir);
+  const role=c.orderBlocks.length===1||index===1?'second':'first',passt=z=>z.startTime===startTime&&z.dir===c.dir,
+   zone=(role==='first'?older.find(passt):null)??zones.find(passt);
   const recognizedAt=zone?.recognizedAt;
   if(!zone||!(recognizedAt<=evaluatedAt))return {role,startTime,orderBlock:null,reaction:null,internalFvgs:[]};
   const orderBlock={...zone,recognizedAt,timeframe:'5M'};
@@ -110,8 +111,7 @@ export function evaluateCase(c,fixture,evaluatedAt,options={}){
  let pair=null;
  if(c.orderBlocks.length===2){
   const id=`dob:${instrument}:${c.dir}:${c.orderBlocks[0]}:${c.orderBlocks[1]}`;
-  pair=detectDoubleOrderBlocks({...input,options,
-   olderOrderBlocks:untouchedOlderOrderBlocks(input).zu(dobLiveWindowStart(m1,instrument,evaluatedAt))}).pairs.find(p=>p.id===id)??null;
+  pair=detectDoubleOrderBlocks({...input,options,olderOrderBlocks:older}).pairs.find(p=>p.id===id)??null;
  }
  const [first,second]=c.orderBlocks.length===2?orderBlocks:[];
  const hold=structuralState(first?.reaction)==='true'&&first.reaction.knownAt<=evaluatedAt

@@ -6,15 +6,18 @@ import {isMarketClose} from './goldWeekendGap.js';
 
 const lowerBound=(rows,t)=>{let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>1;if(rows[m].time<t)lo=m+1;else hi=m;}return lo;};
 const slice=(rows,from,to)=>rows.slice(lowerBound(rows,from),lowerBound(rows,to));
-// Kerzen vor dem Stand, aus denen das Live-Fenster schneidet, mindestens aber ab dem Session-Beginn samt Vorgänger-Kerzen: montags liegt der
-// Freitagsschluss bis zu drei Tage zurück, ohne ihn fehlte jeder ältere OB1.
+// Kerzen vor dem Schluss, die ein M5-OB/M1-FVG direkt nach dem Reopen als Vorgänger braucht: ohne sie fehlten
+// über 2026 13 Setups, die das Chart-Fenster zeigt. ponytail: fest 1 h, mehr nur, falls die Gegenprobe wieder abweicht.
+const LIVE_LOOKBACK_BARS={m5:12,m1:60};
+// Kerzen vor dem Stand, aus denen das Live-Fenster schneidet, mindestens aber ab dem Session-Beginn samt Vorgänger-Kerzen. Vorgänger zählen als
+// Kerzen, nicht als Uhrzeit: montags liegt davor das Wochenende, und ohne Freitagskerze gilt die erste dünne Sonntagslücke als Marktschluss.
 export const DOB_LIVE_LOOKBACK_SEC=2*86400;
 const SESSION_START_LOOKBACK_SEC=4*86400;
 // Eingabe eines Stands at aus markierten Gesamtreihen: die letzten lookbackSec vor at (Raster der Läufe: DOB_LIVE_LOOKBACK_SEC).
 export const dobGridInputAt=({symbol,m5Marked,m1Marked},at,lookbackSec)=>{
  const liveFrom=dobLiveWindowStart(slice(m1Marked,at-SESSION_START_LOOKBACK_SEC,at),symbol,at);
- const from=Number.isFinite(liveFrom)?Math.min(at-lookbackSec,liveFrom-LIVE_LOOKBACK_BARS.m1*60):at-lookbackSec;
- return {instrument:symbol,evaluatedAt:at,liveFrom,m5Candles:slice(m5Marked,from,at),m1Candles:slice(m1Marked,from,at)};
+ const rows=(all,bars,sec)=>all.slice(Math.max(0,Math.min(lowerBound(all,at-lookbackSec),Number.isFinite(liveFrom)?lowerBound(all,liveFrom-sec+1)-bars:Infinity)),lowerBound(all,at));
+ return {instrument:symbol,evaluatedAt:at,liveFrom,m5Candles:rows(m5Marked,LIVE_LOOKBACK_BARS.m5,300),m1Candles:rows(m1Marked,LIVE_LOOKBACK_BARS.m1,60)};
 };
 
 // Erste M1-Zeit nach dem letzten XAU-Marktschluss vor evaluatedAt (evaluatedAt selbst, solange der Markt zu ist).
@@ -40,9 +43,6 @@ export function dobDataAsOf(m1Candles,evaluatedAt,maxLag=180){
  return asOf!=null&&evaluatedAt-asOf<=maxLag?Math.min(evaluatedAt,asOf):evaluatedAt;
 }
 
-// Kerzen vor dem Schluss, die ein M5-OB/M1-FVG direkt nach dem Reopen als Vorgänger braucht: ohne sie fehlten
-// über 2026 13 Setups, die das Chart-Fenster zeigt. ponytail: fest 1 h, mehr nur, falls die Gegenprobe wieder abweicht.
-const LIVE_LOOKBACK_BARS={m5:12,m1:60};
 const fromIndex=(rows,isLive)=>{const i=rows.findIndex(isLive);return i<0?rows.length:i;};
 
 // Live-Schnitt (~290 M5 / ~1450 M1): laufende Trades von vor dem Schluss fallen heraus, ihr Ausgang braucht das volle Fenster.

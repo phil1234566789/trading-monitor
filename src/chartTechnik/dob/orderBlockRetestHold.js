@@ -13,7 +13,7 @@ export function orderBlockRetestHoldHistory({candles,direction,anchorPrice,fromT
  const through=Math.floor(evaluatedAt/60)*60;
  const boundary={dir:direction==='long'?1:-1,top:anchorPrice,bottom:anchorPrice};
  const rows=closedChecklistCandles(candles,'1m',through);
- const covered=(i,to)=>m1GapCovered(instrument,history.throughTime,to)&&(bridgeClosures||history.throughTime===to||i<0||!isMarketClose(rows,i,instrument,to));
+ const covered=(i,to)=>m1GapCovered(instrument,history.throughTime,to)&&(bridgeClosures||history.throughTime===to||i<0||!isMarketClose(rows,i,instrument,to,history.throughTime));
  for(let i=closedCandleEnd(rows,1,fromTime);i<rows.length;i++) {
   const candle=rows[i];
   if(!covered(i-1,candle.time)||candle.ignored||![candle.low,candle.high].every(Number.isFinite)||candle.low>candle.high)

@@ -74,7 +74,7 @@ export function createOrderBlockReactionContext(m1Candles,evaluatedAt,instrument
 function walkM1(context,from,step,{bridgeClosures=true}={}) {
  const rows=context.rows,instrument=context.instrument;
  // i = letzte Kerze vor der Lücke; vor der ersten Kerze gibt es keine, dann entscheidet allein das Schließfenster.
- const stop=(to,at,i)=>at===to?null:!m1GapCovered(instrument,at,to)?{status:'gap',at}:bridgeClosures||i>=0&&!isMarketClose(rows,i,instrument,to)?null:{status:'closed',at};
+ const stop=(to,at,i)=>at===to?null:!m1GapCovered(instrument,at,to)?{status:'gap',at}:bridgeClosures||i>=0&&!isMarketClose(rows,i,instrument,to,at)?null:{status:'closed',at};
  let next=from,i=firstIndex(rows,c=>c.time>=from);
  for(;i<rows.length;i++){
   const c=rows[i],gap=stop(c.time,next,i-1);

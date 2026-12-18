@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, test } from 'vitest';
-import { detectDoubleOrderBlocks, dobGridInputAt, dobLiveWindowInput, DOB_LIVE_LOOKBACK_SEC, dobM5OrderBlocks, dobVerlauf, isMarketClose, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
+import { createOrderBlockReactionContext, evaluateOrderBlockReaction, detectDoubleOrderBlocks, dobGridInputAt, dobLiveWindowInput, DOB_LIVE_LOOKBACK_SEC, dobM5OrderBlocks, dobVerlauf, isMarketClose, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
+import { olderOrderBlocksFor } from '../src/doubleOrderBlockInput.js';
 
 // OB1 aus einer früheren Session (dob-setup.md › Begriffe). Philip, 18.12.2026: „Nur unberührte“. Muster: GBPUSD Short 19.10.2026, Philip: „OB1 des
 // DOBs ist für mich: OB1 FVG mit der M5 Candle 16.10. 17:45“.
@@ -77,3 +78,37 @@ test.each([['XAUUSD', '2026-08-21T20:45:00Z', '2026-08-23T22:01:00Z'], ['GBPUSD'
     for (const at of ['2026-08-24T01:00:00Z', '2026-08-24T09:40:00Z', '2026-08-24T20:40:00Z'].map(s))
       expect(dobLiveWindowInput(dobGridInputAt({ symbol, m5Marked: [], m1Marked: m1 }, at, DOB_LIVE_LOOKBACK_SEC)).liveFrom).toBe(s(beginn));
   });
+
+describe('Montag, dessen Session erst am Sonntagabend beginnt', () => {
+  // Ohne die verirrten Einzelminuten am Wochenende liegt liveFrom am Sonntag und der Vorlauf muss über das Wochenende bis in den Freitag reichen.
+  const sonntag = T(18, '22:00'), ohneVerirrte = m1.filter(c => c.time < T(16, '22:59') || c.time >= sonntag);
+  it('das Raster liefert 60 M1 und 12 M5 vor dem Session-Beginn', () => {
+    const r = dobGridInputAt({ symbol: instrument, m5Marked: m5, m1Marked: ohneVerirrte }, at, 3600);
+    expect(r.liveFrom).toBeGreaterThanOrEqual(sonntag);
+    expect(r.m1Candles.filter(c => c.time < r.liveFrom)).toHaveLength(60);
+    expect(r.m1Candles[59].time).toBe(T(16, '22:58'));
+    expect(r.m5Candles.filter(c => c.time + 300 <= r.liveFrom)).toHaveLength(12);
+  });
+  it('das Musterpaar bleibt im Chart-Verlauf', () => {
+    const ids = dobVerlauf({ instrument, m5, m1: ohneVerirrte }).dobStand(at).map(e => e.pair.id);
+    expect(ids.some(id => id.endsWith(`:${T(16, '17:45')}:${T(19, '14:10')}`))).toBe(true);
+  });
+});
+
+it('Gold ohne die Minute 16:59 New York: ein um 17:00 erkannter OB verfällt am Schluss', () => {
+  const s = iso => Date.parse(iso) / 1000, kerzen = [];
+  for (let t = s('2026-10-20T20:00:00Z'); t < s('2026-10-20T23:30:00Z'); t += 60)
+    if (t < s('2026-10-20T20:59:00Z') || t >= s('2026-10-20T22:01:00Z')) kerzen.push({ time: t, open: 100, high: 100, low: 100, close: 100 });
+  const bis = s('2026-10-20T23:30:00Z'), context = createOrderBlockReactionContext(kerzen, bis, 'XAUUSD');
+  const ob = { dir: -1, top: 110, bottom: 109, startTime: s('2026-10-20T20:50:00Z'), recognizedAt: s('2026-10-20T21:00:00Z') };
+  expect(evaluateOrderBlockReaction(context, ob).reason).toBe('marketClosed');
+});
+
+it('„Entry finden“ rechnet bis Tagesende und kennt trotzdem die älteren OB1 der Session des Entrys', () => {
+  // Nach dem Archivschnitt flach bis 24:00, damit der Stand hinter dem Marktschluss um 23:00 liegt.
+  const letzte = m1.at(-1), flach = []; for (let t = letzte.time + 60; t < T(19, '22:59'); t += 60) flach.push({ ...letzte, time: t, open: letzte.close, high: letzte.close, low: letzte.close, ignored: undefined });
+  const ende = T(19, '24:00'), input = { instrument, evaluatedAt: ende, m5Candles: m5, m1Candles: [...m1, ...flach] };
+  const hat = sessionAt => olderOrderBlocksFor({ ...input, sessionAt }).some(z => z.startTime === T(16, '17:45'));
+  expect(hat(undefined)).toBe(false);
+  expect(hat(T(19, '15:14'))).toBe(true);
+});
