@@ -25,7 +25,12 @@ Nichts.
 
 ## Bleibt stehen (nur benannt)
 
-- `poiStand` und die Zählung der M5-Kraft (`h4Analyse.js`) schließen frühere Schenkel weiter aus, ebenso `dobStructure2Features.js` (Merkmal). Vorgabe des Mainchats (18.12.2026): unverändert lassen, nur benennen. Philip hat dazu nichts gesagt; ob ein solcher LS auch als M5-Kraft zählt, ist offen und steht im Bericht.
+- M5-Kraft (`h4Analyse.js`, `zaehlen`) und `ls_long`/`ls_short` (`dobStructure2Features.js`) schließen frühere Schenkel hier weiter aus.
+  - Philip hat entschieden, dass ein solcher LS auch dort zählt. 18.12.2026, auf „Zählen Sweeps aus einem früheren Schenkel auch für die Targets?“: „meinst du damit, dass der M5 Analyse indikator ein target für wahrscheinlicher anzeigt? falls ja, dann ist die Frage dumm, denn wie oft soll ich noch sagen, dass LS zu einer Kraftquelle gehört“.
+  - Umgesetzt wird es zusammen mit der Frage, ob LS gegen den M5-Trend mitzählen (Vorgabe des Mainchats, 18.12.2026). Allein zeigte die Anzeige GBP 01.09. 16:10 bis 17:20 „Long wahrscheinlich“ bei 1 Long-LS gegen 5 bis 7 Short-LS.
+  - Die Gegen-LS kippen Philips Urteil „Gleichstand“ zu EUR 02.11.; der Fall liegt bei ihm. Code dazu: lokaler Branch `claude/elastic-hugle-gegen-ls`.
+  - Bis dahin gilt ein LS aus einem früheren Schenkel fürs Setup, aber noch nicht für die Kraft. Dieser Unterschied ist bekannt und vorübergehend. Er ändert keine Trades.
+- `ls:` für `poiStand`: andere Sache. Der Filter steuert, ab welchem Sweep der POI der Trend-Seite ohne Fib 0,382 zählt, nicht die Kraft. Bleibt.
 
 ## Abnahme
 
