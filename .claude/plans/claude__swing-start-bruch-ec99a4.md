@@ -1,0 +1,85 @@
+# Plan · Schluss hinter dem Start beendet den Swing-Schenkel (M5 und 1H)
+
+Branch `claude/swing-start-bruch-ec99a4`, Basis `origin/main` (fbab3340). Fall: GBPUSD M5, 17.04.2026 08:55 bis 15:10 Berlin.
+
+Freigabe: offen
+
+## Wortlaut → Verständnis → Ergänzung
+
+| Philip (wörtlich, 18.12.2026) | Was gebaut wird | Was ich ergänze |
+|---|---|---|
+| „dann wird doch erst mal eine perfekte bullische struktur gebildet mit HH, HL, HH: HH: 17.04. 11:25 / LH: 17.04. 13:05 [gemeint: HL] / HH: egal wann, das HH 11:25 wird ja sehr ordentlich gebrochen => wie du sagst mit schlusskurs. Oder ALLERSPÄTESTENS mit pivotbildung drüber.“ | **Regel 1:** Schließt der Kurs hinter dem Start des laufenden Swing-Schenkels, ist der Schenkel vorbei. Ein Docht reicht nicht. **Regel 2:** Hat kein Schluss den Ursprung des Schenkels davor gebrochen, war der beendete Schenkel nur eine Korrektur: Der alte Trend läuft ab seinem eigenen Ursprung weiter, das Korrektur-Extrem ist das HL (Short: LH). | Pivot hinter dem Start ohne Schluss: nur gezählt, nicht gebaut (Zahlen unten). |
+| „Dann haben wir die bullische struktur => also müsste es bis 17.04. 15:05 ja ein M5 bullischer swing schenkel sein“ | Ab dem Schluss der Kerze 14:25 genau ein bullischer M5-Schenkel ab 08:55 (1,3504), Hoch 15:10 (1,35991), sobald es als Pivot bekannt ist (15:25). | 15:10 statt 15:05: dort liegt das Hoch in den Kerzen. |
+| „ok“ (auf „Mein Vorschlag: sobald der Kurs hinter seinem Start schließt, auf M5 und 1H“) | Regel 1 und 2 gelten für M5 und 1H, Long und Short, in derselben Lib-Funktion. 4H bleibt, wie es ist. | M15 läuft durch dieselbe Funktion, ist aber keine Ebene der Kette. |
+| (Auftrag Mainchat, Regel 3) | Hat ein Schluss auch den Ursprung davor gebrochen, beginnt der neue Trend am Extrem des gebrochenen Schenkels. | Gibt es keinen Schenkel davor (Datenanfang), gilt ebenfalls Regel 3. |
+| „Zum Teil danach … ich sag jetzt nichts“ | Wann der bullische Schenkel nach 15:10 dreht: CHoCH/BOS unverändert. | – |
+
+**Zwei Ergänzungen, ohne die die Probe Philips Struktur-Katalog (Fall 3 und 4) und fünf Break-&-Retest-Fälle kippte:**
+1. Der Start des allerersten Trends einer Kerzenreihe ist geraten. Für Regel 1 zählt dort das Kurs-Extrem seit Datenbeginn statt des ersten Pivots.
+2. Bricht die Kerze zugleich ein Pivot des Gegenschenkels, bleibt dieser BOS samt Level erhalten (`legClose` vor der Drehung).
+
+## Wiederverwendet
+
+- `schenkelWende` (`src/chartTechnik/structure2/level.js`): dreht den Trend ab dem Extrem des gebrochenen Schenkels. Das ist Regel 3 ohne Änderung; für Regel 2 bekommt sie den fortzusetzenden Trend als Argument.
+- `choch`, `legClose`, `protectedNachtragen`, `retro`, `schuetze` (`level.js`): CHoCH-Ereignis, BOS-Level, Protected und rückwirkendes Umfärben mit `knownAt`.
+- `firstAfter` (`pivots.js`), `letztes` (`chain.js`).
+
+## Neu gebaut
+
+- `ursprungBruch(c)` in `level.js`: prüft Regel 2 oder 3 und ruft `schenkelWende`. Gab es nicht: Ein Schluss hinter dem Start wurde nirgends geprüft.
+- `beginne(d, von)` in `level.js`: eine Stelle, die Trendstart und Startpreis setzt und den beendeten Trend merkt. Ersetzt fünf verstreute Zuweisungen von `trendVon`.
+- `trendRanges` (`h4Analyse.js`), eine Zeile: Läuft ein Trend rückwirkend ab einem früheren Ursprung weiter, fallen die Schenkel danach aus der Zeichnung (sonst drei Linien statt einer). **Berührung:** Die Nachbarsession ändert in derselben Datei einen Kommentar; andere Stelle, bitte mit freigeben.
+- `eigenerTrend` (`chain.js`), eine Zeile: fragt den jüngsten bekannten Trend statt „irgendeinen seit der Wurzel“, weil ein Trendstart jetzt auch zurückspringen kann.
+
+## Handbuch-Regeln
+
+- `marktstruktur.md` › CHoCH › „Trendwechsel Schritt für Schritt“: Schritt 1 bis 4 bleiben. **Neu als Ausnahme für M5 und 1H:** Schließt der Kurs hinter dem Start des Schenkels, braucht es kein HL und keinen weiteren BOS mehr; dazu Regel 2 und 3.
+- `marktstruktur.md` › „Interner Schenkel (nur 1H)“: bleibt; liegt der gebrochene Punkt am Start des Swing-Schenkels, geht die neue Regel vor.
+- `marktstruktur.md` › „Wo eine Korrektur beginnt und endet“: Regel 2 ist derselbe Gedanke, kein Widerspruch. Docht = LQ-Sweep bleibt.
+- Vor dem Edit Skill `handbuch-check`; Commit zusammen mit dem Code.
+
+## Abnahme
+
+Neue Datei `test/structure2SwingStartBruch.test.js`, vor dem Code, mit Zitat und GBP-Fixture (4H, 1H, M5):
+1. **Positiv, Philips Fall:** Stände 17.04. 14:30, 15:15, 15:50, 18:00 und 20.04. 02:00: genau ein bullischer M5-Schenkel ab 08:55, ab 15:50 mit Hoch 15:10; 13:05 ist das Ende der Korrektur ab 11:25.
+2. **As-of:** Stand 14:25 (vor dem Schluss) zeigt noch den Abwärtsschenkel ab 11:25.
+3. **Gespiegelt:** derselbe Verlauf als Short.
+4. **Negativ:** nur Docht über dem Start, nichts ändert sich.
+5. **Regel 3:** Ursprung davor ist gebrochen, neuer Trend ab dem Extrem.
+6. **Invariante:** kein laufender Swing-Trend mit Schluss hinter seinem Start (vorhandene Fixtures im Test; GBP, EUR, Gold 2026 einmal per Messskript). Ausnahme: der geratene erste Trend am Datenanfang.
+7. Sichtprüfung im Chart: 17.04. 15:15 und 20.04. 02:00.
+
+### Bestehende Spec-Tests, die rot werden (nicht geändert, Entscheidung nötig)
+
+| Fall | Heute | Mit der Regel | Meine Einschätzung |
+|---|---|---|---|
+| **A** Gold Short 14.05. 16:24, Mustertrade, 2 Tests (`tradeSetup3LqSweep`, `tradeSetup3LqSweepDobFirst`) | M5 abwärts ab 14.05. 02:15 (4705,31), Treffer | 06:30 schließt bei 4709,20 über dem Start: M5 aufwärts ab 06:00 (4667,87). Kein Treffer. | **Widerspruch zwischen Regel und Mustertrade. Philip muss entscheiden.** Der Mustertrade-Schutz bräche jeden weiteren Gold-Lauf ab v10 ab. |
+| **B** EUR M5 02.11. 15:00 bis 15:35 (`m5PoiRetestExakt`) | M5 abwärts, beide Seiten „neutral“ | 09:40 schließt bei 1,12166 über dem Start 1,12144: M5 aufwärts ab 28.10. 08:00. Long „wahrscheinlich“. | Philip urteilte „gleichstand: kein LS oder sonstiges“. **Philip fragen.** |
+| **C** Gold 19.11. 04:30 (`lqLevelGueltigPins`, Pin zum LS 3719,76) | Das HL 3722,88 ist gültiges LQ-Level im Aufwärtstrend | 03:55 schließt bei 3709,15 unter dem Start 3719,76: M5 abwärts, HL fällt weg | Passt zur Pin-Notiz „Long … liegt im Downtrend“. Erwartung anpassen. |
+| **D** Gold 11.06. 01:32, M5-Drehung 09.06. 18:05 (`m5DrehungOhneM15`) | CHoCH 18:05 am 1H-OB | M5 ist schon seit 16:40 abwärts, der CHoCH 18:05 entfällt | Nur Gegenprobe des Tests. Andere Drehung als Gegenprobe wählen. |
+| **E** Gold 20.01. 06:15 und 06:35, 2 Tests (`m5OhneEigenenTrend`) | 1H-Anker 16.01. 16:30 | 1H läuft ab 02.01. 19:00 weiter, der Anker ist weg; die Fixture hat dort keine M5-Kerzen | Die Regel „kein Trend ohne eigenen M5-Trend“ bleibt. Sie braucht ein neues Beispiel. |
+
+Alle anderen 665 Fälle der 52 Struktur-Testdateien sind in der Probe grün.
+
+## Wirkung (Probe an einer Kopie außerhalb des Repos, 01.01. bis 17.12.2026)
+
+| | Schenkel heute → neu | fallen weg / neu dazu | Regel 2 / Regel 3 | Start per Schluss gebrochen, heute → neu | andere Richtung (Anteil Schlüsse) |
+|---|---|---|---|---|---|
+| GBP M5 | 399 → 293 | 146 / 40 | 81 / 23 | 81 → 0 | 7,2 % |
+| EUR M5 | 346 → 262 | 101 / 17 | 58 / 13 | 61 → 0 | 11,9 % |
+| Gold M5 | 369 → 285 | 109 / 25 | 61 / 28 | 70 → 1 (Datenanfang) | 6,0 % |
+| GBP 1H | 75 → 49 | 28 / 2 | 17 / 0 | 11 → 0 | 9,0 % |
+| EUR 1H | 62 → 48 | 16 / 2 | 10 / 2 | 6 → 0 | 3,6 % |
+| Gold 1H | 60 → 50 | 12 / 2 | 7 / 1 | 5 → 0 | 2,6 % |
+
+- **Mustertrades:** Trend an allen 15 DOB-Mustertrades verglichen. Nur Fall A wechselt die Richtung (M5). Ob die übrigen 14 in den Läufen Treffer bleiben, zeigen erst die Läufe.
+- **Nur Pivot hinter dem Start, kein Schluss** (gezählt, nicht gebaut): M5 GBP 25, EUR 18, Gold 26; 1H 2, 2, 3.
+- **M5 ohne Trend:** drei Abschnitte, in denen M5 heute einen Trend zeigt und neu keinen (EUR 24.04. und 03.06., Gold 25.05.), weil der 1H-Anker zurückspringt. Umgekehrt bekommen mehr Stände einen Trend.
+
+**Offene Fachfrage, nicht gebaut:** Dreht M5 nach der Korrektur schon regulär (CHoCH + BOS ab dem HL), bevor das alte Hoch bricht, bleiben es drei Schenkel statt einem, obwohl die Form dieselbe ist (HH, HL, HH). Nach der Änderung kommt das noch vor: M5 GBP 85, EUR 78, Gold 80; 1H 19, 17, 15. Soll auch dort ein Schenkel daraus werden, sobald das alte Hoch per Schluss bricht?
+
+## Laufzeit
+
+- Bau und betroffene Tests: wenige Minuten je Durchgang (Struktur-Tests 103 s). Messskript über drei Assets: rund 1 Minute.
+- Aufbauzeit der Kette in der Probe: GBP 16,4 s → 17,6 s, EUR 14,6 s → 16,9 s, Gold 8,9 s → 9,8 s (je ein Lauf, ungenau, neben fremden Läufen).
+- Keine Trade-Läufe.
