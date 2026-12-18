@@ -4,7 +4,7 @@
 // Handbuch: marktstruktur.md, Trendwechsel Schritt für Schritt. Nie aufweichen.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { analyzeChain, analyzeLevel, strukturAnalyse, phaseAt } from '../src/chartTechnik/index.ts';
+import { analyzeChain, analyzeLevel, strukturAnalyse, swingRanges, internRanges, phaseAt } from '../src/chartTechnik/index.ts';
 
 const fixture = name => JSON.parse(readFileSync(new URL(`./fixtures/top-down-wurzel/${name}.json`, import.meta.url), 'utf8'));
 const B = s => Date.parse(`2026-${s}+02:00`) / 1000;
@@ -51,30 +51,39 @@ describe('M5-Swing-Schenkel endet am Schluss hinter seinem Start: GBP 17.04.2026
   });
 });
 
-describe('Regel 2 und 3 auf einer Ebene', () => {
-  it('1H, Regel 2: GBP 19.04. 21:00 schließt unter dem Start 17.04. 08:00 (1,3504); der Abwärts-Trend ab 16.04. 05:00 läuft weiter', () => {
-    const L = analyzeLevel(gbp['1h'], { tf: '1H', konsolidierung: false, internerSchenkel: true });
-    const r = L.segments.filter(x => x.knownAt <= B('04-19T22:00')).at(-1);
+// Philip, 18.12.2026, zu Gold M5 14.05. 16:20: „Abwärts“ und „was ich erwarte: * LS des pivots 13.05. 08:15 * dann ab 14.05. 09:35 wird
+// eine abwärtsbewegung erkannt“. Der Abwärts-Schenkel ab 02:15 hatte den Ursprung davor (13.05. 20:45, 4677,36) um 05:40 per Schluss
+// gebrochen: Er ist keine Korrektur, der Schluss 06:30 über seinem Start (4705,31) dreht ihn nicht.
+describe('Ursprung davor schon gebrochen: Gold 14.05.2026 bleibt abwärts', () => {
+  const { asOf: _, ...gold } = fixture('xau-2026-05-14');
+  it.each(['05-14T11:00', '05-14T16:20'])('Stand %s: LS 13.05. 08:15 gezeigt, interner Schenkel abwärts ab 09:35, Swing abwärts ab 02:15', stand => {
+    const t = B(stand), c = analyzeChain(gold, { stand: t }), a = strukturAnalyse(c, { tf: 'M5', asOf: t });
+    expect(a.ls.find(l => l.zeit === B('05-13T08:15'))).toMatchObject({ typ: 'high', preis: 4715.3, sweepZeit: B('05-14T09:35'), reaktion: { status: 'in' } });
+    expect(internRanges(c, { tf: 'M5', asOf: t }).some(r => r.richtung === 'down' && r.start.zeit === B('05-14T09:35') && r.start.preis === 4718.65)).toBe(true);
+    const swing = swingRanges(c, { tf: 'M5', asOf: t }).at(-1);
+    expect([a.trend, swing.richtung, swing.start.zeit]).toEqual(['down', 'down', B('05-14T02:15')]);
+  });
+});
+
+describe('Die Regel auf einer Ebene', () => {
+  const ebene = (rows, tf) => analyzeLevel(rows, { tf, konsolidierung: false, internerSchenkel: tf === '1H' });
+
+  it('1H: GBP 19.04. 21:00 schließt unter dem Start 17.04. 08:00 (1,3504); der Abwärts-Trend ab 16.04. 05:00 läuft weiter', () => {
+    const r = ebene(gbp['1h'], '1H').segments.filter(x => x.knownAt <= B('04-19T22:00')).at(-1);
     expect([r.richtung, r.trendVon]).toEqual(['down', B('04-16T05:00')]);
   });
 
-  it('M5, Regel 3: Gold 26.01. 20:00 schließt unter dem Start 06:15 (5052,10). Der Ursprung davor (03:30, 5093,19) war schon gebrochen, also neuer Trend ab dem Hoch', () => {
-    const rows = fixture('xau-2026-01-29')['5m'], zu = Date.parse('2026-01-26T20:05+01:00') / 1000, von = Date.parse('2026-01-26T06:15+01:00') / 1000;
-    const r = analyzeLevel(rows, { tf: 'M5', konsolidierung: false }).segments.filter(x => x.knownAt <= zu).at(-1);
-    const hoch = rows.filter(k => k.time >= von && k.time < zu).reduce((a, k) => (k.high > a.high ? k : a));
-    expect([r.richtung, r.trendVon]).toEqual(['down', hoch.time]);
-  });
-
-  it.each([['1H', '1h'], ['M5', '5m']])('%s: kein laufender Trend überlebt einen Schluss hinter seinem Start', (tf, key) => {
+  it.each([['1H', '1h'], ['M5', '5m']])('%s: ein Schenkel mit Schluss hinter seinem Start läuft nur weiter, wenn der Ursprung des Schenkels davor schon gebrochen ist', (tf, key) => {
     for (const rows of [gbp[key], fixture('xau-2026-06-11')[key], fixture('xau-2026-01-29')[key]]) {
-      const L = analyzeLevel(rows, { tf, konsolidierung: false, internerSchenkel: tf === '1H' });
-      const start = new Map(rows.map(k => [k.time, k]));
-      const erster = L.segments.find(r => r.trendVon != null).trendVon;
+      const L = ebene(rows, tf), kerze = new Map(rows.map(k => [k.time, k]));
+      const start = r => (r.richtung === 'up' ? kerze.get(r.trendVon).low : kerze.get(r.trendVon).high);
+      const hinter = (k, r) => (r.richtung === 'up' ? k.close < start(r) : k.close > start(r));
       for (const k of rows) {
-        const r = L.segments.findLast(x => x.knownAt <= k.time + L.sec);
-        if (!r?.trendVon || r.trendVon === erster) continue; // erster Trend: Start vor den Daten
-        const s = start.get(r.trendVon);
-        expect(r.richtung === 'up' ? k.close >= s.low : k.close <= s.high, `${tf} ${new Date(k.time * 1000).toISOString()}`).toBe(true);
+        const bekannt = L.segments.filter(x => x.knownAt <= k.time + L.sec && x.trendVon != null), r = bekannt.at(-1);
+        if (!r || !hinter(k, r)) continue;
+        const davor = bekannt.findLast(x => x.trendVon < r.trendVon && x.richtung !== r.richtung);
+        const gebrochen = !davor || rows.some(q => q.time > davor.trendVon && q.time <= k.time && hinter(q, davor));
+        expect(gebrochen, `${tf} ${new Date(k.time * 1000).toISOString()}`).toBe(true);
       }
     }
   });

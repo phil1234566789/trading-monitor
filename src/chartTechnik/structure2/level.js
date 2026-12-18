@@ -78,7 +78,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     }
   }
 
-  // Neuer Trend ab Kerze von; der beendete bleibt als s.vor gemerkt (ursprungBruch setzt ihn fort).
+  // Neuer Trend ab Kerze von; der beendete bleibt als s.vor gemerkt (nurKorrektur setzt ihn fort).
   function beginne(d, von) {
     s.vor = s.trend ? { d: s.trend, von: s.trendVon, start: s.start, prots: [...s.prots], vor: s.vor } : null;
     const k = candles[firstAfter(candles, von) - 1];
@@ -304,14 +304,17 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     retro(weiter ? [[start.zeit, 'korrektur'], [ext.zeit, NAME[-d]]] : [[ext.zeit, NAME[-d]]], NAME[-d]);
   }
 
-  // Schluss hinter dem Start des laufenden Trends: Der Trend ist vorbei (marktstruktur.md, Trendwechsel). Hält der Ursprung des Trends
-  // davor noch, war der gebrochene nur dessen Korrektur: Der alte läuft ab seinem eigenen Start weiter. Sonst beginnt ein neuer am Extrem.
-  function ursprungBruch(c) {
-    const d = s.trend, start = { zeit: s.trendVon, preis: s.start }, v = s.vor;
+  // Schluss hinter dem Start des laufenden Trends, während der Ursprung des Trends davor hält: Der laufende war nur dessen Korrektur,
+  // der alte läuft ab seinem eigenen Start weiter (marktstruktur.md, Trendwechsel). Ist der Ursprung schon gebrochen, dreht erst CHoCH + BOS.
+  function nurKorrektur(c) {
+    const d = s.trend, v = s.vor;
+    if (protectedSchenkel || s.konsol || !d || !beyond(c.close, s.start, -d)) return false;
+    if (v?.d !== -d || candles.some(k => k.time > v.von && k.time <= c.time && beyond(k.close, v.start, d))) return false;
+    const start = { zeit: s.trendVon, preis: s.start };
     if (s.phase !== 'unbestaetigt' && s.prot && beyond(c.close, s.prot.preis, -d)) choch(c);
     legClose(c); // sonst fehlt der BOS dieser Kerze beim Nachtragen der Protecteds
-    const haelt = v && v.d === -d && !candles.some(k => k.time > v.von && k.time <= c.time && beyond(k.close, v.start, d));
-    schenkelWende(c, start, haelt ? v : null);
+    schenkelWende(c, start, v);
+    return true;
   }
 
   function onClose(c) {
@@ -328,7 +331,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     for (const b of [1, -1]) if (legs[b] && legs[b].gebrochen === c.time) neu.push({ zeit: c.time, dir: -b, level: legs[b].start, leg: legs[b] });
     // Derselbe Level zählt einmal (EUR 20.11. 14:00: internes Hoch = Schenkel-Start 1,09896).
     for (const e of neu) if (!gegen.some(g => g.dir === e.dir && (ZWEI_BOS_JE_LEVEL ? g.level.preis === e.level.preis : g.zeit === e.zeit))) gegen.push(e);
-    if (!protectedSchenkel && s.trend && !s.konsol && beyond(x, s.start, -s.trend)) return ursprungBruch(c);
+    if (nurKorrektur(c)) return;
     if (s.bruch && s.trend && s.phase !== 'unbestaetigt' && chochLevel(c)) emit(c.time, s.phase);
     // Schluss hinter dem Gegen-Pivot einer Korrektur: sie war nicht zu Ende und läuft rückwirkend ab ihrem
     // Extrem weiter; ältere überbotene Korrekturen schlucken die jüngeren. Ein Docht allein ist ein Sweep
@@ -375,8 +378,6 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       // Start: Ursprung ist das extremste Gegen-Pivot davor.
       const origin = seq.filter(p => p.typ === typOf(-b)).reduce((a, p) => (beyond(a.preis, p.preis, b) ? p : a));
       beginne(b, origin.zeit);
-      // Am Datenanfang ist der wahre Start unbekannt: Als gebrochen gilt er erst hinter jedem Kurs davor.
-      for (const k of candles) if (k.time <= c.time) s.start = b > 0 ? Math.min(s.start, k.low) : Math.max(s.start, k.high);
       schuetze(lastOf(typOf(-b))); s.ext = { ...(b > 0 ? h : l), broken: true }; s.phase = NAME[b]; s.bosZeit = c.time;
       event('bos', c.time, x, NAME[b], { level: pv(b > 0 ? h : l), von: s.trendVon });
       retro([[origin.zeit, NAME[b]]], NAME[b]);
