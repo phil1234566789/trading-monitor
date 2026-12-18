@@ -170,7 +170,7 @@ function imFrueherenSchenkel(L, p, schluss, sweepZeit) {
 
 // Alle gültigen 4H-LS bis asOf, auch ohne OB-Retest (ein LS allein kann den Trend fortführen). Sweep = erste Kerze jenseits des Pivots;
 // Pivot, Trend und Gültigkeit mit Stand am Schluss dieser Kerze, ein gezeigter LS verschwindet später nicht.
-// frueherSchenkel: poiStand und die M5-Kraft zählen sie nicht; das Setup LQ-Sweep + DOB schon (tradeSetup3LqSweep.js).
+// frueherSchenkel: für die M5-Kraft und das Setup LQ-Sweep + DOB ohne Belang; nur die POI-Rechnung (poiStand, ls) lässt sie weg.
 // candles: geschlossene Kerzen von L (Anfang von L.candles). Je Pivot sucht der nächste Stand die Sweep-Kerze dort weiter, wo der vorige
 // aufhörte; steht sie fest, ist der Eintrag (Stand an ihrem Schluss) fertig und wird nicht neu gerechnet.
 const lsJePivot = new WeakMap();
@@ -337,7 +337,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   // M5: Die Kraft zählt die gezeigten LQ-Sweeps (zaehlen). Der POI rechnet weiter mit den Pivot-Sweeps wie bisher.
   const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: (reaktion ? pivotLs.filter(gehalten) : ls).filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
     kontext: t => targetKontext(L, c4, t), kerzenSerie: chain.levels[tf].candles, retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
-    ...(tf === 'M5' && { toleranzPips: 0, zaehlen: ls.filter(l => !l.frueherSchenkel), gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
+    ...(tf === 'M5' && { toleranzPips: 0, zaehlen: ls, gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
   if (retestPivotBruch && !chain.levels.M5?.intern) throw new Error('structure2: retestPivotBruch braucht den intern-zickzack auf M5');
   const retests = (st?.retests ?? []).filter(r => !retestPivotBruch || retestPivotTod(r, chain.levels.M5.intern, asOf, retestPivotBruch).totAb == null), ob4H = retests[0] ?? null;

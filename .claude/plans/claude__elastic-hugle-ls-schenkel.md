@@ -42,6 +42,9 @@ Messung LQ-Sweep 2026 ohne DB (Gold, GBP, EUR): heute, C, A+C, A, also 12 Läufe
 
 # Nachtrag 8: Ein LS aus einem früheren Schenkel ist M5-Kraft
 
+Freigabe: 2026-12-18 Mainchat (DOB TRades). Die dazu angeordnete Zählung von LS gegen den Trend hat der Mainchat am selben Tag
+zurückgenommen: Sie kippt Philips Urteil „Gleichstand“ zu EUR 02.11. Er klärt den Fall mit Philip.
+
 ## Wortlaut → Verständnis → Ergänzung (Nachtrag 8)
 
 | Wortlaut | Verständnis | Ergänzung |
@@ -51,13 +54,14 @@ Messung LQ-Sweep 2026 ohne DB (Gold, GBP, EUR): heute, C, A+C, A, also 12 Läufe
 ## Änderung
 
 - `h4Analyse.js`, `zaehlen`: alle `ls` der M5-Analyse statt ohne `frueherSchenkel`.
-- `dobStructure2Features.js`, `lebend`: auf M5 ohne `frueherSchenkel`-Filter.
+- `dobStructure2Features.js`, `lebend`: `ls_long`/`ls_short` zählen auf M5 genau die gezeigten LS (vom Mainchat bestätigt). Dort entfällt neben `frueherSchenkel` auch `gebrochen`: Es rechnet ab dem Sweep statt ab dem IN und strich GBP 01.09. 03:45, obwohl die Analyse ihn zeigt.
 - Neu gebaut: nichts. Kommentare an beiden Stellen und in `h4Analyse.js` zu `frueherSchenkel` nachziehen.
 
 ## Bleibt
 
 - Filter in `h4Analyse.js` bei `ls:` für `poiStand`: andere Sache. Er bestimmt, ab welchem Sweep der POI der Trend-Seite ohne Fib 0,382 zählt, nicht die Kraft. Er gilt auch für 4H und 1H. Auf M5 ohne Wirkung: In 3000 M5-Ständen (GBP bis 01.09., Gold 06.05., 12.05., 14.05., 14.12.) ändert sich ohne ihn kein Ergebnis.
-- „LS gegen den Trend zählen noch nicht mit“ (03-htf-bias.md): offen, unverändert.
+- „LS gegen den Trend zählen noch nicht mit“ (03-htf-bias.md): offen, unverändert. Deshalb zeigt GBP 01.09. 16:10 bis 17:20 vorübergehend Long wahrscheinlich, obwohl fünf bis sieben Short-LS leben.
+- Ob mehrere LS derselben Sweep-Kerze einzeln zählen: offen, erst mit den Gegen-LS von Belang.
 
 ## Wirkung
 
