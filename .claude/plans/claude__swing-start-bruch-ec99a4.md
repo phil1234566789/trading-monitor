@@ -14,10 +14,16 @@ Auflagen: Abschnitt „Früherer Versuch“; nichts auf main, bevor Philip die V
 1. Sollen Schenkel trotz Schluss hinter ihrem Start weiterlaufen, wenn der Start davor schon gebrochen ist?
 2. Soll HH, HL, HH auch dann ein einziger Schenkel werden, wenn die Korrektur dazwischen schon regulär gedreht hatte?
 
+**Fall C, Gold M5 19.11. 04:30 (Philip, 18.12.2026, weitergegeben vom Mainchat, mit Chart-Screenshot Stand rund 04:25):** auf „Mit der neuen Regel ist M5 ab da abwärts. Das höhere Tief 3.722,88 von 22:50 zählt dann nicht mehr als LS für einen Long.“ antwortet er: „sieht das für dich bullisch aus?“ Lesart des Mainchats: rhetorisch, also kein Aufwärtstrend. Das passt zur Notiz am Pin zum LS 3.719,76 („liegt im Downtrend“). Die alte Erwartung zu 3.722,88 stammt laut Mainchat aus b48b3b55, also von einer Session, nicht von Philip. Der umgestellte Test bleibt.
+
 **Bedingte Freigabe für main (Mainchat, 18.12.2026), noch nicht erfüllt:**
 1. Das LS-Paket „Kraft verbraucht“ der Nachbar-Session ist auf main, dieser Branch ist darauf rebased, und EUR 02.11. ist ohne Teständerung grün.
 2. Nach dem Rebase neu geprüft: GBP 17.04., GBP Short 01.09. 17:37, Gold 14.05., EUR 02.11.
 3. plan-reviewer „ok“ für den finalen HEAD und Branch-CI grün.
+
+Erwartung des Mainchats nach dem Rebase (Probe der Nachbar-Session, hier noch nicht geprüft): EUR 02.11. bleibt 0:0, also Gleichstand. GBP 01.09.: ab 17:20 0:3 statt 0:2 LS, 16:10 und 16:20 0:5 statt 1:5. Diese LS-Zahlen dürfen mitziehen, die Ergebnisse nicht.
+
+Für später, nicht in diesem Paket: Philip findet auch Gold M5 08.04. bis 13.04. komisch und schaut es nach dem Release selbst an.
 
 ## Wortlaut → Verständnis → Ergänzung
 
