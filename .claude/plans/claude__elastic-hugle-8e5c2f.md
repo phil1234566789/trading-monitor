@@ -79,6 +79,8 @@ Freigabe: 2026-12-17 Mainchat (DOB TRades), Nachtrag 2 mit Default nur Struktur 
 
 ## Nachtrag 3: Mustertrade-Schutz über alle Läufe des Trade-Setups 3.0 LQ-Sweep
 
+Freigabe: 2026-12-18 Mainchat (DOB TRades), wie geplant; keine Regel ändern, keine Ausnahme, Pins nicht anfassen, kein neuer Lauf.
+
 | Wortlaut | Verständnis | Ergänzung |
 |---|---|---|
 | Philip, 18.12.2026: „neuen lauf starten, dann markiere ich ihn als mustertrade, dann ist er abgesichert.“ | Ein Mustertrade-Pin aus einem LQ-Sweep-Lauf des Trade-Setups 3.0 wird von jedem späteren Lauf derselben Familie und desselben Assets geprüft. Fehlt er, schreibt der Lauf nichts. | „Familie“ = `ts3: 'lq'` in RUNS (v5, v6, v7, v8b, v9, v10, v11 und alles, was davon erbt). „Später“ = `sort` des Pin-Laufs ≤ `sort` des gerechneten Laufs. Pins aus v0–v4 bleiben draußen. |
@@ -97,8 +99,30 @@ Freigabe: 2026-12-17 Mainchat (DOB TRades), Nachtrag 2 mit Default nur Struktur 
 - Gold Short 05.02. 20:06 und Gold Short 14.05. 16:24 (v10): v11 trifft beide.
 - GBP Short 03.08. 09:03 (v10): v11 trifft ihn.
 - GBP Short 01.09. 17:37 (v10, Win): fehlt in v11 an `ob1Retest`. Sein LS 1,3548 (Pivot 11:45, Touch 16:00) ist die Oberkante des M5-OB 11:45, und OB-Kanten sind keine LQ-Level mehr. Rückfrage an den Mainchat, keine Ausnahme im Code.
-- Gold Short 14.12. 15:50 (v5, Win): steht nur in v5 und fehlt in v9, v10 und v11 an `entryOb`: Der BOS-OB wurde nie abgeholt, laut Regelkommentar in `tradeSetup3LqSweep.js` „kein Trade“. Mit dieser Änderung bricht jeder weitere Gold-Lauf daran ab. Rückfrage an den Mainchat, keine Ausnahme im Code.
+- Gold Short 14.12. 15:50 (v5, Win): steht nur in v5 und fehlt in v9, v10 und v11 an `entryOb`: Der BOS-OB wurde nie abgeholt, laut Regelkommentar in `tradeSetup3LqSweep.js` „kein Trade“. Philip hat das am 15.12. vorläufig hingenommen („ah mist. hm ok, ja fahren wir erst mal so“, laut Mainchat). Mit dieser Änderung bricht trotzdem jeder weitere Gold-Lauf daran ab; keine Ausnahme im Code.
 
 **Grenze:** Ein Trade hat über alle Läufe nur einen Pin, und dessen Lauf bleibt der erste (`addDobTradePin`). War ein Trade schon aus v0–v4 gepinnt und wird in v11 erneut markiert, bleibt er ungeprüft. Für Gold Short 22.10. 05:23 gibt es noch keinen Pin, der Fall trifft ihn nicht.
 
 **Laufzeit:** Code und Tests wenige Minuten, kein Fill.
+
+## Nachtrag 4: Kerzen-Cache lädt bei leerem Cache mit negativer Anzahl
+
+Freigabe: 2026-12-18 Mainchat (DOB TRades), begrenzt auf genau diesen Fehler.
+
+| Wortlaut | Verständnis | Ergänzung |
+|---|---|---|
+| Mainchat, 18.12.2026: „An der Ursache beheben, ein Test, der ohne den Fix rot ist.“ | Reicht der Cache schon weiter zurück als der neue Start, darf die Nachlade-Anzahl nicht negativ werden. | Dann wird genau das Vorlauf-Fenster vor der ältesten Cache-Kerze geladen, so ist der Vorlauf auch über ein Wochenende voll. |
+
+**Ursache:** Der erste Abruf zählt Kalenderbars und reicht wegen der Wochenenden weit vor seinen Start zurück. `coveredFrom` merkt sich nur den Start. Ein früherer Start, der noch hinter der ältesten Kerze liegt, rechnete `(älteste Kerze − Start) / Sekunden + Fenster` = −13707.
+
+**Wiederverwendet:** `dobCandleCache` (`scripts/dobCandleCache.mjs`), Anzahl-Formel bleibt, der Abstand ist mindestens 0.
+
+**Neu gebaut:** nichts.
+
+**Handbuch-Regeln:** keine berührt.
+
+**Abnahme (`test/dobCandleCache.test.js`, vor dem Code):**
+- Positiv: Cache reicht vor den neuen Start zurück → Anzahl ist das Fenster, Kerzen bleiben lückenlos und ohne Doppelte.
+- Negativ: Cache beginnt nach dem neuen Start → Anzahl wie bisher; gedeckter Start → kein Abruf.
+
+**Laufzeit:** entfällt.
