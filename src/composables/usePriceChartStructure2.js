@@ -131,7 +131,7 @@ export function usePriceChartStructure2() {
       const e = ebenen[tf], a = an(tf);
       renderDailyPivotMarkers(candleSeries, markerJe[tf] ?? [], e.pivots, candles, PIVOT_STYLE[tf]);
       // swingRanges: Beschriftung, Zickzack und Fib-Striche enden am laufenden Trend-Extrem, wo auch das Target liegt.
-      const analyse = bereit && a.on ? { ...sicht.analyse[tf], ranges: sicht.swingRanges[tf], bos: a.sicht.bos === false ? [] : sicht.bos[tf], internBos: a.sicht.internBos ? sicht.internBos[tf] : [] } : null;
+      const analyse = bereit && a.on ? { ...sicht.analyse[tf], lsIntern: sicht.lsIntern[tf], ranges: sicht.swingRanges[tf], bos: a.sicht.bos === false ? [] : sicht.bos[tf], internBos: a.sicht.internBos ? sicht.internBos[tf] : [] } : null;
       renderH4Analyse(candleSeries, analyse, e.state, candles, barSeconds, a.sicht);
       const zz = barSeconds <= BAR_SEC[tf] && analyse;
       renderH4Zigzag(candleSeries, zz && a.swingZigzag ? analyse.ranges : null, e.swingZigzag, candles, BAR_SEC[tf]);

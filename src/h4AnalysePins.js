@@ -23,7 +23,7 @@ const linie = (name, algoVersion) => ({
 // Preis und Linie = Kante, an der der Kurs ankommt.
 const kante = (s) => (s.dir === 1 ? s.top : s.bottom);
 const pinTypen = (tf) => {
-  const p = PIN_PREFIX[tf], algoVersion = `${p}-analyse-v1`, name = `${p.toUpperCase()} Analyse`;
+  const p = PIN_PREFIX[tf], algoVersion = `${p}-analyse-v2`, name = `${p.toUpperCase()} Analyse`;
   return {
   [`${p}_analyse_ob`]: {
     name: `${name}: OB`, algoVersion,

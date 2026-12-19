@@ -4,6 +4,7 @@ import { XAUUSD_M5_2026_09_14, XAUUSD_M5_2026_06_09 } from './caseCandles/xauusd
 import { XAUUSD_M5_2026_02_11, XAUUSD_M5_2026_02_25 } from './caseCandles/xauusdM5LsExtrem.js';
 import { XAUUSD_M5_2026_02_04, XAUUSD_M5_2026_02_06 } from './caseCandles/xauusdM5PoiLs.js';
 import { M5_LS_KERZEN, M5_LS_BEISPIELE } from './caseCandles/m5LsBeispiele.js';
+import { LS_INTERN_KERZEN, LS_INTERN_BEISPIELE } from './caseCandles/lsInternBeispiele.js';
 import { M15_KANTEN_KERZEN, M15_KANTEN_BEISPIELE } from './caseCandles/m15KantenBeispiele.js';
 
 const B = (s, tag = '09-14') => Date.parse(`2026-${tag}T${s}+02:00`) / 1000;
@@ -57,10 +58,33 @@ const beispiel = (b, m15 = false) => {
       markers: [{ time: b.sweepZeit, text: r.length ? 'LS' : 'kein LS' }] }) };
 };
 
+// Interne LQ-Sweeps (lsIntern): Ist der Sweep des Levels mit Stand des Falls intern, extern oder gar kein LS (null)?
+const internArt = (c, { s, tf, typ, zeit, sweepZeit }) => {
+  const sec = tf === 'M5' ? 300 : 3600, a = strukturAnalyse(analyzeChain({ instrument: s, [tf === 'M5' ? '5m' : '1h']: c }), { tf, asOf: c.at(-1).time + sec, mitIntern: true });
+  const da = (l) => l.typ === typ && l.zeit === zeit && l.sweepZeit === sweepZeit;
+  return a.lsIntern.some(da) ? 'intern' : a.ls.some(da) ? 'extern' : null;
+};
+const internFall = (b, candles, name, description) => ({
+  fn: 'strukturAnalyse', name, description, source: { asset: b.s, tf: b.tf }, candles, chart: { barSpacing: 3 }, expected: b.soll, run: (c) => internArt(c, b),
+  overlay: (r, c) => ({ levels: [{ dir: b.typ === 'high' ? 1 : -1, price: b.preis, pivotTime: b.zeit, endTime: r ? c.at(-1).time : b.sweepZeit, touched: true }],
+    markers: [{ time: b.sweepZeit, text: r ? `LS ${r}` : 'kein LS' }] }),
+});
+const internReihen = { 'XAUUSD|M5': reihe.XAUUSD, 'GBPUSD|M5': reihe.GBPUSD, ...Object.fromEntries(Object.entries(LS_INTERN_KERZEN)
+  .map(([s, rows]) => [s, rows.map(([time, open, high, low, close, ignored]) => ({ time, open, high, low, close, ...(ignored && { ignored: true }) }))])) };
+const INTERN_GRUND = { in: 'Das Level steht beim Sweep nicht im Swing-ZigZag, sonst gilt jede LS-Regel: LS-Reaktion IN, das Sweep-Extrem hält.',
+  haelt: 'Das Level steht beim Sweep nicht im Swing-ZigZag, ist sonst gültig und hält.', extern: 'Das Level steht beim Sweep im Swing-ZigZag: extern, nicht intern.',
+  offen: 'Level nicht im Swing-ZigZag, aber der Umkehr-OB ist noch nicht bekannt, die LS-Reaktion offen.', tot: 'Level nicht im Swing-ZigZag; nach dem IN bricht das Sweep-Extrem.',
+  sweepReactionInterrupted: 'Level nicht im Swing-ZigZag, LS-Reaktion OUT: Gegen-FVG vor dem Umkehr-OB.', sweepExtremeBroken: 'Level nicht im Swing-ZigZag, LS-Reaktion OUT: Sweep-Extrem vor dem Umkehr-OB überboten.',
+  levelTot: 'Level nicht im Swing-ZigZag; nach dem Sweep schließt eine 1H-Kerze jenseits des Levels.', spreadHour: 'Das Pivot liegt in der Spread Hour und ist kein LQ-Level.',
+  ungueltig: 'Das geholte Pivot ist schon nach den LQ-Regeln kein gültiges Level, auch kein internes.' };
+const internBeispiel = (b) => internFall(b, candlesKnownAt(internReihen[`${b.s}|${b.tf}`], b.stand, b.tf === 'M5' ? 300 : 3600, Infinity),
+  `${b.tf}-LS intern ${b.soll === 'intern' ? 'ja' : 'nein'} · ${b.s.slice(0, 3)} Pivot ${b.typ === 'high' ? 'Hoch' : 'Tief'} ${um(b.zeit)}, Replay ${um(b.stand)}`, `Sweep ${um(b.sweepZeit)}. ${INTERN_GRUND[b.grund]}`);
+const GOLD_2502 = candlesKnownAt(XAUUSD_M5_2026_02_25, W('25T16:00'), 300, Infinity), low2502 = (zeit, preis, sweep, soll) => ({ s: 'XAUUSD', tf: 'M5', typ: 'low', zeit: W(zeit), preis, sweepZeit: W(sweep), soll });
+
 export default {
   docs: {
     strukturAnalyse: {
-      text: 'H4/H1/M5 Analyse einer Ebene von Struktur 2.0, Stand asOf. Ein LS lebt nur, solange das Level hält: Schließt eine Kerze nach dem Sweep wieder jenseits des Levels, ist der LS tot, außer ein Gegen-OB (Umkehr) nach dem Sweep war da schon bekannt und ist noch nicht gebrochen. Ein toter LS kommt nicht zurück. M5 ist strenger: Ein LS entsteht erst, wenn seine LS-Reaktion IN ist (evaluateLiquiditySweepReaction, Umkehr-OB bekannt; offen oder OUT = kein LS), und lebt, bis ein Docht sein Sweep-Extrem bricht; ein Schluss jenseits des Levels allein beendet ihn nicht. LQ-Level sind dort Zickzack-Pivots; OB-Kanten zählen nicht.',
+      text: 'H4/H1/M5 Analyse einer Ebene von Struktur 2.0, Stand asOf. Ein LS lebt nur, solange das Level hält: Schließt eine Kerze nach dem Sweep wieder jenseits des Levels, ist der LS tot, außer ein Gegen-OB (Umkehr) nach dem Sweep war da schon bekannt und ist noch nicht gebrochen. Ein toter LS kommt nicht zurück. M5 ist strenger: Ein LS entsteht erst, wenn seine LS-Reaktion IN ist (evaluateLiquiditySweepReaction, Umkehr-OB bekannt; offen oder OUT = kein LS), und lebt, bis ein Docht sein Sweep-Extrem bricht; ein Schluss jenseits des Levels allein beendet ihn nicht. LQ-Level sind dort Zickzack-Pivots; OB-Kanten zählen nicht. Mit mitIntern kommt auf M5 und 1H lsIntern dazu, die internen LQ-Sweeps: Das Level steht beim Sweep nicht im Swing-ZigZag, alle anderen LS-Regeln gelten gleich. Kraft, Targets und POI lesen nur ls, die externen.',
     },
   },
   cases: [
@@ -72,6 +96,10 @@ export default {
     stand(B('19:45', '06-09'), 'XAU 09.06. Replay 19:45: Docht über dem Sweep-Hoch vor dem Umkehr-OB', 'Die Kerze 19:40 läuft mit 4268,06 über das Sweep-Hoch 4267,88, bevor der Umkehr-OB 19:45 bekannt ist: kein M5-LS, die LS-Reaktion endet OUT (Sweep-Extrem überboten).', [], XAUUSD_M5_2026_06_09),
     stand(B('20:20', '06-09'), 'XAU 09.06. Replay 20:20: LS 18:35 tot', 'Das Sweep-Extrem 4267,88 ist seit der Kerze 19:40 überboten, vor dem Umkehr-OB: LS-Reaktion OUT.', [], XAUUSD_M5_2026_06_09),
     stand(B('21:35', '06-09'), 'XAU 09.06. Replay 21:35: LS 18:35 bleibt tot', 'Zum Entry des Gold-Short 21:34 gibt es keinen M5-LS mehr.', [], XAUUSD_M5_2026_06_09),
+    // Der Anlass für interne LQ-Sweeps, danach 20 Ja- und 10 Nein-Beispiele.
+    internFall(low2502('25T12:40', 5166.3, '25T15:35', 'intern'), GOLD_2502, 'XAU 25.02. Replay 16:00: Tief 12:40 ist ein interner LQ-Sweep', 'Das Tief 12:40 (5166,30) steht beim Sweep 15:35 nicht im Swing-ZigZag, erfüllt sonst aber jede LS-Regel.'),
+    internFall(low2502('25T13:35', 5177.23, '25T15:25', 'extern'), GOLD_2502, 'XAU 25.02. Replay 16:00: Tief 13:35 bleibt extern', 'Das Tief 13:35 (5177,23, Sweep 15:25) steht im Swing-ZigZag.'),
+    ...LS_INTERN_BEISPIELE.map(internBeispiel),
     ...[
       ['25T15:40', true, 'Die Kerze 15:35 schließt mit 5159,72 unter dem Level, ihr Tief 5158,31 hält aber über dem Sweep-Extrem 5154,68. Philip: „das sweep extrem.“'],
       ['25T15:45', true, 'Das Sweep-Extrem 5154,68 (12:15) hält weiter.'],

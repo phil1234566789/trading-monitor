@@ -31,7 +31,7 @@ describe("Zeichnung", () => {
   it.each(["4H", "1H"])("%s: keine Gegner-Farbe", tf => {
     for (const trend of ["down", "up"]) expect(zeichne(tf, trend).stil).toEqual({ high: NORMAL, low: NORMAL });
   });
-  it("Schalter LQ-Sweeps aus: auch kein Gegner-LS", () => expect(zeichne("M5", "down", [hoch, tief], { lqSweeps: false }).state.primitives).toEqual([]));
+  it("Schalter LQ-Sweeps extern aus: auch kein Gegner-LS", () => expect(zeichne("M5", "down", [hoch, tief], { lqSweepsExtern: false }).state.primitives).toEqual([]));
 
   it("echte Stände der Lib-Fälle: gezeichnet wird, was die Lib als Gegner nennt", () => {
     const faelle = LIB_CASES.filter(c => c.fn === "istGegnerLs");
