@@ -30,6 +30,13 @@ class ClosedCandlesTest(unittest.TestCase):
         item['Date']='2026-09-25T12:00:00'
         self.assertEqual(1, len(closed_rows('XAUUSD', '5m', [item], 2000000000)))
 
+    def test_us500_weekend_placeholder_and_fxcm_symbol(self):
+        from collector import FXCM_SYMBOLS
+        self.assertEqual('SPX500', FXCM_SYMBOLS['US500'])
+        self.assertEqual('XAU/USD', FXCM_SYMBOLS['XAUUSD'])
+        item = dict(Date='2026-12-12T12:00:00', BidOpen=7300, BidHigh=7300, BidLow=7300, BidClose=7300, Volume=1)
+        self.assertEqual([], closed_rows('US500', '5m', [item], 2000000000))
+
 
 if __name__ == '__main__':
     unittest.main()

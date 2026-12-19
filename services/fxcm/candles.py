@@ -21,7 +21,7 @@ def closed_rows(instrument, bar, history, now):
         # ForexConnect liefert am Wochenende einen flachen Platzhalter mit altem Schlusskurs.
         # Nur sicher geschlossene Wochenendzeiten ausschließen, keine regulären Pausen erraten.
         weekend = start.weekday() == 5 or (start.weekday() == 6 and start.hour < 20)
-        if instrument == 'XAUUSD' and weekend and o == h == low == c:
+        if instrument in ('XAUUSD', 'US500') and weekend and o == h == low == c:
             continue
         if not all(math.isfinite(v) for v in values) or low <= 0 or volume < 0 or not low <= min(o, c) <= max(o, c) <= h:
             raise ValueError('Invalid FXCM candle')

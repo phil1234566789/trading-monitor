@@ -2,11 +2,10 @@
 import { ref, watch } from "vue";
 import ProtokollTable from "../components/ProtokollTable.vue";
 import ToggleButton from "../components/ui/ToggleButton.vue";
+import { INSTRUMENTS } from "../instrumentConfig.js";
 import { fetchAlarmLog } from "../alarmLog.js";
 import { usePolledFetch } from "../composables/usePolledFetch.js";
 
-// Gleiche Instrument-Liste wie im Symbol-Switcher der Chart-Seite.
-const SYMBOLS = ["GBPUSD", "EURUSD", "XAUUSD"];
 const POLL_MS = 15_000;
 
 const currentSymbol = ref("GBPUSD");
@@ -22,7 +21,7 @@ watch(currentSymbol, refresh);
       <h2 class="protokoll-title">Alarm-Protokoll</h2>
       <div class="symbol-switcher">
         <ToggleButton
-          v-for="sym in SYMBOLS"
+          v-for="sym in INSTRUMENTS"
           :key="sym"
           :class="{ active: sym === currentSymbol }"
           @click="currentSymbol = sym"

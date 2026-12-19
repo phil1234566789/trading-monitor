@@ -8,7 +8,7 @@ import { supabase } from "./supabaseClient.js";
 import { barSecondsFor } from "./timeframes.js";
 import { DB_READ_PAGE_SIZE } from "./dbReadPaging.js";
 import { MAX_PLAUSIBLE_GAP_SEC } from "./priceChartConstants.js";
-import { isGoldInstrument } from './chartTechnik/index.ts';
+import { isArchiveInstrument } from './instrumentConfig.js';
 import { isGoldWeekendPlaceholder } from './fxcmGoldCalendar.js';
 
 const FOREX_FN_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/forex-candles`;
@@ -208,7 +208,7 @@ async function fetchArchivedPage(symbol, bar, count, { ltIso, lteIso, gteIso }) 
     const { data, error } = await query;
     if (error) {
       // Bereichsabruf (gteIso): eine Lücke mitten in der Historie verfälschte die Kette still, also abbrechen.
-      if (isGoldInstrument(symbol) || bar === '1m' || gteIso) throw error;
+      if (isArchiveInstrument(symbol) || bar === '1m' || gteIso) throw error;
       console.error("Kerzen-Archiv lesen fehlgeschlagen, falle auf Live-cTrader zurück:", error);
       break;
     }
@@ -217,7 +217,7 @@ async function fetchArchivedPage(symbol, bar, count, { ltIso, lteIso, gteIso }) 
     boundary = data[data.length - 1].time; // ältestes in dieser Seite (data ist desc sortiert)
     inclusive = false;
   }
-  if (rows.length === 0) return isGoldInstrument(symbol) ? [] : null;
+  if (rows.length === 0) return isArchiveInstrument(symbol) ? [] : null;
   return mapArchivedRows(rows);
 }
 
@@ -267,7 +267,7 @@ export async function fetchInitialCandles(symbol, bar, count, toMs) {
   // M1-Struktur kann mehr als das Edge-Limit benötigen; vollständig paginiertes
   // natives Archiv verwenden und bei fehlender Historie keinen kürzeren Ersatz liefern.
   if (bar === '1m') return archived ?? [];
-  if (isGoldInstrument(symbol)) return archived ?? [];
+  if (isArchiveInstrument(symbol)) return archived ?? [];
   if (!archived) return fetchCandles(symbol, bar, { count, to: toMs });
 
   const lastArchivedMs = archived[archived.length - 1].time * 1000;
@@ -335,7 +335,7 @@ async function fetchOlderCandlesFromDb(symbol, bar, oldestLoadedTime, count) {
 // Default `true` (unverändertes Verhalten) für alle bestehenden Aufrufer.
 export async function fetchOlderCandles(symbol, bar, oldestLoadedTime, count, { allowLive = true } = {}) {
   const fromDb = await fetchOlderCandlesFromDb(symbol, bar, oldestLoadedTime, count);
-  if (isGoldInstrument(symbol)) return fromDb ?? [];
+  if (isArchiveInstrument(symbol)) return fromDb ?? [];
   if (fromDb) return fromDb;
   if (!allowLive) return null;
   const page = await fetchCandles(symbol, bar, { count, to: oldestLoadedTime * 1000 });

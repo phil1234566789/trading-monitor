@@ -76,7 +76,7 @@ function assertOwnerProof(proof,dir,asOf,source) {
 export function assertTradeSetupSourceSnapshot(payload) {
  const clean=jsonValue(payload),serialized=JSON.stringify(clean);
  if(new TextEncoder().encode(serialized).length>131072||!object(payload)||payload.schemaVersion!==TRADE_SETUP_SOURCE_SNAPSHOT_VERSION
-  ||payload.sourceProfile!==PROFILE||!['XAUUSD','GBPUSD','EURUSD'].includes(payload.instrument)
+  ||payload.sourceProfile!==PROFILE||!['XAUUSD','GBPUSD','EURUSD','US500'].includes(payload.instrument)
   ||!time(payload.canonicalSetupKnownAt)||!time(payload.evaluationAsOf)||payload.canonicalSetupKnownAt>payload.evaluationAsOf
   ||payload.frozenAt!==payload.evaluationAsOf||!/^([a-f0-9]{64})$/.test(payload.settingsHash??'')
   ||typeof payload.engineVersion!=='string'||!payload.engineVersion||payload.engineVersion.length>128)return fail();

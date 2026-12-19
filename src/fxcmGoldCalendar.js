@@ -6,6 +6,6 @@ export function goldWeekendClosed(timeMs) {
 
 export function isGoldWeekendPlaceholder(symbol, candle) {
   const time = typeof candle.time === 'number' ? candle.time * 1000 : Date.parse(candle.time);
-  return symbol === 'XAUUSD' && goldWeekendClosed(time)
+  return ['XAUUSD', 'US500'].includes(symbol) && goldWeekendClosed(time)
     && candle.open === candle.high && candle.high === candle.low && candle.low === candle.close;
 }

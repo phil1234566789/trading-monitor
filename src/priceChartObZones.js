@@ -9,8 +9,7 @@ import { detectOrderBlocks, obZoneNaturalKey, orderBlockEndTime } from "./orderB
 import { candleTouchesOrderBlock, candlesKnownAt, orderBlockLifecycle } from "./chartTechnik/index.ts";
 import { PIP_SIZE } from "./pipConfig.js";
 import {isChartOrderBlockTimeframe} from './chartOrderBlockPin.js';
-import { obMinimum, strategyDistance } from './instrumentConfig.js';
-import { isGoldInstrument } from './chartTechnik/index.ts';
+import { isArchiveInstrument, obMinimum, strategyDistance } from './instrumentConfig.js';
 import { isWatchedObTimeframe } from '../supabase/functions/_shared/obTimeframes.js';
 
 // Historische Gold-Boxen enden beim ersten Touch, auch wenn eine spätere Invalidierung endTime ersetzt.
@@ -22,11 +21,11 @@ export function goldDisplayZone(zone, candles) {
     ? { ...zone, touched: touchedAt != null || zone.touched, invalidated: brokenAt != null || zone.invalidated, endTime: end } : zone;
 }
 
-export function goldNativeZones(candles, timeframe, replayUntil) {
+export function goldNativeZones(candles, timeframe, replayUntil, instrument = 'XAUUSD') {
   const seconds = barSecondsForTimeframeCi(timeframe);
   const closed = candlesKnownAt(candles ?? [], replayUntil, seconds, Math.floor(Date.now() / 1000));
-  return detectOrderBlocks(closed, timeframe, false, obMinimum('XAUUSD', timeframe))
-    .map(z => ({ ...goldDisplayZone(z, closed), instrument: 'XAUUSD', timeframe }));
+  return detectOrderBlocks(closed, timeframe, false, obMinimum(instrument, timeframe))
+    .map(z => ({ ...goldDisplayZone(z, closed), instrument, timeframe }));
 }
 import { barSecondsForTimeframeCi } from "./timeframes.js";
 
@@ -115,7 +114,7 @@ export function filterDbObZones(dbObZones, symbol, replayUntil, timeframe, price
 // PLAN-chart-objekte-forex.md Abschnitt 5), das volle M5-Universum bleibt bewusst Live-Recompute.
 // XAU 4H/1H ohne Abstandsfilter (Philip, 01.12.): 200 Pips sind bei Gold ~200 $, damit fielen 4H-Ziele
 // wie die OBs vom 29.01. schon im März heraus.
-const filterPrice = (symbol, timeframe, price) => (isGoldInstrument(symbol) && (timeframe === '4H' || timeframe === '1H') ? null : price);
+const filterPrice = (symbol, timeframe, price) => (isArchiveInstrument(symbol) && (timeframe === '4H' || timeframe === '1H') ? null : price);
 
 export function collectObsZones({ showObsM1, m1Candles = [], showObs4h, showObs1h, showObs15m, showObsM5, dbObZones, symbol, replayUntil, price, m5Candles, m5MinGap = obMinimum(symbol, '5m') }) {
   const zones = [];

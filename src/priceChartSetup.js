@@ -1,6 +1,6 @@
 import { createChart, CandlestickSeries, TickMarkType, CrosshairMode } from "lightweight-charts";
 import { cssColor } from "./chartColors.js";
-import { pricePrecisionForInstrument } from "./format.js";
+import { instrumentConfig, pricePrecisionForInstrument } from "./instrumentConfig.js";
 import { berlinDateStrFor, formatBerlinTime } from "./berlinTime.js";
 
 // Geteilt von PriceChart.vue und dem Chart-Debugger, damit beide Charts gleich aussehen.
@@ -31,7 +31,7 @@ function crosshairTimeFormatter(time) {
 }
 
 // Forex braucht 5 Nachkommastellen (Pipette); der Default 0.01 würde GBPUSD auf 1.34 runden.
-export const priceFormatFor = (symbol) => ({ type: "price", precision: pricePrecisionForInstrument(symbol), minMove: symbol === "XAUUSD" ? 0.01 : 0.00001 });
+export const priceFormatFor = (symbol) => ({ type: "price", precision: pricePrecisionForInstrument(symbol), minMove: instrumentConfig(symbol).tick });
 
 export function createPriceChart(container, symbol) {
   const chart = createChart(container, {

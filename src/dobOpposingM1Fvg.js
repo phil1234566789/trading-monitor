@@ -4,9 +4,9 @@
 import {openAt} from './chartTechnik/index.ts';
 import {instrumentConfig} from './instrumentConfig.js';
 
-// Größen-Einheit wie „knapp daneben“ in dobLqSweepPoi.js: XAU in USD, Forex in Pips.
-export const dobPriceUnit=instrument=>instrument==='XAUUSD'?1:instrumentConfig(instrument).pip;
-export const dobPriceUnitLabel=instrument=>instrument==='XAUUSD'?'USD':'Pips';
+// Größen-Einheit wie „knapp daneben“ in dobLqSweepPoi.js: XAU in USD, US500 in Punkten, Forex in Pips.
+export const dobPriceUnit=instrument=>instrumentConfig(instrument).unit?1:instrumentConfig(instrument).pip;
+export const dobPriceUnitLabel=instrument=>instrumentConfig(instrument).unit??'Pips';
 const round=(x,d=2)=>x==null||!Number.isFinite(x)?null:Math.round(x*10**d)/10**d;
 
 // pair.secondOpposingFvg (doubleOrderBlocks.js) → Merkmal am Entry, null ohne Gegen-FVG. openAtEntry nur aus der ersten Füllung

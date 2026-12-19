@@ -1,8 +1,7 @@
 <script setup>
 import { tradingSchedules } from "../tradingSchedules.js";
+import { INSTRUMENTS } from "../instrumentConfig.js";
 import ScheduleWindowsEditor from "../components/ScheduleWindowsEditor.vue";
-
-const INSTRUMENTS = ["GBPUSD", "EURUSD", "XAUUSD"];
 </script>
 
 <template>

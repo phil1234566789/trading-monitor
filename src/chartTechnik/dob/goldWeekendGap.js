@@ -1,4 +1,4 @@
-import {isGoldInstrument} from './goldChartPolicy.js';
+import {isArchiveInstrument} from '../../instrumentConfig.js';
 
 const newYorkClock = new Intl.DateTimeFormat('en-US', {
   timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',
@@ -20,7 +20,7 @@ function clock(at) {
   return known;
 }
 
-// FXCM XAU-Wochenschluss 16:45 New York bis Sonntag18:00; beide US-DST-Grenzen folgen der Zone.
+// FXCM-Wochenschluss für XAU und SPX500 (gleiche Zeiten): 16:45 New York bis Sonntag18:00; beide US-DST-Grenzen folgen der Zone.
 function closedAt(at,reopen) {
   const {day,minutes}=clock(at);
   return day==='Sat' || day==='Fri' && minutes>=16*60+45 || day==='Sun' && minutes<reopen;
@@ -56,7 +56,7 @@ export function forexM1ClosureCovered(from, to) {
 // Gemeinsame M1-Lückenprüfung: [from,to) fehlt nicht oder liegt vollständig in einem Marktschluss des Instruments.
 export function m1GapCovered(instrument, from, to) {
   if (from === to) return true;
-  if (isGoldInstrument(instrument)) return goldM1ClosureCovered(from, to);
+  if (isArchiveInstrument(instrument)) return goldM1ClosureCovered(from, to);
   return instrument != null && forexM1ClosureCovered(from, to);
 }
 
@@ -79,7 +79,7 @@ export function nextTradingDayChange(at) {
 // verirrte Minute darf die Pause danach nicht überbrücken. rows = geschlossene M1, aufsteigend.
 export function isMarketClose(rows, i, instrument, to, from=rows[i].time+60) {
   const covered=(start,until)=>start<until && m1GapCovered(instrument,start,until);
-  if (isGoldInstrument(instrument)) return covered(from,to) || containsGoldBreak(from,to);
+  if (isArchiveInstrument(instrument)) return covered(from,to) || containsGoldBreak(from,to);
   if (!covered(from,to)) return false;
   for (let j=i; j>0 && covered(rows[j].time,to); j--) if (covered(rows[j-1].time+60,rows[j].time)) return false;
   return true;

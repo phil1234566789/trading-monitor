@@ -8,7 +8,7 @@ export const cloneDoubleOrderBlockContext=value=>JSON.parse(JSON.stringify(value
 export function assertDoubleOrderBlockPair(pair) {
   const sign=pair?.direction==='long'?1:pair?.direction==='short'?-1:0;
   const first=pair?.firstOrderBlock,second=pair?.secondOrderBlock;
-  if(!sign||!['XAUUSD','GBPUSD','EURUSD'].includes(pair?.instrument)||!first||!second
+  if(!sign||!['XAUUSD','GBPUSD','EURUSD','US500'].includes(pair?.instrument)||!first||!second
     ||[first,second].some(ob=>ob.timeframe!=='5M'||ob.dir!==sign||!Number.isSafeInteger(ob.startTime)||ob.startTime<=0||!positive(ob.top)||!positive(ob.bottom)||ob.top<=ob.bottom)
     ||first.startTime>=second.startTime||(second.top-first.top)*sign<=0||(second.bottom-first.bottom)*sign<=0) {
     throw new Error('Ungültiges DOB-Paar: Beide M5-OBs müssen zur Richtung und zum Orderflow passen.');

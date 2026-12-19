@@ -25,9 +25,18 @@ XAUUSD verwendet denselben Zugang mit einem getrennten Gold-Collector. Details u
 - Bei Störungen nur den Gold-Watchdog und Gold-Container stoppen. GBP/EUR weiterlaufen lassen.
   Für einen Gold-Backfill dieselben Gold-Mounts verwenden, vorher Gold pausieren, danach starten.
   Beispielargumente: `--instruments XAUUSD --backfill --start 2026-01-01 --end 2026-09-27 --bars 1m,3m,5m,15m,1h,4h,1D`.
-- Bei Zugangserneuerung beide Container berücksichtigen: Sie lesen dieselbe Secret-Datei.
-  Bei Sicherungen auch `gold-data` konsistent sichern. Das Demokonto hat weiterhin keine
+- Bei Zugangserneuerung alle drei Container berücksichtigen: Sie lesen dieselbe Secret-Datei.
+  Bei Sicherungen auch `gold-data` und `us500-data` konsistent sichern. Das Demokonto hat weiterhin keine
   garantierte Laufzeit; derselbe Notfallablauf unten gilt auch für Gold.
+
+## US500-Betrieb
+
+- FXCM-Symbol `SPX500`, in App und Datenbank `US500`; die Zuordnung steht nur in `FXCM_SYMBOLS` (`services/fxcm/collector.py`).
+- Container `fxcm-us500-collector`, Image `fxcm-us500:20261219`, Daten `/opt/fxcm/us500-data`, Watchdog
+  `fxcm-us500-watchdog.timer`/`.service`; Secret-Mount, Schutzoptionen und Grenzen wie bei Gold.
+- Startargumente `--instruments US500 --bars 1m,3m,5m,15m,1h,4h,1D`; Historie ab Januar 2026.
+- Pausen wie Gold (17–18 Uhr New York, Wochenende). `poi-watcher` pflegt Zonen und Level, Telegram ist aus.
+- Abstands-Skala und Mindest-FVG in `src/instrumentConfig.js` sind vorläufig, nicht gemessen.
 
 ## Datenfluss
 

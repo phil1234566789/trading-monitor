@@ -6,7 +6,7 @@ const PERIODS: Record<string, string> = { M1: '1m', M3: '3m', M5: '5m', M15: '15
 
 export async function readFxcmCandles(db: SupabaseClient, symbol: string, period: string, count: number, to?: number): Promise<FxcmCandle[]> {
   const bar = PERIODS[period] ?? period;
-  if (!['GBPUSD', 'EURUSD', 'XAUUSD'].includes(symbol) || !Object.values(PERIODS).includes(bar) ||
+  if (!['GBPUSD', 'EURUSD', 'XAUUSD', 'US500'].includes(symbol) || !Object.values(PERIODS).includes(bar) ||
       !Number.isInteger(count) || count < 1 || count > 5000 || (to != null && !Number.isFinite(to))) {
     throw new Error('Invalid candle request');
   }

@@ -6,7 +6,7 @@
 // 15 pips, kann man mal wagen." — deshalb hängt die Quote hier am Risiko-Band, die Marke nicht.
 import { scaleAnchor } from "./tradeSetup.js";
 import { fromPips, toPips } from "./pipConfig.js";
-import { strategyDistance } from './instrumentConfig.js';
+import { instrumentConfig, strategyDistance } from './instrumentConfig.js';
 import { pipQuote, labelMitQuote } from "./drQuoten.js";
 
 // Deckungsgleich mit den Spalten von Tabelle 6 in drQuoten.js — eine Stufe ohne gemessene Quote
@@ -47,7 +47,7 @@ export function pipScaleSpec(setup, instrument) {
       styleKey: pips === PIP_SCALE_HIGHLIGHT ? "pipScaleHighlight" : "pipScale",
       // Mit "P"-Suffix, anders als die R-Leiter: beide können gleichzeitig sichtbar sein, und die
       // Zahlenräume überlappen (10 steht in beiden Leitern).
-      label: instrument === 'XAUUSD' ? `${strategyDistance(fromPips(pips), instrument)} USD` : labelMitQuote(`${pips} P`, pipQuote(instrument, riskPips, pips)),
+      label: instrumentConfig(instrument).unit ? `${strategyDistance(fromPips(pips), instrument)} ${instrumentConfig(instrument).unit}` : labelMitQuote(`${pips} P`, pipQuote(instrument, riskPips, pips)),
     })),
   };
 }

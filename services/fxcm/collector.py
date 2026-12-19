@@ -10,6 +10,9 @@ from urllib.request import Request, urlopen
 
 from candles import PERIODS, closed_rows
 
+# Interner Name -> FXCM-Symbol.
+FXCM_SYMBOLS = {'GBPUSD': 'GBP/USD', 'EURUSD': 'EUR/USD', 'XAUUSD': 'XAU/USD', 'US500': 'SPX500'}
+
 
 def read_config(path):
     result = {}
@@ -62,7 +65,7 @@ def main():
         while True:
             now = datetime.fromisoformat(args.end).replace(tzinfo=timezone.utc) if args.end else datetime.now(timezone.utc)
             for instrument in args.instruments.split(','):
-                if instrument not in ('GBPUSD', 'EURUSD', 'XAUUSD'):
+                if instrument not in FXCM_SYMBOLS:
                     raise ValueError('Unsupported instrument')
                 for bar, (period, seconds) in PERIODS.items():
                     if bar not in args.bars.split(','):
@@ -78,7 +81,7 @@ def main():
                     # Kleine Zeitfenster begrenzen SDK-Speicher und machen abgebrochene Backfills fortsetzbar.
                     while start < now:
                         end = min(start + timedelta(days=7), now)
-                        history = fx.get_history(instrument[:3] + '/' + instrument[3:], period, start, end)
+                        history = fx.get_history(FXCM_SYMBOLS[instrument], period, start, end)
                         rows = closed_rows(instrument, bar, history, now.timestamp() - 10)
                         with db:
                             db.executemany('insert or ignore into candles(instrument,bar,time,payload) values(?,?,?,?)',

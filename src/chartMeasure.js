@@ -4,6 +4,7 @@
 // wird gerendert, ist einzeln aus-/einblendbar und löschbar, und landet im Debug-Snapshot,
 // damit beim Debuggen sichtbar ist, wo gemessen wurde.
 import { toPips } from "./pipConfig.js";
+import { instrumentConfig } from "./instrumentConfig.js";
 import { formatDatedTime } from "./berlinTime.js";
 
 // Sonst im Chart ungenutztes Türkis — klar unterscheidbar von ANNOTATION_COLOR (Claudes Pink),
@@ -12,7 +13,8 @@ export const MEASURE_COLOR = "#00d1b2";
 
 // Betrag, nicht vorzeichenbehaftet — die Richtung sieht man an der Strecke selbst.
 export function formatPips(priceDiff, instrument) {
-  if (instrument === 'XAUUSD') return `${Math.abs(priceDiff).toFixed(2).replace('.', ',')} USD`;
+  const { unit } = instrumentConfig(instrument);
+  if (unit) return `${Math.abs(priceDiff).toFixed(2).replace('.', ',')} ${unit}`;
   return `${Math.abs(toPips(priceDiff)).toFixed(1).replace(".", ",")} Pips`;
 }
 

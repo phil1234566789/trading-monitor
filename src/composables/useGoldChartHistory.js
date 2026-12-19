@@ -1,6 +1,6 @@
 import { onMounted, onScopeDispose, ref } from 'vue';
 import { fetchInitialCandles } from '../forexCandles.js';
-import { isGoldInstrument } from '../chartTechnik/index.ts';
+import { isArchiveInstrument } from '../instrumentConfig.js';
 import { WATCHED_OB_TIMEFRAMES } from '../../supabase/functions/_shared/obTimeframes.js';
 
 // Native H1/H4/M15 statt aggregierter M5: Replay muss Touch/Invalidierung zum damaligen Stand rechnen.
@@ -9,7 +9,7 @@ export function useGoldChartHistory(symbol, refresh) {
   const error = ref(false);
   let timer, disposed = false, busy = false;
   async function load() {
-    if (!isGoldInstrument(symbol()) || busy) return;
+    if (!isArchiveInstrument(symbol()) || busy) return;
     busy = true;
     error.value = false;
     try {
@@ -22,7 +22,7 @@ export function useGoldChartHistory(symbol, refresh) {
     } catch { if (!disposed) error.value = true; }
     finally { busy = false; }
   }
-  onMounted(() => { void load(); if (isGoldInstrument(symbol())) timer = setInterval(load, 60000); });
+  onMounted(() => { void load(); if (isArchiveInstrument(symbol())) timer = setInterval(load, 60000); });
   onScopeDispose(() => { disposed = true; clearInterval(timer); });
   return { candles, error, load };
 }

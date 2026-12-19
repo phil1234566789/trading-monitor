@@ -1,6 +1,6 @@
 import {detectOrderBlocks,candleInvalidatesOrderBlock,fvgRelevant,minFvgAnKerze} from './chartTechnik/index.ts';
 import {aggregateCandles,candlesInWindow} from './chartTechnik/index.ts';
-import {instrumentConfig,obMinimum,FOREX_MIN_FVG_PIPS} from './instrumentConfig.js';
+import {instrumentConfig,isArchiveInstrument,obMinimum,FOREX_MIN_FVG_PIPS} from './instrumentConfig.js';
 
 // FVG/OB-Anti-Confluence „breit“ (analysis/lq2-sweeps, „SL statt Sperre“): eine Gegen-Zone (bullisch gegen Short, bärisch gegen Long)
 // auf M5/M15/H1 aus den letzten 2 Tagen, beim Entry offen (FVG nicht vollständig durchlaufen) bzw. ungetestet (OB), zwischen Ziel und
@@ -12,7 +12,7 @@ const TIMEFRAMES=[['5m',300],['15M',900],['1H',3600]];
 const WARMUP_SECONDS=86400;
 
 function counterZones(m5,instrument,t){
- const isForex=instrument!=='XAUUSD',conf=instrumentConfig(instrument),zones=[];
+ const isForex=!isArchiveInstrument(instrument),conf=instrumentConfig(instrument),zones=[];
  for(const [tf,dur] of TIMEFRAMES){
   const c=dur===300?m5:aggregateCandles(m5,dur);
   for(const z of detectOrderBlocks(c,tf,isForex,obMinimum(instrument,tf)))

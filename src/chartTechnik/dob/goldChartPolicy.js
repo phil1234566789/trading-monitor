@@ -1,7 +1,6 @@
-// Gold nutzt denselben nativen FXCM-Archivfeed; fehlende Historie ist kein Broker-Live-Fallback.
+// Gold und US500 nutzen denselben nativen FXCM-Archivfeed; fehlende Historie ist kein Broker-Live-Fallback.
 import { barSecondsFor } from '../../timeframes.js';
 
-export const isGoldInstrument = symbol => symbol === 'XAUUSD';
 export const GOLD_CHART_BARS = ['1m', '3m', '5m', '15m', '1h', '4h', '1D'];
 export function goldChartSelection(bar, replayTime, now = Date.now()) {
   const selectedBar = GOLD_CHART_BARS.includes(bar) ? bar : '5m';

@@ -1,6 +1,6 @@
 # `poi-watcher`: FXCM-Auswertung und Alarme
 
-Die Function liest geschlossene FXCM-Kerzen für GBPUSD/EURUSD. Sie läuft alle fünf Minuten
+Die Function liest geschlossene FXCM-Kerzen für GBPUSD/EURUSD/XAUUSD/US500 (Telegram je Instrument in `INSTRUMENTS`). Sie läuft alle fünf Minuten
 mit einer Minute Abstand zum M5-Schluss, durchgehend. Erkennung und Persistierung (Zonen, Level,
 Setups) hängen nicht am Alarmfenster — nur der Telegram-Versand tut das. Fehlen frische M5-Kerzen
 (Wochenende, Feiertag), überspringt der Lauf das Instrument still; innerhalb des Alarmfensters

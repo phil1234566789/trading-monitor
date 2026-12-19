@@ -23,6 +23,7 @@ export const DEFAULT_SCHEDULES = {
   GBPUSD: { tradingWindows: EMPTY_WINDOWS, alarmWindows: EMPTY_WINDOWS, notes: "" },
   EURUSD: { tradingWindows: EMPTY_WINDOWS, alarmWindows: EMPTY_WINDOWS, notes: "" },
   XAUUSD: { tradingWindows: EMPTY_WINDOWS, alarmWindows: EMPTY_WINDOWS, notes: "" },
+  US500: { tradingWindows: EMPTY_WINDOWS, alarmWindows: EMPTY_WINDOWS, notes: "" },
 };
 
 function cloneWindows(w) {

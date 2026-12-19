@@ -11,6 +11,7 @@ import DobWatcherPanel from '../components/DobWatcherPanel.vue';
 import {useDobWatcher} from '../composables/useDobWatcher.js';
 import PriceChart from "../components/PriceChart.vue";
 import { GOLD_CHART_BARS, goldChartSelection } from "../chartTechnik/index.ts";
+import { INSTRUMENTS, isArchiveInstrument } from "../instrumentConfig.js";
 import TradeSetupCockpit from "../components/TradeSetupCockpit.vue";
 import DobSetupChecklist from "../components/DobSetupChecklist.vue";
 import TradesTable from "../components/TradesTable.vue";
@@ -99,7 +100,6 @@ import { useDrawings } from "../composables/useDrawings.js";
 import { measureDrawing } from "../chartMeasure.js";
 import { chartMode, chartHint } from "../chartModes.js";
 
-const SYMBOLS = ["GBPUSD", "EURUSD", "XAUUSD"];
 
 // Toggle-Zustand persistiert in localStorage (siehe useLocalStorageRef), damit ein Reload nicht
 // jedes Mal auf die Default-Werte zurückspringt — die Defaults hier gelten nur beim allerersten
@@ -1436,13 +1436,13 @@ const replayUntil = computed(() => (replayActive.value ? replayTime.value : null
 watchM1FvgPreviewContext({preview:entryFvgPreview,message:entryFvgMessage,editingTradeId,symbol:currentSymbol,bar:currentBar,replayUntil,armed:armedAction,selection:entryFvgSelection,disarm:disarmChartClick});
 // Alte Ergebnisse dürfen beim Kontextwechsel nicht bis zum nächsten Chart-Event stehen bleiben.
 watch([currentSymbol, currentBar], () => {
-  if (currentSymbol.value !== 'XAUUSD') return;
+  if (!isArchiveInstrument(currentSymbol.value)) return;
   const selection = goldChartSelection(currentBar.value, replayTime.value);
   currentBar.value = selection.bar;
   replayTime.value = selection.replayTime;
 }, { immediate: true, flush: 'sync' });
-const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, SYMBOLS);
-useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive, breakRetestRefs: BREAK_RETEST_REFS}, SYMBOLS);
+const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, INSTRUMENTS);
+useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive, breakRetestRefs: BREAK_RETEST_REFS}, INSTRUMENTS);
 const replayInputValue = useReplayInput(replayTime, toDatetimeLocal,
   () => [currentSymbol.value, currentBar.value, replayActive.value]);
 // "+1 Kerze"-Button: den Zeitpunkt der nächsten geladenen Kerze im aktuellen Timeframe holt
@@ -1730,7 +1730,7 @@ watch(selectedTradingAccountId, () => {
     <div class="toolbar-controls">
     <div class="symbol-switcher">
       <ToggleButton
-        v-for="sym in SYMBOLS"
+        v-for="sym in INSTRUMENTS"
         :key="sym"
         :class="{ active: sym === currentSymbol }"
         @click="currentSymbol = sym"
@@ -1740,7 +1740,7 @@ watch(selectedTradingAccountId, () => {
     </div>
     <div class="timeframe-switcher">
       <ToggleButton
-        v-for="tf in TIMEFRAMES.filter(t => currentSymbol !== 'XAUUSD' || GOLD_CHART_BARS.includes(t.label))"
+        v-for="tf in TIMEFRAMES.filter(t => !isArchiveInstrument(currentSymbol) || GOLD_CHART_BARS.includes(t.label))"
         :key="tf.label"
         :class="{ active: tf.label === currentBar }"
         @click="currentBar = tf.label"

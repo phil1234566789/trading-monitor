@@ -92,6 +92,7 @@ const INSTRUMENTS: InstrumentConfig[] = [
   { instrument: "GBPUSD", sendTelegram: true, pricePrecision: 5 },
   { instrument: "EURUSD", sendTelegram: false, pricePrecision: 5 },
   { instrument: "XAUUSD", sendTelegram: false, pricePrecision: 2 },
+  { instrument: "US500", sendTelegram: false, pricePrecision: 2 },
 ];
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;

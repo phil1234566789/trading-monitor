@@ -14,8 +14,8 @@ export function dobRetestLabel({kind,count,ageSeconds}){
 // Lauf v3 (dobLqSweepCoupling.js, match 'causal'): dort zählt, welcher LS wann gesweept wurde („LS 3.870,80 · Sweep 12:45“), auch mit TS1.1-ID.
 const MATCH_TEXT={edge:'Kante',overlap:'Überlappung'};
 const fmtLevel=(v,instrument)=>{const d=instrumentConfig(instrument??'XAUUSD').precision;return v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});};
-const gapText=(gap,instrument)=>instrument&&instrument!=='XAUUSD'?`${(gap/instrumentConfig(instrument).pip).toLocaleString('de-DE',{maximumFractionDigits:1})} Pips`
- :`${Number(gap).toLocaleString('de-DE',{maximumFractionDigits:2})} USD`;
+const gapText=(gap,instrument)=>instrument&&!instrumentConfig(instrument).unit?`${(gap/instrumentConfig(instrument).pip).toLocaleString('de-DE',{maximumFractionDigits:1})} Pips`
+ :`${Number(gap).toLocaleString('de-DE',{maximumFractionDigits:2})} ${instrumentConfig(instrument??'XAUUSD').unit}`;
 // lsPrice (gesweeptes LS-Level) steht vorn, damit Philip das Level im Chart findet: „1,32068 · LS-Reaktion #50740 · Kante“.
 // Hat die Sweep-Kerze mehrere Level genommen (lsCount), steht das ausgeschrieben da („· 6 Level gesweept“).
 export function dobLsReactionLabel({tradeSetupId,match,gapUsd,instrument,lsPrice,lsTouchedTime,lsCount}){

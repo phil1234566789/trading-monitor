@@ -1,4 +1,5 @@
 import {watch} from 'vue';
+import {INSTRUMENTS} from '../instrumentConfig.js';
 import {ALL_ACCOUNTS_ID} from '../tradingAccounts.js';
 
 // ?journalTrade=<Position> oder ?journalRange=<Dealing Range> (dann deren jüngste Ausführung).
@@ -8,7 +9,7 @@ export function useJournalRoute(query,{trades,currentSymbol,selectedTradingAccou
  let opened=null;
  watch(query,value=>{
   if(!target(value))return;
-  if(['GBPUSD','EURUSD','XAUUSD'].includes(value.instrument))currentSymbol.value=value.instrument;
+  if(INSTRUMENTS.includes(value.instrument))currentSymbol.value=value.instrument;
   selectedTradingAccountId.value=ALL_ACCOUNTS_ID;
   showTrades.value=true;
  },{immediate:true});

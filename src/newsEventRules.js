@@ -3,6 +3,7 @@ const INSTRUMENT_CURRENCIES = {
   EURUSD: ["EUR", "USD"],
   GBPUSD: ["GBP", "USD"],
   XAUUSD: ["USD"],
+  US500: ["USD"],
 };
 
 // Historische TSC-Daumenregel gegen News-Spikes; die Checklist hat separat bestätigte Grenzen.

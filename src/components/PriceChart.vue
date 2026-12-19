@@ -6,7 +6,7 @@ import {closedReplayEvaluationTime} from '../chartTechnik/index.ts';
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { nextCandlePollDelay } from "../candlePolling.js";
 import { useM5CandleClock } from "../composables/useM5CandleClock.js";
-import { isGoldInstrument } from '../chartTechnik/index.ts';
+import { isArchiveInstrument } from '../instrumentConfig.js';
 import { goldWeekendClosed } from '../fxcmGoldCalendar.js';
 import { useGoldChartHistory } from '../composables/useGoldChartHistory.js';
 import {useDoubleOrderBlockChart} from '../composables/useDoubleOrderBlockChart.js';
@@ -593,7 +593,7 @@ let candlesReady = false;
 let loadedCandleKey = null;
 const m5ClockEnabled = () => props.currentBar === "5m" && props.replayUntil == null;
 const { state: m5Clock, retry: retryM5Clock } = useM5CandleClock({
-  isPaused: () => isGoldInstrument(props.symbol) && goldWeekendClosed(Date.now()),
+  isPaused: () => isArchiveInstrument(props.symbol) && goldWeekendClosed(Date.now()),
   enabled: m5ClockEnabled,
   getLatestTime: () => allCandles.at(-1)?.time,
   reload: () => pollRecent(),
@@ -840,7 +840,7 @@ function obZoneCtx() {
     // ueberspringt (siehe markIgnoredCandles) — die Markierung sitzt hier statt dort, weil
     // priceChartObZones.js von Tests ohne Browser-Umgebung importiert wird.
     m5Candles: markIgnored(clipReplay(getTradeSetupM5Candles(), "5m"), props.symbol),
-    dbObZones: isGoldInstrument(props.symbol) ? goldNativeObZones.value : props.dbObZones,
+    dbObZones: isArchiveInstrument(props.symbol) ? goldNativeObZones.value : props.dbObZones,
     symbol: props.symbol,
     replayUntil: props.replayUntil,
     price: currentPriceEstimate(clipReplay(allCandles)),
@@ -1178,7 +1178,7 @@ function refreshDrawingsInternal() {
 // einem anderen Grund (normales Zurückscrollen) genug Kerzen geladen sind.
 const { candles: goldNativeCandles, error: goldHistoryError, load: reloadGoldHistory } = useGoldChartHistory(() => props.symbol, refreshPoiZonesInternal);
 const goldNativeObZones = computed(() => WATCHED_OB_TIMEFRAMES.flatMap(tf =>
-  goldNativeZones(markHtfObCandles(goldNativeCandles.value[tf], props.symbol), tf, props.replayUntil)));
+  goldNativeZones(markHtfObCandles(goldNativeCandles.value[tf], props.symbol), tf, props.replayUntil, props.symbol)));
 
 function refreshPoiZonesInternal() {
   const candles = clipReplay(allCandles);
@@ -1825,7 +1825,7 @@ async function loadOlderCandlesNow() {
       return;
     }
     if (older.length === 0) reachedHistoryStart = true;
-    if (older.length === 0 && isGoldInstrument(props.symbol)) showLiveHistoryConfirm.value = true;
+    if (older.length === 0 && isArchiveInstrument(props.symbol)) showLiveHistoryConfirm.value = true;
     else allCandles = mergeCandles(allCandles, older);
     refreshChart();
     updateLoadOlderButtonVisibility();
@@ -2665,8 +2665,8 @@ defineExpose({
       {{ loadOlderButtonBusy ? "lädt…" : "⟲ Ältere Kerzen laden" }}
     </button>
     <div v-if="showLiveHistoryConfirm" class="live-history-confirm">
-      <span>{{ isGoldInstrument(symbol) ? 'Gold-Archivgrenze erreicht. Ältere Kerzen sind noch nicht importiert; die Struktur vor diesem Zeitpunkt ist unvollständig.' : 'Archivgrenze erreicht — ältere Kerzen erneut abfragen?' }}</span>
-      <button v-if="!isGoldInstrument(symbol)" :disabled="liveHistoryConfirmBusy" @click="confirmLoadLiveHistory">
+      <span>{{ isArchiveInstrument(symbol) ? 'Archivgrenze erreicht. Ältere Kerzen sind noch nicht importiert; die Struktur vor diesem Zeitpunkt ist unvollständig.' : 'Archivgrenze erreicht — ältere Kerzen erneut abfragen?' }}</span>
+      <button v-if="!isArchiveInstrument(symbol)" :disabled="liveHistoryConfirmBusy" @click="confirmLoadLiveHistory">
         <span v-if="liveHistoryConfirmBusy" class="ranges-spinner"></span>
         {{ liveHistoryConfirmBusy ? "lädt…" : "Ja, laden" }}
       </button>

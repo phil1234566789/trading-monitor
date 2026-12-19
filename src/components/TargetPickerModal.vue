@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from "vue";
 import { fmtPrice, pricePrecisionForInstrument } from "../format.js";
+import { instrumentConfig } from "../instrumentConfig.js";
 import { formatLiquidityLevelLabel } from "../liquidity.js";
 import { isTooFarFromPrice, MAX_TARGET_DISTANCE_PIPS, targetDistanceLimit } from "../findTargets.js";
 import MetadataPanel from "./MetadataPanel.vue";
@@ -30,8 +31,8 @@ const props = defineProps({
 const emit = defineEmits(["close", "hover", "select"]);
 
 const precision = computed(() => pricePrecisionForInstrument(props.instrument));
-const distanceLabel = computed(() => props.instrument === 'XAUUSD'
-  ? `${targetDistanceLimit(props.instrument)} USD` : `${MAX_TARGET_DISTANCE_PIPS} Pips`);
+const distanceLabel = computed(() => instrumentConfig(props.instrument).unit
+  ? `${targetDistanceLimit(props.instrument)} ${instrumentConfig(props.instrument).unit}` : `${MAX_TARGET_DISTANCE_PIPS} Pips`);
 
 // Alle Kandidaten liegen bereits einseitig vom aktuellen Preis (findNearestLiquidityTargets/
 // -ObTargets filtern das schon) — bei Short also alle UNTERHALB, "am nächsten" heißt dort "am
