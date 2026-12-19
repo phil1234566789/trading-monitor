@@ -4,7 +4,7 @@
 // (scripts/dobTradeSetup3Fill.mjs) und die Analyse-Skripte unter analysis/ts3-jahressuche/.
 import { tradeSetup3, tradeSetup3ObBos, markIgnoredCandles, m5ObEngulfingEntry, detectDoubleOrderBlocks, dobM5OrderBlocks,
   evaluateDoubleOrderBlockOutcome, isMarketClose, untouchedOlderOrderBlocks, dobLiveWindowInput, dobGridInputAt, DOB_LIVE_LOOKBACK_SEC } from './chartTechnik/index.ts';
-import { strukturKette, kettenStartSec } from './strukturKette.js';
+import { strukturKette } from './strukturKette.js';
 import { berlinOffsetMinutes } from './berlinTime.js';
 import { ts3EinEntryEinTrade } from './tradeSetup3Auswahl.js';
 
@@ -70,11 +70,10 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
     }
     return { obs: new Set([...zonen.values()].map(z => `${z.dir}:${z.startTime}`)).size, liste, zonen: [...zonen.values()] };
   }
-  // Ältere OB1 ab dem Kettenstart wie im Chart (strukturKette): der lokale Kerzen-Cache reicht je nach Rechner weiter zurück.
   let aeltere;
   const standZu = E => {
     const live = dobLiveWindowInput(dobGridInputAt(grid, E, DOB_LIVE_LOOKBACK_SEC));
-    return { ...live, olderOrderBlocks: (aeltere ??= untouchedOlderOrderBlocks({ instrument: symbol, m5Candles: m5Marked.slice(lowerBound(m5Marked, kettenStartSec('5m'))) })).zu(live.liveFrom, live.m1Candles) };
+    return { ...live, olderOrderBlocks: (aeltere ??= untouchedOlderOrderBlocks({ instrument: symbol, m5Candles: m5Marked, m1Candles: m1Marked })).zu(live.liveFrom) };
   };
 
   function sessionEntries(at) {

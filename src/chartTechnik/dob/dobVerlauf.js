@@ -13,12 +13,12 @@ const keyOf = pair => `${pair.id}:${pair.firstRetest.candleTime}`;
 // wird, was bis zum letzten vollständigen Schluss der alten Kerzen feststand; nur die Schlüsse danach werden gerechnet.
 export function dobVerlauf({ instrument, m5, m1, vorher }) {
   const grid = { symbol: instrument, m5Marked: m5, m1Marked: m1 };
-  const z = vorher?.zustand(), aeltere = untouchedOlderOrderBlocks({ instrument, m5Candles: m5, bekannt: z?.aeltere });
+  const z = vorher?.zustand(), aeltere = untouchedOlderOrderBlocks({ instrument, m5Candles: m5, m1Candles: m1, bekannt: z?.aeltere });
   // Paare aus dem Vorlauf vor dem Marktschluss gehören zur Vorsession (liveFrom); das Ereignis kennt nur die der laufenden Session.
   // stats/status bleiben die der Erkennung über das ganze Fenster.
   const stand = at => {
     const live = dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC));
-    const res = detectDoubleOrderBlocks({ ...live, olderOrderBlocks: aeltere.zu(live.liveFrom, live.m1Candles), options: OPTIONS });
+    const res = detectDoubleOrderBlocks({ ...live, olderOrderBlocks: aeltere.zu(live.liveFrom), options: OPTIONS });
     return { live, res: { ...res, pairs: res.pairs.filter(p => p.recognizedAt >= live.liveFrom) } };
   };
   let letzter = null;

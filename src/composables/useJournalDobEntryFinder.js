@@ -33,14 +33,14 @@ export function useJournalDobEntryFinder({modal,editing,symbol,message,disarm}) 
     const name=variant==='engulfing'?'Engulfing-Suche':'DOB-Indikator';
     message.value=`${name} rechnet …`;
     try{
-      const {m5,m1,olderM5}=await loadDoubleOrderBlockCandles(trade.instrument,evaluatedAt);
+      const {m5,m1}=await loadDoubleOrderBlockCandles(trade.instrument,evaluatedAt);
       if(request!==token)return;
       if(!m5.length){message.value=`${name}: M5-Daten fehlen.`;return;}
       if(variant==='engulfing'){
         show(obEngulfingEntrySuggestions({m5,m1,evidence:trade.confirmations,direction:trade.direction,instrument:trade.instrument}),'Evidence-OB');
         return;
       }
-      worker=runDoubleOrderBlockWorker({m5,m1,olderM5,symbol:trade.instrument,evaluatedAt,sessionAt:Math.min(dobSessionTime(trade),evaluatedAt)},{
+      worker=runDoubleOrderBlockWorker({m5,m1,symbol:trade.instrument,evaluatedAt,sessionAt:Math.min(dobSessionTime(trade),evaluatedAt)},{
         onResult:result=>{
           if(request!==token)return;
           worker=null;

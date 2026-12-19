@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, test } from 'vitest';
-import { createOrderBlockReactionContext, evaluateOrderBlockReaction, detectDoubleOrderBlocks, dobGridInputAt, dobLiveWindowInput, DOB_LIVE_LOOKBACK_SEC, dobM5OrderBlocks, dobVerlauf, isMarketClose, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
+import { createOrderBlockReactionContext, evaluateOrderBlockReaction, detectDoubleOrderBlocks, dobGridInputAt, dobLiveWindowInput, DOB_LIVE_LOOKBACK_SEC, dobM5OrderBlocks, dobPreviousSessionStart, dobVerlauf, isMarketClose, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
 import { dobSessionTime } from '../src/dobEntrySuggestion.js';
-import { doubleOrderBlockInput, olderOrderBlocksFor } from '../src/doubleOrderBlockInput.js';
+import { olderOrderBlocksFor } from '../src/doubleOrderBlockInput.js';
 
 // OB1 aus einer früheren Session (dob-setup.md › Begriffe). Philip, 18.12.2026: „Nur unberührte“. Muster: GBPUSD Short 19.10.2026, Philip: „OB1 des
 // DOBs ist für mich: OB1 FVG mit der M5 Candle 16.10. 17:45“.
@@ -13,7 +13,7 @@ const T = (tag, uhr) => Date.parse(`2026-10-${tag}T${uhr}:00+02:00`) / 1000;
 const stand = at => dobLiveWindowInput({ instrument, evaluatedAt: at, m5Candles: m5.filter(c => c.time + 300 <= at), m1Candles: m1.filter(c => c.time + 60 <= at) });
 const paare = (at, aeltere) => { const live = stand(at);
   return detectDoubleOrderBlocks({ ...live, olderOrderBlocks: aeltere(live.liveFrom), options: { engulfingRoute: true } }).pairs.filter(p => p.recognizedAt >= live.liveFrom); };
-const unberuehrt = untouchedOlderOrderBlocks({ instrument, m5Candles: m5 });
+const unberuehrt = untouchedOlderOrderBlocks({ instrument, m5Candles: m5, m1Candles: m1 });
 const at = T(19, '15:15');
 
 describe('unberührter M5-OB einer früheren Session als OB1', () => {
@@ -60,7 +60,7 @@ describe('mehrere Lücken im selben Schließfenster sind ein Marktschluss', () =
   it('GBPUSD Wochenende 16.–19.10.2026 mit dünnem Sonntagabend: ein Schluss', () => {
     const luecken = m1.filter((c, i) => i && m1[i - 1].time + 60 < c.time);
     expect(luecken.length).toBeGreaterThan(1);
-    expect(schluesse(m1, instrument)).toEqual([T(16, '22:59')]);
+    expect(schluesse(m1.filter(c => c.time >= T(16, '00:00')), instrument)).toEqual([T(16, '22:59')]);
   });
   it('Gold: jede Tagespause bleibt ein eigener Schluss', () => {
     const tag = d => [T(d, '22:58'), T(d, '22:59'), T(d + 1, '00:01'), T(d + 1, '00:02')].map(time => ({ time }));
@@ -80,25 +80,42 @@ describe('Gold: eine Lücke mit ganzer Tagespause ist ein Marktschluss', () => {
     ['fehlende Minuten nach dem Anlauf', '2026-05-26T22:02:00Z', '2026-05-26T22:05:00Z']])('kein Schluss: %s', (_, von, bis) => expect(schluss(von, bis)).toBe(false));
 });
 
-describe('Rand des Session-Beginns', () => {
-  const ob = unberuehrt.zu(stand(at).liveFrom).find(z => z.startTime === T(16, '17:45')), hat = (from, minuten) =>
-    untouchedOlderOrderBlocks({ instrument, m5Candles: m5 }).zu(from, minuten).some(z => z.startTime === ob.startTime);
-  // Der OB wird am 19.10. um 13:21 erstmals berührt (M5-Kerze 13:20).
-  it('eine Berührung in derselben M5-Kerze vor dem Session-Beginn zählt zur früheren Session', () => {
-    expect(hat(T(19, '13:22'), m1)).toBe(false);
-    expect(hat(T(19, '13:21'), m1)).toBe(true);
+// Philip, 19.12.2026, auf die Frage, ob ein unberührter M5-OB nur vom Vortag stammen darf oder beliebig alt sein kann: „M5 vortag“.
+describe('nur die vorige Session', () => {
+  const from = stand(at).liveFrom;
+  it('montags ist das der Freitag: OB vom 16.10. zählt, unberührter OB vom Donnerstag nicht', () => {
+    expect(dobPreviousSessionStart(m1, instrument, from)).toBe(T(15, '23:03'));
+    const donnerstag = dobM5OrderBlocks(m5, instrument).find(z => z.startTime === T(15, '19:00') && z.dir === 1);
+    expect(donnerstag.touchedTime ?? null).toBeNull();
+    const starts = unberuehrt.zu(from).map(z => z.startTime);
+    expect(starts).toContain(T(16, '17:45'));
+    expect(starts).not.toContain(T(15, '19:00'));
+    for (const z of unberuehrt.zu(from)) expect(z.recognizedAt).toBeGreaterThanOrEqual(T(15, '23:03'));
   });
-  it('ein genau zum Session-Beginn erkannter OB gehört zur laufenden Session', () => {
-    expect(hat(ob.recognizedAt, m1)).toBe(false);
-    expect(hat(ob.recognizedAt + 60, m1)).toBe(true);
+  it('Gold: eine verirrte Minute in der Pause ist keine Session', () => {
+    const rows = [];
+    for (let t = T(19, '22:00'); t < T(21, '01:00'); t += 60)
+      if (t < T(19, '23:00') || (t >= T(20, '00:01') && t < T(20, '23:00')) || t === T(20, '23:02') || t >= T(21, '00:01')) rows.push({ time: t });
+    expect(dobPreviousSessionStart(rows, 'XAUUSD', T(21, '00:01'))).toBe(T(20, '00:01'));
+  });
+  it('reichen die M1 nicht bis zum Beginn der vorigen Session, gibt es keine älteren OBs', () => {
+    const kurz = m1.filter(c => c.time >= T(16, '20:00'));
+    expect(dobPreviousSessionStart(kurz, instrument, from)).toBeNull();
+    expect(untouchedOlderOrderBlocks({ instrument, m5Candles: m5, m1Candles: kurz }).zu(from)).toEqual([]);
   });
 });
 
-it('Checklist und „Entry finden“ kennen ein OB1, das älter ist als ihr M5-Vorlauf', () => {
-  const basis = { m5: m5.filter(c => c.time >= T(19, '00:00')), m1, symbol: instrument, evaluatedAt: at };
-  const hat = extra => olderOrderBlocksFor(doubleOrderBlockInput({ ...basis, ...extra })).some(z => z.startTime === T(16, '17:45'));
-  expect(hat({})).toBe(false);
-  expect(hat({ olderM5: m5 })).toBe(true);
+describe('Rand des Session-Beginns', () => {
+  // Short-OB 19.10. 14:10, erkannt 14:20, erstmals berührt um 15:03 (M5-Kerze 15:00); from ist hier ein gedachter Session-Beginn.
+  const hat = from => unberuehrt.zu(from).some(z => z.startTime === T(19, '14:10') && z.dir === -1);
+  it('eine Berührung in derselben M5-Kerze vor dem Session-Beginn zählt zur früheren Session', () => {
+    expect(hat(T(19, '15:04'))).toBe(false);
+    expect(hat(T(19, '15:03'))).toBe(true);
+  });
+  it('ein genau zum Session-Beginn erkannter OB gehört zur laufenden Session', () => {
+    expect(hat(T(19, '14:20'))).toBe(false);
+    expect(hat(T(19, '14:21'))).toBe(true);
+  });
 });
 
 // Freitagsschluss bis Montagabend sind fast vier Tage: ein kürzerer Rückblick kennt montags keinen Session-Beginn und damit keine älteren OBs.

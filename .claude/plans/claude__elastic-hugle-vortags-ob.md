@@ -1,4 +1,4 @@
-# M5-OBs aus früheren Sessions als OB1, nur unberührte
+# Unberührte M5-OBs der vorigen Session als OB1
 
 Branch `claude/elastic-hugle-vortags-ob`, Basis `origin/main` 76646a5b.
 
@@ -36,7 +36,7 @@ Nachtrag 2026-12-18, Umsetzer (Befunde aus dem Review von 33245584, behoben):
 | „Für OB2 und das Entry-Fenster 22–02 Uhr hat er nichts geändert“ (Mainchat) | OB2 kommt weiter aus der laufenden Session. Entry-Fenster und Entry-Suche unverändert. | Ein älterer OB bekommt keine Entry-Routen, er ist nie OB2. |
 | „Ein in der laufenden Session entstandener OB1 verhält sich wie heute“ (Mainchat) | `bridgeClosures: false` bleibt. Reaktion, OB1-Hold und Retest-Tag rechnen wie heute in der laufenden Session. | Ein älterer OB1 mit späterer Reaktion kann einen heutigen OB1 im Paar ablösen („die späteste OB1-Reaktion zählt“, bestehende Regel). Solche Fälle stehen in der Messung. |
 | „Der dünne Forex-Handel am Sonntagabend darf keinen OB verfallen lassen“ (Mainchat) | Mehrere Lücken im selben Schließfenster sind ein Marktschluss: der erste. Spätere Lücken desselben Fensters lassen keinen OB verfallen. | Schließfenster = die vorhandenen Grenzen in `goldWeekendGap.js` (Forex Fr 16:50 bis So 18:00 und Mo–Do 16:50–18:00 NY; Gold Fr 16:45 bis So 18:01 und Mo–Do 17:00–18:01 NY). Keine neue Zahl. Wirkt auch auf OB2 aus diesen Minuten. **Beim Bau eingegrenzt: nur Forex.** Gold handelt im Fenster nicht; eine verirrte Minute (05.11.2026, 23:02) hätte sonst die Pause danach überbrückt (`dobTradeSetup.test.js` wurde rot). |
-| „Altersgrenze nicht erfinden“ (Mainchat) | Keine Altersgrenze; es zählt, was in der geladenen M5-Historie liegt. | Ist a (nur vorige Session) in der Messung anders als b, lege ich Trades und WR vor. |
+| Frage „Darf ein unberührter M5-OB nur vom Vortag stammen oder beliebig alt sein?“ Philip, 19.12.2026 (über den Mainchat): „M5 vortag“ | Nur OBs, die ab Beginn der vorigen und vor Beginn der laufenden Session erkannt wurden (Marktschluss zu Marktschluss), montags also vom Freitag. | Gilt für M5-OBs als OB1, 1H- und 4H-OBs bleiben. Nach einem Feiertag mit kurzem Handel ist dieser Tag die vorige Session. |
 | „‚1H intern‘ nicht anfassen“ (Mainchat) | Der Spec-Fall 19.10. prüft nur das DOB-Paar. | – |
 
 ### Wo gilt die Regel?
@@ -77,13 +77,13 @@ dagegen trifft jeden Aufrufer, weil sie den Begriff selbst betrifft: im alten Se
 5. Nachrechnen eines Trades: `doubleOrderBlockData.js` → Worker (DOB Setup Checklist, Entry finden) und `chartDebuggerCases.js`. Sonst meldet die Checklist
    „DOB-Paar am Entry nicht gefunden“ für jeden neuen Trade.
 
-Nicht gebaut: Altersgrenze, Schalter, neue Tabelle, neuer Lauf in der DB.
+Nicht gebaut: Schalter, neue Tabelle, neuer Lauf in der DB.
 
 ## Handbuch-Regeln
 
 - `dob-setup.md` › Begriffe, OB1-Hold: unverändert.
-- `dob-setup.md` › Begriffe: neuer Punkt hinter OB1-Hold: „**OB1 aus einer früheren Session:** Ein M5-OB von einem früheren Tag darf OB1 sein, solange ihn bis zum
-  Retest des DOB keine Kerze berührt hat. OB2 stammt immer aus der laufenden Session. Philip, 18.12.2026: „Nur unberührte““
+- `dob-setup.md` › Begriffe: neuer Punkt hinter OB1-Hold: „**OB1 aus der vorigen Session**“, unberührt bis zum Retest, OB2 immer aus der laufenden Session. Philip, 18.12.2026: „Nur unberührte“;
+  19.12.2026: „M5 vortag“.
 - handbuch-check: Die Altregel vom 16.11. („keine M5-OBs vom Vortag“) steht nicht im Handbuch, nur in Commit 170c0162 und in Code-Kommentaren. Im Handbuch gibt es
   also nichts zu ersetzen, dafür werden die Kommentare in `doubleOrderBlocks.js`, `dobLiveWindow.js` und `orderBlockReaction.js` auf den neuen Stand gebracht.
 - R2 und R4 (OB1 bildet sich nach der LS-Berührung, ist normalerweise der TS1.1-OB) passen nicht zu einem OB1 vom Vortag. Der Code prüft sie im Setup 3.0 nicht.
@@ -115,8 +115,10 @@ Tests vor dem Code, Kerzen als Fixture aus dem FXCM-Archiv:
 - **Gold-Marktschluss:** Eine Lücke, die eine ganze Tagespause (17–18 Uhr New York) enthält, ist ein Marktschluss, auch wenn der Feed erst 18:02 oder 18:04
   anläuft oder der Markt am US-Feiertag früher schloss. Damit sind die bisher gemeldeten Feiertage (16.02., 25.05. u. a.) erledigt. Nur `isMarketClose`;
   die OB-Reaktion fragt ihn vor der Lückenprüfung. `m1GapCovered` bleibt, ein Trade über einen verkürzten Feiertag endet weiter als lückenhaft.
-- **HTF-OB-Lauf:** ältere OB1 ab dem Kettenstart 01.10.2025 wie Chart und LQ-Sweep-Lauf.
-- **Checklist und „Entry finden“:** laden M5 ab dem Kettenstart dazu (Cache des Charts), nur für ältere OB1. Das Label nennt bei OB1 vom Vortag das Datum.
+- **Nur die vorige Session** (Philip, 19.12.2026): `dobPreviousSessionStart` (`dob/dobLiveWindow.js`) begrenzt die Liste in `untouchedOlderOrderBlocks.js`. Damit ist die Tiefe in Lauf, Chart,
+  Checklist und „Entry finden“ gleich; längere Historie lädt keiner. Reichen die M1 nicht bis zum Beginn der vorigen Session, gibt es keine älteren OBs
+  (Chart: höchstens der erste Montag am linken Rand des DOB-Ausschnitts).
+- **„Entry finden“:** Das Label nennt bei OB1 vom Vortag das Datum; ohne Entry-Zeit zählt der Schluss der Evidence-Kerze, sonst läge die erste Kerze der Session in der Pause.
 - **Rand des Session-Beginns:** Berührung in derselben M5-Kerze vor dem Beginn zählt (M1 entscheidet); ein genau zum Beginn erkannter OB gehört zur laufenden Session.
 - **Auch bisherige Paare ändern sich:** Forex, weil dünne Minuten nach dem Anlauf kein Schluss mehr sind; Gold montags, weil die Freitagskerzen jetzt im Raster sind
   (02.02.: drei Paare mit OB1 00:30 fallen weg, den OB gibt es mit Freitagskerzen nicht).
