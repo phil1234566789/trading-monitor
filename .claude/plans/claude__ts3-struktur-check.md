@@ -1,8 +1,9 @@
 # Trade-Setup 3.0: ein gemeinsamer Struktur-Check für alle Setups
 
 Branch `claude/ts3-struktur-check`. Code erst nach Freigabe und nach dem Push von Vortags-OBs und 1H Inducement, dann auf deren Stand.
-**Stand 19.12.2026: Plan fertig, Freigabe offen.** Gebaut wird erst, wenn die HL-Funktion (Task struktur-2-0-hl-lh-auf-1h-und-m5-z-hlt-erst-ab-0-382-protected-low-high) auf main ist.
-Fragen entscheidet der Mainchat.
+Freigabe: 19.12.2026 Mainchat (DOB TRades), Stand c1159e66 mit den Antworten unten.
+**Reihenfolge:** Was die HL-Funktion nicht braucht, darf jetzt gebaut werden. Der Rest folgt, wenn die HL-Funktion (Task struktur-2-0-hl-lh-auf-1h-und-m5-z-hlt-erst-ab-0-382-protected-low-high) auf main ist.
+Vor dem Push: plan-reviewer, grüne Branch-CI, Freigabe des Mainchats.
 Zeiten in Berlin. Regeln für den Short, Long gespiegelt.
 
 ## Wortlaut → Verständnis → Ergänzung
@@ -12,7 +13,7 @@ Zeiten in Berlin. Regeln für den Short, Long gespiegelt.
 | „was marktstruktur angeht, ist es für alle Setups gleich. die setups bestimmen nur welche Chart-objekte in welcher kombination die bestätigung sind“ | Eine Lib-Funktion `strukturCheck` beurteilt 1H und M5. HTF-OB und LQ-Sweep rufen sie auf und behalten nur Kraftquelle, DOB und Entry-OB. | Das Setup nennt der Funktion den Startpunkt seiner Kraftquelle: das Sweep-Extrem (LQ-Sweep) oder den Beginn des M5-Schenkels in der 1H-Box (HTF-OB). |
 | „WENN H1 interner schenkel bullisch · dann warten wir ab bis der M5 schenkel bärisch bricht“ | Zeigt 1H intern gegen den Trade und der 1H-Swing in Trade-Richtung, sperrt das nicht mehr. Es braucht den internen M5-BOS in Trade-Richtung nach dem Startpunkt. | Der BOS gilt, bis ein Gegen-BOS-2 kommt (Philip, 16.12.2026: „yo B“). Nötig: Am 16.11. dreht M5 intern um 18:00 schon wieder aufwärts, der gewünschte Entry kommt 18:08. |
 | „sowas sollte den short 16.11. 13:30 sperren, weil wir noch keinen bruch der internen bullischen M5 Struktur haben (HL 16.11. 10:50 noch nicht gebrochen)“<br>„wenn wir schon ne bullische M5 Struktur haben, dann warten wir doch einen bruch eines internen M5 Schenkels ab, dann haben wir keine Loss entries oder?“<br>„was aber auch richtig ist: ohne das 0,382 ist es auf keinen fall ein HL“ | Kein Entry, bis ein M5-Schluss unter dem gültigen HL liegt. HL ist der Start eines internen Aufwärts-Schenkels, wenn der Schenkel ein neues HH gemacht hat und der Rücklauf mindestens 0,382 des letzten Anstiegs erreicht (Gleichstand zählt). Sonst gilt das HL davor weiter. Gilt auch, wenn 1H intern mit dem Trade läuft. | Letzter Anstieg = voriges HL bis zum Hoch davor; beim ersten HL ab dem Beginn der Struktur. Ohne HL keine Sperre. |
-| „bei so einer bullischen internne M5 STruktur nehmen wir keinen Entry, solange eine FVG offen ist (… bei mehreren entry-OBs einfach den oberen nehmen.)“ | Nach dem Bruch: kein Entry am unteren OB, solange darüber eine FVG offen ist; es gilt der obere unberührte Entry-OB. | **Annahme, bitte bestätigen (Frage 4):** FVG und oberer OB stammen aus dem internen Schenkel, der die Struktur gebrochen hat, und die Regel endet mit dem nächsten Gegen-Schenkel. |
+| „bei so einer bullischen internne M5 STruktur nehmen wir keinen Entry, solange eine FVG offen ist (… bei mehreren entry-OBs einfach den oberen nehmen.)“ | Nach dem Bruch: kein Entry am unteren OB, solange darüber eine FVG offen ist; es gilt der obere unberührte Entry-OB. | **Annahme Mainchat, Philip zeigen (Frage 4):** FVG und oberer OB stammen aus dem internen Schenkel, der die Struktur gebrochen hat, und die Regel endet mit dem nächsten Gegen-Schenkel. |
 | „so eine extrem bullische interne M5 struktur sollte eigentlich einen bullischen M5 swing schenkel auslösen, oder?“ und „also bullischer schenkel, der in den chart gezeichnet wird, aber an sich ist es die korrektur des noch größeren bärischen M5 swing-schenkels“ | Die Zeichnung kommt mit der HL-Funktion der Lib. Der Struktur-Check ruft dieselbe Funktion auf und hat keine eigene HL-Definition. | Die Sperre hängt am gültigen HL, nicht an der Phase „Korrektur“: In einer laufenden Korrektur stehen zwei geschützte Mustertrades (Gold 14.05. 16:24, GBP 03.08. 09:03). |
 | „ob es solche setups mit drei untouched entry-OBs gibt“ | Nach dem Bau zählen, WR und Max-DD für unteren, mittleren und oberen OB. | Vorher keine Regel für drei OBs. |
 | „gilt für alle setups in Trade-setup 3.0“ | Beide Setups; Break & Retest kann die Funktion später nutzen. | Altes DOB-Setup und Watcher bleiben unverändert. |
@@ -42,16 +43,16 @@ Zeiten in Berlin. Regeln für den Short, Long gespiegelt.
 | `m5Bos` | nach dem Sweep-Extrem, bis Gegen-BOS-2 | im laufenden Schenkel | gemeinsam, bis Gegen-BOS-2 |
 | BOS-OB | entscheidet bei mehreren OBs; nie abgeholt = kein Trade | gibt es nicht | bleibt beim LQ-Sweep; der HTF-OB bekommt ihn nicht |
 
-## Fragen
+## Fragen und Antworten
 
 1. **Entschieden: HL nur mit neuem HH und mindestens 0,382** (Philip, 19.12.2026, Zeichnung „richtig“ mit 43 % für 10:50 und 62 % für 15:20).
-2. **Annahme: Entry-OB beim HTF-OB.** Aus „gilt für alle setups in Trade-setup 3.0“: Nach bullischer Struktur sind auch beim HTF-OB neue M5-OBs nach OB2 möglich.
+2. **Entschieden (Mainchat, 19.12.): Entry-OB beim HTF-OB.** Aus „gilt für alle setups in Trade-setup 3.0“: Nach bullischer Struktur sind auch beim HTF-OB neue M5-OBs nach OB2 möglich.
 3. **Entschieden: Die BOS-Regel vom 16.12. („yo B“) gilt auch beim HTF-OB.** Beleg: Philip, 19.12.2026: „was marktstruktur angeht, ist es für alle Setups gleich“.
    Berührte geschützte Mustertrades: die zwei des HTF-OB, Gold Short 29.04. 13:05 und Gold Short 12.11. 06:08. Wegfallen können sie dadurch nicht: Zeigt der laufende Schenkel am Entry in
    Trade-Richtung und hat einen BOS, gab es danach keinen Gegen-BOS-2. Die neue Fassung lässt also nur mehr zu. Die sechs des LQ-Sweeps nutzen die Regel schon.
 
-4. **Frage: Grenze der FVG-Regel.** Ohne Grenze fallen sieben von acht Mustertrades, mit der Annahme oben keiner (Befund 2).
-5. **Frage: Geht das 1H Inducement der HL-Sperre vor?** Mein Vorschlag: ja, auch der FVG-Regel (Befund 3).
+4. **Annahme Mainchat, Philip zeigen: Grenze der FVG-Regel.** Es zählen nur FVG und oberer OB aus dem internen Schenkel, der die Struktur gebrochen hat, und nur bis zum nächsten Gegen-Schenkel (Befund 2).
+5. **Annahme Mainchat, Philip zeigen: Das 1H Inducement geht der HL-Sperre vor** (Philip, 18.12.: „legitimiert den Short“). Die FVG-Regel bleibt auch dort aktiv, sie ist eine Entry-Wahl. Ausnahme: Fiele GBP Short 19.10. 15:14 dadurch weg, ginge das Inducement auch ihr vor. Nachgerechnet ist die Ausnahme nicht nötig (Befund 3).
 
 ## Nachgerechnet am 19.12.2026 (Prototyp, kausal, nur die genannten Entries)
 
@@ -75,6 +76,8 @@ Bei sechs davon lief seit dem Bruch schon ein Gegen-Schenkel. Bei Gold 29.04. 13
 - Beginn 18.10. 23:30: HL 09:55 (1,33068) hält, beide Entries gesperrt, auch der Win 15:14.
 - Beginn 14.10. (Anfang der geladenen M5-Kette): Am langen Anstieg gemessen erreicht kein Rücklauf 0,382, es gibt kein HL, beide frei.
 - Philip, 18.12.2026, zu genau diesem Tag: „1H Minor Inducement des pivots 19.10. 02:00 (asia.high) um 13:00 => legitimiert den Short“. Geht das Inducement vor, sind beide frei, egal wo die Struktur beginnt.
+- FVG-Regel: Das HL 09:55 ist an beiden Entries nicht gebrochen, es gibt also keinen Schenkel, der die Struktur gebrochen hat. Die Regel greift nicht, beide bleiben frei (14:52 Loss, 15:14 Win).
+- Würde sie auch ohne Bruch gelten, fielen beide: 14:52 durch die FVG 14:20 unter dem OB 14:10, 15:14 durch die FVG 14:10 (1 Pip) unter dem OB 14:00. Die Grenze aus Frage 4 schützt also auch diesen Trade.
 - Den Beginn der Struktur muss die HL-Funktion der Lib festlegen, sonst hängt das Ergebnis an der geladenen Kerzenmenge.
 
 Kein Widerspruch, nur zur Kenntnis: 21.11.2026 erlaubte Philip in Setup 1 einen Entry ohne BOS („wünschenswert“, `dob-setup.md`). Beide Setups verlangen den BOS schon heute.
@@ -110,7 +113,7 @@ Spec-Tests zuerst, mit Philips Zitaten, je Short und gespiegelt Long:
 3. **Kausal:** Das HL 15:20 gilt erst, wenn der Schenkel bekannt ist und sein HH steht; der Bruch erst mit dem Schluss um 17:00. Der Schenkel ab 17:35 sperrt 18:08 nicht.
 4. **Negativ:** 1H-Swing und 1H intern beide gegen den Trade sperren weiter.
 5. **Unverändert:** BOS-OB-Regel vom 15.12.; bestehende Spec-Tests bleiben unberührt, wird einer rot, melde ich ihn.
-6. **Gold Short 12.05.:** 15:25 gesperrt, 15:47 frei. **GBP Short 19.10.** 14:52 und 15:14 nach der Antwort auf Frage 5.
+6. **Gold Short 12.05.:** 15:25 gesperrt, 15:47 frei. **GBP Short 19.10.** 14:52 und 15:14 bleiben beide, das Inducement geht der HL-Sperre vor.
 7. Acht geschützte Mustertrades bleiben, auch mit der FVG-Regel. Fällt einer weg: nicht pushen, melden. Lib-Fälle: 20 positive, 10 negative in `*.cases.js`.
 
 ## Laufzeit
