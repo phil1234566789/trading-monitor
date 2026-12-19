@@ -3,8 +3,7 @@
 // ob Kraftquelle, Entry-Bestätigung und Trends den Entry tragen. Spezifikation test/tradeSetup3LqSweep.test.js.
 import { strukturAnalyse, m5Suchrichtung } from './h4Analyse.js';
 import { orderBlockHinter } from '../orderBlockDetection.js';
-import { internerSchenkel } from './tradeSetup3.js';
-import { lsInducementTier } from '../liquidityDetection.js';
+import { internerSchenkel, gueltigeM5Bos, h1InducementVon } from './strukturCheck.js';
 
 // Setup: sweep (lebender M5-LS, M5-Trend in Trade-Richtung), ob1Retest (der OB1-Retest liegt in der Sweep-Bewegung),
 // lsReaktion (LS-Reaktion des Sweeps = IN, aus der M5 Analyse), extremHaelt (R1: das Sweep-Extrem ist bis zum Entry nicht überboten).
@@ -28,14 +27,6 @@ function bosObVon(bos, obs, sign) {
   for (let t = bos.zeit; je.has(t); t -= 300) gruppe.unshift(je.get(t));
   for (let t = bos.zeit + 300; je.has(t); t += 300) gruppe.push(je.get(t));
   return { startTime: gruppe.reduce((w, o) => (orderBlockHinter(o, w, sign) ? o : w)).startTime, gruppe: gruppe.map(o => o.startTime) };
-}
-
-// Interner M5-BOS nach dem Sweep-Extrem (Regel B, Philip „yo B“; dob-setup.md › Korrektur bestätigt, Entry-BOS): ein BOS in Trade-Richtung
-// gilt, bis danach ein Gegen-BOS-2 kommt, danach zählt wieder ein neuer; ein Docht-Bruch des Ursprungs setzt nicht zurück.
-function bosNachExtrem(chain, { r, extrem, asOf }) {
-  const alle = chain.levels.M5.intern.bos.filter(b => b.knownAt <= asOf);
-  const zurueck = alle.findLast(b => b.richtung !== r && b.nr >= 2)?.knownAt ?? -Infinity;
-  return alle.find(b => b.richtung === r && b.zeit > extrem.zeit && b.knownAt > zurueck) ?? null;
 }
 
 // Kraftquelle (sweep, ob1Retest, lsReaktion) aus der M5 Analyse m5 mit ihrem Stand. Der OB1-Retest muss zwischen Touch-Kerze und Schluss
@@ -67,15 +58,6 @@ export function tradeSetup3LqKraftquelle(chain, { asOf, direction, pair }) {
   return { ...k, asOf, traegt: KRAFTQUELLE.every(b => k.ok[b]) };
 }
 
-// 1H Inducement in Trendrichtung (Philip, 18.12.2026, GBP-Short 19.10.: „1H Minor Inducement des pivots 19.10. 02:00 … => legitimiert den Short“):
-// h1Richtung stimmt, wenn 1H intern in Trade-Richtung zeigt oder der Sweep des Setups zugleich ein lebendes Inducement der H1 Analyse im 1H-Trend
-// ist (trade-from-poi.md, Bedingung 1). Nötig, weil derselbe Docht, der das Hoch holt, den internen 1H-Schenkel aufwärts dreht. Minor, Medium und
-// Major zählen gleich. Das Inducement steht erst mit dem Schluss der 1H-Kerze fest, die das Level holt.
-function h1InducementVon(h1, ls, r) {
-  const l = ls && h1.trend === r ? h1.ls.find(x => x.typ === ls.typ && x.preis === ls.preis && ls.zeit >= x.zeit && ls.zeit < x.zeit + 3600) : null;
-  return l ? { typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit, stufe: lsInducementTier(l.zeit, l.sweepZeit) } : null;
-}
-
 // pair { ob1RetestZeit, ob2StartTime, ob2RecognizedAt, recognizedAt, ob1: { top, bottom } } aus der DOB-Erkennung mit Stand asOf.
 // entryOb { startTime, istOb2 }; obs = alle M5-OBs in Trade-Richtung, die bis asOf erkannt sind (siehe bosObVon).
 // Sweep und Sweep-Extrem kommen aus der M5 Analyse (ls.reaktion = LS-Reaktion, Extrem = erster M5-Pivot ab der Touch-Kerze).
@@ -89,7 +71,7 @@ export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, e
   const lsE = s && m5.ls.find(l => l.typ === s.ls.typ && l.zeit === s.ls.zeit && l.preis === s.ls.preis && l.sweepZeit === s.ls.sweepZeit);
   // ponytail: geprüft auf geschlossenen M5-Kerzen; die angefangene M5-Kerze am Entry deckt der Engulfing-Finder ab (Bruch der fernen OB-Kante).
   const haelt = !!lsE?.reaktion && lsE.reaktion.extremGebrochen == null;
-  const bos = extrem ? bosNachExtrem(chain, { r, extrem, asOf }) : null;
+  const bos = extrem ? gueltigeM5Bos(chain, { r, asOf }).find(b => b.zeit > extrem.zeit) ?? null : null;
   const bosVorDob = !!bos && bos.knownAt <= pair.recognizedAt;
   const bosOb = bos && bosObVon(bos, obs, d);
   // Ein BOS-OB, der vor OB2 entstand, steht nicht zur Wahl: der Entry kommt vom DOB aus.
