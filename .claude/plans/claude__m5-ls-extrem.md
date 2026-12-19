@@ -38,10 +38,14 @@ Der Test prüft den Verbrauch, nicht direkt das alte Ende, und trägt „Nie auf
 - `trading/00-trading-steps/03-htf-bias/03-htf-bias.md`, „M5: wahrscheinlich ist die Seite mit mehr LS“: „und bleibt es bis zum Schluss jenseits des Sweep-Levels“ → „und bleibt es, bis ein Docht sein Sweep-Extrem überschreitet“. Vorher `handbuch-check`.
 - `trading/dob-setup.md`, „LS-Reaktion“ (Sweep-Extrem = erster M5-Pivot ab der Touch-Kerze): unverändert, wird verlinkt.
 
+- `trading/trade-from-poi.md`, „Ende der Dealing Range“: Der POI ist tot, wenn der Preis hinter dem Sweep-Extrem **schließt**. Das betrifft den Start-POI einer Dealing Range, nicht den LS als Kraft. Nicht geändert, dem Mainchat gemeldet.
+
 ## Wirkung
 
 - **M5-Wahrscheinlichkeit:** zählt die lebenden, nicht verbrauchten LS je Seite, kann also kippen. Beispiel Gold 25.02. 17:00: bisher Long wahrscheinlich, neu neutral, weil die Hochs 09:35 und 11:00 weiterleben (Extrem 5202,63).
-- **LQ-Sweep + DOB:** Die Kraftquelle nimmt nur lebende M5-LS, es kommen also DOBs dazu und es können welche wegfallen. Das gilt auch für den Watcher und damit für Alarme (Edge Functions laufen über den Deploy mit).
+- **LQ-Sweep + DOB:** Die Kraftquelle nimmt nur lebende M5-LS, es kommen also DOBs dazu und es können welche wegfallen. Alarme ändern sich nicht: Keine Edge Function ruft `strukturAnalyse` oder das LQ-Sweep-Setup auf, der `dob-watcher` prüft mit `checkDobTradeSetup`. (Die erste Fassung behauptete das Gegenteil.)
+- **Spread Hour:** Kerzen, die die Analyse ignoriert, beenden einen LS nicht mehr. `extremGebrochen` rechnet ohne sie, der alte Schluss rechnete mit ihnen.
+- **M5-POI:** Die POI-Ausnahme (Runde 7) bleibt laut Auftrag wie sie ist. Dort endet ein LS auf M5 weiter beim Schluss jenseits des Levels (`gehalten` in `h4Analyse.js`, `h4Poi.js`), in Anzeige, Kraft und Setup am Sweep-Extrem.
 - **Suchrichtung:** nicht betroffen. `m5Suchrichtung` liest nur LS von 1H und 4H.
 - **Gold Long 25.02. 15:42 (nur geprüft):** weiterhin kein LQ-Sweep-Trade. Das DOB (OB1 02:00, OB2 12:25) scheiterte bisher an `ob1Retest`, weil der LS fehlte. Neu fehlt nur noch `entryOb`: Der M5-BOS kam um 12:55, sein BOS-OB 12:55 (5171,97–5176,28) entstand nach OB2 und hat Vorrang. Der Entry läge aber an OB2.
 - Schon gespeicherte Läufe ändern sich nicht, sie sind damit nach alter Regel gerechnet.

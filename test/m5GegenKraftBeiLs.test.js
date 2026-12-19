@@ -39,7 +39,7 @@ describe('M5 Analyse XAU 17.11.: Retest des Long-POI gegen alle Trends bei leben
   // M5 zählt die LQ-Sweeps je Seite (h4Poi.js, zaehlen): ein LS ist Argument ab bestandener LS-Reaktion, bis sein
   // Sweep-Extrem bricht, ein OB bzw. OB-Retest allein nicht. Philip: „13:15: LS nicht erkannt, aber bullische OB. ich hab doch gesagt ein OB reicht
   // nicht mehr.“ Bis zur Umstellung der Kraft auf die LQ-Sweeps stand hier Gleichstand: gezählt wurde nur der jüngste Pivot-Sweep (10:45,
-  // noch ohne Reaktions-OB). Jetzt zählen die älteren bärischen LQ-Sweeps mit, deren Level noch hält; OB-Kanten zählen nicht mehr
+  // noch ohne Reaktions-OB). Jetzt zählen die älteren bärischen LQ-Sweeps mit, deren Sweep-Extrem noch hält; OB-Kanten zählen nicht mehr
   // (dob-setup.md › LQ-Quellen), die Pivot-Sweeps tragen Short allein.
   it('Replay 13:15: Sweep 12:45 noch ohne LS, ältere bärische LQ-Sweeps leben, Short wahrscheinlich', () => {
     const m5 = stand('13:15')('M5');

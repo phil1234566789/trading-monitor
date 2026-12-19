@@ -52,7 +52,7 @@ for (const s of [...ts2.values()].sort((a, b) => a.bekannt - b.bekannt)) {
   const levelDa = s.quellen.some(x => x.art === 'orderBlock' ? obs.some(z => z.startTime === x.zeit && z.dir === -s.dir && z.knownAt <= s.bekannt)
     : pivots.some(p => p.zeit === x.zeit && p.preis === x.preis && p.knownAt <= s.bekannt));
   const befund = ls.some(trifft) ? 'gleich' : ls.some(l => touchs.has(l.sweepZeit)) ? 'gleiche Sweep-Kerze, anderes Level'
-    : c && c.reaktion.status === 'in' ? 'fehlt: Reaktion IN, aber Schluss jenseits des Levels (LS schon tot)'
+    : c && c.reaktion.status === 'in' ? 'fehlt: Reaktion IN, aber Sweep-Extrem gebrochen oder LS ersetzt'
       : c ? `fehlt: Reaktion der M5 Analyse ${c.reaktion.status === 'out' ? 'OUT' : 'offen'}`
         : levelDa ? 'fehlt: Level da, Gültigkeit der Struktur 2.0 verwirft es (Q10)'
           : q.art === 'orderBlock' ? 'fehlt: OB der Kante gibt es in der M5 Analyse nicht' : 'fehlt: kein Pivot des M5-Zickzacks an diesem Level';
@@ -78,7 +78,7 @@ const lsTabelle = liste => ['| Seite | Level | Level-Zeit | Sweep-Kerze | Art | 
   ...liste.sort((a, b) => a.sweepZeit - b.sweepZeit).map(l => `| ${name} ${l.typ === 'high' ? 'Hoch' : 'Tief'} | ${px(l.preis)} | ${berlin(l.zeit)} | ${berlin(l.sweepZeit)} | ${l.obKante ? 'OB-Kante' : 'Pivot'} | [Chart](${link(l.gesehen)}) |`), ''];
 const md = [`# LS-Vergleich TS2.0 gegen M5 Analyse · ${name} ${VON} bis ${BIS}`, '',
   'TS2.0 = bestandene LS-Reaktion-Setups des Charts (nur M5-Quellen, ohne H1-Level). Die M5 Analyse wird an der Erkennungszeit jedes Setups gefragt (Umkehr-OB + 2 Kerzen).',
-  'M5 Analyse: LS nur mit Reaktion IN, Level = Zickzack-Pivots und OB-Kanten, Ende mit dem ersten Schluss jenseits des Levels.', '',
+  'M5 Analyse: LS nur mit Reaktion IN, Level = Zickzack-Pivots und OB-Kanten, Ende mit dem Bruch des Sweep-Extrems.', '',
   `| Befund | Anzahl | Anteil |`, '|---|---|---|', ...reihen.filter(b => zahl.has(b)).map(b => `| ${b} | ${zahl.get(b).length} | ${(100 * zahl.get(b).length / zeilen.length).toFixed(1)} % |`), `| **TS2.0-LS gesamt** | ${zeilen.length} | |`, '',
   `Umgekehrt: ${nur.length} frische M5-LS, die TS2.0 an dieser Sweep-Kerze nicht als bestanden führt. Gegenüber der M5 Analyse vor dem Umbau (an diesen Ständen, Sweep in den letzten 12 h): ${heuteNeu.size} LS neu, ${heuteWeg.size} fallen weg.`, '',
   ...reihen.filter(b => b !== 'gleich' && zahl.has(b)).flatMap(b => [`## ${b} (${zahl.get(b).length})`, '', '| Richtung | Level | Level-Zeit | Sweep-Kerze | Umkehr-OB | Art | Chart |', '|---|---|---|---|---|---|---|',
