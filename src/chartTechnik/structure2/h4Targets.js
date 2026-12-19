@@ -5,11 +5,10 @@
 // Erreichte Kandidaten fallen weg; das Trend-Extrem (range.ende) läuft mit dem Kurs mit (h4Analyse.js), auch wenn die Kerze genau darauf schließt.
 // Nach erreichtem Protected zählt nur das bestätigte Korrektur-Tief, bis dahin ersatzweise die nächste bullische OB-Kante
 // (ersatz: noch keine bestätigte Trendumkehr, nur Korrektur).
+import { RUECKLAUF_MIN_FIB } from './ruecklauf.js';
 
-// Ein LQ-Level ist erst ab diesem Fib (Trendstart → laufendes Extrem zum Stand asOf) ein Target: Wer eine Korrektur tradet, erwartet mindestens 0,382.
+// Ein LQ-Level ist erst ab RUECKLAUF_MIN_FIB (Trendstart → laufendes Extrem zum Stand asOf) ein Target: Wer eine Korrektur tradet, erwartet mindestens 0,382.
 // Gilt nicht für OBs und nicht für die LS-Gültigkeit. GBP 01.02.: das Tief 27.01. 07:00 (0,374) zählt nicht, das Protected schon.
-export const LQ_TARGET_MIN_FIB = 0.382;
-
 export const zoneVorne = z => (z.dir > 0 ? z.top : z.bottom);
 export const zoneHinten = z => (z.dir > 0 ? z.bottom : z.top);
 export const fibVon = (range, preis) => (range.ende.preis - preis) / (range.ende.preis - range.start.preis);
@@ -30,7 +29,7 @@ export function h4Targets({ trend, kurs, range, protectedLevel, lqLevel, zonen, 
   if (gegen) out.push({ art: 'target', seite: mit, preis: zoneHinten(gegen) }, { art: 'poi', seite: wider, preis: vorne(gegen) });
   else if (extrem && (extrem.preis - kurs) * d >= 0) out.push({ art: 'target', seite: mit, preis: extrem.preis });
 
-  const lq = range?.ende ? lqLevel.filter(p => fibVon(range, p.preis) >= LQ_TARGET_MIN_FIB) : [];
+  const lq = range?.ende ? lqLevel.filter(p => fibVon(range, p.preis) >= RUECKLAUF_MIN_FIB) : [];
   const jenseits = p => Number.isFinite(p) && (kurs - p) * d > 0;
   const ersatz = protectedErreicht && !jenseits(kt?.preis);
   const kandidaten = (!protectedErreicht ? [eigene && vorne(eigene), protectedLevel && !keinTarget(protectedLevel) ? protectedLevel.preis : null, ...lq.map(p => p.preis)]

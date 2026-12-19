@@ -8,6 +8,7 @@ export { lqLevelGueltig } from './lqLevelGueltig.js';
 export { h4Analyse, m5Suchrichtung, strukturAnalyse, trendExtrem, strukturBos, internRanges, swingRanges, internBos, KIND_TF, FENSTER_SEC, lsGueltig, lsVerbraucht, trendLiefWeiter } from './h4Analyse.js';
 export { BAR_SEC } from './pivots.js';
 export { buildPaneRows, chartPivots, phaseIntervals, zigzag, PANE_LOAD, PANE_ROWS } from './timeline.js';
+export { gueltigesHl, laufenderSchenkel } from './gueltigesHl.js';
 export { h4Targets } from './h4Targets.js';
 export { POI_RETEST_TOLERANZ_PIPS, poiStand } from './h4Poi.js';
 export { zoneZu } from './zoneEdge.js';

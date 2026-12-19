@@ -3,6 +3,7 @@
 // Zeit um, ohne den früheren Stand zu löschen. So bleibt jede Abfrage as-of (Replay, DOB).
 import { BAR_SEC, findFractals, firstAfter } from './pivots.js';
 import { internerZickzack } from './internerZickzack.js';
+import { letztesHl, reichtRuecklauf } from './ruecklauf.js';
 import { wilderAtrValues } from '../atr.js';
 
 // Zwei-BOS-Wende: Bricht ein Schluss zwei verschiedene Levels (internes Pivot und Schenkel-Start), zählt das als zwei BOS.
@@ -25,10 +26,11 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   const s = { trend: 0, phase: null, prot: null, ext: null, choch: null, konsol: null, bosZeit: -Infinity, runExt: null, korrs: [], prots: [] };
   const swept = new Set();
   let T = 0;
-  // Interne Schenkel (internerZickzack) für die Schenkel-Wende; je Richtung der jüngste bis T bekannte.
-  const intern = internerSchenkel ? internerZickzack({ tf, sec, candles, pivots }, { obs }) : null;
-  const internLegs = intern ? intern.segments.filter(x => x.start) : [];
-  const internBos = intern ? intern.bos : [];
+  // Interne Schenkel (internerZickzack): ihre Starts sind die Kandidaten für das HL der Korrektur (letztesHl), auf 1H auch für die Schenkel-Wende
+  // (legs: je Richtung der jüngste bis T bekannte).
+  const intern = internerZickzack({ tf, sec, candles, pivots }, { obs });
+  const internLegs = intern.segments.filter(x => x.start);
+  const internBos = internerSchenkel ? intern.bos : [];
   const legs = { 1: null, [-1]: null };
   // gegen: interne BOS je Richtung seit dem letzten internen BOS der Gegenrichtung (Zwei-BOS-Wende).
   const gegen = [];
@@ -141,14 +143,17 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   // Rücksetzer von einem weniger extremen Tief bleiben Trend, auch nach einer beendeten Korrektur
   // (XAU 4H 03.03. 15:00 → 04.03. 11:00 ist Abwärts, das Range-Low 02.02. hält). Verlängert wird eine
   // Korrektur nur per Schluss hinter ihr Gegen-Pivot (onClose), ein Docht ist ein Sweep (unten).
-  // Der Trend läuft erst nach einem BOS der Korrektur weiter: Schluss hinter ihr letztes Pivot in Trendrichtung
-  // (im Downtrend das letzte Tief vor dem Gegen-Pivot), dann rückwirkend ab dem Gegen-Pivot. Ein Schenkel ohne
-  // inneres Pivot hat keine Struktur zu brechen: dort läuft der Trend ab dem Gegen-Pivot sofort weiter.
+  // Der Trend läuft erst nach einem BOS der Korrektur weiter: Schluss hinter ihr letztes HL (im Downtrend; letztesHl), ohne
+  // HL und auf 4H hinter ihr letztes Tief vor dem Gegen-Pivot, dann rückwirkend ab dem Gegen-Pivot. Ein Schenkel ohne
+  // inneres Tief hat keine Struktur zu brechen: dort läuft der Trend ab dem Gegen-Pivot sofort weiter.
   // Ohne BOS bleibt es Korrektur (XAU 4H: Hoch 25.03. 02:00 bestätigt, aber kein Schluss unter das Tief davor).
-  function abschluss(k, x) {
+  function abschluss(k, x, bis) {
     if (!k?.gegen || k.zu) return;
-    const hl = seq.filter(q => q.typ === typOf(s.trend) && q.zeit > k.ext.zeit && q.zeit < k.gegen.zeit).at(-1);
-    if (hl && !beyond(x, hl.preis, s.trend)) return;
+    const hl = protectedSchenkel ? null : letztesHl(internLegs.filter(l => l.start.zeit < k.gegen.zeit), candles, { d: -s.trend, anker: k.ext, stand: T, bis });
+    // Eigener Fall, kein HL: Solange es keins gibt (auf 4H immer), beendet der Schluss unter dem letzten Tief der Korrektur sie
+    // (EUR M5 03.12., test/structure2BosSchenkel.test.js). Annahme Mainchat, Philip zeigen.
+    const grenze = hl ?? seq.filter(q => q.typ === typOf(s.trend) && q.zeit > k.ext.zeit && q.zeit < k.gegen.zeit).at(-1);
+    if (grenze && !beyond(x, grenze.preis, s.trend)) return;
     k.zu = true;
     s.phase = NAME[s.trend];
     retro([[k.ext.zeit, 'korrektur'], [k.gegen.zeit, NAME[s.trend]]], NAME[s.trend]);
@@ -158,8 +163,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     Object.assign(k, { gegen: p, zu: false });
     s.phase = 'korrektur';
     retro([[k.ext.zeit, 'korrektur']], NAME[s.trend]);
-    for (const c of candles) if (c.time > p.zeit && c.time + sec <= T && !k.zu) abschluss(k, c.close);
-    if (!k.zu && !seq.some(q => q.typ === typOf(s.trend) && q.zeit > k.ext.zeit && q.zeit < p.zeit)) abschluss(k, NaN);
+    for (const c of candles) if (c.time > p.zeit && c.time + sec <= T && !k.zu) abschluss(k, c.close, c.time);
   }
 
   function korrekturPivot(p) {
@@ -206,8 +210,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     const start = k0 ? (d > 0 ? k0.low : k0.high) : B.alt.preis;
     let extr = d > 0 ? c.high : c.low;
     for (const k of candles) if (k.time > s.trendVon && k.time <= c.time) extr = d > 0 ? Math.max(extr, k.high) : Math.min(extr, k.low);
-    const lvl = extr + (start - extr) * 0.382;
-    const reicht = p => !beyond(lvl, p.preis, -d);
+    const reicht = p => reichtRuecklauf(start, extr, p.preis);
     const pool = seq.filter(p => p.typ === typOf(-d) && p.zeit > B.alt.zeit && p.zeit < B.bis);
     const seit = pool.filter(p => p.zeit > B.von);
     const kand = seit.reduce((x, p) => (beyond(p.preis, x.preis, -d) ? p : x), seit[0]);
@@ -320,7 +323,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
   function onClose(c) {
     const x = c.close;
     track(c);
-    for (; li < internLegs.length && internLegs[li].knownAt <= T; li++) legs[DIR[internLegs[li].richtung]] = { ...internLegs[li], gebrochen: null };
+    for (; internerSchenkel && li < internLegs.length && internLegs[li].knownAt <= T; li++) legs[DIR[internLegs[li].richtung]] = { ...internLegs[li], gebrochen: null };
     for (const b of [1, -1]) if (legs[b] && legs[b].gebrochen == null && beyond(x, legs[b].start.preis, -b)) legs[b].gebrochen = c.time;
     const neu = [];
     for (; bi < internBos.length && internBos[bi].knownAt <= T; bi++) {
@@ -351,7 +354,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
       const v = s.trend > 0 ? c.low : c.high;
       if (!k.max || beyond(v, k.max.preis, -s.trend)) k.max = { zeit: c.time, preis: v };
     }
-    abschluss(k, x);
+    abschluss(k, x, c.time);
     if (s.konsol) {
       const b = x > s.konsol.hi ? 1 : x < s.konsol.lo ? -1 : 0;
       if (!b) return;
@@ -444,7 +447,7 @@ export function analyzeLevel(candles, { tf, periode = 2, toleranz = 0.25, konsol
     onClose(c);
     legClose(c);
   }
-  return { tf, sec, candles, atr, pivots, segments: records, events, schenkelBos };
+  return { tf, sec, candles, atr, pivots, segments: records, events, schenkelBos, innen: { segments: intern.segments, bos: intern.bos } };
 }
 
 // Phase einer Ebene allein (ohne Kind-Ebene): der zuletzt geschriebene bekannte Eintrag, der t abdeckt.

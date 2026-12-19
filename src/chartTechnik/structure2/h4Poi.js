@@ -9,7 +9,8 @@
 // oder er bricht. Ein näherer neuer OB ersetzt ihn.
 import { candleInvalidatesOrderBlock, candleTouchesOrderBlock } from '../orderBlockDetection.js';
 import { zoneZu, wegBis } from './zoneEdge.js';
-import { LQ_TARGET_MIN_FIB, fibVon, h4Targets, zoneHinten, zoneVorne } from './h4Targets.js';
+import { RUECKLAUF_MIN_FIB } from './ruecklauf.js';
+import { fibVon, h4Targets, zoneHinten, zoneVorne } from './h4Targets.js';
 
 // Nur für den POI-Retest auf 4H/1H (Philip, GBP 30.01. 11:00: 0,3 Pips vor der Kante zählt als angetestet); jede andere Berührung bleibt
 // exakt. M5 übergibt 0: dort machte 1 Pip eine Kerze 0,9 Pips unter der Box zum Retest (EUR 02.11. 15:05, test/m5PoiRetestExakt.test.js).
@@ -94,7 +95,7 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
     // Die Ausnahme lebt mit dem LS (Philip, Runde 7): bis zum Schluss jenseits seines Levels (Bruch wie gehalten in h4Analyse.js) oder bis
     // das Target erreicht ist, das beim Sweep in Trendrichtung galt; danach zählt auch der laufende POI wieder nur ab Fib 0,382.
     if (lsZeit < Infinity && ((k.close - lsPreis) * d < 0 || getroffen(lsZiel, d > 0))) lsZeit = Infinity;
-    const tief = zone => zone.startTime >= lsZeit || (!!x.range?.ende && fibVon(x.range, zoneHinten(zoneZu(zone, k.time))) >= LQ_TARGET_MIN_FIB);
+    const tief = zone => zone.startTime >= lsZeit || (!!x.range?.ende && fibVon(x.range, zoneHinten(zoneZu(zone, k.time))) >= RUECKLAUF_MIN_FIB);
     if (eigen.poi && !tief(eigen.poi)) eigen = neu(null);
     eigen = schritt(eigen, d, k, frei.filter(tief), mitErreicht);
     if ((gegen.bruch && kraft === wider) || (eigen.bruch && kraft === mit && ausRetest)) kraft = null;

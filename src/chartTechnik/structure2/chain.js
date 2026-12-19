@@ -4,7 +4,6 @@
 import { detectOrderBlocksWithEdge } from '../orderBlockDetection.js';
 import { obMinimum } from '../../instrumentConfig.js';
 import { analyzeLevel, ownPhaseAt, DIR } from './level.js';
-import { internerZickzack } from './internerZickzack.js';
 import { BAR_SEC, BAR_KEY, firstAfter } from './pivots.js';
 import { zoneZu } from './zoneEdge.js';
 
@@ -164,14 +163,13 @@ export function analyzeChain(bars, { chain = DEFAULT_CHAIN, perioden = DEFAULT_P
     const wM5 = stand != null && tf === 'M5' ? wurzel(tf, levels, bars, stand) : null;
     if (wM5 != null) candles = candles.filter(c => c.time >= wM5 - WURZEL_VORLAUF_SEC.M5);
     // OBs der Ebene für die LS-Prüfung der Docht-Drehung im internen Zickzack (internerZickzack.js), aus denselben Zonen wie die
-    // Drehungen; M5 wie m5Zonen. Schenkel-Wende und level.intern lesen dieselben Schenkel.
-    const mitIntern = internEbenen.includes(tf) || SCHENKEL_EBENEN.includes(tf);
-    const obs = !mitIntern ? null : tf === 'M5' ? (instrument ? (m5Obs = detectZones({ [BAR_KEY.M5]: candles }, instrument, [['M5', '5m']])) : null)
+    // Drehungen; M5 wie m5Zonen. HL der Korrektur, Schenkel-Wende und level.intern lesen dieselben Schenkel.
+    const obs = tf === 'M5' ? (instrument ? (m5Obs = detectZones({ [BAR_KEY.M5]: candles }, instrument, [['M5', '5m']])) : null)
       : z.filter(o => o.tf === tf);
     const ebene = rows => analyzeLevel(rows, { tf, periode, konsolidierung: !OHNE_KONSOLIDIERUNG.includes(tf),
       protectedSchenkel: HTF_EBENEN.includes(tf), internerSchenkel: SCHENKEL_EBENEN.includes(tf), obs });
     levels[tf] = ebene(candles);
-    if (internEbenen.includes(tf)) levels[tf].intern = internerZickzack(levels[tf], { obs });
+    if (internEbenen.includes(tf)) levels[tf].intern = { ...levels[tf], ...levels[tf].innen };
     levels[tf].htf = HTF_EBENEN.includes(tf);
     if (start && tf === chain[0]) levels[tf].start = start;
     const w = wM5 ?? (stand != null && tf === '1H' ? wurzel(tf, levels, bars, stand) : null);
