@@ -61,7 +61,7 @@ describe('M5 Analyse', () => {
     expect([...labels].filter(l => /^(4H|1H|M15)/.test(l))).toEqual([]);
   });
 
-  it('eigene Pin-Typen m5_analyse_*, Version m5-analyse-v1, Schlüssel eindeutig', () => {
+  it('eigene Pin-Typen m5_analyse_*, Version m5-analyse-v2, Schlüssel eindeutig', () => {
     const state = zeichne(staende[3]);
     const quellen = h4PinQuellen(state.pins);
     expect(quellen.every(q => q.type.startsWith('m5_analyse_'))).toBe(true);
@@ -70,7 +70,7 @@ describe('M5 Analyse', () => {
     expect(new Set(objekte.map(o => `${o.type}:${o.obj.key}`)).size).toBe(objekte.length);
     const snap = chartObjectPinCandidates(0, 0, [{ type: objekte[0].type, primitives: [{ distanceTo: () => 0 }], objectOf: () => objekte[0].obj }],
       { symbol: 'XAUUSD', currentBar: '5m' }, 1)[0].snapshot;
-    expect(snap.algoVersion).toBe('m5-analyse-v1');
+    expect(snap.algoVersion).toBe('m5-analyse-v2');
   });
 
   it('Pivots-Toggle: M5-Pivots nur mit M5 Analyse + Pivots, nur bis Chart-TF M5, ohne die schon gezeigten 1H- und 4H-Pivots', () => {

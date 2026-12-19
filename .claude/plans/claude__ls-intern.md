@@ -72,11 +72,13 @@ Tests zuerst:
 6. Pins: interner Sweep ist pinnbar, im Cockpit wählbar, altes Label und alter v1-Stand bleiben lesbar.
 7. Rechenzeit der Standard-Ausgabe höchstens 10 % über heute.
 
-**Bestehende Tests, die sich durch die Umbenennung ändern müssen (bitte mit freigeben):** `test/analysePanel.test.js` (Liste der Beschriftungen und Standardwerte), `test/gegnerLs.test.js:34` (Schlüssel `lqSweeps` → `lqSweepsExtern`). Nur Namen und die neuen Schalter, keine fachliche Erwartung. Im Prototyp blieben 1022 Struktur-, Setup- und Lib-Tests unverändert grün.
+**Bestehende Tests, die sich durch die Umbenennung ändern müssen (bitte mit freigeben):** `test/analysePanel.test.js` (Liste der Beschriftungen und Standardwerte), `test/gegnerLs.test.js:34` (Schlüssel `lqSweeps` → `lqSweepsExtern`). Nur Namen und die neuen Schalter, keine fachliche Erwartung. Nachtrag, vom Mainchat am 19.12.2026 freigegeben: `test/h1Analyse.test.js` (55, 64), `test/m5Analyse.test.js` (64, 73) und `test/h4AnalysePins.test.js` (50) erwarten die Pin-Version wörtlich, dort nur `-analyse-v1` → `-analyse-v2`. Im Prototyp blieben 1022 Struktur-, Setup- und Lib-Tests unverändert grün.
 
 Testlauf:
 - Bericht je Asset: Trades, WR und Max-DD zuerst. Dann dazugekommen, weggefallen, geändert mit Win/Loss, als Liste mit Asset, Richtung, Datum, Entry-Zeit (Berlin) und Chart-Link. Verdrängungen getrennt.
 - Die neun Mustertrades werden geprüft.
+
+Aufteilung: Die Messoption samt Laufskript und ihrem Test (Punkt 4, zweiter Satz) liegt auf `claude/ls-intern-messung` und geht nicht mit der Anzeige auf main. Philip hat die Screenshots am 19.12.2026 abgenommen (vom Mainchat übermittelt): „int sweeps: passt“.
 
 ## Laufzeit
 

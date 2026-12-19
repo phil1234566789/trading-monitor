@@ -47,7 +47,7 @@ describe("H4 Analyse pinnen", () => {
     const z = zeichne("2026-02-02T07:00");
     const snap = (o) => chartObjectPinCandidates(0, 0, [{ type: o.type, primitives: [{ distanceTo: () => 0 }], objectOf: () => o.obj }], ctx, 1)[0].snapshot;
     const box = snap(finde(z, "4H-OB Retest"));
-    expect(box).toMatchObject({ label: "4H-OB Retest", dir: -1, startTime: B("2026-01-30T19:00"), retestTime: B("2026-02-01T23:00"), gold: true, asOf: z.asOf, algoVersion: "h4-analyse-v1" });
+    expect(box).toMatchObject({ label: "4H-OB Retest", dir: -1, startTime: B("2026-01-30T19:00"), retestTime: B("2026-02-01T23:00"), gold: true, asOf: z.asOf, algoVersion: "h4-analyse-v2" });
     expect([box.bottom, box.top, box.price]).toEqual([expect.closeTo(1.36996, 6), expect.closeTo(1.37573, 6), expect.closeTo(1.36996, 6)]);
     expect(chartObjectLabel("h4_analyse_ob", box, "GBPUSD")).toBe("4H-OB Retest 1,36996–1,37573 (gold)");
     // Wahrscheinlichkeit an 02.02. 15:00: an 03:00 ist sie seit der LS-Kraft ohne Fib neutral, und neutral steht nicht im Label.
