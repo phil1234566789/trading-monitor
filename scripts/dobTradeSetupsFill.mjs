@@ -179,7 +179,7 @@ try {
   const load = p => server.ssrLoadModule(p);
   const [{ fetchInitialCandles }, { supabase }, { checkDobTradeSetup },
     { evaluateDoubleOrderBlockOutcome }, { markIgnoredCandles, htfObCandles, dobLiveWindowInput }, { berlinDayRangeUtcMs, berlinDateStrFor, berlinOffsetMinutes },
-    { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS, DOB_OPPOSING_M1_FVG_KEY, DOB_POSITION_END_KEY },
+    { dobPoiContext, dobPoiZoneAgeSeconds }, { dobMaxR, dobWideVariant, dobSwingStopVariant }, { createDobCounterDobGate }, { dobTradeFeatures, dobBreakevenFeatures, dobPoiFeatures, dobCounterFeatures, DOB_BREAKEVEN_AT_R_LEVELS, DOB_OPPOSING_M1_FVG_KEY, DOB_POSITION_END_KEY, dobEntryObFeature },
     { dobLsReactionFromRow, dobLqMatchRank }, { fetchAllRows }, { lsReactionRowVerdicts, LS_REACTION_VERSION }, { createDobSwingStopGate }, { SL_ALGO_V1, SL_ALGO_POI_TYPES }, { dobIntradayOutcome },
     { createLiquiditySweepSelector }, { createDobCounterImpulseGate }, { dobCounterLs }, { dobStructure2Chain, dobStructure2Features }] = await Promise.all(['/src/forexCandles.js', '/src/supabaseClient.js', '/src/dobTradeSetup.js',
       '/src/chartTechnik/index.ts', '/src/chartTechnik/index.ts', '/src/berlinTime.js', '/src/dobHtfObPoi.js', '/src/dobMaxR.js', '/src/dobCounterDob.js', '/src/dobTradeFeatures.js',
@@ -321,7 +321,7 @@ try {
       ...Object.assign({}, ...DOB_BREAKEVEN_AT_R_LEVELS.map(atR => dobBreakevenFeatures(atR, dobMaxR(t, { candles: m1Marked, dataEnd, instrument: SYMBOL, breakevenAtR: atR })))),
       [DOB_POSITION_END_KEY]: dobPositionEnds({ direction: t.direction, entryTime: t.entryTime, entryPrice: t.entryPrice, stopPrice: t.stopPrice,
         swingStopPrice: t.swingStop?.stop?.stopPrice ?? null }, { candles: m1Marked, dataEnd, instrument: SYMBOL }),
-      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(t.poiFeatures ?? {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}),
+      ...(LQ ? dobPoiFeatures(bestPoi.get(dobEntryKey(t))) : {}), ...(t.poiFeatures ?? {}), ...(ts3 ? dobEntryObFeature(t.chart.secondOrderBlock) : {}), ...(RUNS[RUN_ID].counterFeatures ? counterFeatures(t) : {}),
       // Gegen-FVG M1: dasselbe Merkmal wie im Watcher, aus checkDobTradeSetup (Setup der letzten Sichtung).
       ...(RUNS[RUN_ID].counterFeatures ? { [DOB_OPPOSING_M1_FVG_KEY]: t.features?.[DOB_OPPOSING_M1_FVG_KEY] ?? null } : {}),
       ...(RUNS[RUN_ID].structure2Features ? str2Features(t) : {}) },
