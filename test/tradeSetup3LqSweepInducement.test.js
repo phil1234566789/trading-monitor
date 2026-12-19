@@ -51,6 +51,13 @@ describe('h1Richtung: 1H Inducement in Trendrichtung legitimiert den Trade', () 
     expect(r).toMatchObject({ treffer: false, h1Trend: 'down', h1Intern: 'up', h1Inducement: null, h1Fall: null, ok: { m5Bos: false, h1Richtung: false } });
   });
 
+  it('das Inducement geht der M5-Gegenstruktur vor: das HL 09:55 hält, der Short 15:14 trägt trotzdem; ohne Inducement wäre er gesperrt', () => {
+    const { r } = pruefe(ANLASS);
+    expect(r).toMatchObject({ treffer: true, gegenstruktur: { hl: { zeit: B('19T09:55'), gebrochen: null }, gebrochen: false }, ok: { m5Struktur: true } });
+    const ohne = pruefe(ANLASS, { kraftquelle: { s: { ls: { ...r.ls, zeit: B('18T23:00') }, extrem: r.extrem, rk: {} }, ok: {} } }).r;
+    expect(ohne).toMatchObject({ h1Inducement: null, ok: { m5Struktur: false } });
+  });
+
   it('durch einen 1H-Schluss über dem Hoch gebrochen: der 1H-Trend dreht, das Inducement ist tot, kein Short', () => {
     const d = { ...daten, '1h': daten['1h'].map(c => (c.time === B('19T14:00') ? { ...c, high: 1.3342, close: 1.334 } : c)) };
     const { r } = pruefe(ANLASS, { d });

@@ -20,7 +20,7 @@ for (const at of enden) {
   zaehler.m5Obs += s.obs; zaehler.mitEngulfing += s.mitEngulfing; zaehler.dobEntries += s.entries.length;
   // Ohne Dedup und ohne OB2-Auswahl: der Bericht rechnet daraus jede Auswahl-Variante (alle / hinterer OB2 / OB2 mit BOS).
   for (const e of s.entries) {
-    const chain = k.kette(e.entryTime), p = k.pruefe(chain, e.entryTime, e.direction, e.entryPrice);
+    const chain = k.kette(e.entryTime), p = k.pruefe(chain, e.entryTime, e.direction, e.entryPrice, e);
     e.ob2Bos = k.bosDerKerze(chain, e.ob2.startTime, e.direction, e.entryTime);
     for (const o of e.ob1) for (const c of o.andere) c.bos = !!k.bosDerKerze(chain, c.startTime, e.direction, e.entryTime);
     const { m5BosListe, boxen, quelle, quelleOhneTod, quelleMit, m5Start, ...rest } = p;

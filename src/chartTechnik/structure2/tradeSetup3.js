@@ -3,17 +3,18 @@
 // (src/tradeSetup3.js); hier steht nur, ob die Struktur den Entry trägt. Spezifikation test/tradeSetup3.test.js.
 import { phaseAt } from './chain.js';
 import { strukturAnalyse, trendExtrem } from './h4Analyse.js';
-import { internerSchenkel, gueltigeM5Bos, h1Fall } from './strukturCheck.js';
+import { internerSchenkel, gueltigeM5Bos, h1Fall, m5Gegenstruktur } from './strukturCheck.js';
 import { retestPivotTod, RETEST_PIVOT_BRUCH } from './retestPivotTod.js';
 
-// Reihenfolge der Bedingungen: M5-Analyse 1–4, H1-Analyse 5–8.
-export const TRADE_SETUP_3_BEDINGUNGEN = ['m5Swing', 'm5Intern', 'm5Bos', 'm5AusH1Box', 'h1Retest', 'h1Target', 'h1Swing', 'h1Intern'];
+// Reihenfolge der Bedingungen: M5-Analyse 1–4, H1-Analyse 5–8, dann die gemeinsame M5-Gegenstruktur (m5Gegenstruktur): m5Struktur (sie ist
+// gebrochen), fvg (kein unberührter OB mit offener FVG hinter dem Entry-OB) und entryOb (ein neuer OB nach OB2 nur als oberer OB nach dem Bruch).
+export const TRADE_SETUP_3_BEDINGUNGEN = ['m5Swing', 'm5Intern', 'm5Bos', 'm5AusH1Box', 'h1Retest', 'h1Target', 'h1Swing', 'h1Intern', 'm5Struktur', 'fvg', 'entryOb'];
 // Die Kraftquelle stirbt, sobald ein Docht das Pivot des M5-Schenkels in die Box überbietet (retestPivotTod).
 export const TRADE_SETUP_3_PIVOT_BRUCH = 'docht';
 
-// direction 'short' | 'long'. ok = die acht Bedingungen mit der Kraftquellen-Regel, treffer = alle acht bestanden.
+// direction 'short' | 'long'. ok = die Bedingungen mit der Kraftquellen-Regel, treffer = alle bestanden. entryOb { startTime, nachOb2 }.
 // okOhneTod/quelleOhneTod/quelleMit sind Messfelder (Stand ohne die Regel bzw. je Bruch-Art), kein Filter.
-export function tradeSetup3(chain, { asOf, direction, entryPrice }) {
+export function tradeSetup3(chain, { asOf, direction, entryPrice, entryOb = null }) {
   const r = direction === 'long' ? 'up' : 'down', d = direction === 'long' ? 1 : -1;
   const m5 = strukturAnalyse(chain, { tf: 'M5', asOf }), h1 = strukturAnalyse(chain, { tf: '1H', asOf });
   const m5i = internerSchenkel(chain, 'M5', asOf), h1i = internerSchenkel(chain, '1H', asOf), h4i = internerSchenkel(chain, '4H', asOf);
@@ -43,11 +44,13 @@ export function tradeSetup3(chain, { asOf, direction, entryPrice }) {
   const target = h1.targets.find(t => t.art === 'target' && t.seite === direction && jenseits(t.preis));
   // h1Intern steht auch im Warte-Fall auf ja (1H intern dagegen, 1H-Swing mit, interne M5-Struktur gebrochen); h1Fall nennt den Grund.
   const fall = h1Fall({ r, trend: h1.trend, intern: h1i.richtung, bos: m5Bos });
+  const gegen = m5Gegenstruktur(chain, { r, asOf, entryObStart: entryOb?.startTime });
   const fest = { m5Swing: m5.trend === r, m5Intern: m5i.richtung === r || m5Bos, m5Bos,
-    h1Target: extrem != null || !!prot, h1Swing: h1.trend === r, h1Intern: !!fall };
+    h1Target: extrem != null || !!prot, h1Swing: h1.trend === r, h1Intern: !!fall,
+    m5Struktur: gegen.gebrochen, fvg: !gegen.offen.length, entryOb: !entryOb?.nachOb2 || gegen.oberer?.startTime === entryOb.startTime };
   const ok = { ...fest, m5AusH1Box: !!quelle, h1Retest: boxen.some(z => lebt(z, TRADE_SETUP_3_PIVOT_BRUCH)) };
   return { ok, treffer: TRADE_SETUP_3_BEDINGUNGEN.every(k => ok[k]), okOhneTod: { ...fest, m5AusH1Box: !!quelleOhneTod, h1Retest: boxen.length > 0 },
-    m5Trend: m5.trend, m5Intern: m5i.richtung, m5Bos: bosListe.length, m5BosListe: bosListe, m5Start: start,
+    m5Trend: m5.trend, m5Intern: m5i.richtung, m5Bos: bosListe.length, m5BosListe: bosListe, m5Start: start, gegenstruktur: gegen,
     h1Trend: h1.trend, h1Intern: h1i.richtung, h1Fall: fall, boxen, quelle, quelleOhneTod, quelleMit, h1Target: target?.preis ?? null,
     h1TargetWahrsch: target?.wahrscheinlichkeit ?? null, h1Extrem: extrem, h1Protected: prot?.preis ?? null,
     h4Phase: h4.phase ?? null, h4Richtung: h4.richtung ?? null, h4Intern: h4i.richtung };

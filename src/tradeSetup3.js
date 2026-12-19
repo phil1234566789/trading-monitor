@@ -26,7 +26,9 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
   // Kraftquellen-Felder einer Rohzeile (Suche und Nachtrag schreiben dieselbe Form).
   const box = z => z && { startTime: z.startTime, retestZeit: z.retestZeit, top: z.top, bottom: z.bottom, tod: z.tod };
   const kraftFelder = p => ({ boxen: p.boxen.map(box), quelle: box(p.quelle), quelleOhneTod: box(p.quelleOhneTod), quelleMit: Object.fromEntries(Object.entries(p.quelleMit).map(([b, z]) => [b, box(z)])) });
-  const pruefe = (chain, asOf, direction, entryPrice) => tradeSetup3(chain, { asOf, direction, entryPrice });
+  // e (optional): Zeile aus sessionEntries, nennt den Entry-OB.
+  const pruefe = (chain, asOf, direction, entryPrice, e) => tradeSetup3(chain, { asOf, direction, entryPrice,
+    entryOb: e ? { startTime: (e.entryOb ?? e.ob2).startTime, nachOb2: !!e.entryOb } : null });
   const bosDerKerze = (chain, zeit, direction, asOf) => tradeSetup3ObBos(chain, { zeit, direction, asOf });
 
   // Sessions = Stücke zwischen zwei Marktschlüssen (wie dobLiveWindowStart); als OB2 verfällt ein OB am ersten Schluss nach seiner Erkennung.
@@ -78,11 +80,22 @@ export function tradeSetup3Suche({ symbol, candles, sessions }) {
 
   function sessionEntries(at) {
     const { obs, liste } = sessionEngulfings(at), entries = [];
-    for (const { z, direction, E } of liste) {
+    for (const { z, direction, grob, E } of liste) {
       const stand = standZu(E);
       const res = detectDoubleOrderBlocks({ ...stand, options: { engulfingRoute: true, competitors: true } });
       const paare = res.pairs.filter(p => p.direction === direction && p.secondOrderBlock.startTime === z.startTime && p.entries.d?.entryTime === E);
-      if (!paare.length) continue;
+      if (!paare.length) {
+        // Neuer M5-OB nach OB2 eines stehenden DOB: nur nach gebrochener Gegenstruktur ein Entry-OB, das entscheidet tradeSetup3 (entryOb).
+        // ponytail: nur die erste Engulfing des OB; entsteht das DOB erst danach, fehlt ein späterer Entry am selben OB.
+        const davor = res.pairs.filter(p => p.direction === direction && p.secondOrderBlock.startTime < z.startTime && p.recognizedAt <= E);
+        // Geometrie wie oben nur aus dem Stand E.
+        if (!davor.length || !dobM5OrderBlocks(stand.m5Candles, symbol).some(o => o.dir === z.dir && o.startTime === z.startTime && o.top === z.top && o.bottom === z.bottom)) continue;
+        const { startTime, top, bottom, recognizedAt } = davor.reduce((a, p) => (p.secondOrderBlock.startTime > a.secondOrderBlock.startTime ? p : a)).secondOrderBlock;
+        entries.push({ direction, entryTime: E, entryPrice: grob.entryPrice, stopPrice: grob.stopLoss, retestTime: grob.retestTime,
+          ob2: { startTime, top, bottom, recognizedAt }, entryOb: { startTime: z.startTime, top: z.top, bottom: z.bottom, recognizedAt: z.recognizedAt },
+          ob1: davor.filter(p => p.secondOrderBlock.startTime === startTime).map(p => ({ startTime: p.firstOrderBlock.startTime, top: p.firstOrderBlock.top, bottom: p.firstOrderBlock.bottom, andere: [] })) });
+        continue;
+      }
       const ob2 = paare[0].secondOrderBlock, e = paare[0].entries.d;
       entries.push({ direction, entryTime: E, entryPrice: e.entryPrice, stopPrice: e.stopPrice, retestTime: e.retestTime,
         ob2: { startTime: ob2.startTime, top: ob2.top, bottom: ob2.bottom, recognizedAt: ob2.recognizedAt },

@@ -3,7 +3,7 @@
 // ob Kraftquelle, Entry-Bestätigung und Trends den Entry tragen. Spezifikation test/tradeSetup3LqSweep.test.js.
 import { strukturAnalyse, m5Suchrichtung } from './h4Analyse.js';
 import { orderBlockHinter } from '../orderBlockDetection.js';
-import { internerSchenkel, gueltigeM5Bos, h1InducementVon, h1Fall } from './strukturCheck.js';
+import { internerSchenkel, gueltigeM5Bos, h1InducementVon, h1Fall, m5Gegenstruktur } from './strukturCheck.js';
 
 // Setup: sweep (lebender M5-LS, M5-Trend in Trade-Richtung), ob1Retest (der OB1-Retest liegt in der Sweep-Bewegung),
 // lsReaktion (LS-Reaktion des Sweeps = IN, aus der M5 Analyse), extremHaelt (R1: das Sweep-Extrem ist bis zum Entry nicht überboten).
@@ -13,7 +13,9 @@ import { internerSchenkel, gueltigeM5Bos, h1InducementVon, h1Fall } from './stru
 // Trends: M5 Swing und intern, h1Richtung (h1Fall). M5 intern gilt als erfüllt, solange der M5-BOS gilt: der Rücklauf zum OB
 // dreht den internen Schenkel oft, bevor der Retest kommt (14.05.: intern aufwärts um 16:24). Der 1H-Swing (h1Swing) wird gemessen, ist aber keine Bedingung: beim Mustertrade steht er
 // aufwärts, während 4H, 1H intern und M5 abwärts zeigen.
-export const TRADE_SETUP_3_LQ_BEDINGUNGEN = ['sweep', 'ob1Retest', 'lsReaktion', 'extremHaelt', 'm5Bos', 'entryOb', 'm5Swing', 'm5Intern', 'h1Richtung', 'suchrichtung'];
+// Gemeinsam mit dem HTF-OB (m5Gegenstruktur): m5Struktur (die interne M5-Struktur gegen den Trade ist gebrochen; das 1H Inducement geht vor, es
+// „legitimiert den Short“) und fvg (kein unberührter OB mit offener FVG hinter dem Entry-OB). Nach dem Bruch gilt auch der obere OB als Entry-OB.
+export const TRADE_SETUP_3_LQ_BEDINGUNGEN = ['sweep', 'ob1Retest', 'lsReaktion', 'extremHaelt', 'm5Bos', 'entryOb', 'm5Swing', 'm5Intern', 'h1Richtung', 'suchrichtung', 'm5Struktur', 'fvg'];
 
 // suchrichtung: gesucht wird nur in Richtung des 1H-Trends; ein Major Inducement gegen den 1H-Trend erlaubt auch die Gegenrichtung
 // (m5Suchrichtung). Ohne 1H-Trend ist keine Richtung erlaubt. h1Swing bleibt daneben als Messung „nur 1H-Trend, ohne Ausnahme“.
@@ -77,8 +79,10 @@ export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, e
   // Ein BOS-OB, der vor OB2 entstand, steht nicht zur Wahl: der Entry kommt vom DOB aus.
   const entscheidet = !!bosOb && (!bosVorDob || bosOb.startTime > pair.ob2StartTime);
   const ersterNachBos = bos && !bosVorDob && !bosOb ? obs.filter(o => o.startTime > bos.zeit).reduce((a, o) => (!a || o.startTime < a.startTime ? o : a), null) : null;
-  const entryObArt = !bos ? null : entscheidet ? (entryOb.startTime === bosOb.startTime ? 'bos' : null)
+  const gegen = m5Gegenstruktur(chain, { r, asOf, entryObStart: entryOb.startTime });
+  const ausBos = !bos ? null : entscheidet ? (entryOb.startTime === bosOb.startTime ? 'bos' : null)
     : bosVorDob ? (entryOb.istOb2 ? 'ob2' : null) : (ersterNachBos?.startTime === entryOb.startTime ? 'nachBos' : null);
+  const entryObArt = ausBos ?? (bos && !entryOb.istOb2 && gegen.oberer?.startTime === entryOb.startTime ? 'oberer' : null);
   // M5 Protected der Gegenseite jenseits des Entrys: nur Mess-Target.
   const prot = m5.protected.filter(p => !p.ursprung && !p.choch && p.typ === (d > 0 ? 'high' : 'low') && (p.preis - entryPrice) * d > 0)
     .reduce((a, p) => (!a || Math.abs(p.preis - entryPrice) < Math.abs(a.preis - entryPrice) ? p : a), null);
@@ -86,7 +90,7 @@ export function tradeSetup3LqSweep(chain, { asOf, direction, entryPrice, pair, e
   const fall = h1Fall({ r, trend: h1.trend, intern: h1i.richtung, inducement: h1Inducement, bos });
   const ok = { suchrichtung: !!suche?.richtungen.includes(direction), ...kq.ok, extremHaelt: haelt, m5Bos: !!bos, entryOb: !!entryObArt,
     m5Swing: m5.trend === r, m5Intern: m5i.richtung === r || !!bos, h1Swing: h1.trend === r, h1Intern: h1i.richtung === r,
-    h1Richtung: !!fall };
+    h1Richtung: !!fall, m5Struktur: gegen.gebrochen || !!h1Inducement, fvg: !gegen.offen.length };
   return { ok, treffer: TRADE_SETUP_3_LQ_BEDINGUNGEN.every(k => ok[k]), ls: s?.ls ?? null, sweepAlterSec: s ? asOf - s.ls.sweepZeit : null, lsReaktion: s ? { status: s.rk.status, reason: s.rk.grund, umkehrOb: s.rk.umkehrOb } : null, extrem, bos: bos && { zeit: bos.zeit, knownAt: bos.knownAt, nr: bos.nr, level: bos.level },
-    bosVorDob, entryObArt, bosOb, m5Trend: m5.trend, m5Intern: m5i.richtung, h1Trend: h1.trend, h1Intern: h1i.richtung, h1Inducement, h1Fall: fall, suchrichtung: suche, m5Protected: prot?.preis ?? null };
+    bosVorDob, entryObArt, bosOb, gegenstruktur: gegen, m5Trend: m5.trend, m5Intern: m5i.richtung, h1Trend: h1.trend, h1Intern: h1i.richtung, h1Inducement, h1Fall: fall, suchrichtung: suche, m5Protected: prot?.preis ?? null };
 }

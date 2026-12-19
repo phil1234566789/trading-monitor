@@ -13,7 +13,7 @@ export { h4Targets } from './h4Targets.js';
 export { POI_RETEST_TOLERANZ_PIPS, poiStand } from './h4Poi.js';
 export { zoneZu } from './zoneEdge.js';
 export { retestPivotTod, RETEST_PIVOT_BRUCH } from './retestPivotTod.js';
-export { gueltigeM5Bos, h1Fall } from './strukturCheck.js';
+export { gueltigeM5Bos, h1Fall, m5Gegenstruktur } from './strukturCheck.js';
 export { tradeSetup3, tradeSetup3ObBos, TRADE_SETUP_3_BEDINGUNGEN, TRADE_SETUP_3_PIVOT_BRUCH } from './tradeSetup3.js';
 export { tradeSetup3LqSweep, tradeSetup3LqKraftquelle, TRADE_SETUP_3_LQ_BEDINGUNGEN } from './tradeSetup3LqSweep.js';
 export { breakRetests, breakRetestLinie } from './breakRetest.js';

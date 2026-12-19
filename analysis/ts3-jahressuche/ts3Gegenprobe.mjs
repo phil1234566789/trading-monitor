@@ -14,7 +14,7 @@ for (const r of rows) {
   const E = r.entryTime, candles = Object.fromEntries(Object.entries(ctx.candles).map(([bar, list]) => [bar, list.filter(c => c.time + SEC[bar] <= E)]));
   const k = ts3Kern({ symbol: SYMBOL, ...ctx, candles });
   const e = k.sessionEntries(E).entries.find(x => x.entryTime === E && x.direction === r.direction && x.ob2.startTime === r.ob2.startTime && x.stopPrice === r.stopPrice && x.entryPrice === r.entryPrice);
-  const chain = e && k.kette(E), p = e && k.pruefe(chain, E, e.direction, e.entryPrice);
+  const chain = e && k.kette(E), p = e && k.pruefe(chain, E, e.direction, e.entryPrice, e);
   // Auch die OB2-Auswahl (andere offene OB2 je OB1) und das BOS-Merkmal müssen ohne Zukunft gleich bleiben.
   const andere = x => JSON.stringify(x.ob1.map(o => o.andere.map(c => [c.startTime, c.rear])));
   const ok = !!p && Object.values(p.okOhneTod).every(Boolean) && p.m5Bos === r.m5Bos && p.h1Extrem === r.h1Extrem && p.h1Protected === r.h1Protected && (p.quelleMit.docht?.startTime ?? null) === (r.quelleMit?.docht?.startTime ?? null)
