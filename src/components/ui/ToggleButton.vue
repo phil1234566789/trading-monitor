@@ -5,7 +5,8 @@
 // variant trägt nur die Geometrie (Padding/Schriftgröße/Ausrichtung), das Farbschema ist für alle
 // Varianten dasselbe; ohne diese Varianten stünde dieselbe Optik wieder viermal in Chart.vue.
 defineProps({
-  // plain = Toolbar, menu = Dropdown-Eintrag, caret = ▾-Anhängsel, bordered = Kopfleiste
+  // plain = Toolbar, menu = Dropdown-Eintrag, caret = ▾-Anhängsel, bordered = Kopfleiste,
+  // compact = dichte Zeile im Analyse-Panel
   variant: { type: String, default: "plain" },
 });
 </script>
@@ -55,6 +56,13 @@ defineProps({
 
 .ui-toggle-btn[data-variant="menu"] {
   padding: 5px 10px;
+  text-align: left;
+}
+
+.ui-toggle-btn[data-variant="compact"] {
+  padding: 1px 8px;
+  font-size: 12px;
+  line-height: 16px;
   text-align: left;
 }
 

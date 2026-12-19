@@ -37,7 +37,7 @@ const structureStartAt = (f, t) => {
   return known ? sec(known.structure_start_time) : null;
 };
 
-// Chart: fetchRangesCandles + computeRangesPivotsAndMetadata + Struktur-Worker + collectStructureLqLevels.
+// Chart: fetchRangesCandles + computeH1Pivots + Struktur-Worker + collectStructureLqLevels.
 function chartH1Levels(f, h1, t, startSec) {
   const hours = startSec != null ? Math.max(1, Math.ceil((t - startSec) / 3600)) : 168;
   const cutoff = startSec ?? t - 168 * 3600;
@@ -190,16 +190,17 @@ it('Fraktal-Kern und Setup-Konstanten gibt es nur einmal', () => {
     expect(Object.keys(count(new RegExp(`\\b(const|let)\\s+${name}\\s*[=:]`, 'g'))), name).toHaveLength(1);
 });
 
-it('Chart-Hinweis "Struktur weicht vom Alarm ab" folgt derselben Konstante wie der Alarm', async () => {
-  const { SETUP1_STRUCTURE_SETTINGS, SETUP1_H1_STRUCTURE, structureDeviatesFromAlarm } = await import('../src/setup1Detection.js');
-  expect(structureDeviatesFromAlarm({ ...SETUP1_STRUCTURE_SETTINGS })).toBe(false);
-  for (const [key, value] of Object.entries({ rangesPeriod: 4, ranges2Period: 3, rangesStartMode: 'days', rangesLookbackHours: 100, ranges2LookbackHours: 100 }))
-    expect(structureDeviatesFromAlarm({ ...SETUP1_STRUCTURE_SETTINGS, [key]: value }), key).toBe(true);
+it('Chart rechnet die Struktur fest mit den Werten des Alarms, keine Einstellung aus localStorage', async () => {
+  const { SETUP1_STRUCTURE_SETTINGS, SETUP1_H1_STRUCTURE } = await import('../src/setup1Detection.js');
   // Der Alarm rechnet mit genau diesen Perioden/dem Lookback (setup1H1Structure), keine zweite Kopie auf der Chart-Seite.
-  expect([SETUP1_STRUCTURE_SETTINGS.rangesPeriod, SETUP1_STRUCTURE_SETTINGS.ranges2Period]).toEqual([SETUP1_H1_STRUCTURE.periodOuter, SETUP1_H1_STRUCTURE.periodInner]);
-  const chartView = readFileSync(join(ROOT, 'src/views/Chart.vue'), 'utf8');
-  for (const key of Object.keys(SETUP1_STRUCTURE_SETTINGS))
-    expect(chartView, key).toContain(`useLocalStorageRef("${key}", SETUP1_STRUCTURE_SETTINGS.${key})`);
+  expect(SETUP1_STRUCTURE_SETTINGS).toEqual({ rangesPeriod: SETUP1_H1_STRUCTURE.periodOuter, ranges2Period: SETUP1_H1_STRUCTURE.periodInner,
+    rangesLookbackHours: SETUP1_H1_STRUCTURE.lookbackHours, ranges2LookbackHours: SETUP1_H1_STRUCTURE.lookbackHours, rangesStartMode: SETUP1_H1_STRUCTURE.startMode });
+  const src = Object.fromEntries(sources());
+  for (const file of ['src/views/Chart.vue', 'src/components/PriceChart.vue', 'src/components/AnalysePanel.vue', 'src/composables/useAnalyseToggles.js'])
+    expect(src[file] ?? readFileSync(join(ROOT, file), 'utf8'), file).not.toMatch(/rangesPeriod|ranges2Period|LookbackHours|rangesStartMode|rangesFixedStart|useLocalStorageRef\(\s*["']m5Structure/i);
+  const structure = readFileSync(join(ROOT, 'src/composables/usePriceChartMarketStructure.js'), 'utf8');
+  expect(structure).toContain('SETUP1_STRUCTURE_SETTINGS.rangesPeriod');
+  expect(structure).toContain('setup1StructureWindow(');
 });
 
 it('TS1.0 ist abgebaut: kein eigener Setup-1-Alarm, Setup-Listen zeigen nur LS-Reaktion-Urteile', () => {

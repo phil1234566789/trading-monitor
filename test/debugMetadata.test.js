@@ -5,14 +5,13 @@ import { selectActiveMetadataSections, earliestRelevantTime, buildActiveMetadata
 // testet, dass nur metadaten von aktiven features beinhaltet sein sollen?" — genau das prüfen
 // diese Tests, unabhängig von PriceChart.vue/lightweight-charts (siehe src/debugMetadata.js).
 
-const ALL_OFF = { showLiquidity: false, showTradeSetups: false, showTradeSetupCockpit: false, showRanges: false };
+const ALL_OFF = { showLiquidity: false, showTradeSetups: false, showTradeSetupCockpit: false };
 const SECTIONS = {
   context: { symbol: "GBPUSD", timeframe: "1h", replay: { active: false } },
   orderBlocks: [{ startTime: 1 }],
   liquidity: [{ price: 1.3 }],
   tradeSetups: [{ dir: 1 }],
   tradeSetupCockpit: { h1Trend: "uptrend" },
-  structure: { state: { trend: "uptrend" } },
 };
 
 describe("selectActiveMetadataSections", () => {
@@ -30,7 +29,6 @@ describe("selectActiveMetadataSections", () => {
     ["showLiquidity", "liquidity"],
     ["showTradeSetups", "tradeSetups"],
     ["showTradeSetupCockpit", "tradeSetupCockpit"],
-    ["showRanges", "structure"],
   ])("adds the %s section only when %s is toggled on, and omits it otherwise", (toggleKey, sectionKey) => {
     const on = selectActiveMetadataSections({ ...ALL_OFF, [toggleKey]: true }, SECTIONS);
     expect(on).toHaveProperty(sectionKey, SECTIONS[sectionKey]);
@@ -40,10 +38,9 @@ describe("selectActiveMetadataSections", () => {
   });
 
   it("includes multiple sections at once when multiple toggles are on", () => {
-    const result = selectActiveMetadataSections({ ...ALL_OFF, showLiquidity: true, showRanges: true }, SECTIONS);
+    const result = selectActiveMetadataSections({ ...ALL_OFF, showLiquidity: true, showTradeSetups: true }, SECTIONS);
     expect(result).toHaveProperty("liquidity");
-    expect(result).toHaveProperty("structure");
-    expect(result).not.toHaveProperty("tradeSetups");
+    expect(result).toHaveProperty("tradeSetups");
     expect(result).not.toHaveProperty("tradeSetupCockpit");
   });
 
@@ -57,10 +54,10 @@ describe("selectActiveMetadataSections", () => {
 });
 
 describe("earliestRelevantTime", () => {
-  const TIMES = { orderBlocks: [500], liquidity: [300], tradeSetups: [700, 200], structure: [100] };
+  const TIMES = { orderBlocks: [500], liquidity: [300], tradeSetups: [700, 200] };
 
   it("returns null when nothing is active and there are no orderBlocks times", () => {
-    expect(earliestRelevantTime(ALL_OFF, { orderBlocks: [], liquidity: [300], tradeSetups: [700], structure: [100] })).toBeNull();
+    expect(earliestRelevantTime(ALL_OFF, { orderBlocks: [], liquidity: [300], tradeSetups: [700] })).toBeNull();
   });
 
   it("counts orderBlocks times even with every toggle off (ungated, like the section itself)", () => {
@@ -68,15 +65,15 @@ describe("earliestRelevantTime", () => {
   });
 
   it("ignores a toggled-off feature's times", () => {
-    // Nur Structure an -> nur dessen Zeit (100) + die ungated orderBlocks-Zeit (500) zählen,
-    // liquidity (300) und tradeSetups (700/200) NICHT, obwohl sie kleiner wären.
-    const result = earliestRelevantTime({ ...ALL_OFF, showRanges: true }, TIMES);
-    expect(result).toBe(100);
+    // Nur Liquidität an -> nur deren Zeit (300) + die ungated orderBlocks-Zeit (500) zählen,
+    // tradeSetups (700/200) NICHT, obwohl 200 kleiner wäre.
+    const result = earliestRelevantTime({ ...ALL_OFF, showLiquidity: true }, TIMES);
+    expect(result).toBe(300);
   });
 
   it("takes the minimum across all active (incl. ungated orderBlocks) times", () => {
-    const result = earliestRelevantTime({ ...ALL_OFF, showLiquidity: true, showTradeSetups: true, showRanges: true }, TIMES);
-    expect(result).toBe(100);
+    const result = earliestRelevantTime({ ...ALL_OFF, showLiquidity: true, showTradeSetups: true }, TIMES);
+    expect(result).toBe(200);
   });
 });
 
@@ -90,17 +87,7 @@ const BASE_CTX = {
   liquidityMetadata: [],
   liquidityEarliestTime: null,
   tradeSetupsMetadata: [],
-  structureEarliestTime: null,
   cockpitMetadata: null,
-  marketStructureTree: null,
-  rangesFixedStartActive: false,
-  rangesFixedStartTime: null,
-  rangesPeriod: 5,
-  rangesLookbackHours: 24,
-  rangesMetadata: [],
-  ranges2Period: 2,
-  ranges2LookbackHours: 24,
-  rangesMetadata2: [],
   candles: [],
   timeframe: "1h",
   lastDataExport: null,
@@ -136,27 +123,6 @@ describe("buildActiveMetadataSnapshot", () => {
     const result = buildActiveMetadataSnapshot(BASE_CTX);
     expect(result).not.toHaveProperty("annotations");
   });
-
-  it("includes structure.window as fixed only when rangesFixedStartActive AND a start time are both set", () => {
-    const result = buildActiveMetadataSnapshot({
-      ...BASE_CTX,
-      showRanges: true,
-      rangesFixedStartActive: true,
-      rangesFixedStartTime: 500,
-    });
-    expect(result.structure.window.mode).toBe("fixed");
-    expect(result.structure.window.since).toBe(500);
-  });
-
-  it("falls back to lookback window when rangesFixedStartActive is false even with a start time set", () => {
-    const result = buildActiveMetadataSnapshot({
-      ...BASE_CTX,
-      showRanges: true,
-      rangesFixedStartActive: false,
-      rangesFixedStartTime: 500,
-    });
-    expect(result.structure.window).toEqual({ mode: "lookback" });
-  });
 });
 
 describe("hasActiveMetadata", () => {
@@ -170,7 +136,7 @@ describe("hasActiveMetadata", () => {
     expect(hasActiveMetadata({ ...EMPTY_SNAPSHOT, orderBlocks: [{ startTime: 1 }] }, ALL_OFF)).toBe(true);
   });
 
-  it.each(["showLiquidity", "showTradeSetups", "showTradeSetupCockpit", "showRanges"])(
+  it.each(["showLiquidity", "showTradeSetups", "showTradeSetupCockpit"])(
     "is true when %s is toggled on, even with an empty snapshot",
     (toggleKey) => {
       expect(hasActiveMetadata(EMPTY_SNAPSHOT, { ...ALL_OFF, [toggleKey]: true })).toBe(true);

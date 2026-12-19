@@ -1,6 +1,6 @@
 <script setup>
 import { computed, toRef } from "vue";
-import Icon from "./ui/Icon.vue";
+import ChartSidePanel from "./ChartSidePanel.vue";
 import ChecklistStatusIcon from "./ChecklistStatusIcon.vue";
 import ChecklistOrderBlock from "./ChecklistOrderBlock.vue";
 import { usePreservedScroll } from "../composables/usePreservedScroll.js";
@@ -40,11 +40,8 @@ const json = computed(() => JSON.stringify({ trade: props.dobTrade, pair: pair.v
 </script>
 
 <template>
-  <section class="dob-setup-checklist" aria-labelledby="dob-checklist-title" :aria-busy="status === 'loading'">
-    <header class="checklist-header">
-      <h2 id="dob-checklist-title">DOB Setup Checklist <span>{{ instrument }}</span></h2>
-      <button type="button" class="checklist-close" aria-label="DOB Setup Checklist schließen" @click="$emit('close')"><Icon name="close" /></button>
-    </header>
+  <ChartSidePanel class="dob-setup-checklist" title="DOB Setup Checklist" :aria-busy="status === 'loading'" @close="$emit('close')">
+    <template #title-extra><span class="checklist-instrument">{{ instrument }}</span></template>
     <p v-if="!dobTrade" class="checklist-notice">Kein DOB-Trade gewählt. Öffne einen Trade aus /dob-statistik oder dem DOB-Watcher.</p>
     <template v-else>
       <div class="checklist-evaluation" role="status">
@@ -73,20 +70,16 @@ const json = computed(() => JSON.stringify({ trade: props.dobTrade, pair: pair.v
         </li>
       </ol>
     </template>
-  </section>
+  </ChartSidePanel>
 </template>
 
 <style scoped>
-.dob-setup-checklist { width: 420px; flex: none; align-self: flex-start; box-sizing: border-box; display: flex; flex-direction: column; min-height: 0; padding: 16px; border: 1px solid #2a2e39; border-radius: 8px; background: #131722; color: #d1d4dc; }
+.dob-setup-checklist { width: 420px; padding: 16px; }
 .dob-setup-checklist > :not(.checklist-checks) { flex-shrink: 0; }
-.checklist-header, .checklist-check-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-h2, h3, p { margin: 0; }
-h2 { font-size: 15px; }
-h2 span { margin-left: 8px; color: #a5aab5; font-weight: 400; }
+.checklist-check-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+h3, p { margin: 0; }
+.checklist-instrument { margin-left: 8px; color: #a5aab5; font-weight: 400; }
 .checklist-notice { margin-top: 12px; font-size: 13px; color: #a5aab5; line-height: 1.5; }
-.checklist-close { flex: none; background: transparent; border: 1px solid #434957; border-radius: 4px; color: #d1d4dc; cursor: pointer; width: 32px; height: 32px; font-size: 20px; }
-.checklist-close:hover { background: #2a2e39; }
-.checklist-close:focus-visible { outline: 2px solid #90b4ff; outline-offset: 2px; }
 .checklist-evaluation { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 26px; margin: 12px 0 8px; font-size: 13px; }
 /* Nur die Prüfungen scrollen; Charthöhe und Kopf bleiben unabhängig vom Inhalt. */
 .checklist-checks { display: grid; align-content: start; gap: 12px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; list-style: none; padding: 0; margin: 8px 0 0; }

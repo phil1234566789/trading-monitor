@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -109,5 +109,23 @@ describe("chartLineWidths config stays in sync with the rest of the app", () => 
   it("every DEFAULT_CHART_LINE_WIDTHS key also exists in DEFAULT_CHART_COLORS (widths only make sense on an existing color field)", () => {
     const orphaned = Object.keys(DEFAULT_CHART_LINE_WIDTHS).filter((key) => !(key in DEFAULT_CHART_COLORS));
     expect(orphaned, "Linienstärke-Keys ohne zugehörigen Farb-Key in DEFAULT_CHART_COLORS").toEqual([]);
+  });
+});
+
+describe("gespeicherte Werte entfallener Farben", () => {
+  it("stören beim Laden nicht, gültige Werte daneben gelten weiter", async () => {
+    const store = {
+      "trading-monitor:chartColors": JSON.stringify({ rangeHigh: { hex: "#ff00ff", alpha: 1 }, rangeClosed: 7, m5RangeHigh: { hex: "#ff8800", alpha: 0.9 } }),
+      "trading-monitor:chartLineWidths": JSON.stringify({ rangeChoch: 4, m5RangeHigh: 3 }),
+    };
+    vi.stubGlobal("localStorage", { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } });
+    vi.resetModules();
+    const colors = await import("../src/chartColors.js");
+    const widths = await import("../src/chartLineWidths.js");
+    expect(colors.cssColor("m5RangeHigh")).toBe("rgba(255, 136, 0, 0.9)");
+    expect(colors.chartColors).not.toHaveProperty("rangeHigh");
+    expect(widths.lineWidth("m5RangeHigh")).toBe(3);
+    expect(widths.chartLineWidths).not.toHaveProperty("rangeChoch");
+    vi.unstubAllGlobals();
   });
 });

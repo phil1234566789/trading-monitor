@@ -325,10 +325,9 @@ export class FibTickPrimitive {
 }
 
 // Linienstärke ist seit Chat 2026-07-25 im Style-Modal konfigurierbar, EIN Wert PRO Farb-Key
-// (rangeHigh/rangeLow/rangeProtectedLow/rangeLqSweep/rangeBreakOfStructure/rangeLiveUptrend/
-// rangeLiveDowntrend/rangeClosed/rangeClosedDowntrend/rangeChoch —
+// (m5RangeHigh/m5RangeLow/m5RangeProtectedLow/m5RangeLqSweep/... —
 // siehe chartLineWidths.js, zweite Runde: "bei jeder Linie, wo man schon die Farbe individuell
-// anpassen kann"). rangeLqSweep bleibt per Default dünner als die übrigen (Chat 2026-07-24:
+// anpassen kann"). m5RangeLqSweep bleibt per Default dünner als die übrigen (Chat 2026-07-24:
 // "Linienstärke des 1h LQ Sweep auf 1px", seit ein Break of Structure existiert ist ein LQ-Sweep
 // nur noch informativ) — kein Modul-Konstante mehr, `lineWidth(key)` wird direkt an jeder
 // Verwendungsstelle aufgerufen, damit ein Style-Modal-Wechsel live greift.
@@ -498,8 +497,8 @@ function renderNestedLevel(
   const firstClosePast = isDown ? firstCloseAbove : firstCloseBelow;
 
   const nestedLine = new RangeLinePrimitive(structureRangePath(nested.currRange), {
-    color: cssColor("rangeChoch"),
-    lineWidth: lineWidth("rangeChoch"),
+    color: cssColor("m5RangeChoch"),
+    lineWidth: lineWidth("m5RangeChoch"),
   });
   series.attachPrimitive(nestedLine);
   existingPrimitives.push(nestedLine);
@@ -510,7 +509,7 @@ function renderNestedLevel(
   if (protectedPivot && !hideLevel('BOS', protectedPivot)) {
     const line = new LiquidityLinePrimitive(
       toLevel(protectedPivot, candles),
-      { color: cssColor("rangeProtectedLow"), lineWidth: lineWidth("rangeProtectedLow"), label: protectedLabel(isDown), labelSide: "end" },
+      { color: cssColor("m5RangeProtectedLow"), lineWidth: lineWidth("m5RangeProtectedLow"), label: protectedLabel(isDown), labelSide: "end" },
       candles,
     );
     series.attachPrimitive(line);
@@ -518,12 +517,12 @@ function renderNestedLevel(
   }
 
   for (const lqSweep of structureSweepPivots(nested)) {
-    const lqColor = cssColor("rangeLqSweep");
+    const lqColor = cssColor("m5RangeLqSweep");
     const line = new LiquidityLinePrimitive(
       toTouchedLevel(lqSweep, candles),
       {
         color: lqColor,
-        lineWidth: lineWidth("rangeLqSweep"),
+        lineWidth: lineWidth("m5RangeLqSweep"),
         label: lqSweepLabel(lqSweep.price, lqSweep.pivotTime, lqSweep.touched ? lqSweep.touched.touchedTime : undefined, isDown ? 1 : -1),
         labelSide: bullBearLabelSide(isDown),
       },
@@ -540,13 +539,13 @@ function renderNestedLevel(
 
   for (const bos of nested.structurePivots.filter((p) => p.type === "break-of-structure")) {
     if (hideLevel('BOS', bos)) continue;
-    const bosColor = cssColor("rangeBreakOfStructure");
+    const bosColor = cssColor("m5RangeBreakOfStructure");
     const bosFallback = candles.length > 0 ? candles[candles.length - 1].time : (bos.pivotTime ?? 0);
     const bosEndTime = firstClosePast(candles, bos.pivotTime ?? 0, bos.price, bosFallback);
     const bosLevel = { price: bos.price, pivotTime: bos.pivotTime ?? 0, endTime: bosEndTime };
     const line = new LiquidityLinePrimitive(
       bosLevel,
-      { color: bosColor, lineWidth: lineWidth("rangeBreakOfStructure"), dashed: true, label: "BOS", labelSide },
+      { color: bosColor, lineWidth: lineWidth("m5RangeBreakOfStructure"), dashed: true, label: "BOS", labelSide },
       candles,
     );
     series.attachPrimitive(line);
@@ -569,7 +568,7 @@ function renderNestedLevel(
   const chochLevel = { price: chochAnchor.price, pivotTime: chochAnchor.pivotTime ?? 0, endTime: chochEndTime };
   const chochLine = new LiquidityLinePrimitive(
     chochLevel,
-    { color: cssColor("rangeChoch"), lineWidth: lineWidth("rangeChoch"), dashed: true, label: "CHoCH", labelSide },
+    { color: cssColor("m5RangeChoch"), lineWidth: lineWidth("m5RangeChoch"), dashed: true, label: "CHoCH", labelSide },
     candles,
   );
   series.attachPrimitive(chochLine);
@@ -601,8 +600,8 @@ export function renderMarketStructureAnalysis(
   }: {
     nowSec?: number;
     formatPrice?: (price: number) => string;
-    // Bildet die 1h-Token-Namen (rangeHigh, ...) auf einen anderen Satz ab — die M5-Struktur zeichnet
-    // über denselben Code mit eigenen m5Range*-Farben/-Breiten (chartColors.js), statt ihn zu kopieren.
+    // Bildet die Token-Namen (m5RangeHigh, ...) auf einen anderen Satz ab — die M1-Struktur zeichnet
+    // über denselben Code mit eigenen m1Range*-Farben/-Breiten (chartColors.js), statt ihn zu kopieren.
     styleKey?: (key: string) => string;
     // Kerzenlänge der Struktur (1h = 3600, M5 = 300) — für das CHoCH-Linienende, siehe renderNestedLevel.
     barSeconds?: number;
@@ -647,8 +646,8 @@ export function renderMarketStructureAnalysis(
   // ist — analog zur bereits bestehenden Nested-Tracker-Darstellung weiter unten.
   const isDowntrend = state.trend === "downtrend";
 
-  const highColor = cssColor("rangeHigh");
-  const lowColor = cssColor("rangeLow");
+  const highColor = cssColor("m5RangeHigh");
+  const lowColor = cssColor("m5RangeLow");
   // Gestrichelt statt durchgezogen, solange range.high/low nur "sweeped" ist (Docht durchbrochen,
   // aber noch keine Kerze drüber/drunter geschlossen -> kein bestätigter Bruch, siehe Chat
   // 2026-07-19) — ODER sobald irgendwo ein Break of Structure steht (Schwäche-Signal, unabhängig
@@ -659,12 +658,12 @@ export function renderMarketStructureAnalysis(
   const lowDashed = state.currRange.low.type === "sweeped-low" || (!isDowntrend && hasBreakOfStructure);
   const highLine = new LiquidityLinePrimitive(
     toLevel(state.currRange.high, candles),
-    { color: highColor, lineWidth: lineWidth("rangeHigh"), dashed: highDashed },
+    { color: highColor, lineWidth: lineWidth("m5RangeHigh"), dashed: highDashed },
     candles,
   );
   const lowLine = new LiquidityLinePrimitive(
     toLevel(state.currRange.low, candles),
-    { color: lowColor, lineWidth: lineWidth("rangeLow"), dashed: lowDashed },
+    { color: lowColor, lineWidth: lineWidth("m5RangeLow"), dashed: lowDashed },
     candles,
   );
   // Bug-Report Philip 2026-07-26: keine Pfeile mehr an range.high/range.low (nur noch bei
@@ -681,8 +680,8 @@ export function renderMarketStructureAnalysis(
     const line = new LiquidityLinePrimitive(
       toLevel(protectedPivot, candles),
       {
-        color: cssColor("rangeProtectedLow"),
-        lineWidth: lineWidth("rangeProtectedLow"),
+        color: cssColor("m5RangeProtectedLow"),
+        lineWidth: lineWidth("m5RangeProtectedLow"),
         label: protectedLabel(isDowntrend),
         labelSide: "end",
       },
@@ -704,7 +703,7 @@ export function renderMarketStructureAnalysis(
   // Structure existiert — der Long-/Short-Gedanke dahinter gilt dann nicht mehr, die Linie bleibt
   // aber als reine Information stehen.
   for (const lqSweep of structureSweepPivots(state)) {
-    const lqColor = cssColor("rangeLqSweep");
+    const lqColor = cssColor("m5RangeLqSweep");
     const line = new LiquidityLinePrimitive(
       toTouchedLevel(lqSweep, candles),
       // Rechtsbündig unter/über der Linie statt "end" (Chat 2026-07-28: "genauso wie schon in
@@ -712,7 +711,7 @@ export function renderMarketStructureAnalysis(
       // bärischer oben, siehe bullBearLabelSide (liquidity.js).
       {
         color: lqColor,
-        lineWidth: lineWidth("rangeLqSweep"),
+        lineWidth: lineWidth("m5RangeLqSweep"),
         label: lqSweepLabel(lqSweep.price, lqSweep.pivotTime, lqSweep.touched ? lqSweep.touched.touchedTime : undefined, isDowntrend ? 1 : -1),
         labelSide: bullBearLabelSide(isDowntrend),
       },
@@ -735,7 +734,7 @@ export function renderMarketStructureAnalysis(
   // zur Trendrichtung (labelSide unten liest dafür state.trend, nicht mehr hart 'uptrend').
   for (const bos of state.structurePivots.filter((p) => p.type === "break-of-structure")) {
     if (hideLevel('BOS', bos)) continue;
-    const bosColor = cssColor("rangeBreakOfStructure");
+    const bosColor = cssColor("m5RangeBreakOfStructure");
     // Anders als toLevel (das immer bis zur letzten geladenen Kerze zeichnet) endet diese Linie
     // bewusst an der ERSTEN tatsächlich unter bos.price schließenden Kerze (Chat 2026-07-25: "Die
     // BOS Linie soll auch nicht so weit gezeichnet werden, sondern nur bis Kerzenberührung, wie bei
@@ -750,7 +749,7 @@ export function renderMarketStructureAnalysis(
       bosLevel,
       {
         color: bosColor,
-        lineWidth: lineWidth("rangeBreakOfStructure"),
+        lineWidth: lineWidth("m5RangeBreakOfStructure"),
         dashed: true,
         label: "BOS",
         labelSide: state.trend === "uptrend" ? "center-above" : "center-below",
@@ -764,11 +763,11 @@ export function renderMarketStructureAnalysis(
   // Verbindungslinie der AKTUELL laufenden bestätigten Range (Chat 2026-07-25, Bug-Report Philip:
   // "auch den jetzigen bestätigten uptrend auch verbunden") — dieselbe einfache Linie wie bei
   // closedRanges unten, nur schon VOR einer Promotion/Invalidierung sichtbar. Farbe nach
-  // Trendrichtung, aber EIGENE Keys statt rangeClosed/rangeChoch (Chat 2026-07-31, Bug-Report
+  // Trendrichtung, aber EIGENE Keys statt m5RangeClosed/m5RangeChoch (Chat 2026-07-31, Bug-Report
   // Philip: "abgeschlossene range konfiguriert ... die aktuelle" — vorher teilten sich Live- und
   // Closed-Linie denselben Farb-Key, jetzt unabhängig einstellbar, siehe chartColors.js).
   if (state.trend !== "unknown") {
-    const liveLineKey = state.trend === "uptrend" ? "rangeLiveUptrend" : "rangeLiveDowntrend";
+    const liveLineKey = state.trend === "uptrend" ? "m5RangeLiveUptrend" : "m5RangeLiveDowntrend";
     const liveLine = new RangeLinePrimitive(structureRangePath(state.currRange), {
       color: cssColor(liveLineKey),
       lineWidth: lineWidth(liveLineKey),
@@ -782,11 +781,11 @@ export function renderMarketStructureAnalysis(
   // protected-low/-high dieser Range, siehe invalidateUptrend; ohne middle nur eine gerade Linie).
   // Farbe nach der ARCHIVIERTEN Trendrichtung (Chat 2026-07-25, zweite Runde: "kann die Zeichnung
   // dann noch den uptrend und downtrend farblich unterscheiden?"), nicht nach dem aktuellen
-  // state.trend — war zuvor immer hart grün, unabhängig davon, was archiviert wurde. rangeClosed/
-  // rangeClosedDowntrend statt rangeChoch fürs Downtrend-Pendant (Chat 2026-07-31) — eigener Key,
+  // state.trend — war zuvor immer hart grün, unabhängig davon, was archiviert wurde. m5RangeClosed/
+  // m5RangeClosedDowntrend statt m5RangeChoch fürs Downtrend-Pendant (Chat 2026-07-31) — eigener Key,
   // unabhängig von der Live-Linie UND von der CHoCH-Warnfarbe, siehe chartColors.js.
   for (const closed of state.closedRanges) {
-    const closedKey = closed.trend === "uptrend" ? "rangeClosed" : "rangeClosedDowntrend";
+    const closedKey = closed.trend === "uptrend" ? "m5RangeClosed" : "m5RangeClosedDowntrend";
     const points = structureRangePath(closed);
     const line = new RangeLinePrimitive(points, { color: cssColor(closedKey), lineWidth: lineWidth(closedKey) });
     series.attachPrimitive(line);
@@ -810,11 +809,11 @@ export function renderMarketStructureAnalysis(
   // Fib-Level (Chat 2026-07-30, siehe computeFibLevels für die volle Begründung) — EIN Durchlauf
   // für die GESAMTE Nested-Kette statt eines eigenen Blocks pro Ebene (alle sind derselbe
   // MarketStructureState-Typ, siehe collectNestedChain). Range-Fib nur als Tick (die
-  // Verbindungslinie low<->high existiert schon, siehe rangeClosed/rangeChoch-Linien oben);
+  // Verbindungslinie low<->high existiert schon, siehe m5RangeClosed/m5RangeChoch-Linien oben);
   // Protected-Fib zusätzlich als gestrichelte Zickzack-Linie PP<->gegenüberliegende Range-Kante,
   // weil es diese Linie (anders als bei Range-Fib) noch nirgends gibt.
-  const fibColor = cssColor("rangeFib");
-  const fibWidth = lineWidth("rangeFib");
+  const fibColor = cssColor("m5RangeFib");
+  const fibWidth = lineWidth("m5RangeFib");
   for (const level of collectNestedChain(state)) {
     if (level.trend === "unknown") continue;
     const { rangeFib, protectedFib } = computeFibLevels(level);

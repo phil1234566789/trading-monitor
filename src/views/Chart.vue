@@ -21,7 +21,7 @@ import NewsModal from "../components/NewsModal.vue";
 import TradeEditModal from "../components/TradeEditModal.vue";
 import {m1FvgCardPrefill} from '../chartTechnik/index.ts';
 import {useJournalDobEntryFinder} from '../composables/useJournalDobEntryFinder.js';
-import {formatDatedTime,berlinDateStrFor,berlinDayRangeUtcMs} from '../berlinTime.js';
+import {formatDatedTime} from '../berlinTime.js';
 import {useJournalRoute} from '../composables/useJournalRoute.js';
 import {useDobChartRoute} from '../composables/useDobChartRoute.js';
 import {useChartLinkRoute} from '../composables/useChartLinkRoute.js';
@@ -33,9 +33,7 @@ import DropdownMenu from "../components/ui/DropdownMenu.vue";
 import PinAddPopup from "../components/PinAddPopup.vue";
 import PinPanel from "../components/PinPanel.vue";
 import ToggleButton from "../components/ui/ToggleButton.vue";
-import StructureAlarmHint from "../components/StructureAlarmHint.vue";
-import { SETUP1_STRUCTURE_SETTINGS } from "../setup1Detection.js";
-import DateTimeInput from "../components/ui/DateTimeInput.vue";
+import AnalysePanel from "../components/AnalysePanel.vue";
 import { toDatetimeLocal } from "../datetimeLocal.js";
 import DataRefreshButton from "../components/DataRefreshButton.vue";
 import { syncNewsEvents } from "../newsEvents.js";
@@ -93,6 +91,7 @@ import {doubleOrderBlockPinLabel} from '../doubleOrderBlockPin.js';
 import { usePolledFetch } from "../composables/usePolledFetch.js";
 import { chartObjectId, chartObjectDisplayLabel, chartObjectType } from "../chartObjectRegistry.js";
 import { useLocalStorageRef } from "../composables/useLocalStorageRef.js";
+import { useAnalyseToggles } from "../composables/useAnalyseToggles.js";
 import {useDobRunOptions} from "../composables/usePriceChartDobPositions.js";
 import { useSessionStorageRef } from "../composables/useSessionStorageRef.js";
 import { useTabScopedRef } from "../composables/useTabScopedRef.js";
@@ -219,8 +218,6 @@ const tradeSetupHistoryCount = useLocalStorageRef("tradeSetupHistoryCount", 5);
 // dadurch automatisch nur noch das jüngste SICHTBARE Setup).
 const showTradeSetupsLong = useLocalStorageRef("showTradeSetupsLong", false);
 const showTradeSetupsShort = useLocalStorageRef("showTradeSetupsShort", false);
-// localStorage-Key showTs11Levels: Persistierter Wert aus der TS1.1-Zeit, bewusst nicht umbenannt (Altzeilen/Links/Toggles), Baustein heißt LS-Reaktion.
-const showLsReactionLevels = useLocalStorageRef("showTs11Levels", false);
 // R-Skala (2-10 R ab der nahen OB-Kante, siehe rScale.js) — eigener Toggle neben den
 // Richtungs-Schaltern: bei großer Setup-Historie sind das neun zusätzliche Marken PRO Setup.
 const showRScale = useLocalStorageRef("showRScale", false);
@@ -238,75 +235,6 @@ const pipScaleHint =
   "Marken bei 10-40 Pips ab der nahen OB-Kante — feste Strecke, unabhängig davon wie weit die Range aufgespannt ist. " +
   `Prozent = wie oft vergleichbare Dealing Ranges diese Strecke erreicht haben. ${QUOTEN_HERKUNFT}`;
 
-// "Ranges" — erster Baustein des neuen PA-Analyse-Konzepts (siehe Chat 2026-07-18: weg von der
-// verschachtelten Trend-State-Machine, hin zu PA-Analyse/Trendanalyse/Marktstärke als getrennten
-// Bausteinen). Lookback-Fenster für die H1-Periode-5-Fraktalsuche, maßgeblich in Stunden
-// persistiert (default 168 = 7 Tage) — rangesLookbackDays (unten) ist nur ein Eingabe-Helper,
-// der beim Editieren in Stunden umrechnet, kein eigener State.
-// Im Toolbar-Label seit Chat 2026-07-19 "Trend" statt "Ranges" (das alte, eigenständige
-// Trend/Pivots/Zigzag-Feature ist komplett raus — Ranges IST jetzt die Trendanalyse), seit Chat
-// 2026-07-20 "Structure", jetzt "Analyse > Deprecated" (Struktur 1.0, src/chartTechnik/marketStructureAnalysis.ts).
-// Interne Namen (rangesPeriod, showRanges, ...) bewusst NICHT mitumbenannt, um keinen reinen
-// Textumbenennungs-Diff über viele Dateien zu erzeugen — nur die sichtbaren Strings ändern sich.
-const rangesPeriod = useLocalStorageRef("rangesPeriod", SETUP1_STRUCTURE_SETTINGS.rangesPeriod);
-const rangesLookbackHours = useLocalStorageRef("rangesLookbackHours", SETUP1_STRUCTURE_SETTINGS.rangesLookbackHours);
-const rangesLookbackDays = computed({
-  get: () => rangesLookbackHours.value / 24,
-  set: (days) => { rangesLookbackHours.value = Math.round(days * 24); },
-});
-// Eingebetteter zweiter Fraktal-Lauf mit eigener Periode/Lookback (siehe Chat 2026-07-19: "wir
-// brauchen nen zweiten state ... mit periode 2" — schnellere Uptrend-Erkennung). Eigene Felder
-// statt die obigen umzubenennen, damit rangesLookbackHours/-Period (bereits persistiert) unangetastet
-// bleiben.
-const ranges2Period = useLocalStorageRef("ranges2Period", SETUP1_STRUCTURE_SETTINGS.ranges2Period);
-const ranges2LookbackHours = useLocalStorageRef("ranges2LookbackHours", SETUP1_STRUCTURE_SETTINGS.ranges2LookbackHours);
-const ranges2LookbackDays = computed({
-  get: () => ranges2LookbackHours.value / 24,
-  set: (days) => { ranges2LookbackHours.value = Math.round(days * 24); },
-});
-// Start-Zeitpunkt für die Structure-Pivot-Zählung (Periode 5 + eingebettete Periode 2 gemeinsam,
-// Philip wollte "ab Zeitpunkt X", nicht zwei unabhängige Fixpunkte) — drei Modi statt eines reinen
-// An/Aus-Toggles (Task "Structure: 3 Start-Modi", 2026-08-30, ersetzt den bisherigen "Fixer
-// Start"-Toggle aus Chat 2026-07-21):
-// - "days": rollierendes "letzte X Tage/Stunden"-Fenster (rangesLookbackHours/ranges2LookbackHours,
-//   bisheriger Default-Modus).
-// - "date": fester, von Philip manuell gewählter Zeitpunkt (rangesFixedStartDateInput) — bleibt
-//   beim Scrubben durch den Replay-Modus stabil, für reproduzierbare Testszenarien.
-// - "pivot": automatisch der letzte persistierte 1D-Periode-4-Struktur-Pivot dieses Instruments
-//   (daily_structure_pivots, siehe latestDailyPivotStructureStartTime weiter unten) — Default.
-// rangesFixedStartActive/-Time bleiben als die EFFEKTIVEN, tatsächlich an PriceChart.vue
-// durchgereichten Werte bestehen (siehe Watcher weiter unten, bei dbDailyPivots) — wer sonst noch
-// via useLocalStorageRef.s Key-Cache dieselbe Instanz liest, soll denselben effektiven Stand
-// sehen wie der Chart, nicht nur den "date"-Modus-Rohwert. rangesFixedStartDateInput ist die vom
-// Modus UNABHÄNGIGE, im "Datum"-Modus eingegebene Roh-Zeit, damit ein Moduswechsel den zuletzt
-// eingegebenen Wert nicht überschreibt.
-const rangesFixedStartActive = useLocalStorageRef("rangesFixedStartActive", false);
-const rangesFixedStartTime = useLocalStorageRef("rangesFixedStartTime", 1783011600);
-const rangesStartMode = useLocalStorageRef("rangesStartMode", SETUP1_STRUCTURE_SETTINGS.rangesStartMode); // "date" | "days" | "pivot"
-const rangesFixedStartDateInput = useLocalStorageRef("rangesFixedStartDateInput", 1783011600); // Default = derselbe Testszenario-Start wie replayTime
-// Struktur-Einstellungen, die der Alarm fest kennt (SETUP1_STRUCTURE_SETTINGS) — Hinweis + Zurücksetzen.
-const alarmStructureRefs = { rangesPeriod, ranges2Period, rangesLookbackHours, ranges2LookbackHours, rangesStartMode };
-const structureSettings = computed(() => Object.fromEntries(Object.entries(alarmStructureRefs).map(([k, r]) => [k, r.value])));
-function resetStructureToAlarm() {
-  for (const [key, value] of Object.entries(SETUP1_STRUCTURE_SETTINGS)) alarmStructureRefs[key].value = value;
-}
-// showRanges (Punkt-Marker im Chart, siehe PriceChart.vue) und showRangesMetadata (JSON-Panel)
-// sind bewusst getrennte Toggles — Philip will Ranges anzeigen können, ohne dafür das
-// Metadaten-Panel offen zu haben (siehe Chat: "man kann ranges nicht einzelnd toggeln"). EIN
-// gemeinsames Metadaten-Panel für Periode 5 + eingebettete Periode 2 (siehe PriceChart.vue) —
-// kein zweiter showRangesMetadata2-Toggle, Philip reicht "einmal Metadaten".
-const showRanges = useLocalStorageRef("showRanges", false);
-const showRangesMetadata = useLocalStorageRef("showRangesMetadata", false);
-// M5-Struktur (PLAN-m5-trend.md): Linien und Trendphasen-Hintergrund je eigener Toggle, unabhängig
-// vom 1h-showRanges — Philip blendet zur Herkunftsklärung gezielt eine Ebene aus. Perioden
-// einstellbar, Start mit denselben 5/2 wie die 1h-Struktur.
-const showM5Structure = useLocalStorageRef("showM5Structure", false);
-const showM1Structure = useLocalStorageRef("showM1Structure", false);
-// Blendet nur die 1h-Struktur aus (Linien + Debug-Punkte), damit die M5-Ebene allein prüfbar ist —
-// showRanges ("Analyse > Deprecated") ist Hauptschalter für 1h, M5 und M1: PriceChart bekommt je das UND.
-const showH1Structure = useLocalStorageRef("showH1Structure", true);
-const m5StructurePeriod = useLocalStorageRef("m5StructurePeriod", 5);
-const m5Structure2Period = useLocalStorageRef("m5Structure2Period", 2);
 // EMA 50/200 auf M5 (siehe Chat: "Trend über EMA + Anzahl protected highs/lows") — ein Toggle für
 // beide Linien zusammen, keine separaten Schalter je Periode (nicht verlangt).
 const showEma = useLocalStorageRef("showEma", false);
@@ -317,33 +245,9 @@ const emaDisabled = computed(() => currentBar.value !== "5m");
 // RSI(14)-Panel (Chat 2026-08-11) — anders als EMA nicht auf M5 beschränkt (folgt dem gerade
 // gewählten Chart-Timeframe, siehe PriceChart.vue: refreshRsiInternal), daher kein *Disabled-Pendant.
 const showRsi = useLocalStorageRef("showRsi", false);
-// Struktur 2.0 Phasen-Pane (4H/1H/M5) unter dem Chart, siehe usePriceChartStructure2.js.
-const showStructure2 = useLocalStorageRef("showStructure2", true);
-// H4/H1/M5 Analyse: OB-Retest, Sweep, Kind-Retest (nicht auf M5) und Targets/POIs auf der 4H-, 1H- bzw. M5-Ebene von Struktur 2.0 (h4Analyse.js).
-// Unter-Toggles wirken nur mit ihr: Pivots der Ebene, swing-/intern-zickzack, drei Beschriftungen und die BOS-Strecken.
-// Intern-Zickzack nur auf Ebenen mit intern-Struktur (1H/M5); sein Default übernimmt den Stand des früheren gemeinsamen ZigZag-Toggles.
-const STRUKTUR_ANALYSEN = [["H4", "4H"], ["H1", "1H"], ["M5", "M5"]].map(([p, tf]) => {
-  const swingZigzag = useLocalStorageRef(`show${p}SwingZigzag`, false, { legacyKey: `show${p}Zigzag` });
-  const swingBos = useLocalStorageRef(`show${p}SwingBos`, true, { legacyKey: `show${p}Bos` });
-  return {
-    name: `${p} Analyse`, tf, on: useLocalStorageRef(`show${p}Analyse`, false), menuOpen: ref(false),
-    pivots: useLocalStorageRef(`show${p}Pivots`, false), swingZigzag,
-    internZigzag: tf === "4H" ? null : useLocalStorageRef(`show${p}InternZigzag`, swingZigzag.value),
-    labels: [
-      { key: "protected", label: "Protected", ref: useLocalStorageRef(`show${p}Protected`, true), title: "Protected-Beschriftung" },
-      { key: "choch", label: "CHoCH", ref: useLocalStorageRef(`show${p}Choch`, true), title: "CHoCH-Beschriftung" },
-      { key: "bos", label: "Swing-BOS", ref: swingBos, title: "Swing-BOS-Strecken (gebrochenes Pivot bis zur Bruchkerze)" },
-      ...(tf === "4H" ? [] : [{ key: "internBos", label: "Intern-BOS", ref: useLocalStorageRef(`show${p}InternBos`, swingBos.value), title: "Intern-BOS-Strecken des intern-zickzacks (blasser)" }]),
-      { key: "trend", label: "Trend-Highs/Lows", ref: useLocalStorageRef(`show${p}Trend`, true), title: "Beschriftung Uptrend/Downtrend .high/.low" },
-      ...(tf === "M5" ? [{ key: "lqSweeps", label: "LQ-Sweeps", ref: useLocalStorageRef("showM5LqSweeps", true), title: "LQ-Sweeps: geholte M5-Pivots und OB-Kanten mit LS-Reaktion IN, bis zum Schluss jenseits des Levels" },
-        { key: "dobs", label: "DOBs", ref: useLocalStorageRef("showM5Dobs", false), title: "DOBs der M5-Analyse (dieselben wie der DOB-Indikator), im Replay ab ihrer Erkennung" }] : []),
-    ],
-  };
-});
-const strukturAnalysen = computed(() => Object.fromEntries(STRUKTUR_ANALYSEN.map((a) => [a.tf, {
-  on: a.on.value, pivots: a.on.value && a.pivots.value, swingZigzag: a.swingZigzag.value, internZigzag: !!a.internZigzag?.value,
-  sicht: Object.fromEntries(a.labels.map((t) => [t.key, t.ref.value])),
-}])));
+// Analyse-Schalter: Panel rechts vom Chart (AnalysePanel.vue), Schließen lässt die Zeichnungen stehen.
+const { showStructure2, strukturAnalysen, showLsReactionLevels } = useAnalyseToggles();
+const showAnalysePanel = useLocalStorageRef("showAnalysePanel", true);
 // Divergenz-Konnektoren (Chat 2026-08-11, siehe rsi.js: detectRsiDivergence) — braucht die
 // RSI-Pane selbst, deshalb disabled statt wirkungslos anklickbar, wenn showRsi aus ist (Muster
 // wie emaDisabled oben).
@@ -361,7 +265,7 @@ const rsiDivergenceHistoryCount = useLocalStorageRef("rsiDivergenceHistoryCount"
 // macht, während noch an der Klassifikation selbst herumexperimentiert wird.
 const showRsiDivergenceOutcomeDebug = ref(false);
 // Statistik-Modal (Chat 2026-08-11, vierte Runde: "ich denke wir wären jetzt bereit für
-// statistik") — persistiert wie showRangesMetadata/showDebugMetadata/showPinPanel (gleiches
+// statistik") — persistiert wie showDebugMetadata/showPinPanel (gleiches
 // Modal-Muster: bleibt über einen Reload hinweg offen, statt bei jedem Reload neu geöffnet werden
 // zu müssen).
 const showRsiDivergenceStats = useLocalStorageRef("showRsiDivergenceStats", false);
@@ -1508,8 +1412,8 @@ const showPinHighlights = useLocalStorageRef("showPinHighlights", false);
 const pinMenuOpen = ref(false);
 
 // Debug-Metadaten-Sammel-Panel (siehe Chat 2026-07-20: "damit ich dir nicht ständig die Daten von
-// dem was ich in TradingView sehe hier schreiben muss") — Unterpunkt bei "Debug", analog zu
-// showRangesMetadata persistiert (bleibt über einen Reload offen, falls man gerade aktiv vergleicht).
+// dem was ich in TradingView sehe hier schreiben muss") — Unterpunkt bei "Debug",
+// persistiert (bleibt über einen Reload offen, falls man gerade aktiv vergleicht).
 const showDebugMetadata = useLocalStorageRef("showDebugMetadata", false);
 
 // Replay-Modus (siehe Chat 2026-07-19): Chart + alle Indikatoren zeigen nur Daten bis zu diesem
@@ -1528,21 +1432,6 @@ const showDebugMetadata = useLocalStorageRef("showDebugMetadata", false);
 // Test-Replay — wer aktiv testet, toggelt Replay bewusst an, das bleibt dann wie gehabt persistiert.
 const replayTime = useLocalStorageRef("replayTime", 1783011600); // 02.07.2026 19:00 (Berlin)
 const replayActive = useLocalStorageRef("replayActive", false);
-// M1-Struktur ist teuer (viele M1-Kerzen): Zeitraum per Default der Replay-Tag bzw. heute (Berlin),
-// eine eigene Eingabe gilt, bis der Replay-Tag wechselt.
-const m1StructureDay = computed(() => berlinDateStrFor(replayActive.value ? replayTime.value : Math.floor(Date.now() / 1000)));
-const m1StructureOwnRange = ref(null);
-watch(m1StructureDay, () => { m1StructureOwnRange.value = null; });
-const m1StructureDefaultRange = computed(() => {
-  const { startUtcMs, endUtcMs } = berlinDayRangeUtcMs(m1StructureDay.value);
-  return { from: startUtcMs / 1000, to: endUtcMs / 1000 - 60 };
-});
-const m1StructureRangeField = key => computed({
-  get: () => (m1StructureOwnRange.value ?? m1StructureDefaultRange.value)[key],
-  set: value => { m1StructureOwnRange.value = { ...(m1StructureOwnRange.value ?? m1StructureDefaultRange.value), [key]: value }; },
-});
-const m1StructureFrom = m1StructureRangeField('from');
-const m1StructureTo = m1StructureRangeField('to');
 const replayUntil = computed(() => (replayActive.value ? replayTime.value : null));
 watchM1FvgPreviewContext({preview:entryFvgPreview,message:entryFvgMessage,editingTradeId,symbol:currentSymbol,bar:currentBar,replayUntil,armed:armedAction,selection:entryFvgSelection,disarm:disarmChartClick});
 // Alte Ergebnisse dürfen beim Kontextwechsel nicht bis zum nächsten Chart-Event stehen bleiben.
@@ -1585,16 +1474,14 @@ async function stepReplayForward() {
   }
 }
 
-// Toolbar wurde zu voll (siehe Chat) -> Pivot/OB Sweeps unter "Liquidität", Periode/Lookback
-// unter "Analyse > Deprecated" als Dropdown. Reiner UI-Zustand, bewusst NICHT in localStorage (anders als die
+// Toolbar wurde zu voll (siehe Chat) -> Pivot/OB Sweeps unter "Liquidität" als Dropdown.
+// Reiner UI-Zustand, bewusst NICHT in localStorage (anders als die
 // Toggles selbst) — welches Dropdown gerade offen ist, ist keine Einstellung, die überdauern muss.
 const rsiMenuOpen = ref(false);
 const liquidityMenuOpen = ref(false);
 const liquidity2MenuOpen = ref(false);
 const breakRetestMenuOpen = ref(false);
 const obsMenuOpen = ref(false);
-const analyseMenuOpen = ref(false);
-const deprecatedMenuOpen = ref(false);
 const tradeSetupsMenuOpen = ref(false);
 const debugMenuOpen = ref(false);
 // Neuer Sammel-Menüpunkt "Indikatoren" (Chat 2026-07-22: "Du kannst wohl neuen Menupunkt
@@ -1659,22 +1546,12 @@ function toggleObs() {
     showDoubleOrderBlocks.value = false;
   }
 }
-// "Analyse" = Sammel-Toggle wie Indikatoren; showRanges ist der alte Struktur-1.0-Hauptschalter, jetzt "Deprecated".
-const ANALYSE_REFS = [showStructure2, ...STRUKTUR_ANALYSEN.map((a) => a.on), showLsReactionLevels, showRanges];
-const analyseActive = computed(() => ANALYSE_REFS.some((r) => r.value));
-const analyseSavedState = useLocalStorageRef("analyseSavedState", null);
-function toggleAnalyse() {
-  if (!toggleIndicatorGroup(ANALYSE_REFS, analyseSavedState)) showStructure2.value = true;
-}
 function closeMenusOutside(e) {
   if (!e.target.closest?.(".toggle-group")) {
     rsiMenuOpen.value = false;
     liquidityMenuOpen.value = false;
-    for (const a of STRUKTUR_ANALYSEN) a.menuOpen.value = false;
     liquidity2MenuOpen.value = false;
     obsMenuOpen.value = false;
-    analyseMenuOpen.value = false;
-    deprecatedMenuOpen.value = false;
     tradeSetupsMenuOpen.value = false;
     debugMenuOpen.value = false;
     pinMenuOpen.value = false;
@@ -1751,7 +1628,7 @@ const { data: dbLiquidityLevelsHtf, refresh: refreshDbLiquidityLevelsHtf } = use
 // 1D-Periode-4-Struktur-Pivots (Task "Market-Structure-Startpunkt: 1D-Periode-4-Pivots") — analog
 // zu dbLiquidityLevelsHtf oben, gleicher Grund für intervalMs (die tägliche daily-structure-pivots-
 // Cron-Function läuft im Hintergrund). Feed für die Dreieck-Marker (PriceChart.vue) UND für den
-// "1D-Pivot"-Start-Modus unten.
+// Strukturstart unten.
 const { data: dbDailyPivots, refresh: refreshDbDailyPivots } = usePolledFetch(() => fetchDailyStructurePivots(), { intervalMs: 60_000 });
 
 async function refreshChartData() {
@@ -1762,36 +1639,8 @@ async function refreshChartData() {
   ]);
   return results.every((result) => result.status === "fulfilled" && result.value !== false);
 }
-// Treibt den "1D-Pivot"-Modus (Watcher unten) und dessen Read-only-Anzeige im Dropdown.
+// Strukturstart wie im Alarm (poi-watcher): letzter bekannter 1D-Pivot; null = rollierendes Fenster.
 const latestDailyPivotStructureStartTime = useDailyPivotStructureStart(dbDailyPivots, currentSymbol, replayUntil);
-const rangesPivotStartDisplay = computed(() =>
-  latestDailyPivotStructureStartTime.value == null ? "" : toDatetimeLocal(latestDailyPivotStructureStartTime.value),
-);
-// Leitet die EFFEKTIVEN rangesFixedStartActive/-Time aus dem gewählten Modus ab (siehe
-// rangesStartMode-Kommentar oben) — läuft bei jedem Moduswechsel UND bei jeder Pivot-/Datum-
-// Änderung erneut, damit der "1D-Pivot"-Modus automatisch mitzieht, sobald ein neuer Pivot dazu
-// kommt (kein einmaliger Prefill mehr wie in der Vorversion, echter Live-Modus).
-watch(
-  [rangesStartMode, rangesFixedStartDateInput, latestDailyPivotStructureStartTime],
-  () => {
-    if (rangesStartMode.value === "days") {
-      rangesFixedStartActive.value = false;
-    } else if (rangesStartMode.value === "date") {
-      rangesFixedStartActive.value = true;
-      rangesFixedStartTime.value = rangesFixedStartDateInput.value;
-    } else {
-      // "pivot": bleibt so lange auf dem zuletzt bekannten Wert stehen, wie für dieses Symbol noch
-      // kein aufgelöster Pivot vorliegt (z.B. currentSymbol gerade erst gewechselt, Poll noch nicht
-      // durch) — kein Zurückfallen auf false/null, das würde beim Umschalten kurz auf den
-      // rollierenden Lookback zurückspringen lassen.
-      rangesFixedStartActive.value = latestDailyPivotStructureStartTime.value != null;
-      if (latestDailyPivotStructureStartTime.value != null) {
-        rangesFixedStartTime.value = latestDailyPivotStructureStartTime.value;
-      }
-    }
-  },
-  { immediate: true },
-);
 // Nur die Ids, die zum GERADE geladenen Symbol gehören (trades enthält nur dessen Trades) — ein
 // Pin-Eintrag für ein anderes Symbol kann im Chart/in der Tabelle ohnehin nicht markiert
 // werden, solange dieses Symbol nicht ausgewählt ist.
@@ -2161,207 +2010,9 @@ watch(selectedTradingAccountId, () => {
           </ToggleButton>
       </DropdownMenu>
 
-      <div class="toggle-group">
-        <ToggleButton :class="{ active: analyseActive }" @click="toggleAnalyse">
-          Analyse
-        </ToggleButton>
-        <ToggleButton
-          variant="caret"
-          :class="{ open: analyseMenuOpen }"
-          title="Untermenü"
-          @click="analyseMenuOpen = !analyseMenuOpen"
-        >
-          ▾
-        </ToggleButton>
-        <StructureAlarmHint :settings="structureSettings" @reset="resetStructureToAlarm" />
-        <div v-if="analyseMenuOpen" class="toggle-dropdown">
-          <ToggleButton variant="menu" :class="{ active: showStructure2 }" @click="showStructure2 = !showStructure2">
-            Struktur 2.0
-          </ToggleButton>
-          <div v-for="a in STRUKTUR_ANALYSEN" :key="a.tf" class="toggle-group">
-            <ToggleButton variant="menu" :class="{ active: a.on.value }" @click="a.on.value = !a.on.value">
-              {{ a.name }}
-            </ToggleButton>
-            <ToggleButton
-              variant="caret"
-              :class="{ open: a.menuOpen.value }"
-              title="Untermenü"
-              @click="a.menuOpen.value = !a.menuOpen.value"
-            >
-              ▾
-            </ToggleButton>
-            <div v-if="a.menuOpen.value" class="toggle-dropdown">
-              <ToggleButton variant="menu" :class="{ active: a.pivots.value }" :disabled="!a.on.value" :title="a.on.value ? `${a.tf}-Pivots` : `Braucht ${a.name}`" @click="a.pivots.value = !a.pivots.value">
-                Pivots
-              </ToggleButton>
-              <ToggleButton variant="menu" :class="{ active: a.swingZigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'swing-zickzack (durchgezogen) mit Fib 0,5/0,382' : `Braucht ${a.name}`" @click="a.swingZigzag.value = !a.swingZigzag.value">
-                Swing-ZigZag
-              </ToggleButton>
-              <ToggleButton v-if="a.internZigzag" variant="menu" :class="{ active: a.internZigzag.value }" :disabled="!a.on.value" :title="a.on.value ? 'intern-zickzack (gestrichelt, Trendwechsel ab BOS), ohne Fib' : `Braucht ${a.name}`" @click="a.internZigzag.value = !a.internZigzag.value">
-                Intern-ZigZag
-              </ToggleButton>
-              <ToggleButton v-for="t in a.labels" :key="t.key" variant="menu" :class="{ active: t.ref.value }" :disabled="!a.on.value" :title="a.on.value ? t.title : `Braucht ${a.name}`" @click="t.ref.value = !t.ref.value">
-                {{ t.label }}
-              </ToggleButton>
-            </div>
-          </div>
-
-          <div class="toggle-dropdown-divider"></div>
-
-          <ToggleButton variant="menu" :class="{ active: showLsReactionLevels }" title="Struktur-Ebenen ab dem D1-Anker als Zeitbänder: Wurzel, T1, T2, … bis zur aktuellen Ebene" @click="showLsReactionLevels = !showLsReactionLevels">
-            M5-Ebenen (Bänder)
-          </ToggleButton>
-          <div class="toggle-group">
-            <ToggleButton variant="menu" :class="{ active: showRanges }" title="Hauptschalter Struktur 1.0 (1h/M5/M1)" @click="showRanges = !showRanges">
-              Deprecated
-            </ToggleButton>
-            <ToggleButton variant="caret" :class="{ open: deprecatedMenuOpen }" title="Untermenü" @click="deprecatedMenuOpen = !deprecatedMenuOpen">
-              ▾
-            </ToggleButton>
-            <div v-if="deprecatedMenuOpen" class="toggle-dropdown">
-              <ToggleButton variant="menu" :class="{ active: showRangesMetadata }" @click="showRangesMetadata = !showRangesMetadata">
-                Metadaten
-              </ToggleButton>
-              <ToggleButton variant="menu" :class="{ active: showH1Structure }" @click="showH1Structure = !showH1Structure">
-                1h-Struktur
-              </ToggleButton>
-              <ToggleButton variant="menu" :class="{ active: showM5Structure }" @click="showM5Structure = !showM5Structure">
-                M5-Struktur
-              </ToggleButton>
-              <ToggleButton variant="menu" :class="{ active: showM1Structure }" title="M1-Struktur nur mit Periode-5-Pivots im gewählten Zeitraum; Styles wie M5-Struktur" @click="showM1Structure = !showM1Structure">
-                M1-Struktur
-              </ToggleButton>
-              <label v-if="showM1Structure" class="ranges-period-field">
-                M1 von
-                <DateTimeInput v-model="m1StructureFrom" class="replay-input ranges-fixed-start-input" title="Ab hier zählt die M1-Struktur Pivots (Default: 00:00 des Replay-Tags bzw. heute)" />
-              </label>
-              <label v-if="showM1Structure" class="ranges-period-field">
-                M1 bis
-                <DateTimeInput v-model="m1StructureTo" class="replay-input ranges-fixed-start-input" title="Bis hier lädt die M1-Struktur Kerzen, im Replay höchstens bis zum Replay-Zeitpunkt" />
-              </label>
-              <label class="ranges-period-field">
-                M5-Periode
-                <input v-model.number="m5StructurePeriod" type="number" min="1" class="ranges-period-input" title="Fraktal-Periode der M5-Struktur (Outer)" />
-              </label>
-              <label class="ranges-period-field">
-                M5-Periode (eingebettet)
-                <input v-model.number="m5Structure2Period" type="number" min="1" class="ranges-period-input" title="Fraktal-Periode der M5-Struktur (eingebettet)" />
-              </label>
-
-              <div class="toggle-dropdown-divider"></div>
-
-              <ToggleButton
-                variant="menu"
-                :class="{ active: rangesStartMode === 'date' }"
-                title="Fester, von Hand gewählter Startzeitpunkt — bleibt beim Scrubben im Replay-Modus stabil (gilt für Periode 5 UND die eingebettete Periode 2)"
-                @click="rangesStartMode = 'date'"
-              >
-                Start ab Datum
-              </ToggleButton>
-              <DateTimeInput
-                v-if="rangesStartMode === 'date'"
-                v-model="rangesFixedStartDateInput"
-                class="replay-input ranges-fixed-start-input"
-                title="Ab diesem Zeitpunkt werden Structure-Pivots gezählt (beide Perioden)"
-              />
-              <ToggleButton
-                variant="menu"
-                :class="{ active: rangesStartMode === 'days' }"
-                title="Rollierendes 'letzte X Tage/Stunden'-Fenster ab jetzt (bzw. ab dem Replay-Zeitpunkt)"
-                @click="rangesStartMode = 'days'"
-              >
-                Start ab X Tagen
-              </ToggleButton>
-              <ToggleButton
-                variant="menu"
-                :class="{ active: rangesStartMode === 'pivot' }"
-                title="Automatisch: letzter persistierter 1D-Periode-4-Struktur-Pivot dieses Instruments, im Replay der zum Replay-Zeitpunkt schon bekannte (Default)"
-                @click="rangesStartMode = 'pivot'"
-              >
-                Start ab 1D-Pivot
-              </ToggleButton>
-              <input
-                v-if="rangesStartMode === 'pivot'"
-                :value="rangesPivotStartDisplay"
-                type="datetime-local"
-                class="replay-input ranges-fixed-start-input"
-                disabled
-                title="Automatisch aufgelöst aus dem letzten (im Replay: damals bekannten) 1D-Periode-4-Pivot — nicht editierbar"
-              />
-
-              <div class="toggle-dropdown-divider"></div>
-
-              <label class="ranges-period-field">
-                Periode
-                <input
-                  v-model.number="rangesPeriod"
-                  type="number"
-                  min="1"
-                  class="ranges-period-input"
-                  title="Fraktal-Periode für die Haupt-Range-Erkennung"
-                />
-              </label>
-              <label class="ranges-lookback-field">
-                Tage
-                <input
-                  v-model.number="rangesLookbackDays"
-                  type="number"
-                  min="1"
-                  class="ranges-lookback-input"
-                  title="Lookback in Tagen — rechnet automatisch in Stunden um"
-                  :disabled="rangesStartMode !== 'days'"
-                />
-              </label>
-              <label class="ranges-lookback-field">
-                Stunden
-                <input
-                  v-model.number="rangesLookbackHours"
-                  type="number"
-                  min="1"
-                  class="ranges-lookback-input"
-                  title="Lookback in Stunden (maßgeblicher Wert für die Fraktal-Suche)"
-                  :disabled="rangesStartMode !== 'days'"
-                />
-              </label>
-
-              <div class="toggle-dropdown-divider"></div>
-
-              <label class="ranges-period-field">
-                Periode (eingebettet)
-                <input
-                  v-model.number="ranges2Period"
-                  type="number"
-                  min="1"
-                  class="ranges-period-input"
-                  title="Fraktal-Periode für die eingebettete (schnellere) Erkennung"
-                />
-              </label>
-              <label class="ranges-lookback-field">
-                Tage
-                <input
-                  v-model.number="ranges2LookbackDays"
-                  type="number"
-                  min="1"
-                  class="ranges-lookback-input"
-                  title="Lookback in Tagen (eingebettete Periode) — rechnet automatisch in Stunden um"
-                  :disabled="rangesStartMode !== 'days'"
-                />
-              </label>
-              <label class="ranges-lookback-field">
-                Stunden
-                <input
-                  v-model.number="ranges2LookbackHours"
-                  type="number"
-                  min="1"
-                  class="ranges-lookback-input"
-                  title="Lookback in Stunden (eingebettete Periode)"
-                  :disabled="rangesStartMode !== 'days'"
-                />
-              </label>
-            </div>
-          </div>
-        </div>
-      </div>
+      <ToggleButton :class="{ active: showAnalysePanel }" :aria-pressed="showAnalysePanel" aria-controls="analyse-panel" title="Analyse-Panel rechts vom Chart ein-/ausblenden, die Zeichnungen bleiben" @click="showAnalysePanel = !showAnalysePanel">
+        Analyse
+      </ToggleButton>
 
       <!-- Eigener, permanenter Toggle statt im "Indikatoren"-Sammel-Dropdown (Chat 2026-07-29:
            "ich deaktiviere gerne Indikatoren um mehr zu sehen, aber Sessions eig nie — die geben
@@ -2494,7 +2145,7 @@ watch(selectedTradingAccountId, () => {
     @hover-target="hoveredModalTargetItem = $event"
   />
 
-  <!-- Alle Analysebereiche sind unabhängig schaltbar; die Checklist folgt direkt auf das Cockpit. -->
+  <!-- Alle Analysebereiche sind unabhängig schaltbar; Reihenfolge: Chart, Analyse, Cockpit-Spalte, Checklist ganz rechts. -->
   <div class="chart-tsc-row">
     <PriceChart
       ref="priceChartRef"
@@ -2558,20 +2209,7 @@ watch(selectedTradingAccountId, () => {
     :journal-liquidity-categories="journalLiquidityCategories"
     :invalidation-liquidity-keys="invalidationLiquidityKeys"
     :hovered-invalidation-range-id="hoveredInvalidationRangeId"
-    :ranges-period="rangesPeriod"
-    :ranges-lookback-hours="rangesLookbackHours"
-    :ranges2-period="ranges2Period"
-    :ranges2-lookback-hours="ranges2LookbackHours"
-    :ranges-fixed-start-active="rangesFixedStartActive"
-    :ranges-fixed-start-time="rangesFixedStartTime"
-    :show-ranges="showRanges && showH1Structure"
-    :show-ranges-metadata="showRangesMetadata"
-    :show-m5-structure="showRanges && showM5Structure"
-    :show-m1-structure="showRanges && showM1Structure"
-    :m1-structure-from="m1StructureFrom"
-    :m1-structure-to="m1StructureTo"
-    :m5-structure-period="m5StructurePeriod"
-    :m5-structure2-period="m5Structure2Period"
+    :structure-start-time="latestDailyPivotStructureStartTime"
     :show-ema="showEma"
     :show-rsi="showRsi"
     :show-structure2="showStructure2"
@@ -2599,7 +2237,6 @@ watch(selectedTradingAccountId, () => {
     :confluence-mode-active="confluenceAddTrade != null || rangeConfluenceAddTrade != null"
     :anti-confluence-mode-active="antiConfluenceAddTrade != null || rangeAntiConfluenceAddTrade != null"
     :tsc-range="tscRange"
-    @close-ranges-metadata="showRangesMetadata = false"
     @chart-height-change="renderedChartHeight = $event"
     @close-debug-metadata="showDebugMetadata = false"
     @close-rsi-divergence-stats="showRsiDivergenceStats = false"
@@ -2612,6 +2249,12 @@ watch(selectedTradingAccountId, () => {
     @pin-context-menu="onPinContextMenu"
     @add-target-from-picker="onAddTargetFromPicker"
     @add-anti-confluence-from-picker="onAddAntiConfluenceFromPicker"
+    />
+    <AnalysePanel
+      v-if="showAnalysePanel"
+      id="analyse-panel"
+      :style="renderedChartHeight == null ? undefined : { height: renderedChartHeight + 'px' }"
+      @close="showAnalysePanel = false"
     />
     <aside v-if="mmtControllerStarted||mmtVisibility.sidebar||showDobWatcher" v-show="mmtVisibility.sidebar||showDobWatcher" class="chart-trading-sidebar">
     <DobWatcherPanel v-if="showDobWatcher" :status="dobWatcher.status.value" :candidates="dobWatcher.candidates.value" :delivery-issues="dobWatcher.deliveryIssues.value" @open-chart="openDobWatcherChart" @open-pin="openDobWatcherPin" />
@@ -2796,39 +2439,6 @@ watch(selectedTradingAccountId, () => {
 
 .ranges-lookback-input {
   width: 50px;
-  background: #131722;
-  border: 1px solid #2a2e39;
-  border-radius: 4px;
-  color: #d1d4dc;
-  font-size: 13px;
-  padding: 3px 4px;
-}
-
-.ranges-lookback-input:disabled,
-.ranges-period-input:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.ranges-fixed-start-input {
-  margin: 2px 10px 5px;
-  width: calc(100% - 20px);
-}
-
-.ranges-period-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 5px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #9aa0ac;
-  white-space: nowrap;
-}
-
-.ranges-period-input {
-  width: 40px;
   background: #131722;
   border: 1px solid #2a2e39;
   border-radius: 4px;

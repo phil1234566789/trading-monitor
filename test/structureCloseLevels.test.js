@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../src/chartStructureWorkerClient.js', () => import('./helpers/inlineChartStructureWorker.js'));
+// Der Chart zeichnet die M5-Struktur nicht mehr: hier zählt, was in ihre Rechnung geht und was sie ergibt.
+const m5Runs = vi.hoisted(() => []);
+vi.mock('../src/chartStructureWorkerClient.js', async () => {
+  const { createChartStructureWorker } = await import('./helpers/inlineChartStructureWorker.js');
+  return { createChartStructureWorker: () => {
+    const worker = createChartStructureWorker();
+    return { ...worker, run: async input => { const result = await worker.run(input); if (input.kind === 'm5') m5Runs.push({ input, result }); return result; } };
+  } };
+});
 import archive from './fixtures/gbpusd-m5-dr114-close-reaction.json';
 import { computeRangesPivots } from '../src/chartTechnik/index.ts';
 import { buildStructureWithPhases } from '../src/trendPhases.js';
@@ -25,21 +33,18 @@ describe('M5 close levels through the shared chart renderer', () => {
 // Replay zeigt nur geschlossene Kerzen (Philip: „ich will nur geschlossene kerzen sehen“): Replay-Zeit eine Kerze später, Werte gleich.
   it('filters live unfinished candles and recomputes the same cache on replay rewind', async () => {
     const api = usePriceChartMarketStructure();
-    const attached = new Set();
-    api.create({}, { attachPrimitive: p => attached.add(p), detachPrimitive: p => attached.delete(p) });
-    api.computeRangesPivotsAndMetadata(archive.slice(0, 2), {
-      symbol: 'GBPUSD', rangesPeriod: 5, ranges2Period: 2,
-      rangesFixedStartActive: true, rangesFixedStartTime: 1788350400,
-    });
+    api.create();
+    api.computeH1Pivots(archive.slice(0, 2), { symbol: 'GBPUSD', structureStartTime: 1788350400 });
     const clock = vi.spyOn(Date, 'now');
     const refresh = async (now, replayUntil, choch, bos) => {
       clock.mockReturnValue(at(now) * 1000);
-      await api.refreshM5Structure({ candles: archive.filter(c => c.time <= (replayUntil ?? at(now))),
-        m5CandlesClipped: archive, symbol: 'GBPUSD', replayUntil, showM5Structure: true, showLiquidityDebug: false, m5Period: 5, m5Period2: 2 });
+      await api.refreshM5Structure({ m5CandlesClipped: archive, symbol: 'GBPUSD', replayUntil });
+      const { input, result } = m5Runs.at(-1);
+      expect(input.candles.at(-1).time + 300).toBeLessThanOrEqual(replayUntil ?? at(now));
       for (const [type, price, confirmed] of [['CHoCH', 1.35576, choch], ['BOS', 1.35554, bos]]) {
-        const matching = lines([...attached], type).filter(p => Math.abs(p.level.price-price) < 1e-8);
+        const matching = result.closeReaction.levels.filter(l => l.type === type && Math.abs(l.price-price) < 1e-8);
         expect(matching).toHaveLength(1);
-        expect(matching[0]._options.dashed).toBe(confirmed);
+        expect(matching[0].candleTime != null).toBe(confirmed);
       }
     };
     try {

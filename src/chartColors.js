@@ -142,33 +142,9 @@ export const DEFAULT_CHART_COLORS = {
   // TP1-Marke mit eigenem Key, analog zu rScaleMinimum.
   pipScale: { hex: "#a1887f", alpha: 0.55 },
   pipScaleHighlight: { hex: "#a1887f", alpha: 0.95 },
-  rangeHigh: { hex: "#ef5350", alpha: 0.95 },
-  rangeLow: { hex: "#00e676", alpha: 0.95 },
-  rangeProtectedLow: { hex: "#ffffff", alpha: 0.95 },
-  rangeLqSweep: { hex: "#ffd700", alpha: 0.9 },
-  rangeBreakOfStructure: { hex: "#ef5350", alpha: 0.95 },
-  // Verbindungslinie der AKTUELL laufenden (noch nicht archivierten) Range, nach Trendrichtung
-  // (Chat 2026-07-31, Bug-Report Philip: "abgeschlossene range konfiguriert nicht die echte
-  // abgeschlossene range, sondern die aktuelle" — vorher teilten sich live und abgeschlossene
-  // Range denselben Key rangeClosed/rangeChoch, siehe dort). Default = alte rangeClosed-Farbe.
+  // Schrift der M5-Ebenen (Bänder, usePriceChartLsReactionLevels.js).
   rangeLiveUptrend: { hex: "#00e676", alpha: 0.5 },
-  // Default = alte rangeChoch-Farbe (siehe unten).
   rangeLiveDowntrend: { hex: "#ff7043", alpha: 0.95 },
-  // Abgeschlossene Range nach einer Trend-Promotion (Chat 2026-07-25) — einfache Linie
-  // range.low -> range.high, dieselbe Grundfarbe wie rangeLow (bullische Range), aber
-  // transparenter, damit sie sich als "Historie" von der aktuell laufenden Range abhebt.
-  // Seit Chat 2026-07-31 NUR NOCH für archivierte Uptrend-Ranges (siehe rangeLiveUptrend oben für
-  // die laufende Range).
-  rangeClosed: { hex: "#00e676", alpha: 0.5 },
-  // Archivierte Downtrend-Range, Pendant zu rangeClosed (Chat 2026-07-31) — bewusst eigener Key
-  // statt weiterhin rangeChoch mitzubenutzen, damit dieser Regler unabhängig von der
-  // CHoCH-Warnfarbe (echtes CHoCH-Signal, siehe rangeChoch unten) einstellbar ist. Default = alte
-  // rangeChoch-Farbe.
-  rangeClosedDowntrend: { hex: "#ff7043", alpha: 0.95 },
-  // CHoCH-Label des Nested-Gegentrend-Trackers (Chat 2026-07-25, siehe advanceNestedTrend) —
-  // eigene Farbe statt rangeBreakOfStructure, weil ein CHoCH (Vorlauf-Signal) fachlich etwas
-  // anderes ist als ein Break of Structure (Warnsignal im bestehenden Trend).
-  rangeChoch: { hex: "#ff7043", alpha: 0.95 },
   // 0,5er-Fib-Level (Chat 2026-07-30, siehe marketStructureAnalysis.ts: computeFibLevels) — ein
   // Key für beide Varianten (reiner Tick am Range-Fib vs. gestrichelte Zickzack-Linie+Tick am
   // Protected-Fib), weder bullisch noch bärisch, daher eigener neutraler Farbton statt Wiederverwendung.
@@ -226,14 +202,11 @@ export const DEFAULT_CHART_COLORS = {
   // ersten Blick nicht mit Target-/Bestätigungs-Linien verwechselbar sein.
   pin: { hex: "#ec407a", alpha: 0.9 },
   // Dreieck-Marker für die persistierten 1D-Periode-4-Struktur-Pivots (Task "Market-Structure-
-  // Startpunkt: 1D-Periode-4-Pivots", siehe dailyPivotMarkers.js) — eigene Keys statt
-  // Wiederverwendung von rangeHigh/rangeLow, damit ein späteres Anpassen der Ranges-Debug-Farben
-  // diese Marker nicht mitverschiebt.
+  // Startpunkt: 1D-Periode-4-Pivots", siehe dailyPivotMarkers.js) — eigene Keys, damit andere
+  // Farben diese Marker nicht mitverschieben.
   dailyPivotHigh: { hex: "#ef5350", alpha: 0.95 },
   dailyPivotLow: { hex: "#00e676", alpha: 0.95 },
-  // M5-Struktur (PLAN-m5-trend.md) — zeichnet über denselben Renderer wie die 1h-Struktur, nur mit
-  // diesem Token-Satz (M5_STRUCTURE_STYLE_KEYS in usePriceChartMarketStructure.js). Gleicher
-  // Farbton wie der jeweilige range*-Key, transparenter (Muster rangesMarker/rangesMarker2).
+  // M5-Struktur 1.0 im Chart-Debugger (marketStructureRendering.ts, structureOverlay.js).
   m5RangeHigh: { hex: "#ef5350", alpha: 0.57 },
   m5RangeLow: { hex: "#00e676", alpha: 0.57 },
   m5RangeProtectedLow: { hex: "#ffffff", alpha: 0.57 },

@@ -39,6 +39,12 @@ Freigabe: 19.12.2026 Mainchat (DOB TRades) — Plan 182a5707 wie geschrieben, f�
 **Entfernt:** `StructureAlarmHint.vue`, `structureDeviatesFromAlarm`, `M1StructureStatus.vue`, `usePriceChartM1Structure.js`, `m1Structure.js`, Metadaten-Panel und Lade-Hinweis „Ranges laden…“, Zeichnen und Debug-Punkte der 1h-/M5-Struktur in `usePriceChartMarketStructure.js`, die zugehörigen Props, Watcher und CSS. Statt acht Einstellungs-Props bekommt `PriceChart` nur noch `structureStartTime`.
 **Bleibt:** `marketStructureAnalysis.ts`, `marketStructureRendering.ts`, `structureOverlay.js` (Debugger und `h4AnalyseZigzag.js` zeichnen damit), alle Rechnungen im Hintergrund. `src/chartTechnik/**` und `src/tradeSetup*` werden nicht angefasst.
 
+**Planänderung (Farbschlüssel):** Punkt 3 (tote Farben raus) verlangt wegen `test/chartColors.test.js`, dass auch die Schlüssel verschwinden. Deshalb lesen `marketStructureRendering.ts` und `structureOverlay.js` direkt die `m5Range*`-Schlüssel, auf die `structureOverlay.js` bisher übersetzt hat. Nur Schlüsselnamen, gleiche Farben, Zeichnung unverändert; `chartColors.js`/`chartLineWidths.js` verlieren die acht toten `range*`-Schlüssel (Linienstärken auch die zwei Live-Töne).
+
+Freigabe: Mainchat, 19.12.2026, Planänderung Farbschlüssel. Philip dazu wörtlich: „farben im style-fenster natürlich auch raus“. Im Style-Fenster bleibt nur, was noch etwas färbt; je Farbe ist die Zeichenstelle nachzuweisen.
+
+**Korrektur zu Punkt 3:** Einen Pseudochart, der diese Farben liest, gibt es im App-Code nicht. „M5-Struktur“ und „M1-Struktur“ färben nur den Chart-Debugger (DOB-Entry M1 und LS-Reaktion, Schalter „Struktur“), `rangesMarker`/`rangesMarker2` ebenso. Alle Schlüssel beider Gruppen werden dort nachweislich gezeichnet und bleiben.
+
 ## Handbuch-Regeln
 
 - Keine Fachregel ändert sich. Berührt: Chart und Alarm erkennen gleich (`CLAUDE.md`, „Two runtimes, one detection“; `test/setup1ParityGuard.test.js`). Danach kann der Chart gar nicht mehr abweichen, die „Übergangslösung“ vom 21.11.2026 entfällt.

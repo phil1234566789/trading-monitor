@@ -5,8 +5,6 @@ import {lsReactionRequestedBoundary} from '../lsReactionContextLoader.js';
 import {closedReplayEvaluationTime} from '../chartTechnik/index.ts';
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { nextCandlePollDelay } from "../candlePolling.js";
-import { usePriceChartM1Structure } from '../composables/usePriceChartM1Structure.js';
-import M1StructureStatus from './M1StructureStatus.vue';
 import { useM5CandleClock } from "../composables/useM5CandleClock.js";
 import { isGoldInstrument } from '../chartTechnik/index.ts';
 import { goldWeekendClosed } from '../fxcmGoldCalendar.js';
@@ -56,7 +54,7 @@ import { sessions } from "../sessions.js";
 import { newsEvents, newsCalendar } from "../newsEvents.js";
 import { tradingSchedules } from "../tradingSchedules.js";
 import { usePriceChartSessionsAndNews } from "../composables/usePriceChartSessionsAndNews.js";
-import { summarizeMarketStructureState } from "../chartTechnik/index.ts";
+import { DOB_M5_TREND_PERIODS } from "../dobM5Trend.js";
 import { computeTrendChain } from "../tradeSetupCockpit";
 import { DivergenceLinePrimitive } from "../rsiRendering.js";
 import { usePriceChartRsi } from "../composables/usePriceChartRsi.js";
@@ -264,29 +262,8 @@ const props = defineProps({
   // stehen.
   showRScale: { type: Boolean, default: true },
   showPipScale: { type: Boolean, default: false },
-  rangesPeriod: { type: Number, default: 5 },
-  rangesLookbackHours: { type: Number, default: 7 * 24 },
-  showRanges: { type: Boolean, default: false },
-  showRangesMetadata: { type: Boolean, default: false },
-  // Zweiter, eingebetteter Fraktal-Lauf mit eigener Periode/Lookback (siehe Chat 2026-07-19:
-  // "wir brauchen nen zweiten state ... mit periode 2" — schnellere Uptrend-Erkennung). Läuft auf
-  // denselben H1-Kerzen wie die Periode-5-Ranges (siehe loadRangesCandles: EIN Fetch für beide,
-  // kein zweiter cTrader-Connect), aber komplett eigene Pivot-Liste/Cutoff/Debug-Marker — fließt über
-  // applyInnerMarketStructurePivot in buildMarketStructureState mit ein.
-  ranges2Period: { type: Number, default: 2 },
-  ranges2LookbackHours: { type: Number, default: 7 * 24 },
-  // Fixer Startzeitpunkt statt rollierendem "letzte X Stunden"-Fenster (Chat 2026-07-21: "im
-  // Replaymodus wird das ja immer dynamisch angepasst ... für Testszenarien bräuchte ich einen
-  // fixen Punkt") — gilt für BEIDE Perioden gemeinsam (siehe computeRangesPivotsFor/loadRangesCandles).
-  rangesFixedStartActive: { type: Boolean, default: false },
-  rangesFixedStartTime: { type: Number, default: null },
-  // M5-Struktur (PLAN-m5-trend.md) — zwei eigene Toggles, unabhängig vom 1h-showRanges.
-  showM5Structure: { type: Boolean, default: false },
-  showM1Structure: { type: Boolean, default: false },
-  m1StructureFrom: { type: Number, default: null },
-  m1StructureTo: { type: Number, default: null },
-  m5StructurePeriod: { type: Number, default: 5 },
-  m5Structure2Period: { type: Number, default: 2 },
+  // Ab hier zählt die Struktur Pivots (letzter bekannter 1D-Pivot, wie im Alarm); null = rollierendes Fenster.
+  structureStartTime: { type: Number, default: null },
   showEma: { type: Boolean, default: false },
   // RSI(14)-Panel (Chat 2026-08-11) — anders als EMA (immer M5, siehe refreshEmaInternal) folgt
   // RSI bewusst dem gerade gewählten Chart-Timeframe (allCandles), wie ein klassisches
@@ -391,7 +368,6 @@ const props = defineProps({
 });
 const emit = defineEmits([
   "chart-height-change",
-  "close-ranges-metadata",
   "close-debug-metadata",
   "close-rsi-divergence-stats",
   "select-target",
@@ -427,8 +403,6 @@ const ideaDrawing=useTradeIdeaDrawing({
  pointAt:ideaPointAt,save:d=>ideaStore.add(d.annotations,d.title),refresh:()=>{if(chart&&candleSeries)refreshDrawingsInternal();}
 });
 const { markSuccess } = useStatusBar();
-const m1Structure = usePriceChartM1Structure(props);
-const m1StructureStatus = m1Structure.status;
 const { refreshSessions, refreshNewsMarkers } = usePriceChartSessionsAndNews();
 // EMA-/RSI-/Divergenz-Series-Lifecycle + Zeichenlogik (siehe usePriceChartRsi.js, Phase 6b) —
 // priceChartRsi.create(chart, candleSeries) wird in onMounted aufgerufen, priceChartRsi.dispose()
@@ -463,24 +437,19 @@ const selectedFrozenSetup=computed(()=>props.pinnedTradeSetups.find(s=>s.tradeSe
 const interactiveTradeSetups=computed(()=>tradeSetupInteractionRows(tradeSetupsMetadata.value,selectedFrozenSetup.value));
 const lsReactionDetails=computed(()=>selectedFrozenSetup.value
   ?`Eingefrorener Pin · ${tradeSetupSourceDetails(selectedFrozenSetup.value,props.symbol)}`:lsReactionHoverDetails.value);
-// Ranges/1h-Struktur-Trend + Market-Structure-Zeichnung (siehe usePriceChartMarketStructure.js,
-// Phase 6g) — marketStructureState/rangesMetadata/rangesMetadata2 direkt im Template/in anderen
-// Composables' ctx gebunden, daher destructured.
+// 1h-/M5-Struktur im Hintergrund, ohne Zeichnung (siehe usePriceChartMarketStructure.js).
 const {
   marketStructureState,
   m5Trend,
-  rangesMetadata,
-  rangesMetadata2,
   getRangesH1Candles,
   getCurrentFibLevels,
   create: createMarketStructure,
   dispose: disposeMarketStructure,
-  computeRangesPivotsAndMetadata,
-  refreshRangesMarkers: refreshRangesMarkersPure,
+  computeH1Pivots,
   refreshMarketStructure: refreshMarketStructurePure,
   refreshM5Structure: refreshM5StructurePure,
   cancelCalculation: cancelMarketStructureCalculation,
-  invalidateRendering: invalidateStructureRendering,
+  invalidatePending: invalidatePendingStructure,
   fetchRangesCandles,
 } = usePriceChartMarketStructure();
 // Trade-Setup-Zeichnung (siehe usePriceChartTradeSetupDrawing.js, Phase 6h) — reine Zeichenfunktion,
@@ -518,14 +487,8 @@ const chartContainerRef = ref(null);
 // useLocalStorageRef: pro Tab verstellbar, ein frischer Tab startet beim zuletzt benutzten Wert.
 // Ein einziger Key (nicht pro Symbol) — Philip will EINE konsistente Höhe unabhängig vom Symbol-Tab.
 const chartWrapperHeight = useTabScopedRef("chartWrapperHeight", 675);
-// summarizeMarketStructureState kommt seit Chat 2026-07-27 aus marketStructureAnalysis.ts
-// (das Debug-Metadaten-Panel braucht dieselbe Aufbereitung).
-// marketStructureState kommt seit Phase 6g aus usePriceChartMarketStructure() (oben destructured).
-const marketStructureTree = computed(() => summarizeMarketStructureState(marketStructureState.value));
-// Trend-Kette fürs TSC (Chat 2026-08-29, Philip: "der Trend soll rein") — roh statt über
-// marketStructureTree/summarizeMarketStructureState, weil pivotForDisplay dort pivotTime verwirft
-// (für die Alters-Berechnung in computeTrendChain gebraucht). Bewusst UNABHÄNGIG von
-// props.showTradeSetupCockpit (das steuert seit Chat 2026-08-28 nur noch die TSC-Range-Zeichnung
+// Trend-Kette fürs TSC (Chat 2026-08-29, Philip: "der Trend soll rein").
+// Bewusst UNABHÄNGIG von props.showTradeSetupCockpit (das steuert seit Chat 2026-08-28 nur noch die TSC-Range-Zeichnung
 // auf dem Candlestick-Chart, nicht mehr die TSC-Karte selbst, siehe TradeSetupCockpit.vue) — anders
 // als refreshCockpit/cockpitState, das bei showTradeSetupCockpit=false auf null springt.
 const trendChain = computed(() => computeTrendChain(marketStructureState.value, props.replayUntil ?? Math.floor(Date.now() / 1000)));
@@ -675,26 +638,19 @@ let tradeSetupM5PollTimer = null;
 let rangesPollTimer = null;
 // Für das RSI-Divergenz-Statistik-Panel (Chat 2026-08-11, vierte Runde) — { divergences (inkl.
 // Outcome-Klassifikation), lookbackBars, lookforwardBars } oder null, wenn der Toggle aus ist
-// bzw. gerade keine Divergenzen vorliegen. Befüllt in refreshRsiDivergenceInternal, analog zu
-// rangesMetadata (usePriceChartMarketStructure.js, Phase 6g).
-const rsiDivergenceStatsData = ref(null);
-// Der erste H1-Fetch (fetchRangesCandles) ist ein frischer cTrader-Connect+Auth-Handshake statt
-// eines simplen DB-Reads, kann spürbar dauern und lief bisher komplett unsichtbar. rangesMetadata
-// bleibt null bis zum ersten erfolgreichen Fetch, danach nie wieder — genau das späte
-// "leer -> gefüllt" ist der Moment, der ohne Feedback wie ein Hänger wirkt.
-const rangesLoading = computed(() => (props.showRanges || props.showRangesMetadata) && rangesMetadata.value === null);
+// bzw. gerade keine Divergenzen vorliegen. Befüllt in refreshRsiDivergenceInternal.
 
+const rsiDivergenceStatsData = ref(null);
 // Fürs Debug-Metadaten-Sammel-Panel (buildActiveMetadataSnapshot unten) — dieselben Werte, die auch
 // fürs Zeichnen berechnet werden, hier zusätzlich in Refs gespiegelt statt aus den Primitives
 // zurückzulesen (die kennen nur Pixel-Koordinaten). poiZonesMetadata hat bewusst kein eigenes
-// Toggle-Gate — POI-/OB-Zonen haben anders als Liquidität/Trade-Setups/Structure keinen eigenen
-// An/Aus-Schalter, sie werden immer gezeichnet. liquidityEarliestTime/structureEarliestTime halten
-// den frühesten ROHEN pivotTime nur für die Kerzen-Relevanz unten, tauchen nicht im JSON auf.
+// Toggle-Gate — POI-/OB-Zonen haben anders als Liquidität/Trade-Setups keinen eigenen
+// An/Aus-Schalter, sie werden immer gezeichnet. liquidityEarliestTime hält den frühesten
+// ROHEN pivotTime nur für die Kerzen-Relevanz unten, taucht nicht im JSON auf.
 // tradeSetupsMetadata kommt seit Phase 6f direkt aus usePriceChartTradeSetups() (oben destructured).
 // liquidityMetadata/liquidityEarliestTime kommen seit Phase 6i direkt aus usePriceChartLiquidity()
 // (oben destructured).
 const poiZonesMetadata = ref(null);
-const structureEarliestTime = ref(null);
 
 // Nur die Abschnitte der gerade angetoggelten Features — der kopierte JSON-Blob bleibt fokussiert
 // auf das, was im Chart sichtbar ist, statt immer alles mitzuschleppen. orderBlocks bewusst
@@ -716,7 +672,6 @@ function buildActiveMetadataSnapshotInternal() {
     showLiquidity: props.showLiquidity,
     showTradeSetups: props.showTradeSetups,
     showTradeSetupCockpit: props.showTradeSetupCockpit,
-    showRanges: props.showRanges,
     context: {
       symbol: props.symbol,
       timeframe: props.currentBar,
@@ -726,17 +681,7 @@ function buildActiveMetadataSnapshotInternal() {
     liquidityMetadata: liquidityMetadata.value,
     liquidityEarliestTime: liquidityEarliestTime.value,
     tradeSetupsMetadata: tradeSetupsMetadata.value,
-    structureEarliestTime: structureEarliestTime.value,
     cockpitMetadata: cockpitMetadata.value,
-    marketStructureTree: marketStructureTree.value,
-    rangesFixedStartActive: props.rangesFixedStartActive,
-    rangesFixedStartTime: props.rangesFixedStartTime,
-    rangesPeriod: props.rangesPeriod,
-    rangesLookbackHours: props.rangesLookbackHours,
-    rangesMetadata: rangesMetadata.value,
-    ranges2Period: props.ranges2Period,
-    ranges2LookbackHours: props.ranges2LookbackHours,
-    rangesMetadata2: rangesMetadata2.value,
     candles: clipReplay(allCandles),
     timeframe: props.currentBar,
     annotations: props.annotations,
@@ -747,7 +692,6 @@ const hasActiveMetadata = computed(() =>
     showLiquidity: props.showLiquidity,
     showTradeSetups: props.showTradeSetups,
     showTradeSetupCockpit: props.showTradeSetupCockpit,
-    showRanges: props.showRanges,
   }),
 );
 
@@ -1517,33 +1461,11 @@ function refreshNewsMarkersInternal() {
   refreshNewsMarkers(candleSeries, clipReplay(allCandles), { showNews: props.showNews, symbol: props.symbol, replayUntil: props.replayUntil });
 }
 
-// Dünner Wrapper um usePriceChartMarketStructure' refreshRangesMarkers() (siehe dort für die
-// volle Bug-Historie zu den Debug-Punktmarkern).
-function refreshRangesMarkersInternal() {
-  refreshRangesMarkersPure({
-    candles: clipReplay(allCandles),
-    symbol: props.symbol,
-    showRanges: props.showRanges,
-    showLiquidityDebug: props.showLiquidityDebug,
-  });
-}
-
-// Dünner Wrapper um usePriceChartMarketStructure' computeRangesPivotsAndMetadata() — baut die
-// H1-Pivots + Metadaten-Panel-Spiegelung neu und stößt danach die abhängigen Refreshs an
-// (Zeichnung + Market-Structure-Trendalgorithmus + Debug-Metadaten-Panel).
+// Baut die H1-Pivots neu und stößt danach die abhängigen Refreshs an (Trend, Trade-Setups, Debug-Metadaten-Panel).
 function refreshRangesInternal() {
-  const { earliestTime } = computeRangesPivotsAndMetadata(clipReplay(getRangesH1Candles(), "1h"), {
-    symbol: props.symbol,
-    rangesPeriod: props.rangesPeriod,
-    rangesLookbackHours: props.rangesLookbackHours,
-    ranges2Period: props.ranges2Period,
-    ranges2LookbackHours: props.ranges2LookbackHours,
-    replayUntil: props.replayUntil,
-    rangesFixedStartActive: props.rangesFixedStartActive,
-    rangesFixedStartTime: props.rangesFixedStartTime,
+  computeH1Pivots(clipReplay(getRangesH1Candles(), "1h"), {
+    symbol: props.symbol, replayUntil: props.replayUntil, structureStartTime: props.structureStartTime,
   });
-  structureEarliestTime.value = earliestTime;
-  refreshRangesMarkersInternal();
   refreshMarketStructureInternal();
   // Bug-Report Philip 2026-07-26: fetchRangesCandles() läuft als EIGENER async Fetch neben
   // loadInitial() her — nur loadInitial() ruft refreshChart() auf (baut activeMetadataSnapshot neu).
@@ -1552,20 +1474,14 @@ function refreshRangesInternal() {
   if (chart) activeMetadataSnapshot.value = buildActiveMetadataSnapshotInternal();
 }
 
-// Dünner Wrapper um usePriceChartMarketStructure' refreshMarketStructure() (siehe dort für die
-// volle Bug-Historie zum "1h-Range"-Trendalgorithmus/der Zeichnung) — stößt danach die Refreshs
+// Dünner Wrapper um usePriceChartMarketStructure' refreshMarketStructure() — stößt danach die Refreshs
 // an, die auf marketStructureState reagieren (Trade-Setups brauchen die H1-Level, siehe
 // collectStructureLqLevels in usePriceChartTradeSetups.js; TSC braucht beides).
 async function refreshMarketStructureInternal() {
   if (!chart) return; // async fetchRangesCandles kann nach unmount noch abschließen, siehe onUnmounted
   const applied = await refreshMarketStructurePure({
-    candles: clipReplay(allCandles),
     h1CandlesClipped: clipReplay(getRangesH1Candles(), "1h"),
     symbol: props.symbol,
-    replayUntil: props.replayUntil,
-    showRanges: props.showRanges,
-    rangesPeriod: props.rangesPeriod,
-    ranges2Period: props.ranges2Period,
   });
   if (!chart || !applied) return;
   if (!await refreshM5StructureInternal()) return;
@@ -1587,14 +1503,9 @@ async function refreshMarketStructureInternal() {
 function refreshM5StructureInternal() {
   if (!chart) return;
   return refreshM5StructurePure({
-    candles: clipReplay(allCandles),
     m5CandlesClipped: clipReplay(getTradeSetupM5Candles(), "5m"),
     symbol: props.symbol,
     replayUntil: props.replayUntil,
-    showM5Structure: props.showM5Structure,
-    showLiquidityDebug: props.showLiquidityDebug,
-    m5Period: props.m5StructurePeriod,
-    m5Period2: props.m5Structure2Period,
   });
 }
 
@@ -1623,10 +1534,7 @@ async function loadRangesCandles({ refresh = true } = {}) {
     symbol: props.symbol,
     toMs: replayToMs("1h"),
     replayUntil: props.replayUntil,
-    rangesFixedStartActive: props.rangesFixedStartActive,
-    rangesFixedStartTime: props.rangesFixedStartTime,
-    rangesLookbackHours: props.rangesLookbackHours,
-    ranges2LookbackHours: props.ranges2LookbackHours,
+    structureStartTime: props.structureStartTime,
   });
   if (!chart) return ok; // Ein ausstehender Fetch darf nach Unmount keine Primitive anfassen.
   if (ok && applied && refresh) {
@@ -1637,15 +1545,10 @@ async function loadRangesCandles({ refresh = true } = {}) {
   return ok;
 }
 
-// showRanges (Marker) und showRangesMetadata (JSON-Panel) sind getrennte Toggles, teilen sich aber
-// dieselben H1-Kerzen/Pivots. showTradeSetupCockpit zählt ebenfalls mit — sonst würde
-// marketStructureState beim Wegtoggeln von Ranges/Metadaten einfrieren statt weiterzulaufen.
-// showTradeSetups ebenso: computeTradeSetups() liest marketStructureState.value für die H1-Level
-// (collectStructureLqLevels). showObs1h ebenso: der 1H-OB-Toggle nutzt dieselben Kerzen (collectObsZones).
-// Laden läuft also, solange MINDESTENS einer der vier an ist.
+// Wer die H1-Kerzen bzw. marketStructureState braucht: Cockpit (Trend), Trade-Setups (H1-Level, collectStructureLqLevels),
+// M5-Ebenen und Break & Retest H1. Laden läuft, solange mindestens einer davon an ist.
 function rangesNeedsData() {
-  // M5-Struktur ankert am 1h-Outer-Cutoff, braucht also dieselben H1-Kerzen.
-  return props.showRanges || props.showRangesMetadata || props.showTradeSetupCockpit || props.showTradeSetups || props.showM5Structure || props.showLsReactionLevels || props.showBreakRetestH1;
+  return props.showTradeSetupCockpit || props.showTradeSetups || props.showLsReactionLevels || props.showBreakRetestH1;
 }
 // An den H1-Kerzenschluss ausgerichtet statt festem Intervall (Chat 2026-07-20) — H1-Kerzen
 // ändern sich nur stündlich, ein häufigerer Poll bringt nichts außer zusätzlichen Requests.
@@ -1686,7 +1589,7 @@ function computeTradeSetupsInternal() {
     tradeSetupHistoryCount: props.tradeSetupHistoryCount,
     dbTradeSetups: props.dbTradeSetups,
     evaluatedAt:lsReactionEvaluationTime(),
-    settings:{m5StructurePeriod:props.m5StructurePeriod,m5Structure2Period:props.m5Structure2Period},
+    settings:{m5StructurePeriod:DOB_M5_TREND_PERIODS.outer,m5Structure2Period:DOB_M5_TREND_PERIODS.inner},
   });
 }
 
@@ -2010,9 +1913,7 @@ function refreshChart({ structure = true } = {}) {
   refreshInvalidationLinesInternal();
   refreshDrawingsInternal();
   renderTradeSetupsInternal();
-  refreshRangesMarkersInternal();
   if (structure) refreshMarketStructureInternal();
-  m1Structure.refresh(clipReplay(allCandles));
   refreshEmaInternal();
   refreshRsiInternal();
   refreshRsiDivergenceInternal();
@@ -2139,8 +2040,7 @@ onMounted(() => {
   createDrawings(chart, candleSeries,chartContainerRef.value);
   targetDrawing.create(chart,candleSeries,chartContainerRef.value);
   brokerPositionDrawing.create(candleSeries);
-  createMarketStructure(chart, candleSeries);
-  m1Structure.create(candleSeries);
+  createMarketStructure();
   createTradeSetupDrawing(candleSeries);
   createLiquidity(candleSeries);
   createDailyPivots(candleSeries);
@@ -2387,7 +2287,7 @@ onUnmounted(() => {
 
 watch(() => props.currentBar, () => {
   // Nur die Zeichenfläche wechselt; identische H1/M5-Arbeit läuft koalesziert weiter.
-  invalidateStructureRendering();
+  invalidatePendingStructure();
   loadInitial();
   scheduleNextPoll(); // neuer Timeframe -> neue Kerzenschluss-Taktung, siehe dort
 });
@@ -2454,8 +2354,6 @@ watch(() => props.dbLiquidityLevelsHtf, refreshLiquidityInternal);
 watch(() => props.dbDailyPivots, refreshDailyPivotsInternal);
 watch(() => props.showLiquidityDebug, () => {
   refreshLiquidityInternal();
-  refreshRangesMarkersInternal();
-  refreshM5StructureInternal();
   renderTradeSetupsInternal();
   refreshTradeMarkersInternal();
 });
@@ -2485,28 +2383,8 @@ watch(() => props.dbTradeSetups, () => {
 // Toggle vollständig (siehe computeTradeSetups), die TSC-Karte bekommt also KEIN eigenes
 // Refresh hier (sie ignoriert diesen Toggle bewusst, siehe Chat 2026-07-19).
 watch([() => props.showTradeSetupsLong, () => props.showTradeSetupsShort, () => props.showLsReactionLevels, () => props.showRScale, () => props.showPipScale], renderTradeSetupsInternal);
-watch(() => props.showRanges, () => {
-  refreshRangesPollingState();
-  refreshRangesMarkersInternal(); // sofort reagieren, nicht erst beim nächsten refreshChart()
-  refreshMarketStructureInternal();
-});
-watch(() => props.showRangesMetadata, refreshRangesPollingState);
-// Lookback-Änderung braucht mehr/weniger H1-Historie -> neu fetchen, aber nur solange mindestens
-// einer der beiden Ranges-Toggles überhaupt an ist (sonst reicht es, beim nächsten Einschalten
-// frisch zu laden).
-watch(() => props.rangesLookbackHours, () => {
-  if (rangesNeedsData()) loadRangesCandles();
-});
-// Eingebettete Periode-2-Erkennung (siehe Chat 2026-07-19): Lookback-Änderung kann das gemeinsame
-// Fetch-Fenster (Math.max in loadRangesCandles) vergrößern -> neu fetchen wie bei Periode 5 oben.
-// Periode-Änderung selbst braucht dagegen KEINEN Refetch (rangesH1Candles ist schon da) — nur neu
-// berechnen, wenn Daten vorhanden sind.
-watch(() => props.ranges2LookbackHours, () => {
-  if (rangesNeedsData()) loadRangesCandles();
-});
-// Fixer Startzeitpunkt (siehe computeRangesPivotsFor/loadRangesCandles) — Umschalten des Modus oder
-// Ändern des Zeitpunkts braucht denselben Refetch wie eine Lookback-Änderung, aus demselben Grund.
-watch([() => props.rangesFixedStartActive, () => props.rangesFixedStartTime], () => {
+// Neuer Strukturstart (Symbol-, Replay-Wechsel, neuer 1D-Pivot) braucht ggf. mehr H1-Historie.
+watch(() => props.structureStartTime, () => {
   if (rangesNeedsData()) loadRangesCandles();
 });
 
@@ -2538,16 +2416,6 @@ watch(
     }
   },
 );
-watch(() => props.showM5Structure, () => {
-  refreshRangesPollingState();
-  refreshM5StructureInternal();
-});
-watch([() => props.m5StructurePeriod, () => props.m5Structure2Period], () => {
-  refreshM5StructureInternal();computeTradeSetupsInternal();renderTradeSetupsInternal();refreshCockpitInternal();
-});
-watch([() => props.rangesPeriod, () => props.ranges2Period], () => {
-  if (getRangesH1Candles().length > 0) refreshRangesInternal();
-});
 // Braucht trendAnalysisM5Candles (siehe loadTradeSetupM5) -> beim Einschalten fehlt sie evtl. noch,
 // dann einmal nachladen; beim Ausschalten reicht refreshEmaInternal (blendet aus, kein Neu-Fetch
 // nötig). Nur der M5-Poller, H1 hat mit EMA nichts zu tun.
@@ -2581,7 +2449,7 @@ watch(newsEvents, refreshNewsMarkersInternal, { deep: true });
 watch(() => props.showTradeSetupCockpit, () => {
   // showTradeSetupCockpit zählt seit Chat 2026-07-19 mit in rangesNeedsData() (TSC braucht den
   // H1-Range-State immer, auch ohne Trend-Toggle) -> Polling-Zustand neu bewerten, genau wie beim
-  // showRanges/showRangesMetadata-Watcher oben.
+  // showTradeSetups-Watcher oben.
   refreshRangesPollingState();
   refreshCockpitInternal();
   // Bug-Report Philip 2026-08-27: die TSC-OB-Bestätigungsbox blieb nach reinem Toggle-Klick stehen
@@ -2602,7 +2470,7 @@ watch(() => props.showTradeSetupCockpit, () => {
 // Watcher in Registrierungsreihenfolge aus), damit liquidityMetadata/tradeSetupsMetadata/etc. zu
 // diesem Zeitpunkt schon aktualisiert sind.
 watch(
-  [() => props.showLiquidity, () => props.showTradeSetups, () => props.showTradeSetupCockpit, () => props.showRanges, () => props.showDebugMetadata],
+  [() => props.showLiquidity, () => props.showTradeSetups, () => props.showTradeSetupCockpit, () => props.showDebugMetadata],
   () => {
     activeMetadataSnapshot.value = buildActiveMetadataSnapshotInternal();
   },
@@ -2776,7 +2644,6 @@ defineExpose({
     <div ref="chartContainerRef" class="chart-container" @mouseleave="lsReactionHoverDetails='' "></div>
     <M5CandleClock v-if="m5ClockEnabled()" :state="m5Clock" @retry="retryM5Clock" />
     <ChartIndicatorStatusStack :lower-panes-px="lowerPanesPx">
-      <M1StructureStatus v-if="showM1Structure" :status="m1StructureStatus" />
       <DoubleOrderBlockStatus v-if="(dobsAn() || pinnedDoubleOrderBlocks.length) && dobStatus" :status="dobStatus" :details="dobDetails" />
       <DoubleOrderBlockStatus v-if="dobPositionsStatus" :status="dobPositionsStatus" />
       <LsReactionStatus v-if="showTradeSetups && (showTradeSetupsLong || showTradeSetupsShort)" :status="lsReactionStatus" :details="lsReactionDetails" />
@@ -2788,10 +2655,6 @@ defineExpose({
       <button @click="ideaDrawing.reset()">Neu beginnen</button>
     </div>
     <div v-if="goldHistoryError" class="live-history-confirm" role="alert">Gold-Strukturvorlauf konnte nicht vollständig geladen werden. <button @click="reloadGoldHistory">Erneut laden</button></div>
-    <div v-if="rangesLoading" class="ranges-loading">
-      <span class="ranges-spinner"></span>
-      Ranges laden…
-    </div>
     <button
       v-if="showLoadOlderButton"
       class="load-older-btn"
@@ -2848,35 +2711,6 @@ defineExpose({
       @hover="onAntiConfluencePickerHover"
       @select="onAntiConfluencePickerSelect"
     />
-    <MetadataPanel v-if="showRangesMetadata" title="Structure-Metadaten" @close="emit('close-ranges-metadata')">
-      <div class="metadata-subheading-row">
-        <h4 class="metadata-subheading">Structure-State</h4>
-        <CopyButton :disabled="!marketStructureTree" @click="copyJson('structureState', marketStructureTree)">
-          <Icon :name="copiedSection === 'structureState' ? 'check' : 'copy'" /> {{ copiedSection === 'structureState' ? 'kopiert' : 'kopieren' }}
-        </CopyButton>
-      </div>
-      <JsonTree v-if="marketStructureTree" :value="marketStructureTree" />
-      <p v-else class="metadata-empty">Kein Structure-State (mind. 2 Pivots nötig).</p>
-
-      <div class="metadata-subheading-row">
-        <h4 class="metadata-subheading">Periode {{ rangesPeriod }} (Rohdaten)</h4>
-        <CopyButton :disabled="!rangesMetadata" @click="copyJson('period5', rangesMetadata)">
-          <Icon :name="copiedSection === 'period5' ? 'check' : 'copy'" /> {{ copiedSection === 'period5' ? 'kopiert' : 'kopieren' }}
-        </CopyButton>
-      </div>
-      <JsonTree v-if="rangesMetadata" :value="rangesMetadata" />
-      <p v-else class="metadata-empty">Keine Ranges-Daten geladen.</p>
-
-      <div class="metadata-subheading-row">
-        <h4 class="metadata-subheading">Periode {{ ranges2Period }} (eingebettet, Rohdaten)</h4>
-        <CopyButton :disabled="!rangesMetadata2" @click="copyJson('period2', rangesMetadata2)">
-          <Icon :name="copiedSection === 'period2' ? 'check' : 'copy'" /> {{ copiedSection === 'period2' ? 'kopiert' : 'kopieren' }}
-        </CopyButton>
-      </div>
-      <JsonTree v-if="rangesMetadata2" :value="rangesMetadata2" />
-      <p v-else class="metadata-empty">Keine Ranges-Daten geladen.</p>
-    </MetadataPanel>
-
     <MetadataPanel v-if="showDebugMetadata" title="Debug-Metadaten" @close="emit('close-debug-metadata')">
       <div class="metadata-subheading-row">
         <h4 class="metadata-subheading">Aktive Features</h4>
@@ -2970,22 +2804,6 @@ defineExpose({
 
 .metadata-subheading-row:first-child .metadata-subheading {
   margin-top: 0;
-}
-
-.ranges-loading {
-  position: absolute;
-  z-index: 5;
-  top: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background: rgba(30, 34, 45, 0.85);
-  color: #d1d4dc;
-  font-size: 12px;
-  pointer-events: none;
 }
 
 .ranges-spinner {

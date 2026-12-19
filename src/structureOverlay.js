@@ -5,13 +5,6 @@ import { fmtPrice, fmtTime, pricePrecisionForInstrument } from './format.js';
 import { createSessionBonusResolver } from './sessionBonus.js';
 import { coversCloseLevel, renderCloseLevels } from './structureCloseLevels.js';
 
-const LOWER_STRUCTURE_STYLE_KEYS = {
-  rangeHigh: 'm5RangeHigh', rangeLow: 'm5RangeLow', rangeProtectedLow: 'm5RangeProtectedLow',
-  rangeLqSweep: 'm5RangeLqSweep', rangeBreakOfStructure: 'm5RangeBreakOfStructure',
-  rangeLiveUptrend: 'm5RangeLiveUptrend', rangeLiveDowntrend: 'm5RangeLiveDowntrend',
-  rangeClosed: 'm5RangeClosed', rangeClosedDowntrend: 'm5RangeClosedDowntrend',
-  rangeChoch: 'm5RangeChoch', rangeFib: 'm5RangeFib',
-};
 const M1_STYLE_KEYS = {
   m5RangeHigh: 'm1RangeHigh', m5RangeLow: 'm1RangeLow', m5RangeProtectedLow: 'm1RangeProtectedLow',
   m5RangeLqSweep: 'm1RangeLqSweep', m5RangeBreakOfStructure: 'm1RangeBreakOfStructure',
@@ -64,7 +57,7 @@ export function renderLowerStructure(series, result, primitives, markers, candle
   renderStructurePivots(series, result, markers, candles, { symbol, debug, timeframe });
   renderMarketStructureAnalysis(series, show ? state : null, primitives, candles, {
     ...structureRenderOptions(candles, symbol, replayUntil), barSeconds,
-    styleKey: key => structureStyleKey(LOWER_STRUCTURE_STYLE_KEYS[key], timeframe),
+    styleKey: key => structureStyleKey(key, timeframe),
     hideLevel: (type, pivot) => coversCloseLevel(closeLevels, type, pivot),
   });
   if (show && state) renderCloseLevels(series, closeLevels, primitives, candles,
