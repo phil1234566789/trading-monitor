@@ -1,0 +1,60 @@
+# M5-LS lebt, bis sein Sweep-Extrem bricht
+
+Branch `claude/m5-ls-extrem`, Basis `6368a396`. Brain-Task „M5-LS lebt bis sein Sweep-Extrem bricht (statt bis zum Schluss jenseits des Levels)“.
+
+## Wortlaut → Verständnis → Ergänzung
+
+| Philip (wörtlich) | Was gebaut wird | Was ich ergänze |
+|---|---|---|
+| 19.12.2026 auf „Soll ein M5-LS künftig leben, bis sein Sweep-Extrem bricht, oder bleibt es beim Schluss jenseits des Levels?“: „ja schon. das sweep extrem.“ | Nach bestandener LS-Reaktion endet ein M5-LS erst, wenn sein Sweep-Extrem bricht. Ein Schluss jenseits des Levels beendet ihn nicht mehr. | **Bruch heißt Docht:** Es reicht, dass eine Kerze das Extrem überschreitet. So rechnet die Lib schon (`sweepExtremeBrokenAt`: `high > Extrem` bzw. `low < Extrem`), auch für „Extrem hält“ im LQ-Sweep-Setup. |
+| | | Die Regel ist damit nicht nur lockerer: Ein Docht über das Extrem, der wieder vor dem Level schließt, beendete den LS bisher nicht, jetzt schon (Gold-Low 25.02. 15:35, Docht am 26.02. 15:30). |
+| | | Ist das Extrem noch nicht bestätigt (es braucht zwei Folgekerzen), kann es nicht gebrochen sein, der LS lebt. |
+| 07.12.2026: „Ja, (a) + main“ (Schluss jenseits des Levels) | Wird ersetzt. | Das Sweep-Extrem stand damals nicht zur Wahl (laut Auftrag). |
+
+Unverändert: Status IN, `ersetzt`, `verbraucht`, 4H/1H (`gehalten`), POI-LS-Regel.
+
+## Offene Entscheidung für die Freigabe
+
+`test/m5KraftVerbraucht.test.js`, EUR 02.11. 15:00, 15:10 und 15:35, wird rot. Der Test erwartet genau vier gezeigte LS (Tiefs vom 28.10.). Neu lebt ein fünfter: Tief 29.10. 15:35 (1,11415), Sweep 30.10. 15:00, Extrem 1,11361 hält. Bisher beendete ihn die Kerze 30.10. 16:05 mit einem Schluss 0,9 Pip unter dem Level.
+Philips Aussage in diesem Test bleibt wahr: Die vier Tiefs sind verbraucht, beide Targets neutral. Auch der fünfte ist verbraucht, er zählt also nicht.
+Der Test prüft den Verbrauch, nicht direkt das alte Ende, und trägt „Nie aufweichen“. Deshalb stelle ich ihn nur mit Freigabe um. Vorschlag: den fünften LS in die erwartete Liste aufnehmen, alles andere bleibt.
+
+## Wiederverwendet
+
+- `reaktion.extremGebrochen` aus `lsReaktionM5` (`src/chartTechnik/structure2/h4Analyse.js`), Quelle `evaluateLiquiditySweepReaction` / `sweepExtremeBrokenAt` (`src/chartTechnik/liquiditySweepReaction.js`).
+- Fall-Format `stand(...)` in `src/chartTechnik/strukturAnalyse.cases.js`.
+
+## Neu gebaut
+
+- Keine neue Funktion. Im M5-Filter von `strukturAnalyse` ersetzt `l.reaktion.extremGebrochen == null` die Prüfung mit `schlussZurueck`.
+- Kerzen Gold M5 ab 24.02.2026 als Fall-Daten (`src/chartTechnik/caseCandles/`). Diese Tage gibt es dort noch nicht.
+- Texte zum alten Ende anpassen: Kommentar in `h4Analyse.js` und `h4Poi.js`, Doku und Fall-Texte in `strukturAnalyse.cases.js`, Tooltip „LQ-Sweeps“ in `useAnalyseToggles.js`, Kommentare in `test/m5GegenKraftBeiLs.test.js`.
+- Die Beispiel-Skripte `analysis/m5-ls-reaktion/m5LsBeispiele.mjs` und `m15KantenBeispiele.mjs` rechnen das alte Ende selbst nach (`tod`). Sie nehmen künftig `extremGebrochen`. Nicht neu ausgeführt.
+
+## Handbuch-Regeln
+
+- `trading/00-trading-steps/03-htf-bias/03-htf-bias.md`, „M5: wahrscheinlich ist die Seite mit mehr LS“: „und bleibt es bis zum Schluss jenseits des Sweep-Levels“ → „und bleibt es, bis ein Docht sein Sweep-Extrem überschreitet“. Vorher `handbuch-check`.
+- `trading/dob-setup.md`, „LS-Reaktion“ (Sweep-Extrem = erster M5-Pivot ab der Touch-Kerze): unverändert, wird verlinkt.
+
+## Wirkung
+
+- **M5-Wahrscheinlichkeit:** zählt die lebenden, nicht verbrauchten LS je Seite, kann also kippen. Beispiel Gold 25.02. 17:00: bisher Long wahrscheinlich, neu neutral, weil die Hochs 09:35 und 11:00 weiterleben (Extrem 5202,63).
+- **LQ-Sweep + DOB:** Die Kraftquelle nimmt nur lebende M5-LS, es kommen also DOBs dazu und es können welche wegfallen. Das gilt auch für den Watcher und damit für Alarme (Edge Functions laufen über den Deploy mit).
+- **Suchrichtung:** nicht betroffen. `m5Suchrichtung` liest nur LS von 1H und 4H.
+- **Gold Long 25.02. 15:42 (nur geprüft):** weiterhin kein LQ-Sweep-Trade. Das DOB (OB1 02:00, OB2 12:25) scheiterte bisher an `ob1Retest`, weil der LS fehlte. Neu fehlt nur noch `entryOb`: Der M5-BOS kam um 12:55, sein BOS-OB 12:55 (5171,97–5176,28) entstand nach OB2 und hat Vorrang. Der Entry läge aber an OB2.
+- Schon gespeicherte Läufe ändern sich nicht, sie sind damit nach alter Regel gerechnet.
+
+## Abnahme
+
+Tests vor dem Code, Gold M5 (Berlin), mit Philips Zitat:
+- Low 25.02. 03:50 (5166,16), Sweep 12:10, Extrem 5154,68: lebt um 15:40 und 15:45, obwohl die Kerze 15:35 bei 5159,72 unter dem Level schließt.
+- Gegenfall am selben LS: Die Kerze 21:55 läuft bis 5144,68 unter das Extrem, um 22:00 ist er weg.
+- Docht genügt: Low 25.02. 15:35 (5158,31), Extrem 5144,68. Die Kerze 26.02. 15:30 läuft bis 5139,19 und schließt bei 5165,94 über dem Level. Um 15:30 lebt der LS, um 15:35 nicht mehr.
+
+Probelauf mit der Änderung in einer Wegwerf-Kopie: 163 betroffene Testdateien, 2048 Tests grün, 3 rot (nur die oben genannten). XAU 17.11. (LS 10:45) und die Mustertrade-Tests sind grün.
+
+Danach Screenshot Gold M5, 25.02. 15:45, Schalter LQ-Sweeps an.
+
+## Laufzeit
+
+Entfällt, kein Lauf und keine Jahresmessung.
