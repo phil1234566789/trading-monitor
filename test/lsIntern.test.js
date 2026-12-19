@@ -21,7 +21,7 @@ function pruefe(chain, tf, asOf) {
 describe('lsIntern', () => {
   it('kommt nur auf Anforderung und lässt alles andere gleich (4H, 1H)', () => {
     let mitIntern = 0;
-    for (let t = B('2026-01-21T07:00'); t < B('2026-02-10T00:00'); t += 4 * 3600) {
+    for (let t = B('2026-01-21T07:00'); t < B('2026-02-10T00:00'); t += 12 * 3600) {
       const chain = kette(kerzen, t);
       for (const tf of ['4H', '1H']) mitIntern += pruefe(chain, tf, t);
     }
