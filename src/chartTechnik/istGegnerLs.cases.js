@@ -38,7 +38,7 @@ const fall = ([s, replay, trend, typ, zeit, preis, sweep, gegner]) => {
 export default {
   docs: {
     istGegnerLs: {
-      text: 'Gegner-LS: ein LS gegen den Trend derselben Analyse. Im Downtrend ist es ein geholtes Tief, im Uptrend ein geholtes Hoch. Ohne Trend gibt es keinen Gegner. Ob der LS überhaupt gilt, entscheidet vorher die Analyse. Die M5 Analyse zeichnet ihn in eigener Farbe und dicker.',
+      text: 'Gegner-LS: ein LS gegen den Trend (in der M5 Analyse der M5-Trend). Im Downtrend ist es ein geholtes Tief, im Uptrend ein geholtes Hoch. Ohne Trend gibt es keinen Gegner. Ob der LS überhaupt gilt, entscheidet vorher die Analyse. Die M5 Analyse zeichnet ihn in eigener Farbe und dicker.',
     },
   },
   cases: BEISPIELE.map(fall),

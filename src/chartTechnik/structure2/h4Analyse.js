@@ -293,8 +293,8 @@ export function internRanges(chain, { tf = '4H', asOf }) {
 export function m5Suchrichtung(chain, { asOf }) {
   const h1 = strukturAnalyse(chain, { tf: '1H', asOf });
   if (!h1.trend) return null;
-  const gegen = h1.trend === 'up' ? 'high' : 'low', mit = h1.trend === 'up' ? 'long' : 'short';
-  const major = (tf, a) => a.ls.filter(l => l.typ === gegen && lsInducementTier(l.zeit, l.sweepZeit) === 'major').map(l => ({ tf, typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit })).at(-1);
+  const mit = h1.trend === 'up' ? 'long' : 'short';
+  const major = (tf, a) => a.ls.filter(l => istGegnerLs(l, h1.trend) && lsInducementTier(l.zeit, l.sweepZeit) === 'major').map(l => ({ tf, typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit })).at(-1);
   const inducement = major('4H', strukturAnalyse(chain, { tf: '4H', asOf })) ?? major('1H', h1) ?? null;
   return { trend1H: h1.trend, richtungen: inducement ? ['long', 'short'] : [mit], inducement };
 }
@@ -319,7 +319,8 @@ export function lsVerbraucht(L, l, asOf) {
   return !!extrem && schlussZurueck(geschlossen(L, asOf), l.sweepZeit + L.sec, extrem.preis, -d) != null;
 }
 
-// Gegner-LS: LS gegen den Swing-Trend derselben Analyse (Downtrend: geholtes Tief, Uptrend: geholtes Hoch). Ohne Trend gibt es keinen Gegner.
+// Gegner-LS: LS gegen den Swing-Trend trend (Downtrend: geholtes Tief, Uptrend: geholtes Hoch), ohne Trend keiner. Welche Ebene den Trend
+// gibt, sagt der Aufrufer: die M5 Analyse ihren eigenen, m5Suchrichtung den der 1H.
 export const istGegnerLs = (ls, trend) => (trend === 'down' && ls.typ === 'low') || (trend === 'up' && ls.typ === 'high');
 
 // retestPivotBruch ('docht' | 'schluss', Standard aus): OB-Retests, deren M5-Pivot überboten wurde, sind tot (retestPivotTod.js). Als Option,

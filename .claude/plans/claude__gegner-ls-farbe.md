@@ -6,7 +6,7 @@ Branch `claude/gegner-ls-farbe`, Basis `3b79f231`. Nur Anzeige. Erkennung, Setup
 
 | Philip (wörtlich) | Was gebaut wird | Was ich ergänze |
 |---|---|---|
-| „als erstes brauchen wir es im Analyse indikator“ | Nur die Zeichnung der M5 Analyse. H4 und H1 bleiben, wie sie sind. | Keine Sperre, kein neues Merkmal an Setups. |
+| „als erstes brauchen wir es im Analyse indikator“ | Nur die Zeichnung der M5 Analyse. H4 und H1 bleiben, wie sie sind. | Nur M5: Das steht so im Auftrag des Mainchats, nicht in Philips Zitat. Keine Sperre, kein neues Merkmal an Setups. |
 | „gegnerische LS“ | LS gegen den angezeigten M5-Trend: Downtrend → geholtes Tief, Uptrend → geholtes Hoch. | Ohne Trend gibt es keinen Gegner, dann sehen alle LS aus wie bisher. Wechselt der Trend, wechselt auch die Farbe. |
 | „Toggle wäre LQ-Sweeps“ | Derselbe Schalter, kein neuer. | Weiter je Seite nur der jüngste lebende LS, also höchstens ein Gegner-LS im Chart. Die Beschriftung bleibt „M5-LS“. |
 | „nur dass die Gegner ne andere Farbe haben“ | Neue Farbe Violett `#a06bff`, im Style-Fenster direkt unter „Sweep“ als „M5 Analyse: Gegner-Sweep“. | Violett, weil Gelb, Orange, Türkis, Grün und Pink in der Analyse vergeben sind. Frei änderbar. |
@@ -23,6 +23,7 @@ Branch `claude/gegner-ls-farbe`, Basis `3b79f231`. Nur Anzeige. Erkennung, Setup
 ## Neu gebaut
 
 - `istGegnerLs(ls, trend)` in `src/chartTechnik/structure2/h4Analyse.js`, Export über `structure2.js`. Gibt es noch nicht: `src/dobCounterLs.js` meint etwas anderes (LS der Gegenseite nach OB1 eines DOB, Struktur 1.0). Die spätere Sperre nimmt dieselbe Funktion.
+- Korrektur nach dem Review: `m5Suchrichtung` (gleiche Datei) rechnete „LS gegen den 1H-Trend“ schon selbst. Sie ruft jetzt `istGegnerLs` auf, mit demselben Ergebnis, damit es nur eine Rechnung gibt.
 - Farbschlüssel `h4AnalyseGegnerSweep` in `chartColors.js` und `chartLineWidths.js` (2), Feld in `StyleModal.vue`.
 - Keine neue Erkennung, sondern ein Vergleich zweier vorhandener Werte: deshalb Spec-Tests statt der Galerie mit 20 + 10 Beispielen.
 
