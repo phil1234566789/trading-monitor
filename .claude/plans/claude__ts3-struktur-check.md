@@ -31,6 +31,12 @@ Zeiten in Berlin. Regeln für den Short, Long gespiegelt.
 | HL-Sperre | gibt es nicht | kein Entry, solange das gültige HL hält | Trades fallen weg |
 | Entry-OB | immer OB2 des DOB | nach bullischer Struktur der obere unberührte OB | Annahme, siehe Frage 2 |
 
+Auch im LQ-Sweep ändert sich etwas (Mainchat, 19.12.):
+- `m5Intern`: erfüllt, solange der BOS nach dem Sweep-Extrem gilt, auch wenn er schon vor dem DOB kam. Nur neue Trades, keiner fällt weg.
+- `h1Richtung`: Der Warte-Fall kommt dazu. Dadurch trägt GBP Short 08.10. 18:14 (bisher gesperrt, Loss). Nur dieser eine Testfall vom 18.12. wird darauf umgestellt, `h1Inducement: null` bleibt geprüft; neuer Negativfall: ohne M5-Bruch gesperrt.
+
+Der Bericht nennt die neu entstehenden Trades mit Entry, SL, Ergebnis und FVG-Regel, dabei auch GBP Short 08.10. 18:14.
+
 `m5Swing`, `h1Retest` und `h1Target` bleiben. Auch der Tod der Kraftquelle (Docht über das Pivot) bleibt.
 
 ## Wo beide Setups heute verschieden sind

@@ -35,11 +35,20 @@ describe('h1Richtung: 1H Inducement in Trendrichtung legitimiert den Trade', () 
     expect(r.ok.h1Intern).toBe(false);
   });
 
-  it('GBPUSD Short 08.10. 18:14 bleibt gesperrt: die lebenden 1H Inducements sind andere Pivots als der Sweep des Setups', () => {
+  // Philip, 19.12.2026: „WENN H1 interner schenkel bullisch · dann warten wir ab bis der M5 schenkel bärisch bricht“; „das ist eine erweiterung
+  // für den STruktur-Check für einen validen trade-setup. gilt für alle setups in Trade-setup 3.0“.
+  it('GBPUSD Short 08.10. 18:14 trägt über den Warte-Fall, nicht über das Inducement: die lebenden 1H Inducements sind andere Pivots als der Sweep', () => {
     const { r, chain, asOf } = pruefe(ANDERER_PIVOT);
-    expect(r).toMatchObject({ treffer: false, h1Trend: 'down', h1Intern: 'up', h1Inducement: null, ls: { typ: 'high', zeit: B('07T11:00') } });
-    expect(fehlend(r)).toEqual(['h1Richtung']);
+    expect(r).toMatchObject({ treffer: true, h1Fall: 'warten', h1Trend: 'down', h1Intern: 'up', h1Inducement: null, ls: { typ: 'high', zeit: B('07T11:00') } });
+    expect(fehlend(r)).toEqual([]);
     expect(strukturAnalyse(chain, { tf: '1H', asOf }).ls.some(l => l.typ === 'high' && l.zeit === B('08T04:00'))).toBe(true);
+  });
+
+  it('derselbe Short vor dem M5-Bruch (17:45) bleibt gesperrt: 1H intern steht dagegen, M5 hat noch nicht abwärts gebrochen', () => {
+    const { ls, extrem } = pruefe(ANDERER_PIVOT).r, kraftquelle = { s: { ls, extrem, rk: {} }, ok: {} };
+    expect(pruefe({ ...ANDERER_PIVOT, uhr: '08T17:50' }, { kraftquelle }).r).toMatchObject({ h1Fall: 'warten', ok: { m5Bos: true, h1Richtung: true } });
+    const { r } = pruefe({ ...ANDERER_PIVOT, uhr: '08T17:49' }, { kraftquelle });
+    expect(r).toMatchObject({ treffer: false, h1Trend: 'down', h1Intern: 'up', h1Inducement: null, h1Fall: null, ok: { m5Bos: false, h1Richtung: false } });
   });
 
   it('durch einen 1H-Schluss über dem Hoch gebrochen: der 1H-Trend dreht, das Inducement ist tot, kein Short', () => {
