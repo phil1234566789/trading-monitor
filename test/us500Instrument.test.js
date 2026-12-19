@@ -65,7 +65,10 @@ describe('US500', () => {
     expect(INSTRUMENTS).toContain('US500');
     expect(source('views/DobStatistik.vue')).toMatch(/import\s*\{\s*INSTRUMENTS\s*\}\s*from '\.\.\/instrumentConfig\.js'/);
     expect(source('views/DobStatistik.vue')).not.toMatch(/const INSTRUMENTS\s*=/);
-    for (const path of ['composables/useDobWatcher.js', 'dobWatcherStatus.js', 'components/DobWatcherPanel.vue']) expect(source(path)).not.toContain('US500');
-    expect(readFileSync(new URL('../supabase/functions/dob-watcher/index.ts', import.meta.url), 'utf8')).not.toContain('US500');
+    // Die Watcher-Seite behält eigene Listen: mit der gemeinsamen Liste bekäme US500 still Alarme.
+    for (const path of ['composables/useDobWatcher.js', '../supabase/functions/dob-watcher/index.ts']) {
+      expect(source(path).match(/const INSTRUMENTS\s*=\s*(\[[^\]]*\])/)?.[1].replace(/[\s"]/g, m => (m === '"' ? "'" : ''))).toBe("['XAUUSD','GBPUSD','EURUSD']");
+    }
+    for (const path of ['dobWatcherStatus.js', 'components/DobWatcherPanel.vue']) expect(source(path)).not.toContain('US500');
   });
 });
