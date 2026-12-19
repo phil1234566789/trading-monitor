@@ -1,7 +1,7 @@
 # LQ-Sweep + DOB: 1H Inducement in Trendrichtung legitimiert den Trade
 
-Branch `claude/elastic-hugle-h1-inducement`, Basis `origin/main`. Der Code kommt erst nach dem Push der Vortags-OBs (Branch
-`claude/elastic-hugle-vortags-ob`), weil der Anlass-Trade dessen OB1 (16.10. 17:45) braucht; dann wird auf das neue `main` umgesetzt.
+Branch `claude/elastic-hugle-h1-inducement`, Basis `origin/main`. Gepusht wird erst nach den Vortags-OBs (Branch
+`claude/elastic-hugle-vortags-ob`), weil der Anlass-Trade deren OB1 (16.10. 17:45) braucht.
 
 Freigabe: 2026-12-18 Mainchat — Plan e229bd1b, auch der Handbuchsatz in dob-setup.md. Gebaut wird auf dem lokalen Stand der Vortags-OBs; Pushes getrennt.
 
@@ -60,3 +60,10 @@ Neue Merkmale sind keine Chart-Objekte; das Inducement zeigt die H1 Analyse scho
 
 Entfällt: keine Statistik, kein Jahreslauf (Mainchat, 18.12.2026). Bauen, gezielte Tests, voller Testlauf (~3 min), Mustertrades an ihren Tagen, Review.
 Kein DB-Schreiblauf ohne Ansage.
+
+## Nachtrag (19.12.2026): ein Lauf 2026 für beide Regeln
+
+- Auftrag Mainchat, weil Philip die neuen Trades ansehen will: nach beiden Pushes ein frischer Lauf, HTF-OB `v8` und LQ-Sweep `v13`, nicht je Regel einer.
+- Neu sind nur zwei Einträge in `RUNS` (`scripts/dobTradeSetupsFill.mjs`): Name, Beschreibung, Sortierung, Version, Rohdaten-Ordner. Konfig wie v7/v12.
+- Schreiben erst nach grünem CI und Ansage, ohne `--allow-missing-model` und `--allow-changed-trades`, danach SQL-Zählung; v7 und v12 bleiben stehen.
+- Laufzeit je Asset wie v7/v12: Suche 5–12 min, Füllen 10–16 min. Reihenfolge GBP, Gold, EUR, höchstens 4 Jobs.

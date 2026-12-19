@@ -140,6 +140,13 @@ RUNS[runId('v7')] = { ...RUNS[runId('v6')], label: `v7 · Jahr · Trade-Setup 3.
   description: `${RUNS[runId('v6')].description}; ein Docht-Bruch des inneren Schenkels, der ein LS ist, startet ab IN einen Gegenschenkel; ${STAND_18_12}` };
 RUNS[lqRunId('v12')] = { ...RUNS[lqRunId('v11')], label: `v12 · Jahr · LQ-Sweep + DOB · ${STAND_LABEL}`, sort: 25, version: 'dob-lq-sweep-v12',
   description: `${RUNS[lqRunId('v11')].description}; ein LS aus einem früheren Schenkel trägt das Setup; ${STAND_18_12}` };
+// v8 (HTF-OB) / v13 (LQ-Sweep): Konfig wie v7/v12 auf dem Regel-Stand 19.12.2026, zwei neue Regeln in einem Lauf. v7/v12 bleiben stehen.
+const STAND_19_12 = 'OB1 darf ein unberührter M5-OB aus einer früheren Session sein, OB2 stammt aus der laufenden; '
+  + (SYMBOL === 'XAUUSD' ? 'Pausen mit spätem Kursstart und US-Feiertage zählen als Marktschluss' : 'dünne Minuten nach dem Kursstart zählen nicht als Marktschluss');
+RUNS[runId('v8')] = { ...RUNS[runId('v7')], label: 'v8 · Jahr · Trade-Setup 3.0 HTF-OB · unberührter OB1 vom Vortag', sort: 8, version: 'dob-setup-v8', ts3Dir: 'ts3-v8',
+  description: `${RUNS[runId('v7')].description}; ${STAND_19_12}` };
+RUNS[lqRunId('v13')] = { ...RUNS[lqRunId('v12')], label: 'v13 · Jahr · LQ-Sweep + DOB · unberührter OB1 vom Vortag · 1H Inducement', sort: 26, version: 'dob-lq-sweep-v13',
+  description: `${RUNS[lqRunId('v12')].description}; ${STAND_19_12}; zeigt 1H intern gegen den Trade, trägt ihn der Sweep des Setups, wenn er selbst ein lebendes 1H Inducement in 1H-Trendrichtung ist` };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
