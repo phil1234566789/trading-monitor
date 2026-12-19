@@ -18,7 +18,7 @@ export function dobVerlauf({ instrument, m5, m1, vorher }) {
   // stats/status bleiben die der Erkennung über das ganze Fenster.
   const stand = at => {
     const live = dobLiveWindowInput(dobGridInputAt(grid, at, DOB_LIVE_LOOKBACK_SEC));
-    const res = detectDoubleOrderBlocks({ ...live, olderOrderBlocks: aeltere.zu(live.liveFrom), options: OPTIONS });
+    const res = detectDoubleOrderBlocks({ ...live, olderOrderBlocks: aeltere.zu(live.liveFrom, live.m1Candles), options: OPTIONS });
     return { live, res: { ...res, pairs: res.pairs.filter(p => p.recognizedAt >= live.liveFrom) } };
   };
   let letzter = null;

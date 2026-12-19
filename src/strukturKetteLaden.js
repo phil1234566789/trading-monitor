@@ -19,7 +19,7 @@ function dobFensterStart(m5, asOf) {
   return m5[Math.max(0, n - TRADE_SETUP_M5_CANDLE_COUNT)]?.time ?? asOf;
 }
 
-async function lade(symbol, bar, vonSec, bisSec) {
+export async function lade(symbol, bar, vonSec, bisSec) {
   const [archiv, rest] = await Promise.all([fetchArchivedRange(symbol, bar, vonSec, bisSec), fetchInitialCandles(symbol, bar, REST, bisSec * 1000)]);
   return mergeCandles(archiv, rest).filter((c) => c.time >= vonSec && c.time <= bisSec);
 }

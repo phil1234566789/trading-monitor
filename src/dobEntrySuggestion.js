@@ -31,7 +31,9 @@ export function dobEntrySuggestions(result,{direction,anchorTime,evidence=[],ins
   const positionTimes=timesAt('position'),rangeTimes=timesAt('range');
   const pairs=result.pairs.filter(pair=>pair.direction===direction&&berlinDateStrFor(pair.recognizedAt)===day);
   const price=value=>fmtPrice(value,pricePrecisionForInstrument(instrument));
-  const obs=pair=>`OB1 ${formatBerlinTime(pair.firstOrderBlock.startTime)} / OB2 ${formatBerlinTime(pair.secondOrderBlock.startTime)}`;
+  // OB1 kann aus einer früheren Session stammen, dann gehört das Datum dazu.
+  const ob1=({startTime})=>berlinDateStrFor(startTime)===day?formatBerlinTime(startTime):formatDatedTime(startTime);
+  const obs=pair=>`OB1 ${ob1(pair.firstOrderBlock)} / OB2 ${formatBerlinTime(pair.secondOrderBlock.startTime)}`;
   const choices=pairs.flatMap(pair=>{
     const count=times=>[pair.firstOrderBlock,pair.secondOrderBlock].filter(ob=>times.has(ob.startTime)).length;
     const positionMatches=count(positionTimes),rangeMatches=count(rangeTimes);

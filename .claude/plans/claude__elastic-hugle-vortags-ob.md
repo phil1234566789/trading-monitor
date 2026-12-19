@@ -109,3 +109,16 @@ Tests vor dem Code, Kerzen als Fixture aus dem FXCM-Archiv:
 - Einmal je Reihe: 12 900 OBs samt erster Berührung in 0,7 bis 0,9 s (Gold 0,95 s), gemessen über 2026. Die Form eines OB steht mit der Erkennung fest (46 700 Vergleiche Gold/GBP, 0 Abweichungen), darum genügt der eine Durchlauf.
 - Grenze: höchstens 20 % mehr Zeit je Stand und höchstens 1 s mehr beim Laden des Charts; gemessen vor dem Push. Drüber: melden.
 - Jahreslauf trocken je Instrument: Erwartung 30 bis 60 min, höchstens zwei gleichzeitig.
+
+## Nachtrag 2 (19.12.2026, zweiter Review)
+
+- **Gold-Marktschluss:** Eine Lücke, die eine ganze Tagespause (17–18 Uhr New York) enthält, ist ein Marktschluss, auch wenn der Feed erst 18:02 oder 18:04
+  anläuft oder der Markt am US-Feiertag früher schloss. Damit sind die bisher gemeldeten Feiertage (16.02., 25.05. u. a.) erledigt. Nur `isMarketClose`;
+  `m1GapCovered` bleibt, ein Trade über einen verkürzten Feiertag endet weiter als lückenhaft.
+- **HTF-OB-Lauf:** ältere OB1 ab dem Kettenstart 01.10.2025 wie Chart und LQ-Sweep-Lauf.
+- **Checklist und „Entry finden“:** laden M5 ab dem Kettenstart dazu (Cache des Charts), nur für ältere OB1. Das Label nennt bei OB1 vom Vortag das Datum.
+- **Rand des Session-Beginns:** Berührung in derselben M5-Kerze vor dem Beginn zählt (M1 entscheidet); ein genau zum Beginn erkannter OB gehört zur laufenden Session.
+- **Auch bisherige Paare ändern sich:** Forex, weil dünne Minuten nach dem Anlauf kein Schluss mehr sind; Gold montags, weil die Freitagskerzen jetzt im Raster sind
+  (02.02.: drei Paare mit OB1 00:30 fallen weg, den OB gibt es mit Freitagskerzen nicht).
+- **Keine Messung mehr** (Philip, 18.12.2026): Der Jahreslauf aus „Abnahme“ und „Laufzeit“ entfällt. Alarmwirkung altes Setup: nur Größenordnung.
+- **Bleibt so:** Steht am Trade nur ein OB1 vom Vortag und keine Entry-Zeit, sucht „Entry finden“ am Tag dieses OB1; den DOB-Tag kann es nicht wissen.

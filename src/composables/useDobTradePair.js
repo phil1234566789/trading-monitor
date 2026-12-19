@@ -23,7 +23,7 @@ export function useDobTradePair(row){
    const evaluatedAt=r.entry_time+60,candles=await loadDoubleOrderBlockCandles(r.instrument,evaluatedAt);
    if(current!==ticket)return;
    m5.value=candles.m5;
-   worker=runDoubleOrderBlockWorker({m5:candles.m5,m1:candles.m1,symbol:r.instrument,evaluatedAt,
+   worker=runDoubleOrderBlockWorker({m5:candles.m5,m1:candles.m1,olderM5:candles.olderM5,symbol:r.instrument,evaluatedAt,
     // Route d (Lauf dob-setup-v4): das Paar entsteht an der Engulfing, ohne die Option führt die Erkennung es nicht.
     ...(r.route==='d'?{options:{engulfingRoute:true}}:{})},{
     onResult:result=>{if(current!==ticket)return;worker=null;pair.value=result.pairs?.find(p=>p.id===dobPairIdOf(r))??null;status.value=pair.value?'ready':'missing';},

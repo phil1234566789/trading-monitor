@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, test } from 'vitest';
 import { createOrderBlockReactionContext, evaluateOrderBlockReaction, detectDoubleOrderBlocks, dobGridInputAt, dobLiveWindowInput, DOB_LIVE_LOOKBACK_SEC, dobM5OrderBlocks, dobVerlauf, isMarketClose, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
-import { olderOrderBlocksFor } from '../src/doubleOrderBlockInput.js';
+import { doubleOrderBlockInput, olderOrderBlocksFor } from '../src/doubleOrderBlockInput.js';
 
 // OB1 aus einer früheren Session (dob-setup.md › Begriffe). Philip, 18.12.2026: „Nur unberührte“. Muster: GBPUSD Short 19.10.2026, Philip: „OB1 des
 // DOBs ist für mich: OB1 FVG mit der M5 Candle 16.10. 17:45“.
@@ -67,6 +67,37 @@ describe('mehrere Lücken im selben Schließfenster sind ein Marktschluss', () =
     // Eine verirrte Minute um 23:02 öffnet den Markt nicht.
     expect(schluesse(['22:59', '23:02'].map(u => ({ time: T(20, u) })).concat({ time: T(21, '00:01') }), 'XAUUSD')).toEqual([T(20, '23:00'), T(20, '23:03')]);
   });
+});
+
+describe('Gold: eine Lücke mit ganzer Tagespause ist ein Marktschluss', () => {
+  const s = iso => Date.parse(iso) / 1000, schluss = (von, bis) => isMarketClose([{ time: s(von) - 60 }], 0, 'XAUUSD', s(bis));
+  // Echte Lücken aus dem Archiv 2026, Zeiten in UTC.
+  it.each([['Feed läuft um 18:04 an', '2026-03-05T22:00:00Z', '2026-03-05T23:04:00Z'], ['Feed läuft um 18:02 an', '2026-05-26T21:00:00Z', '2026-05-26T22:02:00Z'],
+    ['Presidents Day, letzte Minute 16:55', '2026-02-16T21:56:00Z', '2026-02-16T23:01:00Z'], ['Karfreitag', '2026-04-02T21:00:00Z', '2026-04-03T14:36:00Z'],
+    ['Independence Day ab Freitagmittag', '2026-07-03T17:06:00Z', '2026-07-05T22:01:00Z']])('%s', (_, von, bis) => expect(schluss(von, bis)).toBe(true));
+  it.each([['Datenloch am Abend', '2026-06-25T01:24:00Z', '2026-06-25T02:41:00Z'], ['dünner Feiertag vor der Pause', '2026-05-25T18:51:00Z', '2026-05-25T20:15:00Z'],
+    ['fehlende Minuten nach dem Anlauf', '2026-05-26T22:02:00Z', '2026-05-26T22:05:00Z']])('kein Schluss: %s', (_, von, bis) => expect(schluss(von, bis)).toBe(false));
+});
+
+describe('Rand des Session-Beginns', () => {
+  const ob = unberuehrt.zu(stand(at).liveFrom).find(z => z.startTime === T(16, '17:45')), hat = (from, minuten) =>
+    untouchedOlderOrderBlocks({ instrument, m5Candles: m5 }).zu(from, minuten).some(z => z.startTime === ob.startTime);
+  // Der OB wird am 19.10. um 13:21 erstmals berührt (M5-Kerze 13:20).
+  it('eine Berührung in derselben M5-Kerze vor dem Session-Beginn zählt zur früheren Session', () => {
+    expect(hat(T(19, '13:22'), m1)).toBe(false);
+    expect(hat(T(19, '13:21'), m1)).toBe(true);
+  });
+  it('ein genau zum Session-Beginn erkannter OB gehört zur laufenden Session', () => {
+    expect(hat(ob.recognizedAt, m1)).toBe(false);
+    expect(hat(ob.recognizedAt + 60, m1)).toBe(true);
+  });
+});
+
+it('Checklist und „Entry finden“ kennen ein OB1, das älter ist als ihr M5-Vorlauf', () => {
+  const basis = { m5: m5.filter(c => c.time >= T(19, '00:00')), m1, symbol: instrument, evaluatedAt: at };
+  const hat = extra => olderOrderBlocksFor(doubleOrderBlockInput({ ...basis, ...extra })).some(z => z.startTime === T(16, '17:45'));
+  expect(hat({})).toBe(false);
+  expect(hat({ olderM5: m5 })).toBe(true);
 });
 
 // Freitagsschluss bis Montagabend sind fast vier Tage: ein kürzerer Rückblick kennt montags keinen Session-Beginn und damit keine älteren OBs.

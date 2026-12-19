@@ -60,13 +60,20 @@ export function m1GapCovered(instrument, from, to) {
   return instrument != null && forexM1ClosureCovered(from, to);
 }
 
+// Enthält [from,to) eine ganze Gold-Tagespause (17–18 Uhr New York)? Dann liegt ein Marktschluss darin, auch wenn der Feed erst Minuten später
+// anläuft (18:02, 18:04) oder der Markt am US-Feiertag früher schloss. Nur für isMarketClose: lückenlos (m1GapCovered) ist so ein Stück nicht.
+function containsGoldBreak(from,to) {
+  for (let at=Math.ceil(from/3600)*3600; at+3600<=to; at+=3600) if (clock(at).minutes===17*60) return true;
+  return false;
+}
+
 // Ist die Lücke hinter rows[i] (ab from, wenn der Lauf erst in der Lücke beginnt) bis to ein Marktschluss, an dem OBs verfallen? Forex: mehrere Lücken im selben Schließfenster sind ein Schluss,
 // der erste; sonntags ist der Handel bis 18:00 New York dünn, sonst verfiele dort alle paar Minuten jeder OB. Gold handelt im Fenster nicht, eine
 // verirrte Minute darf die Pause danach nicht überbrücken. rows = geschlossene M1, aufsteigend.
 export function isMarketClose(rows, i, instrument, to, from=rows[i].time+60) {
   const covered=(start,until)=>start<until && m1GapCovered(instrument,start,until);
+  if (isGoldInstrument(instrument)) return covered(from,to) || containsGoldBreak(from,to);
   if (!covered(from,to)) return false;
-  if (isGoldInstrument(instrument)) return true;
   for (let j=i; j>0 && covered(rows[j].time,to); j--) if (covered(rows[j-1].time+60,rows[j].time)) return false;
   return true;
 }
