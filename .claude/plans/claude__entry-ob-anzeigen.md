@@ -7,7 +7,8 @@
 | Frage: „Soll der Chart bei jedem Trade den OB zeigen, an dem wirklich eingestiegen wurde?“ Philip: „Ja, anzeigen“ | Öffnet man einen Trade im Chart und war der Einstieg nicht an OB2, kommt eine Box „Entry-OB 12:50“ dazu. | War der Einstieg an OB2, kommt keine Box. Die Box geht vom Start des OB bis zum Entry, Farbe und Rahmen wie OB1/OB2. |
 | (dieselbe Antwort) | Jeder Trade speichert Startzeit, Ober- und Unterkante seines Entry-OB, auch wenn es OB2 ist. | Die Trades selbst ändern sich nicht. Keine neue Regel. |
 | Mainchat: „Nachgetragen werden die neuen Läufe HTF-OB v10 und LQ-Sweep v15, nicht v9 und v14.“ | Ist das Feld vor dem Füllen auf main, schreibt der Lauf es selbst und ich prüfe nur nach. Sonst Nachtrag, nur dieses eine Feld. | Das Speichern geht zuerst auf main, die Anzeige erst nach Philips Abnahme. So schafft es der Lauf am ehesten selbst. |
-| Mainchat: „für alte Läufe ohne Feld zeigt der Chart einfach keine zusätzliche Box“ | v9, v14 und älter bleiben unverändert und zeigen keine Box. | – |
+| Mainchat: „HTF-OB v10 kommt nur, wenn sich dort Trades ändern […] Bleibt es bei v9, bekommt v9 den Nachtrag.“ | Ohne v10 bekommen die 147 HTF-OB-Trades aus v9 das Feld per Nachtrag. Die Werte sind schon gerechnet, überall ist es OB2. | – |
+| Mainchat: „für alte Läufe ohne Feld zeigt der Chart einfach keine zusätzliche Box“ | LQ-Sweep v14 und älter sowie HTF-OB vor v9 bleiben unverändert und zeigen keine Box. Kommt v10, gilt das auch für v9. | – |
 | – | Die Seitenleiste „DOB Setup Checklist“ nennt beim neuen OB ebenfalls den Entry-OB. | Heute steht dort bei diesen 30 Trades der OB2-Retest, die OB2-Bestätigungskerze und „ferne OB2-Kante“. Das ist falsch und widerspräche der Box. **Bitte mit freigeben oder streichen.** |
 
 OB1 und OB2 zeichnet der DOB-Indikator. Ein Sprung aus der Statistik lässt seinen Schalter, wie er ist. Ist er aus, steht die
@@ -31,7 +32,7 @@ Entry-OB-Box allein. Daran ändert der Plan nichts.
 
 **Schema:** keine neue Spalte, keine Schemaänderung. Eine eigene Spalte brächte nichts, gefiltert wird nach dem Feld nicht.
 
-**Nachtrag (nur falls v10/v15 ohne das Feld geschrieben wurden):** eine Migration in `supabase/migrations/` mit festen Werten (Trade-ID → `entry_ob`).
+**Nachtrag (HTF-OB v9, falls v10 entfällt; v10/v15 nur, falls sie ohne das Feld geschrieben wurden):** eine Migration in `supabase/migrations/` mit festen Werten (Trade-ID → `entry_ob`).
 - `update … set features = features || jsonb_build_object('entry_ob', …)`, sonst keine Spalte.
 - Wächter in derselben Transaktion: andere Zahl geänderter Zeilen als erwartet → Abbruch, nichts geschrieben.
 - Ausgeführt wird sie mit `npx supabase db push`, erst nach Freigabe und vorher angesagt.
@@ -39,9 +40,9 @@ Entry-OB-Box allein. Daran ändert der Plan nichts.
   Gefunden heißt: Richtung, Entry-Zeit, Entry, SL und OB2 gleich, bei LQ-Sweep auch OB1. Nicht Gefundenes bleibt leer und wird genannt.
 
 Der Weg ist an v9/v14 nur lesend erprobt: 370 von 370 Trades wiedergefunden, 30 davon mit anderem OB als OB2, alle LQ-Sweep.
-Das Skript liegt im Notizordner unter `entry-ob/`. In v9/v14 wird nichts geschrieben.
+Das Skript liegt im Notizordner unter `entry-ob/`. In v14 wird nichts geschrieben, in v9 nur, wenn v10 entfällt.
 
-**Rückweg:** `update dob_trade_setups set features = features - 'entry_ob'` für v10/v15. Ohne Feld zeigt der Chart dasselbe wie heute.
+**Rückweg:** `update dob_trade_setups set features = features - 'entry_ob'` für die nachgetragenen Läufe. Ohne Feld zeigt der Chart dasselbe wie heute.
 
 ## Handbuch-Regeln
 
@@ -56,11 +57,11 @@ Tests zuerst, bestehende Spec-Tests bleiben unverändert.
 - Negativ: derselbe Trade mit Entry-OB = OB2 → keine Box. Ohne Feld (alter Lauf) → keine Box.
 - Checklist: mit neuem OB Rahmen „Entry-OB (12:50)“, Bestätigungskerze 13:05, SL an der fernen Kante des Entry-OB; mit OB2 Text wie bisher.
 - Fill mit `--dry --days 2026-04-21 --dump`, vorher und nachher: einziger Unterschied ist `entry_ob`.
-- v10/v15 per SQL: jede Zeile hat das Feld, der SL liegt an der fernen Kante des Entry-OB, Zahl der Trades ≠ OB2 je Lauf.
+- v15 und HTF-OB v9 bzw. v10 per SQL: jede Zeile hat das Feld, der SL liegt an der fernen Kante des Entry-OB, Zahl der Trades ≠ OB2 je Lauf.
   Bei einem Nachtrag zusätzlich: Zeilenzahl und Prüfsumme über alle Spalten ohne `entry_ob` vorher und nachher gleich.
 - Browser: Screenshot des Gold-Falls an den Mainchat, bevor die Anzeige auf main kommt. Dazu ein Trade mit Entry an OB2 ohne Box.
   Für den Screenshot setze ich das Feld nur lokal im Browser.
-- Reihenfolge: Freigabe → Speichern (Tests, Code, Review, Push) → Anzeige (Tests, Code, Screenshot, Philips Abnahme, Review, Push) → v10/v15 prüfen oder nachtragen.
+- Reihenfolge: Freigabe → Speichern (Tests, Code, Review, Push) → Anzeige (Tests, Code, Screenshot, Philips Abnahme, Review, Push) → v15 und HTF-OB v9 bzw. v10 prüfen oder nachtragen.
 
 ## Laufzeit
 
