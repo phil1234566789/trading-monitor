@@ -61,10 +61,11 @@ function letzteGegenkorrektur(level, { r, asOf }) {
 // Interne M5-Struktur gegen den Trade (Short: bullisch), Philip: „wenn wir schon ne bullische M5 Struktur haben, dann warten wir doch einen bruch
 // eines internen M5 Schenkels ab“ und „nehmen wir keinen Entry, solange eine FVG offen ist (… bei mehreren entry-OBs einfach den oberen nehmen.)“.
 // hl: ihr letztes gültiges HL (null = keine Gegenstruktur); gebrochen: es hält nicht mehr (ohne HL true).
-// offen: unberührte OBs in Trade-Richtung aus dem Schenkel, der das HL gebrochen hat. Die FVG eines OB beginnt an seiner nahen Kante, unberührt heißt
-// also: FVG offen. Sie liegen immer hinter dem Kurs (Short darüber). Ein neuer Gegen-Schenkel beendet die Regel, dann leer.
+// offen: unberührte OBs in Trade-Richtung hinter dem Entry-OB (Short darüber) aus dem Schenkel, der das HL gebrochen hat. Die FVG eines OB beginnt an seiner nahen Kante, unberührt heißt
+// also: FVG offen. „Hinter“ vergleicht beide Kanten: Die ferne Kante des Entry-OB kann per Star-Kante bis in den hinteren OB reichen (Gold 12.05. 15:10).
+// Ohne entryObStart zählen alle. Ein neuer Gegen-Schenkel beendet die Regel, dann leer.
 // oberer: der hintere der beim Bruch unberührten OBs dieses Schenkels (Short der obere), er gilt als Entry-OB auch nach dem Gegen-Schenkel.
-// ponytail: Berührung auf geschlossenen M5-Kerzen; entryObStart nimmt den Entry-OB aus, den erst die angefangene Kerze berührt.
+// ponytail: Berührung auf geschlossenen M5-Kerzen; streift erst die angefangene Kerze den hinteren OB, gilt er am vorderen Entry-OB noch als offen.
 export function m5Gegenstruktur(chain, { r, asOf, entryObStart = null }) {
   const L = chain.levels.M5, anker = letzteGegenkorrektur(L, { r, asOf }), hl = anker && gueltigesHl(L, { asOf, anker });
   if (!hl?.gebrochen) return { hl, gebrochen: !hl, offen: [], oberer: null };
@@ -75,7 +76,9 @@ export function m5Gegenstruktur(chain, { r, asOf, entryObStart = null }) {
   const obs = m5Zonen(chain).filter(z => z.dir === d && z.startTime >= bruch.start.zeit && z.knownAt <= asOf && (!gegen || z.startTime < gegen.start.zeit));
   const frei = (z, stand) => wegBis(L.candles, z, stand - L.sec) === Infinity, jetzt = z => zoneZu(z, asOf);
   const kurz = z => (({ startTime, top, bottom }) => ({ startTime, top, bottom }))(jetzt(z));
+  const entry = m5Zonen(chain).find(z => z.dir === d && z.startTime === entryObStart), nah = z => (d > 0 ? z.top : z.bottom);
+  const hinter = z => !entry || (orderBlockHinter(jetzt(z), jetzt(entry), d) && (nah(jetzt(entry)) - nah(jetzt(z))) * d > 0);
   const beimBruch = obs.filter(z => z.knownAt > hl.gebrochen || frei(z, hl.gebrochen)).map(kurz);
-  return { hl, gebrochen: true, offen: gegen ? [] : obs.filter(z => z.startTime !== entryObStart && frei(z, asOf)).map(kurz),
+  return { hl, gebrochen: true, offen: gegen ? [] : obs.filter(z => hinter(z) && frei(z, asOf)).map(kurz),
     oberer: beimBruch.reduce((w, o) => (!w || orderBlockHinter(o, w, d) ? o : w), null) };
 }

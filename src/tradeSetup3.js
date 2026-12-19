@@ -1,4 +1,4 @@
-// Trade-Setup 3.0, die Suche: Kandidaten = M5-OBs mit Engulfing-Entry (Route d), die zum Entry OB2 eines DOB sind; je Kandidat die acht
+// Trade-Setup 3.0, die Suche: Kandidaten = M5-OBs mit Engulfing-Entry (Route d), die zum Entry OB2 eines DOB sind; je Kandidat die
 // Bedingungen (chartTechnik tradeSetup3) mit Stand am Entry. Alles kausal: jede Lib-Funktion bekommt nur Kerzen, die zum Entry geschlossen
 // sind, die Struktur-2.0-Kette wird fortgeschrieben und liest je Entry nur bis dahin Bekanntes. Aufrufer: der Lauf dob-setup-v4
 // (scripts/dobTradeSetup3Fill.mjs) und die Analyse-Skripte unter analysis/ts3-jahressuche/.

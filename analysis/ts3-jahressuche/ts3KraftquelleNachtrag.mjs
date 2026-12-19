@@ -12,7 +12,7 @@ for (const f of fs.readdirSync(dir).filter(f => f.startsWith(`${SYMBOL}-`))) {
   const teil = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), offen = teil.rows.filter(r => r.boxen.length);
   let n = 0;
   for (const r of offen) {
-    const p = k.pruefe(k.kette(r.entryTime), r.entryTime, r.direction, r.entryPrice);
+    const p = k.pruefe(k.kette(r.entryTime), r.entryTime, r.direction, r.entryPrice, r);
     if (JSON.stringify(p.ok) !== JSON.stringify(r.ok)) throw new Error(`Bedingungen weichen ab: ${r.entryTime}`);
     Object.assign(r, k.kraftFelder(p), { ok: p.ok, okOhneTod: p.okOhneTod, treffer: p.treffer });
     if (++n % 50 === 0) console.error(`${f}: ${n}/${offen.length}`);
