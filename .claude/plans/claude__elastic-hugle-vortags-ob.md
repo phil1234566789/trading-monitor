@@ -114,7 +114,7 @@ Tests vor dem Code, Kerzen als Fixture aus dem FXCM-Archiv:
 
 - **Gold-Marktschluss:** Eine Lücke, die eine ganze Tagespause (17–18 Uhr New York) enthält, ist ein Marktschluss, auch wenn der Feed erst 18:02 oder 18:04
   anläuft oder der Markt am US-Feiertag früher schloss. Damit sind die bisher gemeldeten Feiertage (16.02., 25.05. u. a.) erledigt. Nur `isMarketClose`;
-  `m1GapCovered` bleibt, ein Trade über einen verkürzten Feiertag endet weiter als lückenhaft.
+  die OB-Reaktion fragt ihn vor der Lückenprüfung. `m1GapCovered` bleibt, ein Trade über einen verkürzten Feiertag endet weiter als lückenhaft.
 - **HTF-OB-Lauf:** ältere OB1 ab dem Kettenstart 01.10.2025 wie Chart und LQ-Sweep-Lauf.
 - **Checklist und „Entry finden“:** laden M5 ab dem Kettenstart dazu (Cache des Charts), nur für ältere OB1. Das Label nennt bei OB1 vom Vortag das Datum.
 - **Rand des Session-Beginns:** Berührung in derselben M5-Kerze vor dem Beginn zählt (M1 entscheidet); ein genau zum Beginn erkannter OB gehört zur laufenden Session.

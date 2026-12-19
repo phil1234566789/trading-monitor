@@ -73,8 +73,8 @@ export function createOrderBlockReactionContext(m1Candles,evaluatedAt,instrument
 // Ohne bridgeClosures endet der Lauf an einem XAU-Marktschluss mit status 'closed' statt 'gap'.
 function walkM1(context,from,step,{bridgeClosures=true}={}) {
  const rows=context.rows,instrument=context.instrument;
- // i = letzte Kerze vor der Lücke; vor der ersten Kerze gibt es keine, dann entscheidet allein das Schließfenster.
- const stop=(to,at,i)=>at===to?null:!m1GapCovered(instrument,at,to)?{status:'gap',at}:bridgeClosures||i>=0&&!isMarketClose(rows,i,instrument,to,at)?null:{status:'closed',at};
+ // i = letzte Kerze vor der Lücke (-1: keine). Erst der Marktschluss, dann das Datenloch: eine Gold-Lücke kann beides sein (verkürzter Feiertag).
+ const stop=(to,at,i)=>at===to?null:!bridgeClosures&&isMarketClose(rows,i,instrument,to,at)?{status:'closed',at}:m1GapCovered(instrument,at,to)?null:{status:'gap',at};
  let next=from,i=firstIndex(rows,c=>c.time>=from);
  for(;i<rows.length;i++){
   const c=rows[i],gap=stop(c.time,next,i-1);

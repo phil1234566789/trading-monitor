@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, test } from 'vitest';
 import { createOrderBlockReactionContext, evaluateOrderBlockReaction, detectDoubleOrderBlocks, dobGridInputAt, dobLiveWindowInput, DOB_LIVE_LOOKBACK_SEC, dobM5OrderBlocks, dobVerlauf, isMarketClose, untouchedOlderOrderBlocks } from '../src/chartTechnik/index.ts';
+import { dobSessionTime } from '../src/dobEntrySuggestion.js';
 import { doubleOrderBlockInput, olderOrderBlocksFor } from '../src/doubleOrderBlockInput.js';
 
 // OB1 aus einer früheren Session (dob-setup.md › Begriffe). Philip, 18.12.2026: „Nur unberührte“. Muster: GBPUSD Short 19.10.2026, Philip: „OB1 des
@@ -133,6 +134,24 @@ it('Gold ohne die Minute 16:59 New York: ein um 17:00 erkannter OB verfällt am 
   const bis = s('2026-10-20T23:30:00Z'), context = createOrderBlockReactionContext(kerzen, bis, 'XAUUSD');
   const ob = { dir: -1, top: 110, bottom: 109, startTime: s('2026-10-20T20:50:00Z'), recognizedAt: s('2026-10-20T21:00:00Z') };
   expect(evaluateOrderBlockReaction(context, ob).reason).toBe('marketClosed');
+});
+
+it.each([['18:01', '2026-05-26T22:01:00Z'], ['18:02', '2026-05-26T22:02:00Z'], ['18:04', '2026-05-26T22:04:00Z']])(
+  'Gold: ein OB von vor der Pause verfällt am Schluss, auch wenn der Feed erst %s New York anläuft', (_, beginn) => {
+    const s = iso => Date.parse(iso) / 1000, kerzen = [];
+    for (let t = s('2026-05-26T20:00:00Z'); t < s('2026-05-26T23:30:00Z'); t += 60)
+      if (t < s('2026-05-26T21:00:00Z') || t >= s(beginn)) kerzen.push({ time: t, open: 100, high: 100, low: 100, close: 100 });
+    const context = createOrderBlockReactionContext(kerzen, s('2026-05-26T23:30:00Z'), 'XAUUSD');
+    const ob = { dir: -1, top: 110, bottom: 109, startTime: s('2026-05-26T20:30:00Z'), recognizedAt: s('2026-05-26T20:40:00Z') };
+    expect(evaluateOrderBlockReaction(context, ob)).toMatchObject({ state: 'false', reason: 'marketClosed' });
+    // Der Trade-Ausgang läuft über den Schluss weiter; ein spät anlaufender Feed bleibt dort eine Lücke.
+    expect(evaluateOrderBlockReaction(context, ob, { bridgeClosures: true }).reason).toBe(beginn.includes('22:01') ? 'noContact' : 'missingHistory');
+  });
+
+it('„Entry finden“ ohne Entry-Zeit: die erste M5-Kerze der Session gehört zur neuen Session', () => {
+  const ob = { kind: 'ob', timeframe: '5M', sourceTime: T(21, '00:00') };
+  expect(dobSessionTime({ confirmations: [ob] })).toBe(T(21, '00:05'));
+  expect(dobSessionTime({ entryTime: T(21, '09:13'), confirmations: [ob] })).toBe(T(21, '09:13'));
 });
 
 it('„Entry finden“ rechnet bis Tagesende und kennt trotzdem die älteren OB1 der Session des Entrys', () => {

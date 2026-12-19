@@ -10,6 +10,10 @@ export function dobAnchorTime(trade) {
   return times.length?Math.max(...times):null;
 }
 
+// Zeitpunkt, dessen Session die älteren OB1 bestimmt. Der Anker einer OB-Evidence ist der Beginn ihrer M5-Kerze; bei der ersten Kerze der Session
+// liegt er noch in der Pause, darum zählt ihr Schluss.
+export const dobSessionTime=trade=>Number.isFinite(trade?.entryTime)?trade.entryTime:dobAnchorTime(trade)+300;
+
 // Auswertung bis Ende des Berliner Tags (oder jetzt): später bekannte Entries anderer Tage spielen keine Rolle.
 export function dobEvaluationTime(anchorTime,nowSec) {
   return Math.min(nowSec,berlinDayRangeUtcMs(berlinDateStrFor(anchorTime)).endUtcMs/1000);

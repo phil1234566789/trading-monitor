@@ -1,6 +1,6 @@
 import {computed,ref,watch} from 'vue';
 import {loadDoubleOrderBlockCandles,runDoubleOrderBlockWorker} from '../doubleOrderBlockData.js';
-import {dobAnchorTime,dobEntrySuggestions,dobEvaluationTime} from '../dobEntrySuggestion.js';
+import {dobAnchorTime,dobSessionTime,dobEntrySuggestions,dobEvaluationTime} from '../dobEntrySuggestion.js';
 import {obEngulfingEntrySuggestions} from '../obEngulfingEntrySuggestion.js';
 
 // Entry finden c) und d): Entry, Zeit und SL kommen unverändert aus detectDoubleOrderBlocks() bzw. m5ObEngulfingEntry(); beide teilen
@@ -40,7 +40,7 @@ export function useJournalDobEntryFinder({modal,editing,symbol,message,disarm}) 
         show(obEngulfingEntrySuggestions({m5,m1,evidence:trade.confirmations,direction:trade.direction,instrument:trade.instrument}),'Evidence-OB');
         return;
       }
-      worker=runDoubleOrderBlockWorker({m5,m1,olderM5,symbol:trade.instrument,evaluatedAt,sessionAt:Math.min(anchor,evaluatedAt)},{
+      worker=runDoubleOrderBlockWorker({m5,m1,olderM5,symbol:trade.instrument,evaluatedAt,sessionAt:Math.min(dobSessionTime(trade),evaluatedAt)},{
         onResult:result=>{
           if(request!==token)return;
           worker=null;
