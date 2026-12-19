@@ -12,7 +12,7 @@ Zeiten in Berlin. Regeln für den Short, Long gespiegelt.
 |---|---|---|
 | „was marktstruktur angeht, ist es für alle Setups gleich. die setups bestimmen nur welche Chart-objekte in welcher kombination die bestätigung sind“ | Eine Lib-Funktion `strukturCheck` beurteilt 1H und M5. HTF-OB und LQ-Sweep rufen sie auf und behalten nur Kraftquelle, DOB und Entry-OB. | Das Setup nennt der Funktion den Startpunkt seiner Kraftquelle: das Sweep-Extrem (LQ-Sweep) oder den Beginn des M5-Schenkels in der 1H-Box (HTF-OB). |
 | „WENN H1 interner schenkel bullisch · dann warten wir ab bis der M5 schenkel bärisch bricht“ | Zeigt 1H intern gegen den Trade und der 1H-Swing in Trade-Richtung, sperrt das nicht mehr. Es braucht den internen M5-BOS in Trade-Richtung nach dem Startpunkt. | Der BOS gilt, bis ein Gegen-BOS-2 kommt (Philip, 16.12.2026: „yo B“). Nötig: Am 16.11. dreht M5 intern um 18:00 schon wieder aufwärts, der gewünschte Entry kommt 18:08. |
-| „sowas sollte den short 16.11. 13:30 sperren, weil wir noch keinen bruch der internen bullischen M5 Struktur haben (HL 16.11. 10:50 noch nicht gebrochen)“<br>„wenn wir schon ne bullische M5 Struktur haben, dann warten wir doch einen bruch eines internen M5 Schenkels ab, dann haben wir keine Loss entries oder?“<br>„was aber auch richtig ist: ohne das 0,382 ist es auf keinen fall ein HL“ | Kein Entry, bis ein M5-Schluss unter dem gültigen HL liegt. HL ist der Start eines internen Aufwärts-Schenkels, wenn der Schenkel ein neues HH gemacht hat und der Rücklauf mindestens 0,382 des letzten Anstiegs erreicht (Gleichstand zählt). Sonst gilt das HL davor weiter. Gilt auch, wenn 1H intern mit dem Trade läuft. | Letzter Anstieg = voriges HL bis zum Hoch davor; beim ersten HL ab dem Beginn der Struktur. Ohne HL keine Sperre. |
+| „sowas sollte den short 16.11. 13:30 sperren, weil wir noch keinen bruch der internen bullischen M5 Struktur haben (HL 16.11. 10:50 noch nicht gebrochen)“<br>„wenn wir schon ne bullische M5 Struktur haben, dann warten wir doch einen bruch eines internen M5 Schenkels ab, dann haben wir keine Loss entries oder?“<br>„was aber auch richtig ist: ohne das 0,382 ist es auf keinen fall ein HL“ | Kein Entry, bis ein M5-Schluss unter dem gültigen HL liegt. HL ist der Start eines internen Aufwärts-Schenkels, wenn der Schenkel ein neues HH gemacht hat und der Rücklauf mindestens 0,382 des letzten Anstiegs erreicht (Gleichstand zählt). Sonst gilt das HL davor weiter. Gilt auch, wenn 1H intern mit dem Trade läuft. | Letzter Anstieg = voriges HL bis zum Hoch davor. Beginn der Struktur = Beginn der laufenden M5-Korrektur bzw. des laufenden Schenkels (Mainchat, 19.12.), am 16.11. also 06:55. Ohne HL keine Sperre. |
 | „bei so einer bullischen internne M5 STruktur nehmen wir keinen Entry, solange eine FVG offen ist (… bei mehreren entry-OBs einfach den oberen nehmen.)“ | Nach dem Bruch: kein Entry am unteren OB, solange darüber eine FVG offen ist; es gilt der obere unberührte Entry-OB. | **Annahme Mainchat, Philip zeigen (Frage 4):** FVG und oberer OB stammen aus dem internen Schenkel, der die Struktur gebrochen hat, und die Regel endet mit dem nächsten Gegen-Schenkel. |
 | „so eine extrem bullische interne M5 struktur sollte eigentlich einen bullischen M5 swing schenkel auslösen, oder?“ und „also bullischer schenkel, der in den chart gezeichnet wird, aber an sich ist es die korrektur des noch größeren bärischen M5 swing-schenkels“ | Die Zeichnung kommt mit der HL-Funktion der Lib. Der Struktur-Check ruft dieselbe Funktion auf und hat keine eigene HL-Definition. | Die Sperre hängt am gültigen HL, nicht an der Phase „Korrektur“: In einer laufenden Korrektur stehen zwei geschützte Mustertrades (Gold 14.05. 16:24, GBP 03.08. 09:03). |
 | „ob es solche setups mit drei untouched entry-OBs gibt“ | Nach dem Bau zählen, WR und Max-DD für unteren, mittleren und oberen OB. | Vorher keine Regel für drei OBs. |
@@ -84,7 +84,19 @@ Bei sechs davon lief seit dem Bruch schon ein Gegen-Schenkel. Bei Gold 29.04. 13
 - Philip, 18.12.2026, zu genau diesem Tag: „1H Minor Inducement des pivots 19.10. 02:00 (asia.high) um 13:00 => legitimiert den Short“. Geht das Inducement vor, sind beide frei, egal wo die Struktur beginnt.
 - FVG-Regel: Das HL 09:55 ist an beiden Entries nicht gebrochen, es gibt also keinen Schenkel, der die Struktur gebrochen hat. Die Regel greift nicht, beide bleiben frei (14:52 Loss, 15:14 Win).
 - Würde sie auch ohne Bruch gelten, fielen beide: 14:52 durch die FVG 14:20 unter dem OB 14:10, 15:14 durch die FVG 14:10 (1 Pip) unter dem OB 14:00. Die Grenze aus Frage 4 schützt also auch diesen Trade.
-- Den Beginn der Struktur muss die HL-Funktion der Lib festlegen, sonst hängt das Ergebnis an der geladenen Kerzenmenge.
+- Den Beginn der Struktur hat der Mainchat am 19.12. festgelegt (Tabelle oben), das Ergebnis hängt nicht mehr an der Kerzenmenge.
+
+**Befund 4: Welche Tiefs als HL in Frage kommen, entscheidet über zwei Mustertrades.** Gerechnet mit dem festgelegten Beginn und einem Schluss über dem Hoch davor:
+
+| | Start eines internen Aufwärts-Schenkels | jedes M5-Pivot-Tief |
+|---|---|---|
+| Gold 16.11. | HL 10:50 (43 %) und 15:20 (62 %), wie von Philip bestätigt | zusätzlich 11:30 als HL, 15:20 mit 89 % |
+| Gold Short 14.05. 16:24 (geschützt) | frei | **gesperrt** durch HL 16:00 (4677,26) |
+| Gold Short 14.12. 15:50 (geschützt) | frei | **gesperrt** durch HL 12:45 (3686,15) |
+| die anderen sechs geschützten Mustertrades | frei | frei |
+| GBP Short 19.10. 14:52 und 15:14 | HL 09:55 hält, das 1H Inducement trägt | HL 12:20 gebrochen um 14:35, damit griffe die FVG-Regel an beiden |
+
+Der Struktur-Check gibt der Lib-Funktion deshalb die Schenkel-Starts aus `levels.M5.intern.segments` als Tiefs.
 
 Kein Widerspruch, nur zur Kenntnis: 21.11.2026 erlaubte Philip in Setup 1 einen Entry ohne BOS („wünschenswert“, `dob-setup.md`). Beide Setups verlangen den BOS schon heute.
 
