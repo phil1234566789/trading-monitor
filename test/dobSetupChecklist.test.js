@@ -52,3 +52,23 @@ it('Zeitsperre der Konfig steht bei den Targets, nicht bei den Anti-Confluences 
  expect(s.antiConfluences).toMatchObject({status:'clear'});
  expect(s.antiConfluences.lines.at(-1)).toBe('Keine Anti-Confluence sperrt diesen Trade.');
 });
+// Gold Long 21.04.2026, Entry 13:06: eingestiegen am neuen M5-OB 12:50. Das Paar kennt nur OB2 (10:15) samt dessen Retest und Engulfing.
+it('Entry an einem neuen OB nach OB2: eigener Rahmen, Retest und Kerze von OB2 werden nicht als Entry ausgegeben',()=>{
+ const gold={...row,setup_id:'dob:XAUUSD:1:1776755100:1776759300:d',direction:'long',route:'d',entry_time:1776769560,entry_price:4788.49,stop_price:4785.42,
+  first_ob_start:1776755100,second_ob_start:1776759300,features:{...row.features,entry_ob:{start_time:1776768600,top:4787.78,bottom:4785.42}}};
+ const pair={firstOrderBlock:{startTime:1776755100,top:4779.8,bottom:4772.53,recognizedAt:1776755700},secondOrderBlock:{startTime:1776759300,top:4781.68,bottom:4774.63,recognizedAt:1776759900},
+  firstRetest:{candleTime:1776756000},secondRetest:{candleTime:1776760800},entries:{d:{status:'ready',confirmationCandleTime:1776760860,stopAnchor:'m5FarEdge'}}};
+ const s=byKey(dobSetupChecklistSections({row:gold,pair}));
+ expect(s.dob.frames.map(f=>f.label)).toEqual(['OB1 (09:05)','OB2 (10:15)','Entry-OB (12:50)']);
+ expect(s.dob.frames[2].ob).toMatchObject({dir:1,top:4787.78,bottom:4785.42});
+ expect(s.entry.lines[0]).toMatch(/^Nach dem Retest des neuen M5-OB \(12:50\) schließt eine bullische M1-Engulfing\./);
+ expect(s.entry.lines[1]).toBe('Bestätigungskerze: M1 13:05 Uhr, Entry 2026-04-21 13:06 Uhr zum Schlusskurs 4.788,49.');
+ expect(s.entry.lines[2]).toBe('SL 4.785,42 (ferne Kante des Entry-OB).');
+ // Auch solange das Paar noch rechnet, ist der Entry-OB schon bekannt.
+ expect(byKey(dobSetupChecklistSections({row:gold})).dob.frames.map(f=>f.label)).toEqual(['Entry-OB (12:50)']);
+ // Entry an OB2: Text und Rahmen wie bisher.
+ const anOb2=byKey(dobSetupChecklistSections({row:{...gold,features:{...gold.features,entry_ob:{start_time:1776759300,top:4781.68,bottom:4774.63}}},pair}));
+ expect(anOb2.dob.frames.map(f=>f.label)).toEqual(['OB1 (09:05)','OB2 (10:15)']);
+ expect(anOb2.entry.lines[0]).toMatch(/^Nach dem OB2-Retest/);
+ expect(anOb2.entry.lines[2]).toBe('SL 4.785,42 (ferne OB2-Kante).');
+});

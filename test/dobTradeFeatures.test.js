@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {dobTradeFeatures,dobCounterCandles,dobFeaturesOf,dobFeature,dobEntryObFeature} from '../src/dobTradeFeatures.js';
+import {dobTradeFeatures,dobCounterCandles,dobFeaturesOf,dobFeature,dobEntryObFeature,dobNewEntryOb} from '../src/dobTradeFeatures.js';
 import {DOB_GUARDRAILS_DEFAULT,dobCounterCandlesBlocked,dobRowGuardrailReason,dobGuardrailsFromRow,dobGuardrailsToRow} from '../src/dobGuardrails.js';
 
 // Philips Beispiel 28.08.2026 (XAUUSD M5, Berlin): Short-Entry 15:38, davor 15:10/15:15 rot, 15:20/15:25/15:30 grün; 15:35 noch offen.
@@ -39,5 +39,12 @@ describe('Entry-OB am Trade',()=>{
  });
  it('auch wenn der Entry-OB OB2 ist',()=>{
   expect(dobEntryObFeature({startTime:1776759300,top:4781.68,bottom:4774.63})).toEqual({entry_ob:{start_time:1776759300,top:4781.68,bottom:4774.63}});
+ });
+ it('Anzeige: nur ein OB, der nicht OB2 ist; ohne Feld (ältere Läufe) keiner',()=>{
+  const features=dobEntryObFeature({startTime:1776768600,top:4787.78,bottom:4785.42});
+  expect(dobNewEntryOb({second_ob_start:1776759300,features})).toEqual({startTime:1776768600,top:4787.78,bottom:4785.42});
+  expect(dobNewEntryOb({second_ob_start:1776768600,features})).toBeNull();
+  expect(dobNewEntryOb({second_ob_start:1776759300,features:{}})).toBeNull();
+  expect(dobNewEntryOb({second_ob_start:1776759300,features:null})).toBeNull();
  });
 });

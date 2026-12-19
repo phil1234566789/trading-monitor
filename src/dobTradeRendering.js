@@ -5,6 +5,7 @@ import {entryRiskScale,entryRiskSpec} from './chartTechnik/index.ts';
 import {cssColor,cssColorScaled} from './chartColors.js';
 import {OrderBlockPrimitive} from './orderBlocks.js';
 import {dobPoiLabel,dobLsReactionLabel} from './dobPoiLabel.js';
+import {dobNewEntryOb} from './dobTradeFeatures.js';
 import {barSecondsFor} from './timeframes.js';
 import {lineWidth} from './chartLineWidths.js';
 import {fmtPrice,pricePrecisionForInstrument} from './format.js';
@@ -96,6 +97,12 @@ export function renderDobTrade(series,row,primitives,candles,currentBar,targetLa
     {color:cssColor('dobPoi'),lineWidth:4,label:'Retest',labelSide:'end-above',forceLabel:true,eventBarSeconds},candles));
   }
  }
+ // OB1/OB2 zeichnet der DOB-Indikator, einen neuen OB nach OB2 kennt er nicht. Aussehen wie dort (doubleOrderBlockRendering.js).
+ // labelEdge: bei flacher Box steht das Label jenseits der SL-Kante statt über den Kerzen.
+ const entryOb=dobNewEntryOb(row);
+ if(entryOb)add(new OrderBlockPrimitive({...entryOb,endTime:row.entry_time,touched:true},
+  {fillColor:cssColorScaled('dobConfirmed',.12),borderColor:cssColor('dobConfirmed'),textColor:cssColor('dobConfirmed'),borderWidth:1,
+   label:`Entry-OB ${formatBerlinTime(entryOb.startTime)}`,forceLabel:true,labelEdge:row.direction==='long'?'top':'bottom',eventBarSeconds},candles));
  add(new DobTradeAutoscale(row,candles));
 }
 

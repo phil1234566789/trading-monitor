@@ -69,7 +69,12 @@ export const DOB_COUNTER_FEATURE_KEYS=Object.freeze({counterImpulse:'counter_imp
 export const dobCounterFeatures=values=>Object.fromEntries(Object.entries(DOB_COUNTER_FEATURE_KEYS).map(([field,key])=>[key,values[field]??null]));
 // Gegen-FVG (M1) der OB2-Reaktion am Entry (src/dobOpposingM1Fvg.js), gerechnet in checkDobTradeSetup; null = keine.
 export const DOB_OPPOSING_M1_FVG_KEY='opposing_m1_fvg';
-// Entry-OB des Trades (Trade-Setup 3.0): Der Einstieg kann an einem neuen M5-OB nach OB2 liegen, second_ob_start nennt dann den falschen OB.
+// Entry-OB des Trades (Trade-Setup 3.0): Der Einstieg kann an einem neuen M5-OB nach OB2 liegen, second_ob_start bleibt OB2 und sagt dann nicht, wo eingestiegen wurde.
 // Geschrieben wird er immer, auch wenn er OB2 ist. Läufe vor LQ-Sweep v15 haben das Feld nicht.
 export const DOB_ENTRY_OB_KEY='entry_ob';
 export const dobEntryObFeature=({startTime,top,bottom})=>({[DOB_ENTRY_OB_KEY]:{start_time:startTime,top,bottom}});
+// Für die Anzeige: nur ein Entry-OB, der nicht OB2 ist, sonst null (OB2 zeigt der Chart schon).
+export function dobNewEntryOb(row){
+ const ob=row.features?.[DOB_ENTRY_OB_KEY];
+ return ob&&ob.start_time!==row.second_ob_start?{startTime:ob.start_time,top:ob.top,bottom:ob.bottom}:null;
+}

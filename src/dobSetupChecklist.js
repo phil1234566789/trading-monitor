@@ -2,7 +2,7 @@ import {formatBerlinTime,formatDatedTime} from './berlinTime.js';
 import {dobPoiLabel} from './dobPoiLabel.js';
 import {dobPrice,dobTpLine,dobBlockReasonText} from './dobAlarm.js';
 import {dobRowGuardrailReason} from './dobGuardrails.js';
-import {dobFeature} from './dobTradeFeatures.js';
+import {dobFeature,dobNewEntryOb} from './dobTradeFeatures.js';
 
 // DOB Setup Checklist (Chart-Seite): erklärt einen DOB-Trade aus dob_trade_setups. row = Lauf-Zeile, pair = dasselbe Paar aus
 // detectDoubleOrderBlocks (OB-Grenzen, Retests, Bestätigungskerze; null, solange es rechnet oder fehlt), config/blockStats = Konfig
@@ -39,10 +39,11 @@ function poiSection(row,dir,m5){
 }
 
 function dobSection(row,pair,dir){
- if(!pair)return {status:'unknown',lines:[`OB1 ${formatDatedTime(row.first_ob_start)} · OB2 ${formatDatedTime(row.second_ob_start)} (OB-Grenzen werden nachgerechnet)`],frames:[]};
+ const neu=dobNewEntryOb(row),entryFrames=neu?[frame(neu,dir,`Entry-OB (${formatBerlinTime(neu.startTime)})`)]:[];
+ if(!pair)return {status:'unknown',lines:[`OB1 ${formatDatedTime(row.first_ob_start)} · OB2 ${formatDatedTime(row.second_ob_start)} (OB-Grenzen werden nachgerechnet)`],frames:entryFrames};
  const ob1=pair.firstOrderBlock,ob2=pair.secondOrderBlock;
  return {status:'passed',lines:[`OB1 erkannt ${formatBerlinTime(ob1.recognizedAt)}, retestet ${formatBerlinTime(pair.firstRetest.candleTime)} · OB2 erkannt ${formatBerlinTime(ob2.recognizedAt)}, retestet ${formatBerlinTime(pair.secondRetest.candleTime)}.`],
-  frames:[frame(ob1,dir,`OB1 (${formatBerlinTime(ob1.startTime)})`),frame(ob2,dir,`OB2 (${formatBerlinTime(ob2.startTime)})`)]};
+  frames:[frame(ob1,dir,`OB1 (${formatBerlinTime(ob1.startTime)})`),frame(ob2,dir,`OB2 (${formatBerlinTime(ob2.startTime)})`),...entryFrames]};
 }
 
 // Sperren der Konfig: Gegen-DOB und Gegenkerzen sind Anti-Confluences, alles andere (Monat, Sperrzeit, Zonenalter) betrifft den Entry selbst.
@@ -68,13 +69,16 @@ function antiSection(row,config){
 
 function entrySection(row,pair){
  const price=v=>dobPrice(v,row.instrument),side=row.direction==='short'?'bärische':'bullische';
- const entry=pair?.entries?.[row.route],conf=entry?.confirmationCandleTime??row.entry_time-60;
- const why=row.route==='d'
+ // Das Paar kennt nur den Entry an OB2. Lag er an einem neuen OB, gelten dessen Retest, Kerze und SL-Anker nicht.
+ const neu=dobNewEntryOb(row),entry=neu?null:pair?.entries?.[row.route],conf=entry?.confirmationCandleTime??row.entry_time-60;
+ const why=neu
+  ?`Nach dem Retest des neuen M5-OB (${formatBerlinTime(neu.startTime)}) schließt eine ${side} M1-Engulfing. Route d steigt mit ihrem Schluss ein, ohne auf eine M1-FVG zu warten.`
+  :row.route==='d'
   ?`Nach dem OB2-Retest${pair?` (${formatBerlinTime(pair.secondRetest.candleTime)})`:''} schließt eine ${side} M1-Engulfing. Route d steigt mit ihrem Schluss ein, ohne auf eine M1-FVG zu warten.`
   :row.route==='a'
   ?`Nach dem OB2-Retest${pair?` (${formatBerlinTime(pair.secondRetest.candleTime)})`:''} bildet die M1-Reaktion eine ${side} M1-FVG, keine offene Gegen-FVG davor. Route a steigt sofort bei ihrer Bestätigung ein.`
   :`Route a kam nicht zustande${pair?.entries?.a?.reason?` (${ROUTE_REASON[pair.entries.a.reason]??pair.entries.a.reason})`:''}. Route b wartet, bis die Reaktions-FVG zu mindestens 50 % retestet ist, und steigt mit der nächsten ${side} M1-Kerze ein.`;
- const stop=entry?.stopAnchor==='m5-edge'?' (ferne OB2-Kante, weil eine OB-FVG offen war)':entry?.stopAnchor==='retestExtreme'?' (Extrem beim Retest)':entry?.stopAnchor==='m5FarEdge'?' (ferne OB2-Kante)':'';
+ const stop=neu?' (ferne Kante des Entry-OB)':entry?.stopAnchor==='m5-edge'?' (ferne OB2-Kante, weil eine OB-FVG offen war)':entry?.stopAnchor==='retestExtreme'?' (Extrem beim Retest)':entry?.stopAnchor==='m5FarEdge'?' (ferne OB2-Kante)':'';
  return {status:'passed',lines:[why,`Bestätigungskerze: M1 ${formatBerlinTime(conf)} Uhr, Entry ${formatDatedTime(row.entry_time)} Uhr zum Schlusskurs ${price(row.entry_price)}.`,
   `SL ${price(row.stop_price)}${stop}.`],frames:[]};
 }
