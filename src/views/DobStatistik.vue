@@ -21,9 +21,10 @@ import SimulationPinFlag from '../components/SimulationPinFlag.vue';
 import {formatDatedTime} from '../berlinTime.js';
 import {fmtR,pnlClass} from '../format.js';
 import {cssColor} from '../chartColors.js';
+import {INSTRUMENTS} from '../instrumentConfig.js';
 
 // Die Seite rechnet nichts nach, sie liest nur die vorberechneten Trades (scripts/dobTradeSetupsFill.mjs) und zählt sie.
-const INSTRUMENTS=['XAUUSD','GBPUSD','EURUSD'],PAGE=200;
+const PAGE=200;
 const route=useRoute(),router=useRouter();
 const instrument=ref(INSTRUMENTS.includes(route.query.instrument)?route.query.instrument:'XAUUSD');
 const year=ref(String(route.query.year??new Date().getFullYear()));

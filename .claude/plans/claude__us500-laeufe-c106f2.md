@@ -52,3 +52,5 @@ Keine geändert. Berührt: `orderblöcke.md` (FVG-Mindestgröße, für US500 nur
 ## Laufzeit
 
 Aus dem Probelauf hochgerechnet: Jahressuche 8 bis 15 min, Füllen HTF-OB unter 1 min, Füllen LQ-Sweep 8 bis 12 min, beide Rechenjobs parallel. Über 30 min: abbrechen und melden.
+
+Freigabe: 19.12.2026 Mainchat (local_b26bc463-d306-41b8-ba47-9bf6967c35e5)

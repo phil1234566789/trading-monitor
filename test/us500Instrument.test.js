@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { instrumentConfig, isArchiveInstrument, obMinimum, pricePrecisionForInstrument, strategyDistance } from '../src/instrumentConfig.js';
+import { INSTRUMENTS, instrumentConfig, isArchiveInstrument, obMinimum, pricePrecisionForInstrument, strategyDistance } from '../src/instrumentConfig.js';
 import { analyzeChain, m1GapCovered } from '../src/chartTechnik/index.ts';
 import { toPips } from '../src/pipConfig.js';
 import { formatPips } from '../src/chartMeasure.js';
@@ -58,5 +59,13 @@ describe('US500', () => {
     const start = sec('2026-01-21T11:00:00+01:00');
     expect(pivots('US500')[0]).toEqual([start, 6781.72]);
     expect(pivots(undefined)[0][0]).toBeLessThan(start); // ohne Eintrag zählen frühere Pivots
+  });
+  it('Statistikseite bietet jedes Instrument an, der DOB-Watcher kennt US500 nicht (keine Alarme)', () => {
+    const source = path => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+    expect(INSTRUMENTS).toContain('US500');
+    expect(source('views/DobStatistik.vue')).toMatch(/import\s*\{\s*INSTRUMENTS\s*\}\s*from '\.\.\/instrumentConfig\.js'/);
+    expect(source('views/DobStatistik.vue')).not.toMatch(/const INSTRUMENTS\s*=/);
+    for (const path of ['composables/useDobWatcher.js', 'dobWatcherStatus.js', 'components/DobWatcherPanel.vue']) expect(source(path)).not.toContain('US500');
+    expect(readFileSync(new URL('../supabase/functions/dob-watcher/index.ts', import.meta.url), 'utf8')).not.toContain('US500');
   });
 });
