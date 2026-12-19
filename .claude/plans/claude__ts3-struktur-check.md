@@ -96,7 +96,7 @@ Bei sechs davon lief seit dem Bruch schon ein Gegen-Schenkel. Bei Gold 29.04. 13
 | die anderen sechs geschützten Mustertrades | frei | frei |
 | GBP Short 19.10. 14:52 und 15:14 | HL 09:55 hält, das 1H Inducement trägt | HL 12:20 gebrochen um 14:35, damit griffe die FVG-Regel an beiden |
 
-Der Struktur-Check gibt der Lib-Funktion deshalb die Schenkel-Starts aus `levels.M5.intern.segments` als Tiefs.
+**Entschieden (Mainchat, 19.12.):** Als HL zählen nur die Starts interner Schenkel (`levels.M5.intern.segments`). hl-ab-0382 nimmt diese eine Definition in die Lib, auch für das Ende der Korrektur.
 
 Kein Widerspruch, nur zur Kenntnis: 21.11.2026 erlaubte Philip in Setup 1 einen Entry ohne BOS („wünschenswert“, `dob-setup.md`). Beide Setups verlangen den BOS schon heute.
 
