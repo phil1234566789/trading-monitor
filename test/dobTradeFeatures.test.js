@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {dobTradeFeatures,dobCounterCandles,dobFeaturesOf,dobFeature} from '../src/dobTradeFeatures.js';
+import {dobTradeFeatures,dobCounterCandles,dobFeaturesOf,dobFeature,dobEntryObFeature} from '../src/dobTradeFeatures.js';
 import {DOB_GUARDRAILS_DEFAULT,dobCounterCandlesBlocked,dobRowGuardrailReason,dobGuardrailsFromRow,dobGuardrailsToRow} from '../src/dobGuardrails.js';
 
 // Philips Beispiel 28.08.2026 (XAUUSD M5, Berlin): Short-Entry 15:38, davor 15:10/15:15 rot, 15:20/15:25/15:30 grün; 15:35 noch offen.
@@ -28,5 +28,16 @@ describe('Konfig-Merkmale je Trade (features)',()=>{
   expect(dobFeature(dobFeaturesOf({}),'counterCandles3')).toBeNull();
   expect(dobGuardrailsFromRow(dobGuardrailsToRow('XAUUSD',c('3of5'))).counterCandlesMode).toBe('3of5');
   expect(dobGuardrailsFromRow({counter_candles_mode:'quatsch'}).counterCandlesMode).toBe('off');
+ });
+});
+
+// Gold Long 21.04.2026, Entry 13:06: OB2 10:15, eingestiegen am neuen M5-OB 12:50 (Formen wie t.chart.secondOrderBlock im Fill).
+describe('Entry-OB am Trade',()=>{
+ it('speichert Start und Kanten, sonst nichts',()=>{
+  expect(dobEntryObFeature({startTime:1776768600,top:4787.78,bottom:4785.42,recognizedAt:1776769200,istOb2:false}))
+   .toEqual({entry_ob:{start_time:1776768600,top:4787.78,bottom:4785.42}});
+ });
+ it('auch wenn der Entry-OB OB2 ist',()=>{
+  expect(dobEntryObFeature({startTime:1776759300,top:4781.68,bottom:4774.63})).toEqual({entry_ob:{start_time:1776759300,top:4781.68,bottom:4774.63}});
  });
 });

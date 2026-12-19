@@ -1,6 +1,6 @@
 # entry-ob-anzeigen: echten Entry-OB am DOB-Trade speichern und im Chart zeigen
 
-Freigabe: 19.12.2026 Mainchat (DOB TRades), Stand 7bca9a53 mit geändertem Nachtrag: Checklist mitkorrigieren ja; Box auch bei ausgeschaltetem DOB-Indikator; kein Nachtrag für v9 und v14, es zählt LQ-Sweep v15; Speichern als eigener Commit zuerst auf main, Anzeige erst nach Philips Abnahme; Nachtrag für v15 freigegeben, falls der Lauf vorher geschrieben ist. (per Nachricht erteilt, vom Umsetzer eingetragen)
+Freigabe: 19.12.2026, Mainchat local_b26bc463-d306-41b8-ba47-9bf6967c35e5, Plan .claude/plans/claude__entry-ob-anzeigen.md, Stand 1a16210c. Auflagen: Checklist mitkorrigieren ja; kein Nachtrag für HTF-OB v9 und LQ-Sweep v14, es zählt v15; Speichern als eigener Commit zuerst auf main, danach Meldung an local_15a5c624; Nachtrag für v15 freigegeben, falls der Lauf vorher geschrieben ist; Anzeige erst nach Philips Abnahme. (per Nachricht erteilt, vom Umsetzer eingetragen)
 
 ## Wortlaut → Verständnis → Ergänzung
 
