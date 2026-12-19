@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { instrumentConfig, isArchiveInstrument, obMinimum, pricePrecisionForInstrument, strategyDistance } from '../src/instrumentConfig.js';
 import { m1GapCovered } from '../src/chartTechnik/index.ts';
+import { toPips } from '../src/pipConfig.js';
 import { formatPips } from '../src/chartMeasure.js';
 import { priceFormatFor } from '../src/priceChartSetup.js';
 import { isGoldWeekendPlaceholder } from '../src/fxcmGoldCalendar.js';
@@ -15,6 +16,7 @@ describe('US500', () => {
     expect(pricePrecisionForInstrument('US500')).toBe(2);
     expect(priceFormatFor('US500')).toMatchObject({ precision: 2, minMove: 0.01 });
     expect(formatPips(-12.5, 'US500')).toBe('12,50 Punkte');
+    expect(toPips(5.3, 'US500')).toBe(5.3);
     expect(strategyDistance(0.0005, 'US500')).toBe(9);
     expect(obMinimum('US500', '5m')).toBe(0.72);
     expect(obMinimum('US500', '1H')).toBe(3.6);

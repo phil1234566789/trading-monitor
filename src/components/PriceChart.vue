@@ -2653,7 +2653,7 @@ defineExpose({
       <button v-if="ideaDrawing.points.value.length===2" @click="ideaDrawing.finish()">Ohne TP abschließen</button>
       <button @click="ideaDrawing.reset()">Neu beginnen</button>
     </div>
-    <div v-if="goldHistoryError" class="live-history-confirm" role="alert">Gold-Strukturvorlauf konnte nicht vollständig geladen werden. <button @click="reloadGoldHistory">Erneut laden</button></div>
+    <div v-if="goldHistoryError" class="live-history-confirm" role="alert">Der Strukturvorlauf konnte nicht vollständig geladen werden. <button @click="reloadGoldHistory">Erneut laden</button></div>
     <button
       v-if="showLoadOlderButton"
       class="load-older-btn"

@@ -16,7 +16,8 @@ export const INSTRUMENTS = ['GBPUSD', 'EURUSD', 'XAUUSD', 'US500'];
 // US500 (FXCM SPX500): vorläufige Skala aus einer Woche M5-Spannen gegen GBPUSD (10.–17.12.2026), noch nicht gemessen wie bei Gold.
 // Mindest-FVG daher nur die Forex-Pips mal Skala; die DOB-Grenzen bleiben offen (null).
 const US500_SCALE = 18000;
-const US500 = { precision: 2, tick: 0.01, pip: 0.1, strategyScale: US500_SCALE, archiveOnly: true, unit: 'Punkte',
+// 1 Pip = 1 Punkt, damit Cockpit und LS2-Label dieselbe Zahl zeigen wie Messwerkzeug und Skala.
+const US500 = { precision: 2, tick: 0.01, pip: 1, strategyScale: US500_SCALE, archiveOnly: true, unit: 'Punkte',
   minFvg: Object.fromEntries(Object.entries(FOREX_MIN_FVG_PIPS).map(([tf, pips]) => [tf, Number((pips * FOREX_PIP * US500_SCALE).toFixed(2))])),
   dobMaxPositiveZoneGap: null, dobPoiMaxAtr: null };
 

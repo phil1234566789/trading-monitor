@@ -10,7 +10,8 @@ Brain-Task `us500-als-viertes-instrument-fxcm-spx500-in-drei-etappen`, nur Etapp
 | „Erledige diese Aufgabe hier: US500 Etappe 1: Chart, Replay, Historie" | Laufender Feed M1 bis D1, Historie ab 01.01.2026, Replay | Keine Telegram-Alarme, keine DOB-Läufe, kein MT5 |
 | „doch das geht" (Konten können US500 handeln) | Kein Umbau in dieser Etappe | Symbolname und Kontraktgröße erst in Etappe 3 am Broker prüfen |
 
-Vorläufige Werte, nicht gemessen: Abstands-Skala 18000 (eine Woche M5-Kerzen gegen GBPUSD), Mindest-FVG = Forex-Pips mal dieser Skala.
+Vorläufige Werte, nicht gemessen: Abstands-Skala 18000 (eine Woche M5-Kerzen gegen GBPUSD), Mindest-FVG = Forex-Pips mal dieser Skala,
+1 Pip = 1 Punkt. Damit liegt die Toleranz am POI-Retest (1 Pip, `structure2/h4Poi.js`) bei 1 Punkt.
 Sessions und Handelszeiten für US500 bleiben leer, die legt Philip fest.
 
 ## Wiederverwendet

@@ -1,3 +1,5 @@
+import { isArchiveInstrument } from './instrumentConfig.js';
+
 // Konservativer Wochenendkern: keine Feiertage oder veränderlichen Randzeiten unterstellen.
 export function goldWeekendClosed(timeMs) {
   const date = new Date(timeMs);
@@ -6,6 +8,6 @@ export function goldWeekendClosed(timeMs) {
 
 export function isGoldWeekendPlaceholder(symbol, candle) {
   const time = typeof candle.time === 'number' ? candle.time * 1000 : Date.parse(candle.time);
-  return ['XAUUSD', 'US500'].includes(symbol) && goldWeekendClosed(time)
+  return isArchiveInstrument(symbol) && goldWeekendClosed(time)
     && candle.open === candle.high && candle.high === candle.low && candle.low === candle.close;
 }
