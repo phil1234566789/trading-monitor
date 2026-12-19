@@ -19,7 +19,7 @@ export function structureStyleKey(key, timeframe) {
   return M1_STYLE_KEYS[key] ?? key;
 }
 
-export function structureRenderOptions(candles, symbol, replayUntil) {
+function structureRenderOptions(candles, symbol, replayUntil) {
   // Replay-Alter bezieht sich auf den damaligen Stand; derselbe Session-Auflöser wie
   // bei Trade-Setup-Linien verhindert widersprüchliche Sweep-Labels bei Überlappung.
   return { nowSec: replayUntil ?? Math.floor(Date.now() / 1000),

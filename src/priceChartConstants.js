@@ -68,8 +68,8 @@ export const TRADE_SETUP_OB_BORDER_RATIO = 0.7 / 0.9;
 // über dem Edge-Function-Limit pro Request (1000) liegt.
 export const TREND_ANALYSIS_CANDLE_COUNT = 1000;
 
-// "Ranges" — H1-Fraktale im Lookback-Fenster (props.rangesPeriod/-2), Basis für
-// computeRangesPivotsFor/rangesNeedsData/computeTradeSetups (collectStructureLqLevels liest dieselben
+// "Ranges" — H1-Fraktale im Lookback-Fenster (SETUP1_STRUCTURE_SETTINGS), Basis für
+// computeH1Pivots/rangesNeedsData/computeTradeSetups (collectStructureLqLevels liest dieselben
 // Pivots, siehe dort). Puffer vor/nach dem Lookback-Fenster: ein Fraktal braucht period+4 Kerzen
 // davor und period danach, um überhaupt erkannt zu werden (siehe isUpFractal/isDownFractal in
 // liquidity.js) — 20 ist für BEIDE Perioden (5 und 2) großzügig genug.

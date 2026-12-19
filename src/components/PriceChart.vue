@@ -544,7 +544,7 @@ let orderBlockPrimitives = [];
 // liquidityPrimitives/currentLiquidityLevels leben seit Phase 6i in usePriceChartLiquidity.js
 // (liquidityPrimitives als direkte Array-Referenz, getCurrentLiquidityLevels() für den
 // Zielmodus-Klick-Hittest, siehe findClickedLiquidityLevel).
-// currentFibLevels/rangesMarkerPrimitives/marketStructurePrimitives/rangesPivots/rangesH1Candles
+// currentFibLevels/rangesPivots/rangesH1Candles
 // leben seit Phase 6g in usePriceChartMarketStructure.js (getCurrentFibLevels() für den
 // Bestätigungs-Klick-Hittest, siehe findClickedFibLevel).
 let tradePrimitives = [];
@@ -639,7 +639,6 @@ let rangesPollTimer = null;
 // Für das RSI-Divergenz-Statistik-Panel (Chat 2026-08-11, vierte Runde) — { divergences (inkl.
 // Outcome-Klassifikation), lookbackBars, lookforwardBars } oder null, wenn der Toggle aus ist
 // bzw. gerade keine Divergenzen vorliegen. Befüllt in refreshRsiDivergenceInternal.
-
 const rsiDivergenceStatsData = ref(null);
 // Fürs Debug-Metadaten-Sammel-Panel (buildActiveMetadataSnapshot unten) — dieselben Werte, die auch
 // fürs Zeichnen berechnet werden, hier zusätzlich in Refs gespiegelt statt aus den Primitives

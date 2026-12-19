@@ -192,9 +192,8 @@ it('Fraktal-Kern und Setup-Konstanten gibt es nur einmal', () => {
 
 it('Chart rechnet die Struktur fest mit den Werten des Alarms, keine Einstellung aus localStorage', async () => {
   const { SETUP1_STRUCTURE_SETTINGS, SETUP1_H1_STRUCTURE } = await import('../src/setup1Detection.js');
-  // Der Alarm rechnet mit genau diesen Perioden/dem Lookback (setup1H1Structure), keine zweite Kopie auf der Chart-Seite.
-  expect(SETUP1_STRUCTURE_SETTINGS).toEqual({ rangesPeriod: SETUP1_H1_STRUCTURE.periodOuter, ranges2Period: SETUP1_H1_STRUCTURE.periodInner,
-    rangesLookbackHours: SETUP1_H1_STRUCTURE.lookbackHours, ranges2LookbackHours: SETUP1_H1_STRUCTURE.lookbackHours, rangesStartMode: SETUP1_H1_STRUCTURE.startMode });
+  // Der Alarm rechnet mit genau diesen Perioden (setup1H1Structure), keine zweite Kopie auf der Chart-Seite.
+  expect(SETUP1_STRUCTURE_SETTINGS).toEqual({ rangesPeriod: SETUP1_H1_STRUCTURE.periodOuter, ranges2Period: SETUP1_H1_STRUCTURE.periodInner });
   const src = Object.fromEntries(sources());
   for (const file of ['src/views/Chart.vue', 'src/components/PriceChart.vue', 'src/components/AnalysePanel.vue', 'src/composables/useAnalyseToggles.js'])
     expect(src[file] ?? readFileSync(join(ROOT, file), 'utf8'), file).not.toMatch(/rangesPeriod|ranges2Period|LookbackHours|rangesStartMode|rangesFixedStart|useLocalStorageRef\(\s*["']m5Structure/i);

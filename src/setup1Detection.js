@@ -19,8 +19,6 @@ export const SETUP1_H1_STRUCTURE = Object.freeze({ periodOuter: 5, periodInner: 
 // Dieselben Werte in den Namen des Charts (usePriceChartMarketStructure.js).
 export const SETUP1_STRUCTURE_SETTINGS = Object.freeze({
   rangesPeriod: SETUP1_H1_STRUCTURE.periodOuter, ranges2Period: SETUP1_H1_STRUCTURE.periodInner,
-  rangesLookbackHours: SETUP1_H1_STRUCTURE.lookbackHours, ranges2LookbackHours: SETUP1_H1_STRUCTURE.lookbackHours,
-  rangesStartMode: SETUP1_H1_STRUCTURE.startMode,
 });
 
 // Fenster für Alarm und Chart: ab Strukturstart (1D-Pivot) oder rollierend.
