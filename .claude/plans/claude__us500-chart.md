@@ -8,11 +8,12 @@ Brain-Task `us500-als-viertes-instrument-fxcm-spx500-in-drei-etappen`, nur Etapp
 |---|---|---|
 | „ich würde gern US500 auch traden" | US500 als viertes Instrument im normalen Chart, Kerzen nativ von FXCM | Interner Name `US500`, nur der Collector kennt FXCMs Namen `SPX500` |
 | „Erledige diese Aufgabe hier: US500 Etappe 1: Chart, Replay, Historie" | Laufender Feed M1 bis D1, Historie ab 01.01.2026, Replay | Keine Telegram-Alarme, keine DOB-Läufe, kein MT5 |
+| „21.01.“ (Antwort auf die Frage nach dem Strukturstart) | `STRUKTUR_START.US500` = H4-Kerze 21.01.2026, 11:00 Uhr | Uhrzeit ergänzt: Tief des Tages 6.781,72 als Start-Pivot, wie bei den anderen Assets |
 | „doch das geht" (Konten können US500 handeln) | Kein Umbau in dieser Etappe | Symbolname und Kontraktgröße erst in Etappe 3 am Broker prüfen |
 
 Vorläufige Werte, nicht gemessen: Abstands-Skala 18000 (eine Woche M5-Kerzen gegen GBPUSD), Mindest-FVG = Forex-Pips mal dieser Skala,
 1 Pip = 1 Punkt. Damit liegt die Toleranz am POI-Retest (1 Pip, `structure2/h4Poi.js`) bei 1 Punkt.
-Sessions und Handelszeiten für US500 bleiben leer, die legt Philip fest.
+Sessions und Handelsfenster: „Wie bei Gold“ (Philip), in der Datenbank kopiert; das Alarmfenster bleibt leer.
 
 ## Wiederverwendet
 
@@ -32,12 +33,13 @@ Sessions und Handelszeiten für US500 bleiben leer, die legt Philip fest.
 ## Handbuch-Regeln
 
 - FVG-Mindestgröße der OBs: Werte stehen in `FOREX_MIN_FVG_PIPS`, für US500 nur skaliert, keine neue Regel
-- Strukturstart je Asset (`STRUKTUR_START` in `structure2/chain.js`): setzt Philip von Hand; für US500 kein Eintrag, die Struktur startet mit den geladenen Kerzen
+- Strukturstart je Asset (`STRUKTUR_START` in `structure2/chain.js`): setzt Philip von Hand; für US500 der 21.01.2026
 
 ## Abnahme
 
 - Positiv: US500 hat 2 Nachkommastellen, Einheit Punkte, skalierte Abstände; Ingest nimmt US500 an; Collector fragt `SPX500`; Pausen gelten als Marktschluss
 - Negativ: unbekanntes Symbol (`SPX500`, `US30`) wird vom Ingest abgelehnt; Forex und Gold unverändert (bestehende Snapshots und Tests ohne Änderung grün)
+- Strukturstart: 4H-Pivots von US500 beginnen mit dem Tief 21.01., 11:00 Uhr; negativ: kein Pivot davor
 - Live: Kerzen je Zeitrahmen per SQL gezählt, Chart und Replay im Browser, Pin und Cockpit-Auswahl geprüft
 
 ## Laufzeit

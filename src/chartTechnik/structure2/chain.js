@@ -27,6 +27,7 @@ export const STRUKTUR_START = {
   XAUUSD: Date.parse('2026-01-28T23:00+01:00') / 1000,
   GBPUSD: Date.parse('2026-01-05T23:00+01:00') / 1000,
   EURUSD: Date.parse('2026-01-05T11:00+01:00') / 1000,
+  US500: Date.parse('2026-01-21T11:00+01:00') / 1000, // H4-Tief 6.781,72
 };
 // Top-down-Wurzel (nur mit stand), gelesen wird die Ebene ab level.wurzel (h4Analyse.js, imFenster):
 // 1H ab dem Start des aktuellen 4H-Trends (jüngster 4H-Trend-Abschnitt). 1H rechnet weiter über alle Kerzen (wenige ms), nur die

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { instrumentConfig, isArchiveInstrument, obMinimum, pricePrecisionForInstrument, strategyDistance } from '../src/instrumentConfig.js';
-import { m1GapCovered } from '../src/chartTechnik/index.ts';
+import { analyzeChain, m1GapCovered } from '../src/chartTechnik/index.ts';
 import { toPips } from '../src/pipConfig.js';
 import { formatPips } from '../src/chartMeasure.js';
 import { priceFormatFor } from '../src/priceChartSetup.js';
@@ -46,5 +46,17 @@ describe('US500', () => {
       .map(([open, high, low, close], i) => ({ time: t + i * 3600, open, high, low, close }));
     expect(goldNativeZones(rows(3.5), '1H', null, 'US500')).toEqual([]);
     expect(goldNativeZones(rows(3.7), '1H', null, 'US500')).toMatchObject([{ instrument: 'US500', timeframe: '1H', dir: 1 }]);
+  });
+  it('Strukturstart „21.01.“: erstes 4H-Pivot ist das Tief 6.781,72, davor keins', () => {
+    // Native FXCM-H4 ab 19.01.2026, 23:00 Berlin, lückenlos alle 4 Stunden: [open, high, low, close].
+    const h4 = [[6878.64, 6882.24, 6861.85, 6876.35], [6876.35, 6879.37, 6867.36, 6870.62], [6870.62, 6871.12, 6812.62, 6818.12], [6818.12, 6852.87, 6813.1, 6833.12],
+      [6833.12, 6870.53, 6826.91, 6833.16], [6833.16, 6837.41, 6788.15, 6803.12], [6803.12, 6818.49, 6796.72, 6816.22], [6816.22, 6821.74, 6809.97, 6819.97],
+      [6819.97, 6824.74, 6803.72, 6803.97], [6803.97, 6816.49, 6781.72, 6791.99], [6791.99, 6875.79, 6788.97, 6829.78], [6829.78, 6912.29, 6809.77, 6882.84],
+      [6882.84, 6902.63, 6882.84, 6901.63], [6901.63, 6903.37, 6888.12, 6889.12]]
+      .map(([open, high, low, close], i) => ({ time: sec('2026-01-19T22:00:00Z') + i * 14400, open, high, low, close }));
+    const pivots = instrument => analyzeChain({ '4h': h4 }, { chain: ['4H'], instrument, zones: [] }).levels['4H'].pivots.map(p => [p.zeit, p.preis]);
+    const start = sec('2026-01-21T11:00:00+01:00');
+    expect(pivots('US500')[0]).toEqual([start, 6781.72]);
+    expect(pivots(undefined)[0][0]).toBeLessThan(start); // ohne Eintrag zählen frühere Pivots
   });
 });

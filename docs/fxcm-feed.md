@@ -35,6 +35,7 @@ XAUUSD verwendet denselben Zugang mit einem getrennten Gold-Collector. Details u
 - Container `fxcm-us500-collector`, Image `fxcm-us500:20261219`, Daten `/opt/fxcm/us500-data`, Watchdog
   `fxcm-us500-watchdog.timer`/`.service`; Secret-Mount, Schutzoptionen und Grenzen wie bei Gold.
 - Startargumente `--instruments US500 --bars 1m,3m,5m,15m,1h,4h,1D`; Historie ab Januar 2026.
+- Sessions und Handelsfenster sind als Start von Gold kopiert, das Alarmfenster ist leer.
 - Pausen wie Gold (17–18 Uhr New York, Wochenende). `poi-watcher` pflegt Zonen und Level, Telegram ist aus.
 - Abstands-Skala und Mindest-FVG in `src/instrumentConfig.js` sind vorläufig, nicht gemessen.
 
