@@ -3,23 +3,13 @@
 // (src/tradeSetup3.js); hier steht nur, ob die Struktur den Entry trägt. Spezifikation test/tradeSetup3.test.js.
 import { phaseAt } from './chain.js';
 import { strukturAnalyse, trendExtrem } from './h4Analyse.js';
+import { internerSchenkel, gueltigeM5Bos, h1Fall } from './strukturCheck.js';
 import { retestPivotTod, RETEST_PIVOT_BRUCH } from './retestPivotTod.js';
 
 // Reihenfolge der Bedingungen: M5-Analyse 1–4, H1-Analyse 5–8.
 export const TRADE_SETUP_3_BEDINGUNGEN = ['m5Swing', 'm5Intern', 'm5Bos', 'm5AusH1Box', 'h1Retest', 'h1Target', 'h1Swing', 'h1Intern'];
 // Die Kraftquelle stirbt, sobald ein Docht das Pivot des M5-Schenkels in die Box überbietet (retestPivotTod).
 export const TRADE_SETUP_3_PIVOT_BRUCH = 'docht';
-
-// Interner Schenkel einer Ebene mit Stand asOf: Richtung, Start (Kurs-Extrem) und die BOS in Schenkel-Richtung seit dem Wechsel.
-// Ein Gegen-BOS oder Docht-Bruch des Ursprungs wechselt den Schenkel (internerZickzack.js), damit ist ein früherer BOS aufgehoben.
-export function internerSchenkel(chain, tf, asOf) {
-  const F = chain.levels[tf].intern, segs = F.segments.filter(s => s.knownAt <= asOf);
-  const wechsel = segs.findLast(s => s.status === 'rueckwirkend');
-  if (!wechsel) return { richtung: null, bos: 0, start: null, bosListe: [] };
-  const richtung = segs.at(-1).richtung;
-  const bosListe = F.bos.filter(b => b.knownAt <= asOf && b.knownAt >= wechsel.knownAt && b.richtung === richtung);
-  return { richtung, bos: bosListe.length, start: wechsel.start, bosListe };
-}
 
 // direction 'short' | 'long'. ok = die acht Bedingungen mit der Kraftquellen-Regel, treffer = alle acht bestanden.
 // okOhneTod/quelleOhneTod/quelleMit sind Messfelder (Stand ohne die Regel bzw. je Bruch-Art), kein Filter.
@@ -33,8 +23,13 @@ export function tradeSetup3(chain, { asOf, direction, entryPrice }) {
   const boxen = (h1.trend === r ? h1.retests.filter(z => z.dir === d) : [])
     .map(z => ({ ...z, tod: Object.fromEntries(RETEST_PIVOT_BRUCH.map(b => [b, retestPivotTod(z, M5i, asOf, b)])) }));
   const lebt = (z, b) => z.tod[b].totAb == null;
-  // Der interne M5-Schenkel beginnt in der Box und nach ihrem Retest.
-  const passt = z => m5i.start && m5i.start.preis <= z.top && m5i.start.preis >= z.bottom && m5i.start.zeit >= z.retestZeit;
+  // Der M5-Schenkel mit dem gültigen BOS beginnt in der Box und nach ihrem Retest. Es muss nicht der laufende sein: der Rücklauf zum OB dreht
+  // den internen Schenkel oft, bevor der Entry kommt. Der jüngste passende zählt.
+  const passtZu = (z, s) => !!s && s.preis <= z.top && s.preis >= z.bottom && s.zeit >= z.retestZeit;
+  const bosAlle = gueltigeM5Bos(chain, { r, asOf });
+  const start = bosAlle.findLast(b => boxen.some(z => passtZu(z, b.start) && lebt(z, TRADE_SETUP_3_PIVOT_BRUCH)))?.start ?? m5i.start;
+  const bosListe = bosAlle.filter(b => b.start === start), m5Bos = bosListe.length >= 1;
+  const passt = z => passtZu(z, start);
   const quelleOhneTod = boxen.find(passt) ?? null;
   const quelleMit = Object.fromEntries(RETEST_PIVOT_BRUCH.map(b => [b, boxen.find(z => passt(z) && lebt(z, b)) ?? null]));
   const quelle = quelleMit[TRADE_SETUP_3_PIVOT_BRUCH];
@@ -46,12 +41,14 @@ export function tradeSetup3(chain, { asOf, direction, entryPrice }) {
     .reduce((a, p) => (!a || Math.abs(p.preis - entryPrice) < Math.abs(a.preis - entryPrice) ? p : a), null);
   // Short-/Long-Target der H1 Analyse: nur Merkmal.
   const target = h1.targets.find(t => t.art === 'target' && t.seite === direction && jenseits(t.preis));
-  const fest = { m5Swing: m5.trend === r, m5Intern: m5i.richtung === r, m5Bos: m5i.richtung === r && m5i.bos >= 1,
-    h1Target: extrem != null || !!prot, h1Swing: h1.trend === r, h1Intern: h1i.richtung === r };
+  // h1Intern steht auch im Warte-Fall auf ja (1H intern dagegen, 1H-Swing mit, interne M5-Struktur gebrochen); h1Fall nennt den Grund.
+  const fall = h1Fall({ r, trend: h1.trend, intern: h1i.richtung, bos: m5Bos });
+  const fest = { m5Swing: m5.trend === r, m5Intern: m5i.richtung === r || m5Bos, m5Bos,
+    h1Target: extrem != null || !!prot, h1Swing: h1.trend === r, h1Intern: !!fall };
   const ok = { ...fest, m5AusH1Box: !!quelle, h1Retest: boxen.some(z => lebt(z, TRADE_SETUP_3_PIVOT_BRUCH)) };
   return { ok, treffer: TRADE_SETUP_3_BEDINGUNGEN.every(k => ok[k]), okOhneTod: { ...fest, m5AusH1Box: !!quelleOhneTod, h1Retest: boxen.length > 0 },
-    m5Trend: m5.trend, m5Intern: m5i.richtung, m5Bos: m5i.richtung === r ? m5i.bos : 0, m5BosListe: m5i.bosListe, m5Start: m5i.start,
-    h1Trend: h1.trend, h1Intern: h1i.richtung, boxen, quelle, quelleOhneTod, quelleMit, h1Target: target?.preis ?? null,
+    m5Trend: m5.trend, m5Intern: m5i.richtung, m5Bos: bosListe.length, m5BosListe: bosListe, m5Start: start,
+    h1Trend: h1.trend, h1Intern: h1i.richtung, h1Fall: fall, boxen, quelle, quelleOhneTod, quelleMit, h1Target: target?.preis ?? null,
     h1TargetWahrsch: target?.wahrscheinlichkeit ?? null, h1Extrem: extrem, h1Protected: prot?.preis ?? null,
     h4Phase: h4.phase ?? null, h4Richtung: h4.richtung ?? null, h4Intern: h4i.richtung };
 }
