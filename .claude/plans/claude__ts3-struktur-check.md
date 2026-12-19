@@ -146,3 +146,9 @@ Spec-Tests zuerst, mit Philips Zitaten, je Short und gespiegelt Long:
 ## Laufzeit
 
 Keine Messung vor dem Push, außer der Zählung zu den drei OBs. Einzelne Tage zur Kontrolle: unter 5 Minuten.
+
+## Läufe nach dem Push (Auftrag Mainchat, 19.12.2026)
+
+Zwei Einträge in `RUNS`: HTF-OB v9 (Kopie von v8, Rohdateien `ts3-v9`) und LQ-Sweep v14 (Kopie von v13), ganzes Jahr, GBP, Gold, EUR. Nur Name, Beschreibung,
+Sortierung, Version und Rohdaten-Ordner sind neu; v8/v13 bleiben stehen. `--allow-missing-model` und `--allow-changed-trades` bleiben weg. Laufzeit je Asset
+Suche und Füllen 20–40 min, höchstens 4 Jobs. Danach Auswertung je Asset und Setup und je Grund, dann die Zählung der drei Entry-OBs.

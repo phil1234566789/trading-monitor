@@ -147,6 +147,15 @@ RUNS[runId('v8')] = { ...RUNS[runId('v7')], label: 'v8 · Jahr · Trade-Setup 3.
   description: `${RUNS[runId('v7')].description}; ${STAND_19_12}` };
 RUNS[lqRunId('v13')] = { ...RUNS[lqRunId('v12')], label: 'v13 · Jahr · LQ-Sweep + DOB · unberührter OB1 vom Vortag · 1H Inducement', sort: 26, version: 'dob-lq-sweep-v13',
   description: `${RUNS[lqRunId('v12')].description}; ${STAND_19_12}; zeigt 1H intern gegen den Trade, trägt ihn der Sweep des Setups, wenn er selbst ein lebendes 1H Inducement in 1H-Trendrichtung ist` };
+// v9 (HTF-OB) / v14 (LQ-Sweep): Konfig wie v8/v13 mit dem gemeinsamen Struktur-Check (structure2/strukturCheck.js). v8/v13 bleiben stehen.
+const STRUKTUR_CHECK = 'auf 1H und M5 endet eine Korrektur am letzten gültigen HL/LH, gültig ab 38,2 % Rücklauf; läuft M5 gegen den Trade, kommt der Entry erst nach dem Bruch '
+  + 'des letzten HL (Long: LH); nach dem Bruch kein Entry, solange zum hinteren Entry-OB noch eine FVG offen ist; läuft 1H intern gegen den Trade, der 1H-Swing aber mit, '
+  + 'reicht der Bruch der internen M5-Struktur; ein DOB trägt nur den ersten Entry';
+const CHECK_LABEL = 'HL-Sperre · offene FVG sperrt · 1H intern dagegen wartet auf M5';
+RUNS[runId('v9')] = { ...RUNS[runId('v8')], label: `v9 · Jahr · Trade-Setup 3.0 HTF-OB · ${CHECK_LABEL}`, sort: 9, version: 'dob-setup-v9', ts3Dir: 'ts3-v9',
+  description: `${RUNS[runId('v8')].description}; ${STRUKTUR_CHECK}` };
+RUNS[lqRunId('v14')] = { ...RUNS[lqRunId('v13')], label: `v14 · Jahr · LQ-Sweep + DOB · ${CHECK_LABEL}`, sort: 27, version: 'dob-lq-sweep-v14',
+  description: `${RUNS[lqRunId('v13')].description}; ${STRUKTUR_CHECK}` };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
