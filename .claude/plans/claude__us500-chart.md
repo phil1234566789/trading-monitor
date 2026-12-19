@@ -42,6 +42,6 @@ Sessions und Handelszeiten für US500 bleiben leer, die legt Philip fest.
 
 ## Laufzeit
 
-Backfill 2026 für sieben Zeitrahmen: Erwartung 30 bis 60 Minuten, Abbruch und Meldung ab 2 Stunden.
+Backfill 2026 für sieben Zeitrahmen: Erwartung 30 bis 60 Minuten, Abbruch und Meldung ab 2 Stunden. Reihenfolge: Migration, `fxcm-ingest` und Backfill vor dem Push auf `main`, sonst bricht der `poi-watcher` ohne US500-Historie ab.
 
 Freigabe: 2026-12-19 Mainchat, zugleich Umsetzer (Philip hat die Etappe ausdrücklich in diesen Chat gegeben), begrenzt auf die Punkte oben; Review durch plan-reviewer bleibt Pflicht.

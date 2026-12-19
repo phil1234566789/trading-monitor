@@ -21,7 +21,12 @@ describe("edgeFunctionsToDeploy", () => {
 
   // Wächter: die Liste muss zu den echten src-Imports passen (direkt oder über eine _shared-Datei).
   it("SRC_DEPENDENT entspricht den Imports", () => {
-    const sharedWithSrc = files("supabase/functions/_shared").filter((f) => SRC_IMPORT.test(readFileSync(f, "utf-8"))).map((f) => path.basename(f));
+    // Auch über Ketten: _shared-Datei importiert eine andere _shared-Datei, die src/ bündelt.
+    const shared = files("supabase/functions/_shared").map((f) => ({ name: path.basename(f), code: readFileSync(f, "utf-8") }));
+    const sharedWithSrc = shared.filter((f) => SRC_IMPORT.test(f.code)).map((f) => f.name);
+    for (const name of sharedWithSrc) { // wächst beim Durchlauf mit
+      for (const f of shared) if (!sharedWithSrc.includes(f.name) && new RegExp(`from\\s+['"]\\./${name.replace(".", "\\.")}['"]`).test(f.code)) sharedWithSrc.push(f.name);
+    }
     const bundlesSrc = (fn) => files(path.join("supabase/functions", fn)).some((f) => {
       const code = readFileSync(f, "utf-8");
       return SRC_IMPORT.test(code) || sharedWithSrc.some((s) => code.includes(`_shared/${s}`));
