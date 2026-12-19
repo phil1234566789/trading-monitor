@@ -34,8 +34,7 @@ const paar = (name, list) => [zeile(name, list), zeile(`${name} · mit Positions
 const mitte = v => { const s = [...v].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : null; };
 const ohne = k => tradeSetup3LqSweepTrades(roh, r => Object.keys(TEXT).every(b => b === k || r.ok[b]));
 const TEXT = { sweep: 'M5-LS im Trend', ob1Retest: 'OB1-Retest liegt in der Sweep-Bewegung', lsReaktion: 'LS-Reaktion des Sweeps ist IN (Regel von TS1.1/TS2.0)', extremHaelt: 'Sweep-Extrem bis zum Entry nicht überboten (R1)', m5Bos: 'interner M5-BOS nach dem Sweep-Extrem',
-  entryOb: 'Entry-OB (BOS vor dem DOB: OB2, sonst nur der BOS-OB)', m5Swing: 'M5 Swing in Trade-Richtung', m5Intern: 'M5 intern in Trade-Richtung', h1Intern: '1H intern in Trade-Richtung',
-  h1Richtung: '1H intern in Trade-Richtung oder Sweep = 1H Inducement im 1H-Trend' };
+  entryOb: 'Entry-OB (BOS vor dem DOB: OB2, sonst nur der BOS-OB)', m5Swing: 'M5 Swing in Trade-Richtung', m5Intern: 'M5 intern in Trade-Richtung', h1Intern: '1H intern in Trade-Richtung' };
 const BED = Object.keys(TEXT);
 const prot = trades.filter(r => r.zuM5Protected);
 const ART = { ob2: 'OB2', bos: 'BOS-OB' };

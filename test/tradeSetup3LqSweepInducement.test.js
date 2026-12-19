@@ -63,6 +63,9 @@ describe('h1Richtung: 1H Inducement in Trendrichtung legitimiert den Trade', () 
   });
 
   it('gegen den 1H-Trend hilft kein Inducement', () => {
-    expect(pruefe(ANLASS, { direction: 'long' }).r.h1Inducement).toBeNull();
+    // Sweep des Anlass-Trades vorgegeben: als Short trägt er, gegen den 1H-Abwärtstrend (Long) nicht.
+    const kraftquelle = { s: { ls: pruefe(ANLASS).r.ls, rk: {}, extrem: null }, ok: {} };
+    expect(pruefe(ANLASS, { kraftquelle }).r.h1Inducement).not.toBeNull();
+    expect(pruefe(ANLASS, { direction: 'long', kraftquelle }).r.h1Inducement).toBeNull();
   });
 });
