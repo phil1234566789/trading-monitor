@@ -2,6 +2,8 @@
 
 Freigabe: 19.12.2026 Mainchat (DOB TRades), Stand 582a48fd, mit der gemeinsamen LS-Liste, also samt bestandener LS-Reaktion als Anfang der Ausnahme; Variante A nicht. Begründung des Mainchats: Ein M5-LS entsteht laut Handbuch (03-htf-bias.md) erst mit bestandener LS-Reaktion, jeder Fachbegriff hat einen Wert. Das ist Anwendung von Philips Regel durch den Mainchat, kein neues Zitat von Philip. Bedingungen: 4H, 1H und Target-Ende unverändert; weichen Targets oder Wahrscheinlichkeit ab oder wird ein Spec-Test rot, nicht pushen, melden. (per Nachricht erteilt, vom Umsetzer eingetragen)
 
+Freigabe: 19.12.2026 Mainchat (DOB TRades), ergänzter Plan 258a12f5 — Verbrauchte M5-LS tragen die POI-Ausnahme vorerst weiter: heutiges Verhalten, nicht Teil des Auftrags. Offen, keine Entscheidung von Philip; der Mainchat führt es als spätere Frage an ihn. Testfall Gold 11.02. 16:00 statt 04.02. 07:50 ist ok. (per Nachricht erteilt, vom Umsetzer eingetragen)
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Zitat | Was gebaut wird | Was der Umsetzer ergänzt |
@@ -11,7 +13,7 @@ Freigabe: 19.12.2026 Mainchat (DOB TRades), Stand 582a48fd, mit der gemeinsamen 
 | Mainchat: „Auch die POI-Ausnahme auf M5 nimmt dasselbe LS-Ende.“ | Die POI-Rechnung bekommt auf M5 die Liste `ls`, die auch Anzeige und Kraft nehmen, statt einer eigenen Auswahl. | **Zu entscheiden:** Damit gilt auch derselbe Anfang. Die Ausnahme braucht dann eine bestandene LS-Reaktion, heute reicht ein Sweep, dessen Level hält. Begründung und Gegenvariante unten. |
 | Mainchat: „Testname 09.06. Entry 21:34: im Nachtrag berichtigen, nur den Namen, nicht die Erwartung.“ | Neuer Name: „der LS 18:35 ist OUT (die Kerze 19:40 bricht sein Sweep-Extrem vor dem Umkehr-OB), kein LS trägt, kein Treffer“. | – |
 
-**Unterschied zur Kraft (bestehendes Verhalten, zur Freigabe):** Die Kraft zählt verbrauchte LS nicht, die POI-Ausnahme läuft mit ihnen weiter wie bisher. Handbuch: Die Ausnahme endet mit dem Bruch des LS oder am Target; „Kraft nicht verbraucht“ steht nur bei der Sperre des Gegen-Targets. Beispiel Gold 25.02.2026 06:30: LS 02:55 verbraucht, Trend-POI trotzdem der flache OB 06:00. Laut Review 43 von 2425 Ständen der Fall-Kerzen.
+**Unterschied zur Kraft (bestehendes Verhalten, offene Frage an Philip, keine Entscheidung von ihm):** Die Kraft zählt verbrauchte LS nicht, die POI-Ausnahme läuft mit ihnen weiter wie bisher. Handbuch: Die Ausnahme endet mit dem Bruch des LS oder am Target; „Kraft nicht verbraucht“ steht nur bei der Sperre des Gegen-Targets. Beispiel Gold 25.02.2026 06:30: LS 02:55 verbraucht, Trend-POI trotzdem der flache OB 06:00. Laut Review 43 von 2425 Ständen der Fall-Kerzen.
 
 **Warum die ganze Liste und nicht nur das Ende (Variante A):**
 - Handbuch: Die Ausnahme gilt, „solange der LS die aktuelle Kraftquelle ist“. Kraftquelle ist ein M5-LS erst mit bestandener Reaktion.
