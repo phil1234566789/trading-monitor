@@ -11,6 +11,7 @@ Vor dem Push: plan-reviewer, grüne Branch-CI.
 | Frage „Muss M5 auch bei einem 1H Inducement zuerst brechen: ja, immer, oder nein, so lassen?“, Antwort „Ja, immer Bruch“ | `m5Struktur` gilt nur noch, wenn das letzte HL gebrochen ist oder es keins gibt. Das Inducement zählt dort nicht mehr. | Die alte Annahme „Inducement geht der HL-Sperre vor“ entfällt ganz. |
 | Pin Gold Long 11.03.2026 15:45: „seeeehr bärische interne M5 Struktur. kein long, solang nicht mal ein bärischer interner schenkel gebrochen ist“ | Der Long ist gesperrt: Das LH 5196,50 (13:30) ist am Entry nicht gebrochen. | Aus demselben Grund fällt Gold Long 11.03.2026 16:17 weg. Beide stehen im Lauf v14. |
 | „1H Minor Inducement … => legitimiert den Short“ (18.12.2026) | Das Inducement erlaubt weiter die 1H-Richtung (`h1Fall`), mehr nicht. **Der Trade aus dem Zitat, GBP Short 19.10.2026 15:14, ist danach gesperrt**, weil das HL 1,33068 hält. Ebenso GBP Short 19.10.2026 14:52. | `h1Fall` ändert sich nicht. Weil der M5-BOS ohnehin Pflicht ist, lässt das Inducement aber keinen Trade mehr zu, den nicht auch der Warte-Fall zuließe. Es nennt nur noch den Grund. |
+| „geht in ordnung. so toll ist der win trade nicht“ (19.12.2026, auf die Frage, ob der GBP Short 19.10. 15:14, ein Win, für „Ja, immer Bruch“ wegfallen darf) | Die Regel gilt ohne Ausnahme. Der Trade fällt weg. | Gold Short 17.12. 13:10 gehört nicht dazu: keine Erweiterung auf ältere HLs nach einem M5-Swing-Wechsel. |
 
 ## Wiederverwendet
 
