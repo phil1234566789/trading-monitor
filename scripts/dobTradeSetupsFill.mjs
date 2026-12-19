@@ -160,7 +160,7 @@ RUNS[lqRunId('v14')] = { ...RUNS[lqRunId('v13')], label: `v14 · Jahr · LQ-Swee
 // v15 (LQ-Sweep): Konfig wie v14. Der Text baut auf v13 auf, weil v14 noch die Ausnahme „1H Inducement hebt die HL-Sperre auf“ nennt. v14 bleibt stehen.
 RUNS[lqRunId('v15')] = { ...RUNS[lqRunId('v14')], label: 'v15 · Jahr · LQ-Sweep + DOB · Bruch der M5-Gegenstruktur immer Pflicht · M5-LS lebt bis Extrembruch', sort: 28, version: 'dob-lq-sweep-v15',
   description: `${RUNS[lqRunId('v13')].description}; ${STRUKTUR_CHECK}; läuft M5 gegen den Trade, wartet der Entry auf den Bruch, auch wenn ein 1H Inducement den Trade trägt; `
-    + 'ein M5-LS lebt, bis ein Docht sein Sweep-Extrem bricht, ein Schluss jenseits des Levels beendet ihn nicht; der Trend-POI auf M5 nutzt dieselben LS' };
+    + 'ein M5-LS lebt, bis ein Docht sein Sweep-Extrem bricht, ein Schluss jenseits des Levels beendet ihn nicht; das Merkmal Trend-POI auf M5 (keine Trade-Regel) hält seinen LS ebenfalls bis zum Extrembruch' };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {

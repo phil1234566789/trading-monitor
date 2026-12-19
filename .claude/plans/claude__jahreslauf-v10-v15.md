@@ -11,7 +11,7 @@ Branch `claude/jahreslauf-v10-v15`, Basis `origin/main` 99cdd9ae.
 | „ging ja recht fix“ | Trockenläufe parallel zu Review und CI | Zwei eigene Jobs, solange die zwei fremden laufen, danach höchstens vier |
 
 Erwartung aus dem Code: Die Trades des HTF-OB ändern sich nicht. `tradeSetup3.js` liest keine M5-LS, und 9190ff61 ändert nur `tradeSetup3LqSweep.js`.
-Es ändern sich nur Merkmale (`str2_m5`). Die Gegenprobe rechnet `dob-setup-…-v9` trocken auf dem neuen Code und vergleicht Trades, Entry, SL und Ergebnis mit v9.
+Es ändern sich nur Merkmale (`str2_m5`, `str2_ctx.m5_topdown`). Die Gegenprobe rechnet `dob-setup-…-v9` trocken auf dem neuen Code und vergleicht Trades, Entry, SL und Ergebnis mit v9.
 Sind sie in allen vier Assets gleich, gibt es kein v10; bei jedem Unterschied kommt v10 als eigener Commit. Beim LQ-Sweep ändern sich Trades: Trades fallen weg (Bruch der M5-Struktur auch bei 1H Inducement),
 neue kommen dazu (M5-LS überlebt einen Schluss jenseits des Levels). Stimmt das nicht, steht es als Befund im Bericht.
 
