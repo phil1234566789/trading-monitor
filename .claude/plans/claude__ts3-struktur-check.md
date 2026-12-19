@@ -101,9 +101,9 @@ Bei sechs davon lief seit dem Bruch schon ein Gegen-Schenkel. Bei Gold 29.04. 13
 **Befund 5: „FVG offen“ und „OB unberührt“ sind dasselbe.** Die FVG eines OB beginnt an seiner nahen Kante; wer sie füllt, berührt den OB. Deshalb prüft die Regel nur
 unberührte OBs des Bruch-Schenkels und braucht keine zweite FVG-Erkennung. Die Uhrzeiten aus Befund 1 stimmen damit (16.11. frei ab 18:00, 12.05. frei ab 15:40).
 
-**Befund 6: Drei bestehende Spec-Tests werden durch Philips neue Regel rot, kein geschützter Mustertrade.** Nicht angefasst, Entscheidung beim Mainchat:
+**Befund 6: Drei bestehende Spec-Tests werden durch Philips neue Regel rot, kein geschützter Mustertrade.** Umgestellt mit Freigabe des Mainchats (19.12.), die geprüfte Aussage bleibt jeweils erhalten:
 - Gold Short 12.05. 15:25 in `tradeSetup3LqSweepDobFirst` und `tradeSetup3LqSweepSuchrichtung`: verlangt als Trade, laut Abnahme 6 gesperrt.
-- Gold Long 21.01. 17:22 am BOS-OB in `tradeSetup3LqSweepBosOb`: angenommener Entry, das LH 15:00 (4880,75) hält.
+- Gold Long 21.01. 17:22 am BOS-OB in `tradeSetup3LqSweepBosOb`: angenommener Entry, das LH 15:00 (4880,75) hält: 86,5 % Rücklauf, Anker Hoch 21.01. 07:25 (4888,26).
 
 Kein Widerspruch, nur zur Kenntnis: 21.11.2026 erlaubte Philip in Setup 1 einen Entry ohne BOS („wünschenswert“, `dob-setup.md`). Beide Setups verlangen den BOS schon heute.
 
@@ -139,7 +139,7 @@ Spec-Tests zuerst, mit Philips Zitaten, je Short und gespiegelt Long:
 4. **Negativ:** 1H-Swing und 1H intern beide gegen den Trade sperren weiter.
 5. **Unverändert:** BOS-OB-Regel vom 15.12.; bestehende Spec-Tests bleiben unberührt, wird einer rot, melde ich ihn.
 6. **Gold Short 12.05.:** 15:25 gesperrt, 15:47 frei. **GBP Short 19.10.** 14:52 und 15:14 bleiben beide, das Inducement geht der HL-Sperre vor.
-7. Acht geschützte Mustertrades bleiben, auch mit der FVG-Regel. Fällt einer weg: nicht pushen, melden. Lib-Fälle: 20 positive, 10 negative in `*.cases.js`.
+7. Neun geschützte Mustertrades bleiben (neu seit 19.12.: Gold Long 24.08. 11:40, dort gibt es ab dem Anker 08:15 kein gültiges LH), auch mit der FVG-Regel. Fällt einer weg: nicht pushen, melden. Lib-Fälle: 20 positive, 10 negative in `*.cases.js`.
 
 ## Laufzeit
 

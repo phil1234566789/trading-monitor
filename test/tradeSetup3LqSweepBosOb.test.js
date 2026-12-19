@@ -3,6 +3,7 @@
 // besser ist. Wenn es grad keinen OB gibt, welche den BOS auch auslöst, dann halt nicht.“ Zeiten Berlin.
 // Paar und Entry-OB = Werte der Suche mit Stand am Entry.
 import { describe, it, expect } from 'vitest';
+import { TRADE_SETUP_3_LQ_BEDINGUNGEN } from '../src/chartTechnik/index.ts';
 import { lqSweepFall } from './helpers/lqSweepFall.js';
 
 const Z = (s, zone) => Date.parse(`2026-${s}${zone}`) / 1000, W = s => Z(s, '+01:00'), S = s => Z(s, '+02:00');
@@ -33,8 +34,14 @@ describe('LQ-Sweep + DOB: BOS-OB nur als Entscheider', () => {
       expect(r.ok.entryOb).toBe(false);
       expect(r.treffer).toBe(false);
     });
-    it('ein Entry am BOS-OB 16:50 trüge', () => {
-      expect(stand({ startTime: W('01-21T16:50'), istOb2: false })).toMatchObject({ entryObArt: 'bos', treffer: true });
+    // HL-Sperre gespiegelt (Philip, 19.12.2026: „noch keinen bruch der internen … M5 Struktur“): Anker ist das Hoch 21.01. 07:25 (4888,26), an dem
+    // die Korrektur gegen den Long beginnt. Das LH 15:00 (4880,75) läuft 86,5 % davon zurück (Tief davor 4832,58) und ist um 17:22 nicht gebrochen.
+    it('der BOS-OB 16:50 ist der richtige Entry-OB, gesperrt ist der Entry nur, weil das LH 15:00 noch hält', () => {
+      const r = stand({ startTime: W('01-21T16:50'), istOb2: false });
+      expect(r.entryObArt).toBe('bos');
+      expect(r.gegenstruktur).toMatchObject({ hl: { zeit: W('01-21T15:00'), preis: 4880.75, gebrochen: null } });
+      expect(TRADE_SETUP_3_LQ_BEDINGUNGEN.filter(b => !r.ok[b])).toEqual(['m5Struktur']);
+      expect(r.treffer).toBe(false);
     });
   });
 });
