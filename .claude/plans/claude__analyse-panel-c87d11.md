@@ -2,6 +2,8 @@
 
 Branch `claude/analyse-panel-c87d11`, Basis `origin/main` (02d36ffb).
 
+Freigabe: 19.12.2026 Mainchat (DOB TRades) — Plan 182a5707 wie geschrieben, für Bau, Tests und Branch-Push; main bleibt gesperrt bis zu Philips Ja nach den Screenshots. Auflagen: „Alle“ schaltet genau die bisherigen Schalter (Struktur 2.0, H4, H1, M5, M5-Ebenen), Unterpunkte behalten ihren Stand; unsichtbare Fib-Klickziele nur auf die Liste; im Bericht ein Satz, was bei abweichenden alten Werten anders aussieht. (per Nachricht erteilt, vom Umsetzer eingetragen)
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Philip (wörtlich, 19.12.2026) | Was gebaut wird | Was ich ergänze |
