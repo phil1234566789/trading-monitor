@@ -55,6 +55,8 @@ export const DEFAULT_CHART_COLORS = {
   // H4/H1/M5 Analyse (alle dieselben Farben): retestete OBs und gesweepte Pivots.
   h4AnalyseOb: { hex: "#ff7043", alpha: 0.9 },
   h4AnalyseSweep: { hex: "#ffd54f", alpha: 0.95 },
+  // Gegner-LS der M5 Analyse (LS gegen den M5-Trend): violett, weil Gelb, Orange, Türkis, Grün und Pink hier vergeben sind.
+  h4AnalyseGegnerSweep: { hex: "#a06bff", alpha: 0.95 },
   h4AnalyseChoch: { hex: "#ffa726", alpha: 0.95 },
   h4AnalyseBos: { hex: "#4dd0e1", alpha: 0.95 },
   // Interne BOS (1H/M5) blasser als die Swing-BOS, sonst stünden zwei gleiche „BOS-n“ am selben Pivot.

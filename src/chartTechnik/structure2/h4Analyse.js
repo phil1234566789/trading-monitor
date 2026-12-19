@@ -319,6 +319,9 @@ export function lsVerbraucht(L, l, asOf) {
   return !!extrem && schlussZurueck(geschlossen(L, asOf), l.sweepZeit + L.sec, extrem.preis, -d) != null;
 }
 
+// Gegner-LS: LS gegen den Swing-Trend derselben Analyse (Downtrend: geholtes Tief, Uptrend: geholtes Hoch). Ohne Trend gibt es keinen Gegner.
+export const istGegnerLs = (ls, trend) => (trend === 'down' && ls.typ === 'low') || (trend === 'up' && ls.typ === 'high');
+
 // retestPivotBruch ('docht' | 'schluss', Standard aus): OB-Retests, deren M5-Pivot überboten wurde, sind tot (retestPivotTod.js). Als Option,
 // bis die Wirkung auf H1 Analyse und dobSetup gemessen und entschieden ist.
 // messung (nur analysis/m5-ls-reaktion): 'vorher' = M5-LS wie vor der LS-Reaktion, 'kandidaten' = alle gültigen M5-Kandidaten ungefiltert.

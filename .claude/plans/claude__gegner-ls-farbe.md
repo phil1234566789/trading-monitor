@@ -57,3 +57,7 @@ Gerechnet mit der Kette des Charts auf dem lokalen Kerzen-Cache, nur gelesen.
 - Der Umkehr-OB ist die Kerze 15:45. Bekannt ist er erst mit dem Schluss der Kerze 15:50, also um **15:55**. Ab da steht der LS in der Liste, vier Minuten nach dem Entry.
 - Der M5-Trend ist um 15:51 aufwärts, das geholte Hoch wäre also ein Gegner-LS. Gezeichnet wird ab 15:55 das äußere Level 04:15.
 - Folge für die Sperre: Mit der heutigen LS-Definition hätte sie diesen Entry nicht verhindert. Ob dort schon der offene Sweep zählen soll, entscheidet Philip.
+
+Freigabe: 19.12.2026 Mainchat (Auftrag Philip 19.12.2026). Push auf `main` erst nach Philips Ja zum Screenshot.
+
+Nachtrag zur Abnahme: Die Lib verlangt je öffentlicher Funktion einen Fall auf echten Kerzen (`test/chartTechnikCases.test.js`). Dafür gibt es `src/chartTechnik/istGegnerLs.cases.js` mit neun Ständen (fünf Gegner, vier keine), ebenso sichtbar auf der Seite Lib-Dokumentation. An den Bauentscheidungen ändert das nichts.

@@ -35,6 +35,7 @@ export const DEFAULT_CHART_LINE_WIDTHS = {
   liquidity2High: 2,
   liquidity2Low: 2,
   liquidity2Sweep: 1,
+  h4AnalyseGegnerSweep: 2, // Gegner-LS der M5 Analyse, dicker als die übrigen Sweeps (fest 1).
   obBullM5: 1,
   obBearM5: 1,
   obInactiveM5: 1,

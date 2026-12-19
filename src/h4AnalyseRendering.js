@@ -3,7 +3,8 @@
 import { OrderBlockPrimitive } from "./orderBlocks.js";
 import { LiquidityLinePrimitive } from "./liquidity.js";
 import { cssColor, cssColorScaled } from "./chartColors.js";
-import { lsInducementTier, KIND_TF } from "./chartTechnik/index.ts";
+import { lineWidth } from "./chartLineWidths.js";
+import { lsInducementTier, istGegnerLs, KIND_TF } from "./chartTechnik/index.ts";
 import { pinTyp } from "./h4AnalysePins.js";
 import { TRADE_SETUP_OB_FILL_RATIO, TRADE_SETUP_OB_BORDER_RATIO } from "./priceChartConstants.js";
 
@@ -72,7 +73,10 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds, sic
     const { type, ...rest } = pin;
     zeichne(ls, typ(type), { label, dir: p.typ === "high" ? 1 : -1, price: p.preis, from: p.zeit, styleKey, ...rest });
   };
-  for (const p of sicht.lqSweeps === false ? [] : gezeichneteLs(analyse.ls)) strecke(p, p.sweepZeit, "h4AnalyseSweep", lsLabel(p, tf), { type: "ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit });
+  for (const p of sicht.lqSweeps === false ? [] : gezeichneteLs(analyse.ls)) {
+    const gegner = tf === "M5" && istGegnerLs(p, analyse.trend), styleKey = gegner ? "h4AnalyseGegnerSweep" : "h4AnalyseSweep";
+    strecke(p, p.sweepZeit, styleKey, lsLabel(p, tf), { type: "ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit }, gegner ? { lineWidth: lineWidth(styleKey) } : {});
+  }
   // Start und Extrem je Trend; ein Protected auf dem Trend-Start steckt schon in der Range, sein Bruch steht an deren Label.
   for (const t of analyse.ranges ?? []) {
     const name = t.richtung === "up" ? "Uptrend" : "Downtrend";
