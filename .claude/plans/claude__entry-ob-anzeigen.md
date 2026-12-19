@@ -1,5 +1,7 @@
 # entry-ob-anzeigen: echten Entry-OB am DOB-Trade speichern und im Chart zeigen
 
+Freigabe: 19.12.2026 Mainchat (DOB TRades), Stand 7bca9a53 mit geändertem Nachtrag: Checklist mitkorrigieren ja; Box auch bei ausgeschaltetem DOB-Indikator; kein Nachtrag für v9 und v14, es zählt LQ-Sweep v15; Speichern als eigener Commit zuerst auf main, Anzeige erst nach Philips Abnahme; Nachtrag für v15 freigegeben, falls der Lauf vorher geschrieben ist. (per Nachricht erteilt, vom Umsetzer eingetragen)
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Zitat | Was gebaut wird | Was der Umsetzer ergänzt |
@@ -7,9 +9,9 @@
 | Frage: „Soll der Chart bei jedem Trade den OB zeigen, an dem wirklich eingestiegen wurde?“ Philip: „Ja, anzeigen“ | Öffnet man einen Trade im Chart und war der Einstieg nicht an OB2, kommt eine Box „Entry-OB 12:50“ dazu. | War der Einstieg an OB2, kommt keine Box. Die Box geht vom Start des OB bis zum Entry, Farbe und Rahmen wie OB1/OB2. |
 | (dieselbe Antwort) | Jeder Trade speichert Startzeit, Ober- und Unterkante seines Entry-OB, auch wenn es OB2 ist. | Die Trades selbst ändern sich nicht. Keine neue Regel. |
 | Mainchat: „Nachgetragen werden die neuen Läufe HTF-OB v10 und LQ-Sweep v15, nicht v9 und v14.“ | Ist das Feld vor dem Füllen auf main, schreibt der Lauf es selbst und ich prüfe nur nach. Sonst Nachtrag, nur dieses eine Feld. | Das Speichern geht zuerst auf main, die Anzeige erst nach Philips Abnahme. So schafft es der Lauf am ehesten selbst. |
-| Mainchat: „HTF-OB v10 kommt nur, wenn sich dort Trades ändern […] Bleibt es bei v9, bekommt v9 den Nachtrag.“ | Ohne v10 bekommen die 147 HTF-OB-Trades aus v9 das Feld per Nachtrag. Die Werte sind schon gerechnet, überall ist es OB2. | – |
-| Mainchat: „für alte Läufe ohne Feld zeigt der Chart einfach keine zusätzliche Box“ | LQ-Sweep v14 und älter sowie HTF-OB vor v9 bleiben unverändert und zeigen keine Box. Kommt v10, gilt das auch für v9. | – |
-| – | Die Seitenleiste „DOB Setup Checklist“ nennt beim neuen OB ebenfalls den Entry-OB. | Heute steht dort bei diesen 30 Trades der OB2-Retest, die OB2-Bestätigungskerze und „ferne OB2-Kante“. Das ist falsch und widerspräche der Box. **Bitte mit freigeben oder streichen.** |
+| Mainchat: „keine Migration für v9 und v14 […] Es zählt v15.“ | Nur LQ-Sweep v15 bekommt das Feld, vom Lauf selbst oder per Nachtrag. | Neue HTF-OB-Läufe (v10, falls er kommt) schreiben es ohnehin selbst. |
+| Mainchat: „für alte Läufe ohne Feld zeigt der Chart einfach keine zusätzliche Box“ | LQ-Sweep v14 und HTF-OB v9 und älter bleiben unverändert und zeigen keine Box. | – |
+| – | Die Seitenleiste „DOB Setup Checklist“ nennt beim neuen OB ebenfalls den Entry-OB. | Heute steht dort bei diesen 30 Trades der OB2-Retest, die OB2-Bestätigungskerze und „ferne OB2-Kante“. Das ist falsch und widerspräche der Box. |
 
 OB1 und OB2 zeichnet der DOB-Indikator. Ein Sprung aus der Statistik lässt seinen Schalter, wie er ist. Ist er aus, steht die
 Entry-OB-Box allein. Daran ändert der Plan nichts.
@@ -32,17 +34,17 @@ Entry-OB-Box allein. Daran ändert der Plan nichts.
 
 **Schema:** keine neue Spalte, keine Schemaänderung. Eine eigene Spalte brächte nichts, gefiltert wird nach dem Feld nicht.
 
-**Nachtrag (HTF-OB v9, falls v10 entfällt; v10/v15 nur, falls sie ohne das Feld geschrieben wurden):** eine Migration in `supabase/migrations/` mit festen Werten (Trade-ID → `entry_ob`).
+**Nachtrag (nur falls v15 ohne das Feld geschrieben wurde):** eine Migration in `supabase/migrations/` mit festen Werten (Trade-ID → `entry_ob`).
 - `update … set features = features || jsonb_build_object('entry_ob', …)`, sonst keine Spalte.
 - Wächter in derselben Transaktion: andere Zahl geänderter Zeilen als erwartet → Abbruch, nichts geschrieben.
-- Ausgeführt wird sie mit `npx supabase db push`, erst nach Freigabe und vorher angesagt.
-- Werte: HTF-OB aus den Rohdateien der neuen Jahressuche, LQ-Sweep am Code-Stand des neuen Laufs, nur an den Tagen mit Trades.
-  Gefunden heißt: Richtung, Entry-Zeit, Entry, SL und OB2 gleich, bei LQ-Sweep auch OB1. Nicht Gefundenes bleibt leer und wird genannt.
+- Ausgeführt wird sie mit `npx supabase db push`, freigegeben, vorher kurz angesagt.
+- Werte: am Code-Stand des neuen Laufs, nur an den Tagen mit Trades.
+  Gefunden heißt: Richtung, Entry-Zeit, Entry, SL, OB1 und OB2 gleich. Nicht Gefundenes bleibt leer und wird genannt.
 
 Der Weg ist an v9/v14 nur lesend erprobt: 370 von 370 Trades wiedergefunden, 30 davon mit anderem OB als OB2, alle LQ-Sweep.
-Das Skript liegt im Notizordner unter `entry-ob/`. In v14 wird nichts geschrieben, in v9 nur, wenn v10 entfällt.
+Das Skript liegt im Notizordner unter `entry-ob/`. In v9 und v14 wird nichts geschrieben.
 
-**Rückweg:** `update dob_trade_setups set features = features - 'entry_ob'` für die nachgetragenen Läufe. Ohne Feld zeigt der Chart dasselbe wie heute.
+**Rückweg:** `update dob_trade_setups set features = features - 'entry_ob'` für die v15-Läufe. Ohne Feld zeigt der Chart dasselbe wie heute.
 
 ## Handbuch-Regeln
 
@@ -57,11 +59,11 @@ Tests zuerst, bestehende Spec-Tests bleiben unverändert.
 - Negativ: derselbe Trade mit Entry-OB = OB2 → keine Box. Ohne Feld (alter Lauf) → keine Box.
 - Checklist: mit neuem OB Rahmen „Entry-OB (12:50)“, Bestätigungskerze 13:05, SL an der fernen Kante des Entry-OB; mit OB2 Text wie bisher.
 - Fill mit `--dry --days 2026-04-21 --dump`, vorher und nachher: einziger Unterschied ist `entry_ob`.
-- v15 und HTF-OB v9 bzw. v10 per SQL: jede Zeile hat das Feld, der SL liegt an der fernen Kante des Entry-OB, Zahl der Trades ≠ OB2 je Lauf.
+- v15 per SQL: jede Zeile hat das Feld, der SL liegt an der fernen Kante des Entry-OB, Zahl der Trades ≠ OB2 je Lauf.
   Bei einem Nachtrag zusätzlich: Zeilenzahl und Prüfsumme über alle Spalten ohne `entry_ob` vorher und nachher gleich.
 - Browser: Screenshot des Gold-Falls an den Mainchat, bevor die Anzeige auf main kommt. Dazu ein Trade mit Entry an OB2 ohne Box.
   Für den Screenshot setze ich das Feld nur lokal im Browser.
-- Reihenfolge: Freigabe → Speichern (Tests, Code, Review, Push) → Anzeige (Tests, Code, Screenshot, Philips Abnahme, Review, Push) → v15 und HTF-OB v9 bzw. v10 prüfen oder nachtragen.
+- Reihenfolge: Freigabe → Speichern (Tests, Code, Review, Push) → Anzeige (Tests, Code, Screenshot, Philips Abnahme, Review, Push) → v15 prüfen oder nachtragen.
 
 ## Laufzeit
 
