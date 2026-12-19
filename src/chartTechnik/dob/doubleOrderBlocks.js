@@ -126,7 +126,7 @@ export function detectDoubleOrderBlocks({m5Candles=[],m1Candles=[],instrument='X
   if(range)for(const zone of olderOrderBlocks){
    if(measureReactionContact(zone,range)!=='touch')continue;
    const orderBlock={...zone,timeframe:'5M'},reaction=reactionOrSkip(context,orderBlock,roles.first);
-   if(reaction?.structuralState==='true')qualified.push({orderBlock,asFirst:{orderBlock,reaction,m5ReactionKnownAt:null},asSecond:null});
+   if(reaction?.structuralState==='true'&&!(reaction.contact.candleTime>=zone.firstRetestBefore))qualified.push({orderBlock,asFirst:{orderBlock,reaction,m5ReactionKnownAt:null},asSecond:null});
   }
  }
  for(const zone of zones){

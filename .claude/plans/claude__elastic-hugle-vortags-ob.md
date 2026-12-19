@@ -117,7 +117,9 @@ Tests vor dem Code, Kerzen als Fixture aus dem FXCM-Archiv:
   die OB-Reaktion fragt ihn vor der Lückenprüfung. `m1GapCovered` bleibt, ein Trade über einen verkürzten Feiertag endet weiter als lückenhaft.
 - **Nur die vorige Session** (Philip, 19.12.2026): `dobPreviousSessionStart` (`dob/dobLiveWindow.js`) begrenzt die Liste in `untouchedOlderOrderBlocks.js`. Damit ist die Tiefe in Lauf, Chart,
   Checklist und „Entry finden“ gleich; längere Historie lädt keiner. Reichen die M1 nicht bis zum Beginn der vorigen Session, gibt es keine älteren OBs
-  (Chart: höchstens der erste Montag am linken Rand des DOB-Ausschnitts).
+  (Chart: höchstens Montag und Dienstag am linken Rand des DOB-Ausschnitts).
+- **Forex ohne fehlende Minute um 17:00 New York:** Dort erkennt `isMarketClose` keinen Schluss, die Session läuft über zwei Handelstage. Für ältere OB1 zählt der Wechsel trotzdem
+  (`nextTradingDayChange`, dieselbe Uhr wie die Marktschluss-Fenster): Der erste Retest muss vor ihm liegen. Die laufende Session, OB2 und das alte DOB-Setup bleiben, wie sie sind.
 - **„Entry finden“:** Das Label nennt bei OB1 vom Vortag das Datum; ohne Entry-Zeit zählt der Schluss der Evidence-Kerze, sonst läge die erste Kerze der Session in der Pause.
 - **Rand des Session-Beginns:** Berührung in derselben M5-Kerze vor dem Beginn zählt (M1 entscheidet); ein genau zum Beginn erkannter OB gehört zur laufenden Session.
 - **Auch bisherige Paare ändern sich:** Forex, weil dünne Minuten nach dem Anlauf kein Schluss mehr sind; Gold montags, weil die Freitagskerzen jetzt im Raster sind

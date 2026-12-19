@@ -67,6 +67,13 @@ function containsGoldBreak(from,to) {
   return false;
 }
 
+// Nächster Handelstag-Wechsel (Mo–Do 17:00 New York) mindestens eine Stunde nach at; ein Session-Beginn im Schließfenster ist derselbe Wechsel.
+export function nextTradingDayChange(at) {
+  let t=Math.ceil((at+3600)/3600)*3600;
+  while (clock(t).minutes!==17*60 || !['Mon','Tue','Wed','Thu'].includes(clock(t).day)) t+=3600;
+  return t;
+}
+
 // Ist die Lücke hinter rows[i] (ab from, wenn der Lauf erst in der Lücke beginnt) bis to ein Marktschluss, an dem OBs verfallen? Forex: mehrere Lücken im selben Schließfenster sind ein Schluss,
 // der erste; sonntags ist der Handel bis 18:00 New York dünn, sonst verfiele dort alle paar Minuten jeder OB. Gold handelt im Fenster nicht, eine
 // verirrte Minute darf die Pause danach nicht überbrücken. rows = geschlossene M1, aufsteigend.

@@ -105,6 +105,32 @@ describe('nur die vorige Session', () => {
   });
 });
 
+// GBPUSD 20.–23.04.2026: am 22.04. um 23:00 fehlt keine Minute, die Session ab 21.04. 23:05 läuft bis zum 23.04. durch.
+describe('Handelstag-Wechsel ohne fehlende Minute', () => {
+  const nah = JSON.parse(readFileSync(new URL('./fixtures/dob-older-ob1-gbpusd-20260423.json', import.meta.url))), n5 = rows(nah.m5), n1 = rows(nah.m1);
+  const A = (tag, uhr) => Date.parse(`2026-04-${tag}T${uhr}:00+02:00`) / 1000;
+  const aeltere = untouchedOlderOrderBlocks({ instrument, m5Candles: n5, m1Candles: n1 });
+  const alte = (bis, ohneGrenze) => { const live = dobLiveWindowInput({ instrument, evaluatedAt: bis, m5Candles: n5.filter(c => c.time + 300 <= bis), m1Candles: n1.filter(c => c.time + 60 <= bis) });
+    expect(live.liveFrom).toBe(A(21, '23:05'));
+    const liste = aeltere.zu(live.liveFrom).map(z => ohneGrenze ? { ...z, firstRetestBefore: undefined } : z);
+    return detectDoubleOrderBlocks({ ...live, olderOrderBlocks: liste, options: { engulfingRoute: true } }).pairs.filter(p => p.firstOrderBlock.untouchedUntil != null).map(p => p.firstOrderBlock.startTime); };
+  it('OB 21.04. 16:45 ist am 22.04. OB1 (Dienstag, Retest Mittwoch)', () => expect(alte(A(22, '08:30'))).toContain(A(21, '16:45')));
+  it('OB 21.04. 22:05 ist am 23.04. nicht mehr vom Vortag und kein OB1; ohne die Grenze gäbe es das DOB mit Entry 07:38', () => {
+    expect(alte(A(23, '07:40'), true)).toContain(A(21, '22:05'));
+    expect(alte(A(23, '07:40'))).not.toContain(A(21, '22:05'));
+  });
+  it('lief die vorige Session durch, beginnt der Vortag trotzdem erst um 23:00', () => {
+    const reihe = [];
+    for (let t = A(21, '20:00'); t < A(24, '01:00'); t += 60) if (!(t >= A(21, '23:00') && t < A(21, '23:05')) && !(t >= A(23, '23:00') && t < A(23, '23:05'))) reihe.push({ time: t });
+    expect(dobPreviousSessionStart(reihe, instrument, A(23, '23:05'))).toBe(A(22, '23:00'));
+  });
+  it('einzelne Minuten nach 23:00 vor der Lücke machen keinen eigenen Handelstag', () => {
+    const reihe = [];
+    for (let t = A(21, '20:00'); t < A(23, '01:00'); t += 60) if (!(t >= A(21, '23:00') && t < A(21, '23:05')) && !(t >= A(22, '23:03') && t < A(22, '23:06'))) reihe.push({ time: t });
+    expect(dobPreviousSessionStart(reihe, instrument, A(22, '23:06'))).toBe(A(21, '23:05'));
+  });
+});
+
 describe('Rand des Session-Beginns', () => {
   // Short-OB 19.10. 14:10, erkannt 14:20, erstmals berührt um 15:03 (M5-Kerze 15:00); from ist hier ein gedachter Session-Beginn.
   const hat = from => unberuehrt.zu(from).some(z => z.startTime === T(19, '14:10') && z.dir === -1);

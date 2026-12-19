@@ -2,7 +2,7 @@
 // DOB-Definition, weil ein OB am ersten Schluss nach seiner Erkennung verfällt; Watcher, Läufe und dobVerlauf schneiden gleich. Als OB1 überlebt
 // ein unberührter OB den Schluss (untouchedOlderOrderBlocks.js), er kommt als eigene Liste dazu, das Fenster bleibt kurz.
 import {closedChecklistCandles} from './closedCandleTimeBasis.js';
-import {isMarketClose,m1GapCovered} from './goldWeekendGap.js';
+import {isMarketClose,m1GapCovered,nextTradingDayChange} from './goldWeekendGap.js';
 
 const lowerBound=(rows,t)=>{let lo=0,hi=rows.length;while(lo<hi){const m=(lo+hi)>>1;if(rows[m].time<t)lo=m+1;else hi=m;}return lo;};
 const slice=(rows,from,to)=>rows.slice(lowerBound(rows,from),lowerBound(rows,to));
@@ -39,8 +39,11 @@ export function dobLiveWindowStart(m1Candles,instrument,evaluatedAt){
 const PREVIOUS_SESSION_LOOKBACK_SEC=7*86400;
 export function dobPreviousSessionStart(m1Candles,instrument,from){
  for(let rows=slice(m1Candles,from-PREVIOUS_SESSION_LOOKBACK_SEC,from);rows.length;){
-  const end=rows.at(-1).time+60,start=dobLiveWindowStart(rows,instrument,end);
+  const end=rows.at(-1).time+60;
+  let start=dobLiveWindowStart(rows,instrument,end);
   if(start===-Infinity)return null;
+  // Läuft der Forex-Feed ohne fehlende Minute über 17:00 New York, beginnt dort trotzdem ein neuer Handelstag.
+  for(let t=nextTradingDayChange(start);t+3600<=end;t=nextTradingDayChange(t))start=t;
   // Verirrte Minuten innerhalb der Pause (Gold 23:02) sind keine Session.
   if(!m1GapCovered(instrument,start,end))return start;
   rows=slice(rows,-Infinity,start);
