@@ -2,6 +2,8 @@
 
 Basis: `origin/main` 99cdd9ae (samt m5-ls-extrem und Nachtrag).
 
+Freigabe: 19.12.2026 Mainchat (DOB TRades), Stand 719bd535. Die beiden Tests zur Umbenennung dürfen umgestellt werden. Kein eigener Lauf nur mit 1H. Ergänzungen: alle zehn Mustertrades in ihrem jeweiligen Setup prüfen; Bericht stellt die Basis neben v14; Lauf und Anzeige parallel, je eigene Meldung; nichts auf main vor Philips Abnahme der Screenshots; Messoption in eigenem Commit, damit die Anzeige ohne sie auf main kann. (per Nachricht erteilt, vom Umsetzer eingetragen)
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Zitat | Was gebaut wird | Was der Umsetzer ergänzt |
