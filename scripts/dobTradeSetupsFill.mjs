@@ -141,7 +141,7 @@ RUNS[runId('v7')] = { ...RUNS[runId('v6')], label: `v7 · Jahr · Trade-Setup 3.
 RUNS[lqRunId('v12')] = { ...RUNS[lqRunId('v11')], label: `v12 · Jahr · LQ-Sweep + DOB · ${STAND_LABEL}`, sort: 25, version: 'dob-lq-sweep-v12',
   description: `${RUNS[lqRunId('v11')].description}; ein LS aus einem früheren Schenkel trägt das Setup; ${STAND_18_12}` };
 // v8 (HTF-OB) / v13 (LQ-Sweep): Konfig wie v7/v12 auf dem Regel-Stand 19.12.2026, zwei neue Regeln in einem Lauf. v7/v12 bleiben stehen.
-const STAND_19_12 = 'OB1 darf ein unberührter M5-OB aus einer früheren Session sein, OB2 stammt aus der laufenden; '
+const STAND_19_12 = 'OB1 darf ein unberührter M5-OB vom vorherigen Handelstag sein, OB2 stammt aus der laufenden Session; '
   + (SYMBOL === 'XAUUSD' ? 'Pausen mit spätem Kursstart und US-Feiertage zählen als Marktschluss' : 'dünne Minuten nach dem Kursstart zählen nicht als Marktschluss');
 RUNS[runId('v8')] = { ...RUNS[runId('v7')], label: 'v8 · Jahr · Trade-Setup 3.0 HTF-OB · unberührter OB1 vom Vortag', sort: 8, version: 'dob-setup-v8', ts3Dir: 'ts3-v8',
   description: `${RUNS[runId('v7')].description}; ${STAND_19_12}` };
