@@ -1,6 +1,7 @@
 # Trade-Setup 3.0: Das 1H Inducement hebt die HL-Sperre auf M5 nicht mehr auf
 
 Branch `claude/ts3-inducement-hl-sperre` auf `origin/main` 3b79f231. Zeiten in Berlin. Regel für den Short, Long gespiegelt.
+Freigabe: 19.12.2026 Mainchat (DOB TRades), Stand 9a189db2, einschließlich des gespiegelten Falls.
 Vor dem Push: plan-reviewer, grüne Branch-CI.
 
 ## Wortlaut → Verständnis → Ergänzung
@@ -24,7 +25,7 @@ Neu sind eine Fixture `xau-2026-03-11.json` und zwei Spec-Fälle. Der HTF-OB ken
 
 ## Handbuch-Regeln
 
-- `trading/dob-setup.md`, „M5-Struktur gegen den Trade“: Der Satz „Das 1H Inducement geht dieser Sperre vor (Annahme, Philip noch zu zeigen).“ wird ersetzt durch „Das gilt auch bei einem 1H Inducement.“
+- `trading/dob-setup.md`, „M5-Struktur gegen den Trade“: Der Satz „Das 1H Inducement geht dieser Sperre vor (Annahme, Philip noch zu zeigen).“ wird ersetzt durch „Ein 1H Inducement hebt die Sperre nicht auf.“
 - `trading/dob-setup.md`, „1H-Richtung“: unverändert.
 
 ## Abnahme
