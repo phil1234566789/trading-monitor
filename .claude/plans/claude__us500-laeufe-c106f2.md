@@ -18,7 +18,7 @@ Branch `claude/us500-laeufe-c106f2`, Basis `origin/main` 55f78a20.
 2. **null-Grenzen.** `dobPoiMaxAtr` wirkt in v9/v14 nicht: Nur der alte POI-Finder (`dobHtfObPoi.js`, v1 bis v3) liest es, v9 nimmt die Kraftquelle aus der Struktur.
    `dobMaxPositiveZoneGap: null` heißt „keine Grenze“ (`doubleOrderBlockPriceGap.js`), wie bei GBP und EUR; Gold hat 2 USD. Kein vorläufiger Wert nötig.
 3. **Einheiten.** Alles in Punkten: FVG-Minimum 0,72 / 1,8 / 3,6 / 7,2 (M5/M15/1H/4H), POI-Retest-Toleranz 1 Punkt. SL ist die ferne OB-Kante, ohne Puffer.
-   „Knapp daneben“ ist ein Anteil der OB-Höhe. Marktpausen laufen über den Gold-Kalender; alle zehn US-Feiertags- und Frühschluss-Lücken des Jahres zählen als Marktschluss, zwei
+   „Knapp daneben“ ist ein Anteil der OB-Höhe. Marktpausen laufen über den Gold-Kalender; alle neun Lücken an US-Feiertagen und Frühschlüssen sowie ein später Start (19.03.) zählen als Marktschluss, zwei
    dünne Stellen nicht (16.02. 19:37, 10 min; 07.09. 19:38, 82 min).
 4. **Probelauf (`--dry`, unveränderter Code).** HTF-OB November: 6 Trades, 2 Wins, 4 Losses. LQ-Sweep 16. bis 20.11.: 2 Trades, 1 Win, 1 Loss.
 
