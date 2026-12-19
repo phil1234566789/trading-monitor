@@ -63,6 +63,10 @@ describe.each([['Short', 'down', daten, p => p], ['gespiegelt Long', 'up', spieg
   });
   it('17:11 am unteren OB 16:55: über ihm ist der OB 16:20 mit seiner FVG offen, kein Entry', () =>
     expect(stand('16T17:11', '16T16:55')).toMatchObject({ gebrochen: true, offen: [{ startTime: B('16T16:20') }], oberer: { startTime: B('16T16:20') } }));
+  it('„ein hinteres (oberen) weiteren entry-ob“: nur OBs hinter dem Entry-OB sperren. Am oberen OB 16:20 sperrt um 17:11 kein vorderer', () => {
+    expect(stand('16T17:11').offen.length).toBeGreaterThan(0);
+    expect(stand('16T17:11', '16T16:20').offen).toEqual([]);
+  });
   it('18:08 am oberen OB 16:20 trägt: FVG gefüllt, der Schenkel ab 17:35 ist kein neues HL', () =>
     expect(stand('16T18:08', '16T16:20')).toMatchObject({ gebrochen: true, hl: { zeit: B('16T15:20') }, offen: [], oberer: { startTime: B('16T16:20') } }));
 });
@@ -91,5 +95,13 @@ describe('Struktur-Check in den Setups', () => {
     const ob2 = t(100), danach = t(200, { entryOb: { startTime: 3 } }), anderes = t(300, { entryOb: { startTime: 3 }, ob2: { startTime: 4 } });
     expect(tradeSetup3Trades([danach, ob2, anderes])).toEqual([ob2, anderes]);
     expect(tradeSetup3Trades([{ ...ob2, treffer: false }, danach])).toEqual([danach]);
+    const zuerst = t(50, { entryOb: { startTime: 3 } });
+    expect(tradeSetup3Trades([ob2, zuerst])).toEqual([zuerst]);
+  });
+
+  it('eine Zeile, die nicht trägt, verdrängt den Trade mit derselben Engulfing nicht, auch bei weiterem SL', () => {
+    const t = o => ({ direction: 'short', entryTime: 100, entryPrice: 10, treffer: true, ob1: [{ startTime: 1, andere: [] }], ob2: { startTime: 2 }, ...o });
+    const gut = t({ stopPrice: 12 });
+    expect(tradeSetup3Trades([gut, t({ stopPrice: 15, treffer: false, entryOb: { startTime: 3 } })])).toEqual([gut]);
   });
 });

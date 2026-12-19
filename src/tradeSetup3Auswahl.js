@@ -7,11 +7,18 @@ import { dobEntryKey, dobBackOb2 } from './dobEntryKey.js';
 export const ts3HintererOb2 = entry => entry.ob1.some(o => !o.andere.some(c => c.rear));
 // Ein Entry = ein Trade (src/dobEntryKey.js): tragen zwei OB2 dieselbe Engulfing, bleibt der hintere.
 export const ts3EinEntryEinTrade = list => { const m = new Map(); for (const t of list) { const k = dobEntryKey(t), o = m.get(k); m.set(k, o ? dobBackOb2(o, t) : t); } return [...m.values()]; };
-// Ein DOB trägt einen Entry, den ersten: Ein Entry am OB nach OB2 (entryOb) fällt weg, wenn eines seiner Paare schon einen Trade hatte.
-const paare = t => t.ob1.map(o => `${t.direction}:${o.startTime}:${t.ob2.startTime}`);
-// rows: Entries der Suche mit den Feldern von tradeSetup3 (treffer = alle Bedingungen).
-export function tradeSetup3Trades(rows) {
-  const vergeben = new Set();
-  return ts3EinEntryEinTrade(rows.filter(ts3HintererOb2)).filter(r => r.treffer).sort((a, b) => a.entryTime - b.entryTime)
-    .filter(t => { if (t.entryOb && paare(t).some(p => vergeben.has(p))) return false; if (t.ob2) paare(t).forEach(p => vergeben.add(p)); return true; });
+// Ein DOB trägt einen Entry, den ersten: „vom DOB aus gucken wir nach einem Entry“. Der Lauf führt den Trade unter der Paar-ID (setup_id), ein
+// zweiter Entry am selben Paar hätte dort keinen eigenen Platz. rows: nur Treffer (sonst verdrängt eine Zeile, die nicht trägt, den Trade mit
+// derselben Engulfing); paareVon(r) = Schlüssel der DOB-Paare der Zeile.
+export function ersterEntryJeDob(rows, paareVon) {
+  const jeEntry = new Map(), vergeben = new Set();
+  for (const r of [...rows].sort((a, b) => a.entryTime - b.entryTime)) jeEntry.set(dobEntryKey(r), [...(jeEntry.get(dobEntryKey(r)) ?? []), r]);
+  return [...jeEntry.values()].flatMap(liste => {
+    const frei = liste.filter(r => !paareVon(r).some(p => vergeben.has(p)));
+    for (const r of frei) for (const p of paareVon(r)) vergeben.add(p);
+    return frei.length ? [frei.reduce(dobBackOb2)] : [];
+  });
 }
+export const dobPaarKey = (r, ob1) => `${r.direction}:${ob1.startTime}:${r.ob2?.startTime}`;
+// rows: Entries der Suche mit den Feldern von tradeSetup3 (treffer = alle Bedingungen).
+export const tradeSetup3Trades = rows => ersterEntryJeDob(rows.filter(r => ts3HintererOb2(r) && r.treffer), r => r.ob1.map(o => dobPaarKey(r, o)));
