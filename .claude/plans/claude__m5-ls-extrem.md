@@ -4,6 +4,8 @@ Branch `claude/m5-ls-extrem`, Basis `6368a396`. Brain-Task „M5-LS lebt bis sei
 
 Freigabe: 19.12.2026 Mainchat (DOB TRades) — Plan c74309ee darf gebaut werden. Auflagen: im EUR-Test nur den fünften LS (Tief 29.10. 15:35, verbraucht) aufnehmen, Testnamen anpassen, im Bericht nennen; „Docht“ ist Auslegung des Lib-Begriffs und steht im Test nicht als Philips Zitat; am `entryOb` vom 25.02. nichts ändern; wird sonst ein Spec-Test oder Mustertrade rot, nicht pushen, sondern melden. (per Nachricht erteilt, vom Umsetzer eingetragen)
 
+Freigabe: 19.12.2026 Mainchat (DOB TRades), Nachtrag zum Stand 18b18da3 — Push auf main, sobald der Vermerk für den gepushten Commit ohne Befund vorliegt und die Branch-CI grün ist. Zu den zwei LS-Enden auf M5 (Sweep-Extrem in Anzeige, Kraft und Setup, Schluss jenseits des Levels in der POI-Ausnahme): „Jetzt so live.“ Die POI-Ausnahme bekommt danach dasselbe Ende, als eigener Nachtrag m5-ls-extrem-poi. Aussage zu den Alarmen: Korrektur angenommen. `trade-from-poi.md` nicht anfassen, anderer Begriff. Testname 09.06. Entry 21:34 im Nachtrag berichtigen. (per Nachricht erteilt, vom Umsetzer eingetragen)
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Philip (wörtlich) | Was gebaut wird | Was ich ergänze |
