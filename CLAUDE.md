@@ -231,6 +231,9 @@ applies when explicitly invoked, not to every session in this repo.
   (`pin_context`) und die Entscheidungen im Status-Quo-Artifact lesen. Widerspricht Philips neue Aussage einer davon, die
   alte mit Datum und Chart-Link danebenstellen und klären, bevor etwas umgesetzt wird; keinen Kompromiss aus beiden bauen.
 - **Den Chat nicht blockieren.** Der Planungs-/Mainchat setzt nie selbst um, auch keinen Einzeiler-Fix: jeder Bug und jede Umsetzung geht in eine eigene Session. CI-/Deploy-Warten läuft im Hintergrund; Philip will nebenher weiterreden.
+- **Von Philip fachlich entschiedene Regeln werden vor dem Push nicht gemessen:** Spec-Tests, Mustertrades und Review
+  genügen. Gemessen wird nur, wenn eine Zahl die Entscheidung bestimmt (Schwelle, Variante) oder Philip es will, dann nur
+  an den betroffenen Tagen und erst nach dem Review.
 - **Lauf-/Baustein-Messungen nach Winrate bewerten, nicht nach Summe R.** Solange TPs per Hand
   bzw. unkoordiniert sind, ist ΣR kein Gegenargument (schwache R kommen von den TPs; RR/Targets
   kommen zum Schluss, Entry-Patterns holen RR über engeren SL zurück). Tabellen und Fazit mit WR
