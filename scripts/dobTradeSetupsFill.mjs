@@ -150,12 +150,13 @@ RUNS[lqRunId('v13')] = { ...RUNS[lqRunId('v12')], label: 'v13 · Jahr · LQ-Swee
 // v9 (HTF-OB) / v14 (LQ-Sweep): Konfig wie v8/v13 mit dem gemeinsamen Struktur-Check (structure2/strukturCheck.js). v8/v13 bleiben stehen.
 const STRUKTUR_CHECK = 'auf 1H und M5 endet eine Korrektur am letzten gültigen HL/LH, gültig ab 38,2 % Rücklauf; läuft M5 gegen den Trade, kommt der Entry erst nach dem Bruch '
   + 'des letzten HL (Long: LH); nach dem Bruch kein Entry, solange zum hinteren Entry-OB noch eine FVG offen ist; läuft 1H intern gegen den Trade, der 1H-Swing aber mit, '
-  + 'reicht der Bruch der internen M5-Struktur; ein DOB trägt nur den ersten Entry';
+  + 'reicht der Bruch der internen M5-Struktur; solange dieser M5-BOS gilt (bis zu einem Gegen-BOS-2), sperrt ein Rücklauf nicht, der M5 intern dreht; nach dem Bruch des HL '
+  + 'darf auch ein neuer M5-OB nach OB2 der Entry-OB sein, wenn er der hintere ist; ein DOB trägt nur den ersten Entry';
 const CHECK_LABEL = 'HL-Sperre · offene FVG sperrt · 1H intern dagegen wartet auf M5';
 RUNS[runId('v9')] = { ...RUNS[runId('v8')], label: `v9 · Jahr · Trade-Setup 3.0 HTF-OB · ${CHECK_LABEL}`, sort: 9, version: 'dob-setup-v9', ts3Dir: 'ts3-v9',
   description: `${RUNS[runId('v8')].description}; ${STRUKTUR_CHECK}` };
 RUNS[lqRunId('v14')] = { ...RUNS[lqRunId('v13')], label: `v14 · Jahr · LQ-Sweep + DOB · ${CHECK_LABEL}`, sort: 27, version: 'dob-lq-sweep-v14',
-  description: `${RUNS[lqRunId('v13')].description}; ${STRUKTUR_CHECK}` };
+  description: `${RUNS[lqRunId('v13')].description}; ${STRUKTUR_CHECK}; trägt ein 1H Inducement den Trade, gilt die HL-Sperre nicht` };
 const RUN_ID = flag('--run') ?? runId('v0');
 const DAYS = flag('--days')?.split(',');
 if (process.argv.includes('--r2-off')) {
