@@ -52,7 +52,7 @@ describe('H1 Analyse', () => {
     expect(zeichne({ ...a, obKind: ob }, c1, 3600).primitives.map(p => p.h4Pin.label)).toContain('M15-OB Retest');
   });
 
-  it('eigene Pin-Typen h1_analyse_*, Version h1-analyse-v1, Schlüssel eindeutig', () => {
+  it('eigene Pin-Typen h1_analyse_*, Version h1-analyse-v2, Schlüssel eindeutig', () => {
     const state = zeichne(staende[2].a, staende[2].c1, 3600);
     const quellen = h4PinQuellen(state.pins);
     expect(quellen.every(q => q.type.startsWith('h1_analyse_'))).toBe(true);
@@ -61,7 +61,7 @@ describe('H1 Analyse', () => {
     expect(new Set(objekte.map(o => `${o.type}:${o.obj.key}`)).size).toBe(objekte.length);
     const ctx = { symbol: 'GBPUSD', currentBar: '1h' };
     const snap = chartObjectPinCandidates(0, 0, [{ type: objekte[0].type, primitives: [{ distanceTo: () => 0 }], objectOf: () => objekte[0].obj }], ctx, 1)[0].snapshot;
-    expect(snap.algoVersion).toBe('h1-analyse-v1');
+    expect(snap.algoVersion).toBe('h1-analyse-v2');
     expect(Object.keys(createH4PinListen()).every(t => t.startsWith('h4_analyse_'))).toBe(true);
   });
 

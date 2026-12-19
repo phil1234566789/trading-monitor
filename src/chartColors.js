@@ -57,6 +57,8 @@ export const DEFAULT_CHART_COLORS = {
   h4AnalyseSweep: { hex: "#ffd54f", alpha: 0.95 },
   // Gegner-LS der M5 Analyse (LS gegen den M5-Trend): violett, weil Gelb, Orange, Türkis, Grün und Pink hier vergeben sind.
   h4AnalyseGegnerSweep: { hex: "#a06bff", alpha: 0.95 },
+  // Interne LQ-Sweeps (Level nicht im Swing-Zickzack): blasser als die externen, wie die internen BOS.
+  h4AnalyseInternSweep: { hex: "#fff3c4", alpha: 0.7 },
   h4AnalyseChoch: { hex: "#ffa726", alpha: 0.95 },
   h4AnalyseBos: { hex: "#4dd0e1", alpha: 0.95 },
   // Interne BOS (1H/M5) blasser als die Swing-BOS, sonst stünden zwei gleiche „BOS-n“ am selben Pivot.

@@ -34,7 +34,7 @@ describe("Schalter „Alle“", () => {
     const t = await toggles(), m5 = t.analysen[2];
     t.toggleAnalyse();
     expect(main(t)).toEqual([false, false, false, false, false]);
-    expect([m5.pivots.value, m5.labels.map((l) => l.ref.value)]).toEqual([true, [true, true, true, true, true, true, false]]);
+    expect([m5.pivots.value, m5.labels.map((l) => l.ref.value)]).toEqual([true, [true, true, true, true, true, true, false, false]]);
     t.toggleAnalyse();
     expect(main(t)).toEqual([true, false, false, true, false]);
   });
@@ -50,8 +50,8 @@ describe("AnalysePanel", () => {
     const labels = [...html.matchAll(/<button[^>]*>(.*?)<\/button>/gs)].map((m) => m[1].replace(/<[^>]*>/g, "").trim());
     expect(labels.slice(2)).toEqual(["Struktur 2.0",
       "H4 Analyse", "Pivots", "Swing-ZigZag", "Protected", "CHoCH", "Swing-BOS", "Trend-Highs/Lows",
-      "H1 Analyse", "Pivots", "Swing-ZigZag", "Intern-ZigZag", "Protected", "CHoCH", "Swing-BOS", "Intern-BOS", "Trend-Highs/Lows",
-      "M5 Analyse", "Pivots", "Swing-ZigZag", "Intern-ZigZag", "Protected", "CHoCH", "Swing-BOS", "Intern-BOS", "Trend-Highs/Lows", "LQ-Sweeps", "DOBs",
+      "H1 Analyse", "Pivots", "Swing-ZigZag", "Intern-ZigZag", "Protected", "CHoCH", "Swing-BOS", "Intern-BOS", "Trend-Highs/Lows", "LQ-Sweeps extern", "LQ-Sweeps intern",
+      "M5 Analyse", "Pivots", "Swing-ZigZag", "Intern-ZigZag", "Protected", "CHoCH", "Swing-BOS", "Intern-BOS", "Trend-Highs/Lows", "LQ-Sweeps extern", "LQ-Sweeps intern", "DOBs",
       "M5-Ebenen (Bänder)"]);
     expect(html).not.toMatch(/Deprecated|▾/);
   });

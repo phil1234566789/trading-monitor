@@ -192,20 +192,21 @@ function alleLs(L, candles, asOf) {
 }
 
 // LS-Eintrag des Pivots p mit Sweep-Kerze k, Stand am Schluss von k; null = kein gültiger LS. OB-Kanten sind kein LQ-Level (dob-setup.md).
+// intern: Das Level steht nicht im Swing-Zickzack, erfüllt sonst aber jede Regel (interner LQ-Sweep). Entschieden am Sweep, danach fest.
 function lsEintrag(L, p, k) {
   const schluss = k.time + L.sec;
   if (p.knownAt > schluss) return null;
   // Eigene Phase statt phaseAt: 4H liest die Richtung nicht vom Kind, und phaseAt je Pivot kostete mit 1H-Kind rund 1 s.
   const trend = ownPhaseAt(L, schluss, schluss).richtung;
-  if (!zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit)) return null;
+  const intern = !zigzag(L, { asOf: schluss }).some(q => q.typ === p.typ && q.zeit === p.zeit) && { intern: true };
   // M5: Gültigkeit nach den TS2.0-Regeln auf Struktur 2.0 (lqLevelGueltig.js); gegen die aktuelle Range = frueherSchenkel.
   if (L.tf === 'M5') {
     const g = lqLevelGueltig(p, trendRanges(L, schluss, k.time), protectedVerlauf(L, schluss), () => trendLiefWeiter(zigzag(L, { asOf: schluss }), p, p.typ === 'high' ? -1 : 1, k.time));
-    return g.gueltig ? { typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time, regel: g.regel, ...(g.regel !== 'trend' && { frueherSchenkel: true }) } : null;
+    return g.gueltig ? { typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time, regel: g.regel, ...intern, ...(g.regel !== 'trend' && { frueherSchenkel: true }) } : null;
   }
   const laufend = trend === (p.typ === 'high' ? 'down' : 'up') && lsGueltig(L, p, trend, k.time);
   if (!laufend && !imFrueherenSchenkel(L, p, schluss, k.time)) return null;
-  return { typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time, ...(!laufend && { frueherSchenkel: true }) };
+  return { typ: p.typ, zeit: p.zeit, preis: p.preis, sweepZeit: k.time, ...intern, ...(!laufend && { frueherSchenkel: true }) };
 }
 
 // Trend mit Stand t. Eigene Phase zuerst, phaseAt je Kerze kostete mit 1H-Kind rund 1 s; nur ohne eigene Phase (Strukturstart, vom 1H
@@ -325,8 +326,10 @@ export const istGegnerLs = (ls, trend) => (trend === 'down' && ls.typ === 'low')
 
 // retestPivotBruch ('docht' | 'schluss', Standard aus): OB-Retests, deren M5-Pivot überboten wurde, sind tot (retestPivotTod.js). Als Option,
 // bis die Wirkung auf H1 Analyse und dobSetup gemessen und entschieden ist.
+// mitIntern: zusätzlich lsIntern, die lebenden internen LQ-Sweeps. Eigenes Feld nur auf Anforderung: Kraft, Targets und Setups lesen ls,
+// also nur die externen.
 // messung (nur analysis/m5-ls-reaktion): 'vorher' = M5-LS wie vor der LS-Reaktion, 'kandidaten' = alle gültigen M5-Kandidaten ungefiltert.
-export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip, retestPivotBruch = null, messung = null }) {
+export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig(chain.instrument).pip, retestPivotBruch = null, messung = null, mitIntern = false }) {
   if (!Number.isFinite(asOf)) throw new Error('structure2: strukturAnalyse braucht asOf (Sekunden)');
   const L = imFenster(chain.levels[tf], tf, asOf);
   const trend = strukturTrend(chain, { tf, asOf });
@@ -356,16 +359,17 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   // dieselbe Funktion wie TS1.1/TS2.0; offen oder OUT = kein LS) und lebt, bis ein Docht sein Sweep-Extrem bricht;
   // ein Schluss jenseits des Levels allein beendet ihn nicht.
   const reaktion = tf === 'M5' && messung !== 'vorher' ? lsReaktionM5(chain, L, c4, asOf) : null;
-  const pivotLs = alleLs(L, c4, asOf);
+  const alle = alleLs(L, c4, asOf);
   // TS2.0 (evaluateSweepConfirmation): ein später entstandenes, extremeres Pivot derselben Seite, das selbst geholt wird, ersetzt den Sweep
   // (höherer Docht derselben Bewegung ist kein zweiter LS).
   const ersetzt = l => L.pivots.some(p => p.typ === l.typ && p.zeit > l.sweepZeit && p.knownAt <= asOf
     && (l.typ === 'high' ? p.preis > l.preis : p.preis < l.preis) && !ungetroffen(p, c4));
-  const ls = !reaktion ? pivotLs.filter(gehalten) : pivotLs
+  const lebende = liste => (!reaktion ? liste.filter(gehalten) : liste
     .map(l => ({ ...l, reaktion: reaktion(l) })).sort((a, b) => a.zeit - b.zeit)
     .filter(l => messung === 'kandidaten' || l.reaktion.status === 'in' && l.reaktion.extremGebrochen == null && !ersetzt(l))
-    .map(l => ({ ...l, verbraucht: lsVerbraucht(chain.levels[tf], l, asOf) }));
-  if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
+    .map(l => ({ ...l, verbraucht: lsVerbraucht(chain.levels[tf], l, asOf) })));
+  const ls = lebende(alle.filter(l => !l.intern)), internFeld = mitIntern && { lsIntern: lebende(alle.filter(l => l.intern)) };
+  if (!trend) return { asOf, ...internFeld, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;
   const zonen = tf => zonenDer(chain, tf).filter(z => z.knownAt <= asOf);
   const zonen4H = zonen(tf);
@@ -411,5 +415,5 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   const tp = st?.trendPoi.poi ? zoneZu(st.trendPoi.poi, letzte) : null;
   const trendPoi = tp && { seite: d > 0 ? 'long' : 'short', preis: zoneVorne(tp), gold: st.trendPoi.gold, retestZeit: st.trendPoi.retestZeit,
     ob: { dir: tp.dir, startTime: tp.startTime, bottom: tp.bottom, top: tp.top } };
-  return { asOf, trend, ls, obRetest: ob4H, retests, sweep, obKind, targets, trendPoi, protected: prot, ranges };
+  return { asOf, ...internFeld, trend, ls, obRetest: ob4H, retests, sweep, obKind, targets, trendPoi, protected: prot, ranges };
 }

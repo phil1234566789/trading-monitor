@@ -28,9 +28,9 @@ export function gezeichneteLs(ls) {
 // 4H/1H-LS heißt nach seiner Inducement-Stufe (trading/liquidität.md), mit Ebene davor, weil H4 und H1 Analyse gleichzeitig laufen.
 // M5 kennt laut Handbuch kein Inducement und bleibt „M5-LS“.
 const STUFE = { minor: "Minor", medium: "Medium", major: "Major" };
-const lsLabel = (p, tf) => (tf === "M5" ? "M5-LS" : `${tf} ${STUFE[lsInducementTier(p.zeit, p.sweepZeit)]} Inducement`);
+const lsLabel = (p, tf) => (tf === "M5" ? "M5-LS" : `${tf} ${STUFE[lsInducementTier(p.zeit, p.sweepZeit)]} Inducement`) + (p.intern ? " intern" : "");
 
-// sicht: Unter-Toggles für die Beschriftung von Protected, CHoCH und Trend-Start/-Extrem, für die Swing-/Intern-BOS-Strecken und (M5) die LQ-Sweeps; fehlt ein Schlüssel, wird gezeichnet.
+// sicht: Unter-Toggles für die Beschriftung von Protected, CHoCH und Trend-Start/-Extrem, für die Swing-/Intern-BOS-Strecken und (H1/M5) die externen und internen LQ-Sweeps; fehlt ein Schlüssel, wird gezeichnet, nur interne LQ-Sweeps nicht.
 export function renderH4Analyse(series, analyse, state, candles, barSeconds, sicht = {}) {
   const zeig = { protected: true, choch: true, trend: true, bos: true, internBos: true, ...sicht };
   for (const p of state.primitives) series.detachPrimitive(p);
@@ -73,8 +73,10 @@ export function renderH4Analyse(series, analyse, state, candles, barSeconds, sic
     const { type, ...rest } = pin;
     zeichne(ls, typ(type), { label, dir: p.typ === "high" ? 1 : -1, price: p.preis, from: p.zeit, styleKey, ...rest });
   };
-  for (const p of sicht.lqSweeps === false ? [] : gezeichneteLs(analyse.ls)) {
-    const gegner = tf === "M5" && istGegnerLs(p, analyse.trend), styleKey = gegner ? "h4AnalyseGegnerSweep" : "h4AnalyseSweep";
+  // Intern und extern wählen getrennt den jüngsten Sweep je Seite: sonst verschwände ein externer LS, sobald die internen an sind.
+  for (const p of [...(sicht.lqSweepsExtern === false ? [] : gezeichneteLs(analyse.ls)), ...(sicht.lqSweepsIntern ? gezeichneteLs(analyse.lsIntern ?? []) : [])]) {
+    const gegner = tf === "M5" && !p.intern && istGegnerLs(p, analyse.trend);
+    const styleKey = p.intern ? "h4AnalyseInternSweep" : gegner ? "h4AnalyseGegnerSweep" : "h4AnalyseSweep";
     strecke(p, p.sweepZeit, styleKey, lsLabel(p, tf), { type: "ls", key: `${p.typ}|${p.zeit}|${p.sweepZeit}`, to: p.sweepZeit }, gegner ? { lineWidth: lineWidth(styleKey) } : {});
   }
   // Start und Extrem je Trend; ein Protected auf dem Trend-Start steckt schon in der Range, sein Bruch steht an deren Label.
