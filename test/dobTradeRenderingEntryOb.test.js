@@ -17,6 +17,10 @@ describe('Entry-OB im Chart',()=>{
   expect(found.map(b=>b._options.label)).toEqual(['Entry-OB 12:50']);
   expect(found[0]._zone).toMatchObject({startTime:ENTRY_OB,endTime:ENTRY,top:4787.78,bottom:4785.42});
  });
+ it('Beschriftung sitzt auf der SL-Seite: Long unter der Box, Short darüber',()=>{
+  expect(boxes(row)[0]._options.labelEdge).toBe('top'); // flache Box: labelEdge nennt die Gegenkante
+  expect(boxes({...row,direction:'short'})[0]._options.labelEdge).toBe('bottom');
+ });
  it('Entry an OB2: keine zweite Box',()=>{
   expect(boxes({...row,features:{...row.features,entry_ob:{start_time:OB2,top:4781.68,bottom:4774.63}}})).toEqual([]);
  });
