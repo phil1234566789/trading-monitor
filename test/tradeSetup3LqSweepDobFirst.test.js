@@ -56,8 +56,10 @@ describe('LQ-Sweep + DOB vom DOB aus: Gegen-BOS-Regel B', () => {
     expect(entries(s)).not.toContainEqual(long1803);
     expect(ende(s, B('2026-05-06', '18:05')).rejected.flatMap(x => x.direction === 'long' ? x.gruende.filter(g => g.entryTime === long1803[1]) : []).map(g => g.reason)).toContain('m5Bos');
   });
-  it('Positivfall: Gold-Short 12.05. Entry 15:25 (wie v7) und 15:47 (neu, zweites DOB am selben M5-OB)', () => {
-    expect(entries(tag('2026-05-12')).filter(([d]) => d === 'short')).toEqual([['short', B('2026-05-12', '15:25')], ['short', B('2026-05-12', '15:47')]]);
+  // Philip am Pin dieses Trades, 19.12.2026: „sperrt den früheren Entry-OB, WENN es ein hinteres (oberen) weiteren entry-ob gibt UND eine FVG
+  // zwischen beiden möglichen Entry-OBs gibt“. Der hintere ist der OB 15:00 (4700,40–4711,44).
+  it('Gold-Short 12.05.: 15:47 ist Trade (Positivfall), 15:25 am früheren Entry-OB ist durch die offene FVG gesperrt', () => {
+    expect(entries(tag('2026-05-12')).filter(([d]) => d === 'short')).toEqual([['short', B('2026-05-12', '15:47')]]);
   });
 });
 

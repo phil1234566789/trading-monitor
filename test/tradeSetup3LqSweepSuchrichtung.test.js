@@ -19,11 +19,14 @@ describe('LQ-Sweep + DOB: Suchrichtung ist Bedingung', () => {
     expect(r.treffer).toBe(false);
   });
 
-  it('Gold-Short 12.05. 15:25: 1H aufwärts, 4H Major Inducement 22.04. 07:00 → Short erlaubt, Trade', () => {
+  // Philip am Pin dieses Trades, 19.12.2026: „sperrt den früheren Entry-OB, WENN es ein hinteres (oberen) weiteren entry-ob gibt UND eine FVG
+  // zwischen beiden möglichen Entry-OBs gibt“. Der hintere ist der OB 15:00 (4700,40–4711,44).
+  it('Gold-Short 12.05. 15:25: 1H aufwärts, 4H Major Inducement 22.04. 07:00 → Short erlaubt, gesperrt nur durch die offene FVG', () => {
     const r = setup('xau-2026-05-12', B('12T15:25'), 'short', 4690.77, { startTime: B('12T15:10'), istOb2: true },
       { ob1: { top: 4720.08, bottom: 4709.69 }, ob1RetestZeit: 1778589960, ob2StartTime: B('12T15:10'), ob2RecognizedAt: B('12T15:20'), recognizedAt: B('12T15:25') });
     expect(r.suchrichtung).toMatchObject({ trend1H: 'up', richtungen: ['long', 'short'], inducement: { tf: '4H', typ: 'high', zeit: Date.parse('2026-04-22T07:00+02:00') / 1000 } });
     expect(r.ok).toMatchObject({ suchrichtung: true, h1Swing: false });
-    expect(r.treffer).toBe(true);
+    expect(TRADE_SETUP_3_LQ_BEDINGUNGEN.filter(b => !r.ok[b])).toEqual(['fvg']);
+    expect(r.treffer).toBe(false);
   });
 });
