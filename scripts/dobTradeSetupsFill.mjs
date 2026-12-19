@@ -240,7 +240,7 @@ try {
       const ob1 = t.ob1.find(o => ts3HintererOb2({ ob1: [o] }));
       return { id: `dob:${SYMBOL}:${sign(t)}:${ob1.startTime}:${t.ob2.startTime}:d`, direction: t.direction, route: 'd', recognizedAt: t.entryTime, entryTime: t.entryTime,
         entryPrice: t.entryPrice, stopPrice: t.stopPrice, stopAnchor: 'm5FarEdge', outcome: k.ausgang(t), kraftquelle: t.quelle, traeger: t.ob1.length,
-        chart: { firstOrderBlockStart: ob1.startTime, secondOrderBlockStart: t.ob2.startTime, secondOrderBlock: t.ob2 } };
+        chart: { firstOrderBlockStart: ob1.startTime, secondOrderBlockStart: t.ob2.startTime, secondOrderBlock: t.entryOb ?? t.ob2 } };
     }) };
   })();
   // v8: Raster wie collectDobSetups der übrigen DOB-Läufe; die Kette je Entry-Zeit einmal über alle Rasterschritte (Freigabe-Auflage).

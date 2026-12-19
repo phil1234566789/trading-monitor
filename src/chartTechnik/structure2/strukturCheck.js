@@ -2,6 +2,11 @@
 // bestimmen nur welche Chart-objekte in welcher kombination die bestätigung sind“). Ein Setup nennt nur den Startpunkt seiner Kraftquelle
 // und behält Kraftquelle, DOB und Entry-OB. Spezifikation test/strukturCheck.test.js.
 import { lsInducementTier } from '../liquidityDetection.js';
+import { orderBlockHinter } from '../orderBlockDetection.js';
+import { m5Zonen } from './chain.js';
+import { DIR } from './level.js';
+import { gueltigesHl, laufenderSchenkel } from './gueltigesHl.js';
+import { wegBis, zoneZu } from './zoneEdge.js';
 
 // Interner Schenkel einer Ebene mit Stand asOf: Richtung, Start (Kurs-Extrem) und die BOS in Schenkel-Richtung seit dem Wechsel.
 // Ein Gegen-BOS oder Docht-Bruch des Ursprungs wechselt den Schenkel (internerZickzack.js), damit ist ein früherer BOS aufgehoben.
@@ -40,4 +45,37 @@ export function h1Fall({ r, trend, intern, inducement, bos }) {
   if (intern === r) return 'mit';
   if (trend !== r) return null;
   return inducement ? 'inducement' : bos ? 'warten' : null;
+}
+
+// Beginn der letzten M5-Korrektur gegen r, auch wenn sie schon beendet ist: nach dem Bruch läuft der Schenkel wieder mit dem Trade, das gebrochene
+// HL gehört aber zur Korrektur davor. null = im laufenden Trend gab es keine.
+function letzteGegenkorrektur(level, { r, asOf }) {
+  const lauf = laufenderSchenkel(level, { asOf });
+  if (!lauf || lauf.d === -DIR[r]) return lauf;
+  const segs = level.segments.filter(s => s.knownAt <= asOf), ab = segs.at(-1).trendVon;
+  const k = segs.findLast(s => s.phase === 'korrektur' && s.status === 'rueckwirkend' && s.richtung === r && s.von >= ab);
+  const c = k && level.candles.find(x => x.time === k.von);
+  return c ? { d: -DIR[r], zeit: k.von, preis: r === 'down' ? c.low : c.high } : null;
+}
+
+// Interne M5-Struktur gegen den Trade (Short: bullisch), Philip: „wenn wir schon ne bullische M5 Struktur haben, dann warten wir doch einen bruch
+// eines internen M5 Schenkels ab“ und „nehmen wir keinen Entry, solange eine FVG offen ist (… bei mehreren entry-OBs einfach den oberen nehmen.)“.
+// hl: ihr letztes gültiges HL (null = keine Gegenstruktur); gebrochen: es hält nicht mehr (ohne HL true).
+// offen: unberührte OBs in Trade-Richtung aus dem Schenkel, der das HL gebrochen hat. Die FVG eines OB beginnt an seiner nahen Kante, unberührt heißt
+// also: FVG offen. Sie liegen immer hinter dem Kurs (Short darüber). Ein neuer Gegen-Schenkel beendet die Regel, dann leer.
+// oberer: der hintere der beim Bruch unberührten OBs dieses Schenkels (Short der obere), er gilt als Entry-OB auch nach dem Gegen-Schenkel.
+// ponytail: Berührung auf geschlossenen M5-Kerzen; entryObStart nimmt den Entry-OB aus, den erst die angefangene Kerze berührt.
+export function m5Gegenstruktur(chain, { r, asOf, entryObStart = null }) {
+  const L = chain.levels.M5, anker = letzteGegenkorrektur(L, { r, asOf }), hl = anker && gueltigesHl(L, { asOf, anker });
+  if (!hl?.gebrochen) return { hl, gebrochen: !hl, offen: [], oberer: null };
+  const schenkel = L.intern.segments.filter(s => s.status === 'rueckwirkend' && s.start && s.knownAt <= asOf);
+  const bruch = schenkel.findLast(s => s.richtung === r && s.start.zeit < hl.gebrochen);
+  if (!bruch) return { hl, gebrochen: true, offen: [], oberer: null };
+  const gegen = schenkel.find(s => s.richtung !== r && s.start.zeit > bruch.start.zeit), d = DIR[r];
+  const obs = m5Zonen(chain).filter(z => z.dir === d && z.startTime >= bruch.start.zeit && z.knownAt <= asOf && (!gegen || z.startTime < gegen.start.zeit));
+  const frei = (z, stand) => wegBis(L.candles, z, stand - L.sec) === Infinity, jetzt = z => zoneZu(z, asOf);
+  const kurz = z => (({ startTime, top, bottom }) => ({ startTime, top, bottom }))(jetzt(z));
+  const beimBruch = obs.filter(z => z.knownAt > hl.gebrochen || frei(z, hl.gebrochen)).map(kurz);
+  return { hl, gebrochen: true, offen: gegen ? [] : obs.filter(z => z.startTime !== entryObStart && frei(z, asOf)).map(kurz),
+    oberer: beimBruch.reduce((w, o) => (!w || orderBlockHinter(o, w, d) ? o : w), null) };
 }
