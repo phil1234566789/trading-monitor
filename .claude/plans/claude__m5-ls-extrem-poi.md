@@ -1,5 +1,7 @@
 # m5-ls-extrem-poi: Die POI-Ausnahme auf M5 nimmt dieselben LS wie Anzeige und Kraft
 
+Freigabe: 19.12.2026 Mainchat (DOB TRades), Stand 582a48fd, mit der gemeinsamen LS-Liste, also samt bestandener LS-Reaktion als Anfang der Ausnahme; Variante A nicht. Begründung des Mainchats: Ein M5-LS entsteht laut Handbuch (03-htf-bias.md) erst mit bestandener LS-Reaktion, jeder Fachbegriff hat einen Wert. Das ist Anwendung von Philips Regel durch den Mainchat, kein neues Zitat von Philip. Bedingungen: 4H, 1H und Target-Ende unverändert; weichen Targets oder Wahrscheinlichkeit ab oder wird ein Spec-Test rot, nicht pushen, melden. (per Nachricht erteilt, vom Umsetzer eingetragen)
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Zitat | Was gebaut wird | Was der Umsetzer ergänzt |

@@ -2,6 +2,7 @@
 import { strukturAnalyse, analyzeChain, candlesKnownAt } from './index.ts';
 import { XAUUSD_M5_2026_09_14, XAUUSD_M5_2026_06_09 } from './caseCandles/xauusdM5LsTod.js';
 import { XAUUSD_M5_2026_02_11, XAUUSD_M5_2026_02_25 } from './caseCandles/xauusdM5LsExtrem.js';
+import { XAUUSD_M5_2026_02_04, XAUUSD_M5_2026_02_10 } from './caseCandles/xauusdM5PoiLs.js';
 import { M5_LS_KERZEN, M5_LS_BEISPIELE } from './caseCandles/m5LsBeispiele.js';
 import { M15_KANTEN_KERZEN, M15_KANTEN_BEISPIELE } from './caseCandles/m15KantenBeispiele.js';
 
@@ -25,6 +26,14 @@ const stand = (replay, name, description, expected, alle = XAUUSD_M5_2026_09_14,
 
 const LS_0350 = { typ: 'low', zeit: W('25T03:50'), preis: 5166.16, sweepZeit: W('25T12:10') };
 const LS_0655 = { typ: 'low', zeit: W('11T06:55'), preis: 5046, sweepZeit: W('11T09:30') };
+
+// Trend-POI auf M5: flacher OB nach einem LS zählt ohne Fib 0,382, solange der LS in der Liste ls steht (h4Poi.js).
+const trendPoi = (t, alle, name, description, [start, bottom, top]) => ({
+  fn: 'strukturAnalyse', name, description, source: { asset: 'XAUUSD', tf: 'M5' }, candles: candlesKnownAt(alle, W(t), 300, Infinity), chart: { barSpacing: 3 },
+  expected: { startTime: W(start), bottom, top },
+  run: (c) => { const { startTime, bottom, top } = strukturAnalyse(analyzeChain({ instrument: 'XAUUSD', '5m': c }), { tf: 'M5', asOf: W(t) }).trendPoi.ob; return { startTime, bottom, top }; },
+  overlay: (r, c) => ({ zones: [{ dir: 1, top: r.top, bottom: r.bottom, startTime: r.startTime, endTime: c.at(-1).time }] }),
+});
 
 // Beispiele M5-LS (20 mit LS, 10 ohne): je Stand nur das eine Level, damit der Fall genau eine Aussage prüft.
 const kerzen = (alle) => Object.fromEntries(Object.entries(alle).map(([s, rows]) => [s, rows.map(([time, open, high, low, close]) => ({ time, open, high, low, close }))]));
@@ -72,6 +81,9 @@ export default {
     ...[['11T14:30', true, 'Das Sweep-Extrem 5045,40 (09:30) hält.'],
       ['11T14:35', false, 'Die Kerze 14:30 läuft bis 5018,41 unter das Sweep-Extrem 5045,40. Dass sie mit 5049,28 wieder über dem Level schließt, rettet den LS nicht: Der Docht genügt (sweepExtremeBrokenAt).'],
     ].map(([t, da, text]) => stand(W(t), `XAU 11.02. Replay ${t.slice(3)}: LS 06:55 ${da ? 'lebt' : 'tot'}`, `Tief 06:55 (5046,00), Sweep 09:30. ${text}`, da ? [LS_0655] : [], XAUUSD_M5_2026_02_11, LS_0655.zeit)),
+    trendPoi('04T07:50', XAUUSD_M5_2026_02_04, 'XAU 04.02. Replay 07:50: LS-Reaktion offen, alter Trend-POI bleibt', 'Die Tiefs 05:20 (5055,86) und 06:35 (5068,96) sind geholt, der Umkehr-OB 07:45 ist noch nicht bekannt. Ohne M5-LS keine Ausnahme von Fib 0,382.', ['04T01:05', 4942.34, 4958.57]),
+    trendPoi('04T07:55', XAUUSD_M5_2026_02_04, 'XAU 04.02. Replay 07:55: flacher OB nach dem LS ist Trend-POI', 'LS-Reaktion IN mit dem Umkehr-OB 07:45. Kerzen haben unter beiden Levels geschlossen (07:10 und 07:25), das Sweep-Extrem 5050,68 hält: Die LS leben, der OB 07:45 zählt ohne Fib 0,382.', ['04T07:45', 5060.2, 5070.9]),
+    trendPoi('10T18:25', XAUUSD_M5_2026_02_10, 'XAU 10.02. Replay 18:25: ersetzter LS trägt keinen flachen Trend-POI', 'Das Tief 01:45 (5008,63) ist um 16:35 geholt, ein tieferes, selbst geholtes Tief ersetzt diesen LS. Der flache OB 18:15 zählt deshalb nicht, Trend-POI bleibt der OB 06.02. 15:30.', ['06T15:30', 4894.2, 4907.8]),
     ...M5_LS_BEISPIELE.map((b) => beispiel(b)),
     ...M15_KANTEN_BEISPIELE.map((b) => beispiel(b, true)),
   ],

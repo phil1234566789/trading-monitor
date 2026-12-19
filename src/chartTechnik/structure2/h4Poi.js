@@ -92,9 +92,10 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
     const frei = z.filter(x => x.zone.knownAt <= t && x.weg > k.time).map(x => x.zone);
     gegen = schritt(gegen, -d, k, frei, widerErreicht);
     const x = kontext(t);
-    // Die Ausnahme lebt mit dem LS (Philip, Runde 7): bis zum Schluss jenseits seines Levels (Bruch wie gehalten in h4Analyse.js) oder bis
-    // das Target erreicht ist, das beim Sweep in Trendrichtung galt; danach zählt auch der laufende POI wieder nur ab Fib 0,382.
-    if (lsZeit < Infinity && ((k.close - lsPreis) * d < 0 || getroffen(lsZiel, d > 0))) lsZeit = Infinity;
+    // Die Ausnahme lebt mit dem LS (Philip, Runde 7): bis er gebrochen oder das Target erreicht ist, das beim Sweep in Trendrichtung galt;
+    // danach zählt auch der laufende POI wieder nur ab Fib 0,382. Bruch auf 4H/1H: Schluss jenseits des Levels (gehalten in h4Analyse.js).
+    // M5-LS (mit reaktion) stehen nur in ls, solange ihr Sweep-Extrem hält, dort ist hier nichts zu prüfen (lsPreis null).
+    if (lsZeit < Infinity && ((lsPreis != null && (k.close - lsPreis) * d < 0) || getroffen(lsZiel, d > 0))) lsZeit = Infinity;
     const tief = zone => zone.startTime >= lsZeit || (!!x.range?.ende && fibVon(x.range, zoneHinten(zoneZu(zone, k.time))) >= RUECKLAUF_MIN_FIB);
     if (eigen.poi && !tief(eigen.poi)) eigen = neu(null);
     eigen = schritt(eigen, d, k, frei.filter(tief), mitErreicht);
@@ -106,7 +107,7 @@ export function poiStand({ candles, sec, zonen, ls, pip, trendAt, kontext, retes
       kraft = !gegen.retest ? mit : sweep || eigen.retest || gesperrt ? null : wider;
       ausRetest = !sweep;
     }
-    if (sweep) { lsZeit = k.time; lsPreis = sweepLs.preis; lsZiel = null; }
+    if (sweep) { lsZeit = k.time; lsPreis = sweepLs.reaktion ? null : sweepLs.preis; lsZiel = null; }
     ziele = h4Targets({ ...x, trend: trendZu[i], kurs: k.close, zonen: frei.map(x => zoneZu(x, k.time)), poi: gegen.poi && zoneZu(gegen.poi, k.time) });
     for (const l of laeufe) if (!l.ende && l.retestZeit != null) l.ziel ??= ziel(l.zone.dir > 0 ? 'long' : 'short') ?? null;
     if (lsZeit < Infinity) lsZiel ??= ziel(mit) ?? null;

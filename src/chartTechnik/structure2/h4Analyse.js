@@ -374,8 +374,8 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
   // Retest nur von OBs, die im laufenden Trend entstanden sind; sonst läuft eine Box aus dem Vorjahr durch den Chart (GBP 29.01. 19:00: 1H-OB vom 01.07.2025).
   const trendRange = ranges.at(-1)?.richtung === trend ? ranges.at(-1) : null;
   const imTrend = liste => liste.filter(z => trendRange && z.startTime >= trendRange.start.zeit);
-  // M5: Die Kraft zählt die gezeigten, nicht verbrauchten LQ-Sweeps (zaehlen). Der POI rechnet weiter mit den Pivot-Sweeps wie bisher.
-  const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: (reaktion ? pivotLs.filter(gehalten) : ls).filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
+  // M5: Die Kraft zählt die gezeigten, nicht verbrauchten LQ-Sweeps (zaehlen).
+  const st = poiStand({ candles: c4, sec: L.sec, zonen: zonen4H, ls: ls.filter(l => !l.frueherSchenkel), pip, trendAt: t => trendZu(L, t),
     kontext: t => targetKontext(L, c4, t), kerzenSerie: chain.levels[tf].candles, retestZonen: imTrend(zonen4H).filter(z => z.dir === d),
     ...(tf === 'M5' && { toleranzPips: 0, zaehlen: ls.filter(l => !l.verbraucht), gegenGesperrt: (k, dk) => hoehereTfMit(chain, k.time + L.sec, dk) }) });
   // Alle lebenden 4H-Retests in Trendrichtung; Anker für Sweep und 1H ist der mit der jüngsten ersten Berührung.
