@@ -23,7 +23,7 @@ export function useAnalyseToggles() {
         { key: "bos", label: "Swing-BOS", ref: swingBos, title: "Swing-BOS-Strecken (gebrochenes Pivot bis zur Bruchkerze)" },
         ...(tf === "4H" ? [] : [{ key: "internBos", label: "Intern-BOS", ref: useLocalStorageRef(`show${p}InternBos`, swingBos.value), title: "Intern-BOS-Strecken des intern-zickzacks (blasser)" }]),
         { key: "trend", label: "Trend-Highs/Lows", ref: useLocalStorageRef(`show${p}Trend`, true), title: "Beschriftung Uptrend/Downtrend .high/.low" },
-        ...(tf === "M5" ? [{ key: "lqSweeps", label: "LQ-Sweeps", ref: useLocalStorageRef("showM5LqSweeps", true), title: "LQ-Sweeps: geholte M5-Pivots und OB-Kanten mit LS-Reaktion IN, bis zum Schluss jenseits des Levels" },
+        ...(tf === "M5" ? [{ key: "lqSweeps", label: "LQ-Sweeps", ref: useLocalStorageRef("showM5LqSweeps", true), title: "LQ-Sweeps: geholte M5-Pivots und OB-Kanten mit LS-Reaktion IN, bis ihr Sweep-Extrem bricht" },
           { key: "dobs", label: "DOBs", ref: useLocalStorageRef("showM5Dobs", false), title: "DOBs der M5-Analyse (dieselben wie der DOB-Indikator), im Replay ab ihrer Erkennung" }] : []),
       ],
     };

@@ -353,7 +353,8 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
     return true;
   };
   // M5 (trading 03-htf-bias.md „M5: wahrscheinlich ist die Seite mit mehr LS“): ein LS entsteht erst mit bestandener LS-Reaktion (IN,
-  // dieselbe Funktion wie TS1.1/TS2.0; offen oder OUT = kein LS) und lebt bis zum ersten Schluss jenseits des Sweep-Levels nach dem IN.
+  // dieselbe Funktion wie TS1.1/TS2.0; offen oder OUT = kein LS) und lebt, bis ein Docht sein Sweep-Extrem bricht;
+  // ein Schluss jenseits des Levels allein beendet ihn nicht.
   const reaktion = tf === 'M5' && messung !== 'vorher' ? lsReaktionM5(chain, L, c4, asOf) : null;
   const pivotLs = alleLs(L, c4, asOf);
   // TS2.0 (evaluateSweepConfirmation): ein später entstandenes, extremeres Pivot derselben Seite, das selbst geholt wird, ersetzt den Sweep
@@ -362,7 +363,7 @@ export function strukturAnalyse(chain, { tf = '4H', asOf, pip = instrumentConfig
     && (l.typ === 'high' ? p.preis > l.preis : p.preis < l.preis) && !ungetroffen(p, c4));
   const ls = !reaktion ? pivotLs.filter(gehalten) : pivotLs
     .map(l => ({ ...l, reaktion: reaktion(l) })).sort((a, b) => a.zeit - b.zeit)
-    .filter(l => messung === 'kandidaten' || l.reaktion.status === 'in' && schlussZurueck(c4, l.reaktion.umkehrObBekannt, l.preis, l.typ === 'high' ? -1 : 1) == null && !ersetzt(l))
+    .filter(l => messung === 'kandidaten' || l.reaktion.status === 'in' && l.reaktion.extremGebrochen == null && !ersetzt(l))
     .map(l => ({ ...l, verbraucht: lsVerbraucht(chain.levels[tf], l, asOf) }));
   if (!trend) return { asOf, trend: null, ls, obRetest: null, retests: [], sweep: null, obKind: null, targets: [], trendPoi: null, protected: prot, ranges };
   const d = trend === 'up' ? 1 : -1;

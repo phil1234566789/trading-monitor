@@ -14,13 +14,12 @@ for (const s of ['XAUUSD', 'GBPUSD']) {
   reihen[s] = m15.map(c => [c.time, c.open, c.high, c.low, c.close]);
   const zu = (asOf, messung) => strukturAnalyse(analyzeChain({ instrument: s, '5m': m5.filter(c => c.time + 300 <= asOf), '15m': m15.filter(c => c.time + 900 <= asOf) }), { tf: 'M5', asOf, messung }).ls;
   const zeigt = (asOf, l) => zu(asOf).some(x => x.obTf === 'M15' && x.typ === l.typ && x.zeit === l.zeit && x.sweepZeit === l.sweepZeit);
-  const tod = l => m5.find(c => c.time >= l.reaktion.umkehrObBekannt && (l.typ === 'high' ? c.close > l.preis : c.close < l.preis))?.time ?? null;
   for (const l of zu(BIS, 'kandidaten').filter(l => l.obTf === 'M15')) {
     const r = l.reaktion, basis = { s, typ: l.typ, zeit: l.zeit, preis: l.preis, sweepZeit: l.sweepZeit };
     if (l.frueherSchenkel) continue;
     const probe = (stand, da, grund) => { if (stand <= BIS && zeigt(stand, l) === da) alle.push({ ...basis, stand, da, grund, umkehrOb: r.umkehrOb }); };
     if (r.status === 'in') {
-      const t = tod(l);
+      const t = r.extremGebrochen;
       if (t == null || t > r.umkehrObBekannt) probe(r.umkehrObBekannt, true, 'in');
       probe(l.sweepZeit + 300, false, 'offen');
       if (t != null) probe(t + 300, false, 'tot');

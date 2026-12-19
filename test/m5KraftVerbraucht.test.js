@@ -14,9 +14,10 @@ const targets = a => Object.fromEntries(a.targets.filter(t => t.art === 'target'
 
 describe('Philips Stände', () => {
   const eur = lies('eurusd-2026-11-02');
-  for (const s of ['15:00', '15:10', '15:35']) it(`EUR 02.11. ${s}: vier LS Long vom 28.10. gezeigt, alle verbraucht, Gleichstand`, () => {
+  for (const s of ['15:00', '15:10', '15:35']) it(`EUR 02.11. ${s}: vier LS Long vom 28.10. und einer vom 29.10. gezeigt, alle verbraucht, Gleichstand`, () => {
     const asOf = zeit(`11-02T${s}`), a = strukturAnalyse(analyzeChain(replayDaten(eur, asOf)), { tf: 'M5', asOf });
-    expect(a.ls.map(l => [l.typ, l.zeit, l.verbraucht])).toEqual(['08:50', '09:50', '12:00', '19:30'].map(t => ['low', zeit(`10-28T${t}`), true]));
+    // Der fünfte (1,11415) wurde nur überschlossen, sein Sweep-Extrem 1,11361 hält: er lebt, zählt aber ebenso wenig.
+    expect(a.ls.map(l => [l.typ, l.zeit, l.verbraucht])).toEqual(['10-28T08:50', '10-28T09:50', '10-28T12:00', '10-28T19:30', '10-29T15:35'].map(t => ['low', zeit(t), true]));
     expect(targets(a)).toEqual({ long: 'neutral', short: 'neutral' });
   });
 

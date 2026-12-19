@@ -36,8 +36,8 @@ describe('M5 Analyse XAU 17.11.: Retest des Long-POI gegen alle Trends bei leben
     expect(stand('13:20')('M5').ls.find(l => l.zeit === B('10:45'))).toMatchObject({ typ: 'high', sweepZeit: B('12:45'), reaktion: { status: 'in', umkehrOb: B('13:10') } });
   });
 
-  // M5 zählt die LQ-Sweeps je Seite (h4Poi.js, zaehlen): ein LS ist Argument ab bestandener LS-Reaktion bis zum Schluss jenseits des
-  // Sweep-Levels, ein OB bzw. OB-Retest allein nicht. Philip: „13:15: LS nicht erkannt, aber bullische OB. ich hab doch gesagt ein OB reicht
+  // M5 zählt die LQ-Sweeps je Seite (h4Poi.js, zaehlen): ein LS ist Argument ab bestandener LS-Reaktion, bis sein
+  // Sweep-Extrem bricht, ein OB bzw. OB-Retest allein nicht. Philip: „13:15: LS nicht erkannt, aber bullische OB. ich hab doch gesagt ein OB reicht
   // nicht mehr.“ Bis zur Umstellung der Kraft auf die LQ-Sweeps stand hier Gleichstand: gezählt wurde nur der jüngste Pivot-Sweep (10:45,
   // noch ohne Reaktions-OB). Jetzt zählen die älteren bärischen LQ-Sweeps mit, deren Level noch hält; OB-Kanten zählen nicht mehr
   // (dob-setup.md › LQ-Quellen), die Pivot-Sweeps tragen Short allein.
@@ -52,8 +52,8 @@ describe('M5 Analyse XAU 17.11.: Retest des Long-POI gegen alle Trends bei leben
     expect(wahrscheinlichkeit(stand('13:20')('M5'))).toEqual({ short: 'wahrscheinlich', long: 'unwahrscheinlich' });
   });
 
-  // Philip: „es gibt ein bärisches M5-LS vom 17.11. 10:45 […] daher ist short wahrscheinlicher“; der LS lebt bis zum Schluss über 3868,11
-  // (Philip: „Ja, (a)“), auch nachdem das Short-Target 3859,11 vom Sweep um 13:30 erreicht ist.
+  // Philip: „es gibt ein bärisches M5-LS vom 17.11. 10:45 […] daher ist short wahrscheinlicher“; der LS lebt, bis sein Sweep-Extrem
+  // 3870,88 bricht, auch nachdem das Short-Target 3859,11 vom Sweep um 13:30 erreicht ist.
   it('Replay 14:30 (Kerzen bis 14:25): LS 10:45 lebt, Short wahrscheinlich', () => {
     const m5 = stand('14:30')('M5');
     expect(m5.ls.find(l => l.zeit === B('10:45'))).toMatchObject({ typ: 'high' });

@@ -2,18 +2,20 @@
 
 Branch `claude/m5-ls-extrem`, Basis `6368a396`. Brain-Task „M5-LS lebt bis sein Sweep-Extrem bricht (statt bis zum Schluss jenseits des Levels)“.
 
+Freigabe: 19.12.2026 Mainchat (DOB TRades) — Plan c74309ee darf gebaut werden. Auflagen: im EUR-Test nur den fünften LS (Tief 29.10. 15:35, verbraucht) aufnehmen, Testnamen anpassen, im Bericht nennen; „Docht“ ist Auslegung des Lib-Begriffs und steht im Test nicht als Philips Zitat; am `entryOb` vom 25.02. nichts ändern; wird sonst ein Spec-Test oder Mustertrade rot, nicht pushen, sondern melden. (per Nachricht erteilt, vom Umsetzer eingetragen)
+
 ## Wortlaut → Verständnis → Ergänzung
 
 | Philip (wörtlich) | Was gebaut wird | Was ich ergänze |
 |---|---|---|
 | 19.12.2026 auf „Soll ein M5-LS künftig leben, bis sein Sweep-Extrem bricht, oder bleibt es beim Schluss jenseits des Levels?“: „ja schon. das sweep extrem.“ | Nach bestandener LS-Reaktion endet ein M5-LS erst, wenn sein Sweep-Extrem bricht. Ein Schluss jenseits des Levels beendet ihn nicht mehr. | **Bruch heißt Docht:** Es reicht, dass eine Kerze das Extrem überschreitet. So rechnet die Lib schon (`sweepExtremeBrokenAt`: `high > Extrem` bzw. `low < Extrem`), auch für „Extrem hält“ im LQ-Sweep-Setup. |
-| | | Die Regel ist damit nicht nur lockerer: Ein Docht über das Extrem, der wieder vor dem Level schließt, beendete den LS bisher nicht, jetzt schon (Gold-Low 25.02. 15:35, Docht am 26.02. 15:30). |
+| | | Die Regel ist damit nicht nur lockerer: Ein Docht über das Extrem, der wieder vor dem Level schließt, beendete den LS bisher nicht, jetzt schon (Gold-Low 11.02. 06:55, Docht um 14:30). |
 | | | Ist das Extrem noch nicht bestätigt (es braucht zwei Folgekerzen), kann es nicht gebrochen sein, der LS lebt. |
 | 07.12.2026: „Ja, (a) + main“ (Schluss jenseits des Levels) | Wird ersetzt. | Das Sweep-Extrem stand damals nicht zur Wahl (laut Auftrag). |
 
 Unverändert: Status IN, `ersetzt`, `verbraucht`, 4H/1H (`gehalten`), POI-LS-Regel.
 
-## Offene Entscheidung für die Freigabe
+## Umgestellter Test (freigegeben)
 
 `test/m5KraftVerbraucht.test.js`, EUR 02.11. 15:00, 15:10 und 15:35, wird rot. Der Test erwartet genau vier gezeigte LS (Tiefs vom 28.10.). Neu lebt ein fünfter: Tief 29.10. 15:35 (1,11415), Sweep 30.10. 15:00, Extrem 1,11361 hält. Bisher beendete ihn die Kerze 30.10. 16:05 mit einem Schluss 0,9 Pip unter dem Level.
 Philips Aussage in diesem Test bleibt wahr: Die vier Tiefs sind verbraucht, beide Targets neutral. Auch der fünfte ist verbraucht, er zählt also nicht.
@@ -49,7 +51,7 @@ Der Test prüft den Verbrauch, nicht direkt das alte Ende, und trägt „Nie auf
 Tests vor dem Code, Gold M5 (Berlin), mit Philips Zitat:
 - Low 25.02. 03:50 (5166,16), Sweep 12:10, Extrem 5154,68: lebt um 15:40 und 15:45, obwohl die Kerze 15:35 bei 5159,72 unter dem Level schließt.
 - Gegenfall am selben LS: Die Kerze 21:55 läuft bis 5144,68 unter das Extrem, um 22:00 ist er weg.
-- Docht genügt: Low 25.02. 15:35 (5158,31), Extrem 5144,68. Die Kerze 26.02. 15:30 läuft bis 5139,19 und schließt bei 5165,94 über dem Level. Um 15:30 lebt der LS, um 15:35 nicht mehr.
+- Docht genügt: Low 11.02. 06:55 (5046,00), Sweep 09:30, Extrem 5045,40. Die Kerze 14:30 läuft bis 5018,41 und schließt bei 5049,28 über dem Level. Um 14:30 lebt der LS, um 14:35 nicht mehr. (Das Beispiel 25.02. 15:35 aus der ersten Fassung belegt das nicht: Dort beendet schon `ersetzt` den LS.)
 
 Probelauf mit der Änderung in einer Wegwerf-Kopie: 163 betroffene Testdateien, 2048 Tests grün, 3 rot (nur die oben genannten). XAU 17.11. (LS 10:45) und die Mustertrade-Tests sind grün.
 
