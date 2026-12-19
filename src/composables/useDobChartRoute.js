@@ -2,9 +2,10 @@ import {shallowRef,watch} from 'vue';
 import {supabase} from '../supabaseClient.js';
 import {applyChartQuery} from './useChartLinkRoute.js';
 
-// Sprung aus /dob-statistik (dobChartLink): Instrument, DOB-Ebene an, Replay am Ausgang und der Trade selbst
+// Sprung aus /dob-statistik (dobChartLink): Instrument, Replay am Ausgang und der Trade selbst
 // (dob_trade_setups-Zeile) für Position und R-Skala. ?dob= ist die Zeilen-ID (Lauf + Setup), damit der Trade eindeutig ist.
-export function useDobChartRoute(query,{currentSymbol,currentBar,showDoubleOrderBlocks,replayTime,replayActive},symbols){
+// Den DOB-Indikator schaltet der Sprung nicht ein: DOBs zeigt schon die M5 Analyse, der Schalter bleibt wie zuletzt gewählt.
+export function useDobChartRoute(query,{currentSymbol,currentBar,replayTime,replayActive},symbols){
  const dobTrade=shallowRef(null);
  let ticket=0;
  watch(query,async q=>{
@@ -14,7 +15,6 @@ export function useDobChartRoute(query,{currentSymbol,currentBar,showDoubleOrder
   dobTrade.value=null;
   if(!id)return;
   applyChartQuery(q,{currentSymbol,currentBar,replayTime,replayActive},symbols,q.bar==='1m'?'1m':'5m');
-  showDoubleOrderBlocks.value=true;
   const {data,error}=await supabase.from('dob_trade_setups').select('*').eq('id',id).maybeSingle();
   if(current!==ticket||error||!data)return;
   // LQ-Sweep-POI: das LS-Reaktion-Setup dazu (LS-Level, Sweep, OB-Box) statt des POI-Kastens; fehlt es, bleibt der Trade ohne POI-Bild.

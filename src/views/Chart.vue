@@ -286,7 +286,7 @@ const showSessions = useLocalStorageRef("showSessions", true);
 // DOB-Watcher-Panel über dem MMT (abgenommene Vorschau): Toggle in der Navigation mit Herzschlag-Punkt, Daten vom dob-watcher.
 const showDobWatcher = useLocalStorageRef("showDobWatcher", false);
 const dobWatcher = useDobWatcher();
-// Aktuelle Kandidaten live (nur Asset + DOB-Ebene), Protokoll-Zeilen im Replay am Zeitpunkt; der Pin-Link öffnet zusätzlich die Pins.
+// Aktuelle Kandidaten live (nur Asset), Protokoll-Zeilen im Replay am Zeitpunkt; der Pin-Link öffnet zusätzlich die Pins.
 function openDobWatcherChart(row) {
   const live = row.status === "retest" || row.status === "entry";
   void router.push({ query: { dob: row.pairId, instrument: row.instrument, bar: "5m", ...(live ? {} : { replay: String(row.chartAt) }) } });
@@ -1441,7 +1441,7 @@ watch([currentSymbol, currentBar], () => {
   currentBar.value = selection.bar;
   replayTime.value = selection.replayTime;
 }, { immediate: true, flush: 'sync' });
-const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, showDoubleOrderBlocks, replayTime, replayActive}, SYMBOLS);
+const dobTrade = useDobChartRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive}, SYMBOLS);
 useChartLinkRoute(() => route.query, {currentSymbol, currentBar, replayTime, replayActive, breakRetestRefs: BREAK_RETEST_REFS}, SYMBOLS);
 const replayInputValue = useReplayInput(replayTime, toDatetimeLocal,
   () => [currentSymbol.value, currentBar.value, replayActive.value]);
