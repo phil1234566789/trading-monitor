@@ -12,6 +12,7 @@ Zeiten in Berlin. Regeln für den Short, Long gespiegelt.
 | „WENN H1 interner schenkel bullisch · dann warten wir ab bis der M5 schenkel bärisch bricht“ | Zeigt 1H intern gegen den Trade und der 1H-Swing in Trade-Richtung, sperrt das nicht mehr. Es braucht den internen M5-BOS in Trade-Richtung nach dem Startpunkt. | Der BOS gilt, bis ein Gegen-BOS-2 kommt (Philip, 16.12.2026: „yo B“). Nötig: Am 16.11. dreht M5 intern um 18:00 schon wieder aufwärts, der gewünschte Entry kommt 18:08. |
 | „sowas sollte den short 16.11. 13:30 sperren, weil wir noch keinen bruch der internen bullischen M5 Struktur haben (HL 16.11. 10:50 noch nicht gebrochen)“ | Kein Entry, solange das letzte HL der bullischen internen M5-Struktur nicht per Schluss gebrochen ist. Gilt auch, wenn 1H intern mit dem Trade läuft. | **OFFEN:** ab wann ein Tief ein HL ist. Bullische Struktur = interner M5-Schenkel aufwärts mit mindestens einem HL, nach dem ein neues HH kam („stetigen HHs, HLs“). Ohne HL keine Sperre, sonst fiele der gewünschte Entry 16.11. 18:08. |
 | „bei so einer bullischen internne M5 STruktur nehmen wir keinen Entry, solange eine FVG offen ist (… bei mehreren entry-OBs einfach den oberen nehmen.)“ | War die Struktur bullisch: kein Entry am unteren OB, solange darüber eine FVG offen ist; es gilt der obere unberührte Entry-OB. | **OFFEN:** welche FVG zählt (Befund 3). |
+| 19.12.: „so eine extrem bullische interne M5 struktur sollte eigentlich einen bullischen M5 swing schenkel auslösen, oder?“ und „also bullischer schenkel, der in den chart gezeichnet wird, aber an sich ist es die korrektur des noch größeren bärischen M5 swing-schenkels“ | Die M5-Korrektur der Lib (Phase „korrektur“) läuft am 16.11. von 06:55 bis zum Hoch 15:45 durch und endet mit dem Schluss unter dem Tief 15:20 (Kerze 16:55). Zeichnung und Sperre lesen dieselbe Stelle. | **OFFEN:** Schwelle 0,382 und ob jede laufende Korrektur sperrt (Befund 5). |
 | „ob es solche setups mit drei untouched entry-OBs gibt“ | Nach dem Bau zählen, WR und Max-DD für unteren, mittleren und oberen OB. | Vorher keine Regel für drei OBs. |
 | „gilt für alle setups in Trade-setup 3.0“ | Beide Setups; Break & Retest kann die Funktion später nutzen. | Altes DOB-Setup und Watcher bleiben unverändert. |
 
@@ -77,6 +78,36 @@ Nur den jüngsten Aufwärtsschenkel zu nehmen löst es nicht: Dann fehlt am 16.1
 **Befund 4: Gold Short 12.05. 15:25 und 15:47.** M5 intern war an beiden Entries abwärts (seit 15:15). Davor lief ab 14:30 ein kurzer Aufwärtsschenkel, aber ohne HL. Eine bullische Struktur
 im Sinn von „stetigen HHs, HLs“ war es in keiner Fassung. Der Entry 15:25 fiele also nur weg, wenn der Auslöser weiter gefasst wird, etwa über das bullische LS aus Philips Idee-Pin. In der
 M5 Analyse steht dort kein lebender LS an einem Tief.
+
+**Befund 5: Sperre aus der M5-Korrektur lesen (Philip, 19.12.).** Geht, und ist besser als eine eigene HL-Regel. Heute endet die Korrektur am 16.11. schon 13:05, weil jedes innere Tief als HL zählt
+(`abschluss` in `structure2/level.js`). Mit 0,382 an dieser einen Stelle, nur im Speicher gerechnet:
+
+| Entry (alle Short) | M5-Phase heute | mit 0,382 am Korrektur-Ende | „keine Trades gegen eine laufende Korrektur“ |
+|---|---|---|---|
+| Gold 16.11. 13:30 | abwärts | **Korrektur** | gesperrt, gewollt |
+| Gold 16.11. 17:11 und 18:08 | abwärts | gleich | frei (17:11 sperrt die FVG-Regel) |
+| GBP 19.10. 14:52 und 15:14 | abwärts | gleich | frei, kein Widerspruch zum 1H Inducement |
+| Gold 12.05. 15:25 und 15:47 | unbestätigt seit 14:50 | gleich | nur gesperrt, wenn „unbestätigt“ mitzählt, dann beide |
+| Mustertrade Gold 14.05. 16:24 | Korrektur ab 15:40 | gleich | **fällt**, auch wenn ein HL verlangt wird (16:00, 4677,26) |
+| Mustertrade GBP 03.08. 09:03 | Korrektur ab 08:45 | gleich | **fällt**, außer es wird ein HL verlangt |
+| die sechs anderen Mustertrades | abwärts | gleich | frei |
+
+Die zwei Mustertrades stehen schon heute in einer laufenden Korrektur; das liegt nicht an der Schwelle. Im Mustertrade vom 14.05. ist die Korrektur 45 Minuten alt, am 16.11. um 13:30 über sechs Stunden.
+Die Regel braucht also eine weitere Bedingung, die kleine Korrekturen ausnimmt. Welche, entscheidet Philip.
+
+**Was sich sonst an M5 ändert, wenn die Schwelle am Korrektur-Ende sitzt** (verglichen an den 15 Entries oben):
+- **Anzeige:** Die Korrektur wird am 16.11. durchgehend ab 06:55 gezeichnet. An den anderen 14 Entries ist die Phasenfolge der letzten 24 Stunden gleich. Andere Tage sind nicht geprüft.
+- **`m5Swing`, `m5Intern`, BOS, BOS-OB:** unverändert. `m5Swing` liest die Trendrichtung, und die bleibt in der Korrektur abwärts; der interne Zickzack hat eigene Regeln.
+- **Protected, LS, Targets der M5 Analyse:** an allen 15 Entries gleich.
+- **Geschützte Mustertrades:** alle acht werden weiter gefunden (ohne die neue Sperre). Volle Suite grün, kein Spec-Test kippt.
+- **Nur M5:** Dieselbe Funktion rechnet auch 1H und 4H. Die Schwelle müsste dort ausgenommen oder eigens entschieden werden.
+
+**Nicht empfohlen: dieselbe Schwelle auch beim Ende von „unbestätigt“.** Nach einem Schluss über dem Protected High endet die Korrektur heute am Rücklauf-Tief, ohne Schwelle. Am 16.11. fällt das auf dieselbe Kerze
+(16:55). Mit Schwelle dreht der M5-Swing am 14.05. aufwärts, und fünf Spec-Tests werden rot, darunter der Mustertrade Gold 14.05. 16:24. Damit bleibt es an dieser Stelle bei einer zweiten HL-Definition.
+
+**Unscharf:** Wo ein Rücklauf gemessen wird, verschiebt das letzte HL. Gemessen ab dem vorigen HL ist am 16.11. um 13:30 auch das Tief 11:30 (3858,99) ein HL, Philip nennt 10:50. Für die Sperre um 13:30 ist das egal.
+
+**Vorrang:** Befund 5 ersetzt die eigene HL-Rechnung aus Befund 1 und 2, falls Philip die Korrektur als Sperre will.
 
 Kein Widerspruch, nur zur Kenntnis: 21.11.2026 erlaubte Philip in Setup 1 einen Entry ohne BOS („wünschenswert“, `dob-setup.md`). Beide Setups verlangen den BOS schon heute.
 
